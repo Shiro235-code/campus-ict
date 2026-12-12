@@ -1,0 +1,496 @@
+@fr
+::objectives
+- Expliquer le modèle client-serveur et identifier les ports TCP/UDP des services courants
+- Décrire les requêtes HTTP, les codes d’état et le rôle de TLS dans HTTPS
+- Distinguer les protocoles de messagerie, de transfert de fichiers et d’accès distant
+- Expliquer NTP, syslog, SNMP et les services de fichiers
+- Décrire LDAP et Active Directory comme services d’annuaire et d’authentification
+- Concevoir une publication de service avec proxy, équilibrage de charge et DMZ
+
+::h Modèle client-serveur et ports de services
+::p
+Dans le modèle **client-serveur**, un client initie une demande et un serveur fournit un service sur le réseau. Un serveur écoute généralement sur un port connu ; le client utilise un port source temporaire pour établir la communication. Les ports permettent au système d’exploitation et aux équipements réseau d’identifier le service visé.
+::def Port réseau
+Identifiant numérique de 16 bits associé à une application ou à un service de transport. Avec une adresse IP, il permet de distinguer plusieurs communications sur un même hôte.
+::p
+TCP fournit un flux fiable et ordonné avec établissement de connexion ; UDP transmet des datagrammes sans établir de connexion et avec moins de mécanismes de contrôle. Le choix dépend du protocole applicatif. Un port connu n’est pas une preuve que le service est réellement actif : il faut aussi vérifier l’adresse, le transport, le pare-feu et l’application.
+::code text | Ports courants à connaître
+Service                 Transport   Port(s)       Usage
+DNS                     TCP/UDP     53             Résolution de noms
+DHCP serveur/client     UDP         67 / 68        Attribution IP
+HTTP / HTTPS            TCP         80 / 443       Web
+SMTP                    TCP         25             Courriel entre serveurs
+SMTP submission         TCP         587 / 465      Envoi authentifié
+POP3 / IMAP             TCP         110 / 143      Réception du courriel
+POP3S / IMAPS           TCP         995 / 993      Réception chiffrée
+FTP contrôle            TCP         21             Contrôle FTP
+FTP données actif       TCP         20             Données en mode actif
+SSH / SFTP              TCP         22             Accès distant / fichiers
+Telnet                  TCP         23             Terminal non chiffré
+NTP                     UDP         123            Synchronisation horaire
+SNMP requête / trap     UDP         161 / 162      Supervision
+LDAP / LDAPS            TCP         389 / 636      Annuaire
+SMB                     TCP         445            Partage de fichiers
+NFSv4                   TCP         2049           Partage de fichiers
+::note
+Ces ports sont les valeurs courantes par défaut, pas des règles immuables. Un administrateur peut configurer un autre port. Certains protocoles utilisent plusieurs connexions ou des ports dynamiques, notamment FTP et les services Windows.
+::diagram Échange client-serveur avec ports
+flowchart LR
+  C["Client<br/>port source temporaire"] -->|"TCP ou UDP vers port du service"| S["Serveur<br/>port d'écoute connu"]
+  S -->|"Réponse vers port source"| C
+::h HTTP et HTTPS : requêtes et réponses
+::p
+HTTP (Hypertext Transfer Protocol) est un protocole applicatif utilisé par le Web. Le client envoie une requête contenant une méthode, une cible, une version HTTP, des en-têtes et éventuellement un corps. Le serveur renvoie un code d’état, des en-têtes et éventuellement un contenu.
+::list
+- **GET** : demander une ressource.
+- **POST** : soumettre des données ou déclencher un traitement.
+- **PUT** : remplacer ou créer une ressource à une adresse déterminée.
+- **PATCH** : modifier une partie d’une ressource.
+- **DELETE** : demander la suppression d’une ressource.
+- **HEAD** : demander les en-têtes sans le corps de la réponse.
+::p
+Les codes d’état sont regroupés par famille :
+::list
+- **1xx** : information ou poursuite du traitement.
+- **2xx** : succès, par exemple 200 OK ou 201 Created.
+- **3xx** : redirection, par exemple 301 Moved Permanently ou 302 Found.
+- **4xx** : erreur liée à la requête ou au client, par exemple 400, 401, 403, 404 ou 429.
+- **5xx** : erreur du serveur ou d’un service amont, par exemple 500, 502, 503 ou 504.
+::p
+HTTPS est HTTP transporté dans une connexion protégée par TLS. TLS fournit le chiffrement, l’intégrité et l’authentification du serveur au moyen de certificats. Le client doit vérifier le nom du serveur, la chaîne de certification et la période de validité ; la simple présence d’un cadenas ne garantit pas que le site est légitime.
+::code bash | Inspecter une réponse HTTP et un certificat TLS
+curl -I https://www.example.com
+
+openssl s_client \
+  -connect www.example.com:443 \
+  -servername www.example.com
+::h Messagerie : SMTP, POP3, IMAP et MX
+::p
+Le courrier électronique utilise plusieurs protocoles. **SMTP** transporte les messages sortants entre un client de messagerie et son serveur de soumission, puis entre serveurs de messagerie. **POP3** permet de récupérer les messages depuis une boîte ; **IMAP** permet de consulter et synchroniser les dossiers et états des messages sur le serveur.
+::list
+- SMTP entre serveurs : port TCP 25.
+- Soumission authentifiée : port TCP 587 avec STARTTLS ; le port 465 est couramment utilisé pour SMTP avec TLS implicite.
+- POP3 : port TCP 110 ; POP3S : 995.
+- IMAP : port TCP 143 ; IMAPS : 993.
+::p
+L’enregistrement DNS **MX** indique les serveurs chargés de recevoir le courrier d’un domaine. La priorité numérique la plus faible est préférée. Le serveur émetteur consulte le MX, résout le nom du serveur de destination, puis établit une connexion SMTP. Le client du destinataire consulte ensuite sa boîte avec IMAP ou POP3.
+::diagram Chemin d’un courriel
+flowchart LR
+  C["Client expéditeur"] -->|"SMTP submission"| S1["Serveur SMTP expéditeur"]
+  S1 -->|"DNS MX puis SMTP"| S2["Serveur SMTP destinataire"]
+  S2 --> M["Boîte aux lettres"]
+  M -->|"IMAP ou POP3"| R["Client destinataire"]
+::example Acheminer un message vers campus.example
+::p
+Un utilisateur envoie un message à user@campus.example. Le serveur d’envoi recherche le MX de campus.example. Supposons que le MX prioritaire soit mail.campus.example avec une adresse A 192.0.2.25, réservée ici à la documentation.
+::olist
+- Le client remet le message au serveur de soumission, généralement sur le port 587 avec authentification.
+- Le serveur consulte le MX de campus.example et résout mail.campus.example.
+- Il transmet le message au serveur destinataire par SMTP sur le port 25.
+- Le serveur destinataire place le message dans la boîte de l’utilisateur.
+- Le destinataire consulte sa boîte avec IMAP ou POP3.
+::p
+MX désigne le serveur qui reçoit les messages pour le domaine ; il ne désigne pas le protocole utilisé par le client pour consulter sa boîte. Un MX doit pointer vers un nom d’hôte qui possède une adresse A ou AAAA, et non vers un CNAME dans une configuration DNS classique.
+::end
+::h Transfert de fichiers : FTP, FTPS et SFTP
+::p
+FTP sépare le canal de contrôle et le canal de données. Le client ouvre généralement le contrôle vers le port TCP 21. Le transfert de données utilise une autre connexion ; son comportement dépend du mode actif ou passif.
+::list
+- **FTP actif** : le serveur initie la connexion de données vers le client. Les pare-feu et le NAT côté client peuvent bloquer cette connexion entrante.
+- **FTP passif** : le client initie aussi la connexion de données vers un port annoncé par le serveur. Ce mode fonctionne généralement mieux derrière un NAT, à condition que la plage passive soit autorisée.
+- **FTPS** : FTP protégé par TLS ; le canal de contrôle et le canal de données doivent être protégés selon la configuration.
+- **SFTP** : protocole de transfert de fichiers fonctionnant au-dessus de SSH, généralement sur le port 22. Ce n’est pas FTP encapsulé dans TLS.
+::p
+FTPS et SFTP ne sont pas interchangeables. FTPS conserve le modèle FTP et ses connexions séparées ; SFTP utilise un canal SSH. Le choix dépend de la compatibilité des clients, des exigences de sécurité et des règles de pare-feu.
+::example Choisir SFTP pour un échange automatisé
+::p
+Une application doit déposer chaque nuit un fichier de résultats sur un serveur distant. SFTP permet d’utiliser un canal SSH unique, une authentification par clé et un contrôle d’accès par compte. Le processus peut être automatisé sans transmettre un mot de passe en clair dans un script.
+::code bash
+sftp transfer_user@files.campus.example
+put results.csv
+bye
+::p
+La clé privée doit rester protégée sur le système émetteur ; la clé publique correspondante est installée dans le compte distant. Limitez les droits du compte de transfert au répertoire nécessaire.
+::end
+::h Accès distant sécurisé : SSH et Telnet
+::p
+Telnet fournit un terminal distant mais transmet les données, y compris les identifiants, sans chiffrement. SSH (Secure Shell) fournit un accès distant chiffré et permet aussi le transfert de fichiers, la redirection de ports et l’exécution de commandes.
+::list
+- SSH utilise généralement TCP 22 ; Telnet utilise TCP 23.
+- L’authentification SSH peut utiliser un mot de passe ou une paire de clés.
+- La clé privée reste sur le client et doit être protégée ; la clé publique est installée dans le compte distant.
+- Les empreintes de clés d’hôte doivent être vérifiées pour éviter de faire confiance à un serveur usurpé.
+::code bash | Générer une clé et ouvrir une session SSH
+ssh-keygen -t ed25519
+ssh user@server.campus.example
+
+sftp user@server.campus.example
+::p
+Pour un serveur de production, désactivez Telnet, limitez les comptes autorisés, privilégiez les clés ou une authentification renforcée et journalisez les connexions. Les connexions administratives doivent être limitées à un réseau ou à des postes de gestion.
+::h Synchronisation horaire et journalisation centralisée
+::p
+NTP (Network Time Protocol) synchronise l’horloge des équipements avec des serveurs de temps. Une heure cohérente est essentielle pour corréler les journaux, analyser les incidents, vérifier les certificats et comprendre l’ordre des événements. NTP utilise généralement UDP 123.
+::p
+Le niveau **stratum** indique la distance logique par rapport à une référence de temps. Un serveur stratum 1 est directement synchronisé avec une source de référence ; les autres serveurs se synchronisent en aval. Le numéro de stratum ne mesure pas à lui seul la précision réelle.
+::p
+Syslog centralise les événements envoyés par les serveurs, routeurs, commutateurs et applications. Les messages comportent généralement une priorité, une date, un hôte, une application et un texte. Les niveaux de gravité vont de 0 (Emergency) à 7 (Debug). UDP 514 est courant ; des transports TCP ou TLS peuvent être utilisés selon l’architecture.
+::list
+- Configurez une source NTP fiable et plusieurs serveurs si nécessaire.
+- Utilisez UTC ou une politique de fuseau horaire cohérente pour faciliter la corrélation.
+- Envoyez les journaux importants vers un serveur central protégé.
+- Synchronisez les horloges avant d’analyser les événements.
+- Contrôlez la rétention, l’accès et l’intégrité des journaux.
+::h Supervision : SNMP, SMB et NFS
+::p
+SNMP (Simple Network Management Protocol) permet à un système de supervision d’interroger des équipements et de recevoir des événements. Le **manager** envoie des requêtes à un **agent** installé sur l’équipement. Les objets gérés sont décrits dans une MIB et identifiés par des OID.
+::def MIB
+Base d’informations de gestion qui décrit les objets et compteurs qu’un agent SNMP peut exposer ; chaque objet est identifié par un OID.
+::list
+- Get et GetNext lisent des valeurs ; Set modifie une valeur lorsque l’agent l’autorise.
+- Une **trap** est un événement envoyé spontanément par l’agent au manager.
+- Une **inform** est un événement confirmé par le destinataire.
+- Les requêtes utilisent généralement UDP 161 ; traps et informs utilisent UDP 162.
+::p
+SNMPv1 et SNMPv2c utilisent des chaînes de communauté qui ne fournissent pas une protection cryptographique suffisante. SNMPv3 peut fournir authentification et confidentialité ; privilégiez un niveau authPriv lorsque le chiffrement est requis et protégez les identifiants.
+::p
+Les services de fichiers permettent à plusieurs systèmes de partager des données :
+::list
+- **SMB** est courant dans les environnements Windows pour les fichiers et imprimantes ; il utilise généralement TCP 445.
+- **NFS** est courant dans les environnements Unix/Linux ; NFSv4 utilise généralement TCP 2049.
+- Les permissions de partage et les permissions du système de fichiers doivent toutes deux être contrôlées.
+::h Annuaire et authentification centralisée : LDAP et Active Directory
+::p
+LDAP (Lightweight Directory Access Protocol) permet d’interroger et de modifier un annuaire organisé en entrées, attributs et classes d’objets. Une entrée possède un nom distinctif (DN) et peut contenir des attributs tels que le nom, le service, l’adresse e-mail ou l’appartenance à un groupe.
+::p
+Active Directory est un service d’annuaire Microsoft qui s’appuie notamment sur LDAP pour l’accès aux objets, mais aussi sur Kerberos pour l’authentification, DNS pour la découverte des services et d’autres protocoles pour l’administration et les stratégies de groupe. LDAP seul ne résume donc pas toutes les fonctions d’un domaine Active Directory.
+::list
+- LDAP utilise généralement TCP/UDP 389.
+- LDAPS utilise généralement TCP 636 pour LDAP protégé par TLS.
+- Une opération Bind authentifie un client auprès de l’annuaire.
+- Search permet de rechercher des entrées à partir d’une base de recherche et d’un filtre.
+- Les droits d’accès doivent limiter les attributs sensibles et les opérations de modification.
+::code bash | Exemple de recherche LDAP sécurisée
+ldapsearch -H ldaps://directory.campus.example \
+  -x -D "uid=reader,ou=service,dc=campus,dc=example" \
+  -W -b "dc=campus,dc=example" "(uid=student01)"
+::h Proxy, équilibrage de charge et DMZ
+::p
+Un **proxy direct** (forward proxy) agit pour les clients internes qui accèdent à des services externes. Un **proxy inverse** (reverse proxy) reçoit les requêtes externes destinées à des applications internes et les transmet aux serveurs appropriés. Il peut terminer TLS, filtrer les requêtes, appliquer des limites et masquer l’architecture interne.
+::p
+Un **équilibreur de charge** distribue les requêtes vers plusieurs serveurs. Il peut utiliser le round-robin, le nombre de connexions, un hachage d’adresse ou une politique applicative. Les vérifications de santé retirent temporairement un serveur indisponible du pool. L’équilibrage améliore la capacité et la disponibilité, mais ne remplace pas les sauvegardes ni la tolérance aux pannes de l’ensemble de l’infrastructure.
+::def DMZ
+Zone réseau intermédiaire isolée du réseau interne, dans laquelle sont placés les services accessibles depuis l’extérieur, avec des règles de filtrage contrôlant les flux entrants et sortants.
+::diagram Architecture de publication avec DMZ
+flowchart LR
+  I["Internet"] --> F1["Pare-feu externe"]
+  F1 --> P["DMZ<br/>Proxy inverse et Web"]
+  P --> F2["Pare-feu interne"]
+  F2 --> A["Réseau interne<br/>Applications et bases"]
+  P --> L["Équilibreur de charge"]
+  L --> W["Serveurs Web"]
+::p
+La DMZ limite l’impact d’une compromission d’un serveur public. Les flux doivent être explicitement autorisés : Internet vers le proxy sur les ports publiés, proxy vers les serveurs applicatifs sur les ports nécessaires, et accès d’administration depuis un réseau de gestion. Un serveur Web public ne doit pas recevoir un accès direct et illimité à la base de données interne.
+::example Publier une application Web dans une DMZ
+::p
+Une université souhaite publier un portail Web hébergé sur deux serveurs applicatifs internes. Le reverse proxy est placé dans la DMZ et termine TLS. L’équilibreur de charge distribue les requêtes vers les deux serveurs après vérification de leur état.
+::olist
+- Le pare-feu externe autorise HTTPS vers le reverse proxy, pas vers les serveurs internes.
+- Le proxy vérifie les requêtes et les transmet au pool applicatif sur un port défini.
+- Le pare-feu interne autorise uniquement les flux nécessaires du proxy vers les applications.
+- Les serveurs applicatifs accèdent à la base par un compte limité et sur le port requis.
+- Les journaux du pare-feu, du proxy et des applications sont centralisés.
+::p
+Si un serveur applicatif tombe en panne, le contrôle de santé le retire du pool et l’autre serveur continue à répondre. La DMZ n’est efficace que si les règles de filtrage et les comptes restent limités.
+::end
+::exercise 1
+Associez chaque service à son port par défaut : HTTPS, SSH, DNS, SMTP entre serveurs, IMAP sécurisé, NTP et SNMP trap.
+::hint
+Distinguez les ports de service Web, d’accès distant, de courrier et de supervision.
+::solution
+::p
+HTTPS : TCP 443. SSH : TCP 22. DNS : TCP/UDP 53. SMTP entre serveurs : TCP 25. IMAPS : TCP 993. NTP : UDP 123. SNMP trap : UDP 162. Ces valeurs sont les ports courants par défaut et peuvent être modifiées.
+::end
+::exercise 2
+Expliquez la différence entre HTTP et HTTPS et indiquez deux vérifications à effectuer lorsqu’un navigateur affiche une erreur de certificat.
+::hint
+HTTPS ajoute TLS ; vérifiez le nom et la chaîne de certification.
+::solution
+::p
+HTTPS transporte HTTP dans une connexion TLS qui protège la confidentialité et l’intégrité et authentifie le serveur par certificat. Vérifiez que le nom de domaine correspond au certificat, que la chaîne mène à une autorité de confiance, que le certificat n’est pas expiré et que l’horloge du poste est correcte.
+::end
+::exercise 2
+Un domaine possède deux enregistrements MX : mail1 avec priorité 10 et mail2 avec priorité 20. Quel serveur est normalement essayé en premier ? Quel protocole transporte le message entre les serveurs ?
+::hint
+La priorité MX la plus faible est préférée.
+::solution
+::p
+mail1 est normalement essayé en premier car sa priorité 10 est inférieure à 20. Le message est transporté entre serveurs par SMTP, généralement sur TCP 25. mail2 peut être utilisé comme serveur de secours si mail1 n’est pas disponible.
+::end
+::exercise 3
+Un transfert FTP fonctionne sur le réseau local mais échoue depuis un client derrière un NAT. Expliquez pourquoi le mode passif peut aider et pourquoi SFTP est une autre solution.
+::hint
+Considérez qui initie la connexion de données en FTP actif et passif.
+::solution
+::p
+En mode actif, le serveur initie la connexion de données vers le client, ce qui peut être bloqué par le NAT ou le pare-feu du client. En mode passif, le client initie aussi la connexion de données vers un port annoncé par le serveur ; la plage passive doit être autorisée. SFTP utilise un canal SSH unique, généralement TCP 22, et ne dépend pas du mécanisme de données séparé de FTP.
+::end
+::exercise 3
+Une équipe de supervision veut interroger les compteurs d’un commutateur et recevoir une alerte lorsqu’un lien tombe. Quel protocole utiliser, quels composants interviennent et quelle version privilégier pour protéger les échanges ?
+::hint
+Pensez au manager, à l’agent, à la MIB, aux OID et à l’authentification.
+::solution
+::p
+Utilisez SNMP. Le manager interroge l’agent ; la MIB décrit les objets identifiés par des OID. Les requêtes utilisent généralement UDP 161 et l’agent peut envoyer une trap vers UDP 162. Privilégiez SNMPv3 avec authentification et confidentialité (authPriv) plutôt que des chaînes de communauté SNMPv1/v2c.
+::end
+::exercise 3
+Une application Web publique doit rester disponible même si un serveur tombe en panne, tout en protégeant la base de données interne. Proposez une architecture avec proxy, équilibreur de charge et DMZ.
+::hint
+Les serveurs publics ne doivent pas être directement exposés au réseau interne.
+::solution
+::p
+Placez un reverse proxy et l’équilibreur de charge dans la DMZ derrière le pare-feu externe. Le proxy termine TLS et transmet les requêtes vers un pool de serveurs applicatifs. Le pare-feu interne autorise uniquement les flux nécessaires des applications vers la base de données, sur les ports définis. Les contrôles de santé retirent un serveur défaillant du pool ; les journaux sont centralisés et l’administration passe par un réseau dédié.
+::end
+::recap
+- Le modèle client-serveur utilise des ports pour identifier les services ; TCP et UDP ont des caractéristiques différentes.
+- HTTP utilise des méthodes et des codes d’état ; HTTPS ajoute les protections de TLS et la validation des certificats.
+- SMTP transporte les messages ; POP3 et IMAP permettent de consulter les boîtes ; MX indique les serveurs de réception.
+- FTP utilise des canaux de contrôle et de données ; FTPS ajoute TLS et SFTP fonctionne sur SSH.
+- SSH protège l’accès distant ; Telnet transmet les données sans chiffrement.
+- NTP synchronise les horloges ; syslog centralise les événements ; SNMP supervise les équipements.
+- SMB et NFS fournissent des services de fichiers ; LDAP et Active Directory organisent les identités et les accès.
+- Proxy, équilibrage de charge et DMZ publient les services tout en limitant les flux vers le réseau interne.
+
+@en
+::objectives
+- Explain the client-server model and identify TCP/UDP ports for common services
+- Describe HTTP requests, status codes and the role of TLS in HTTPS
+- Distinguish email, file-transfer and remote-access protocols
+- Explain NTP, syslog, SNMP and file services
+- Describe LDAP and Active Directory as directory and authentication services
+- Design service publishing with a proxy, load balancer and DMZ
+
+::h Client-server model and service ports
+::p
+In the **client-server** model, a client initiates a request and a server provides a network service. A server usually listens on a well-known port; the client uses a temporary source port to establish communication. Ports allow the operating system and network devices to identify the intended service.
+::def Network port
+A 16-bit numeric identifier associated with an application or transport service. Together with an IP address, it distinguishes several communications on the same host.
+::p
+TCP provides a reliable, ordered byte stream with connection establishment; UDP sends datagrams without establishing a connection and with fewer control mechanisms. The choice depends on the application protocol. A well-known port does not prove that a service is actually running: the address, transport, firewall and application must also be checked.
+::code text | Common service ports
+=
+::note
+These ports are common default values, not immutable rules. An administrator may configure another port. Some protocols use multiple connections or dynamic ports, especially FTP and Windows services.
+::diagram Client-server exchange with ports
+flowchart LR
+  C["Client<br/>temporary source port"] -->|"TCP or UDP to service port"| S["Server<br/>known listening port"]
+  S -->|"Reply to source port"| C
+::h HTTP and HTTPS: requests and responses
+::p
+HTTP (Hypertext Transfer Protocol) is an application protocol used by the Web. The client sends a request containing a method, target, HTTP version, headers and possibly a body. The server returns a status code, headers and possibly content.
+::list
+- **GET**: request a resource.
+- **POST**: submit data or trigger processing.
+- **PUT**: replace or create a resource at a specified address.
+- **PATCH**: modify part of a resource.
+- **DELETE**: request deletion of a resource.
+- **HEAD**: request headers without the response body.
+::p
+Status codes are grouped into families:
+::list
+- **1xx**: information or continued processing.
+- **2xx**: success, for example 200 OK or 201 Created.
+- **3xx**: redirection, for example 301 Moved Permanently or 302 Found.
+- **4xx**: request or client error, for example 400, 401, 403, 404 or 429.
+- **5xx**: server or upstream-service error, for example 500, 502, 503 or 504.
+::p
+HTTPS is HTTP carried over a connection protected by TLS. TLS provides encryption, integrity and server authentication through certificates. The client must check the server name, certificate chain and validity period; the presence of a padlock alone does not prove that a site is legitimate.
+::code bash | Inspect an HTTP response and TLS certificate
+=
+::h Email: SMTP, POP3, IMAP and MX
+::p
+Email uses several protocols. **SMTP** transports outgoing messages between a mail client and its submission server, then between mail servers. **POP3** retrieves messages from a mailbox; **IMAP** allows folders and message states to be viewed and synchronized on the server.
+::list
+- Server-to-server SMTP: TCP port 25.
+- Authenticated submission: TCP port 587 with STARTTLS; port 465 is commonly used for SMTP with implicit TLS.
+- POP3: TCP port 110; POP3S: 995.
+- IMAP: TCP port 143; IMAPS: 993.
+::p
+The DNS **MX** record identifies the servers responsible for receiving mail for a domain. The lowest numeric priority is preferred. The sending server queries the MX, resolves the destination server name and then establishes an SMTP connection. The recipient’s client later accesses the mailbox using IMAP or POP3.
+::diagram Email delivery path
+flowchart LR
+  C["Sender client"] -->|"SMTP submission"| S1["Sender SMTP server"]
+  S1 -->|"DNS MX then SMTP"| S2["Recipient SMTP server"]
+  S2 --> M["Mailbox"]
+  M -->|"IMAP or POP3"| R["Recipient client"]
+::example Delivering a message to campus.example
+::p
+A user sends a message to user@campus.example. The sending server looks up the MX record for campus.example. Assume the preferred MX is mail.campus.example with an A address of 192.0.2.25, reserved here for documentation.
+::olist
+- The client submits the message to the submission server, usually on port 587 with authentication.
+- The server looks up the MX for campus.example and resolves mail.campus.example.
+- It sends the message to the destination server through SMTP on port 25.
+- The destination server stores the message in the user’s mailbox.
+- The recipient accesses the mailbox through IMAP or POP3.
+::p
+MX identifies the server that receives mail for the domain; it does not identify the protocol the client uses to read the mailbox. An MX should point to a host name with an A or AAAA record, not a CNAME in a traditional DNS configuration.
+::end
+::h File transfer: FTP, FTPS and SFTP
+::p
+FTP separates the control channel from the data channel. The client generally opens the control connection to TCP port 21. Data transfer uses another connection; its behaviour depends on active or passive mode.
+::list
+- **Active FTP**: the server initiates the data connection to the client. Firewalls and client-side NAT may block this incoming connection.
+- **Passive FTP**: the client also initiates the data connection to a port announced by the server. This mode usually works better behind NAT, provided the passive port range is allowed.
+- **FTPS**: FTP protected by TLS; the control and data channels must be protected according to the configuration.
+- **SFTP**: a file-transfer protocol running over SSH, usually on port 22. It is not FTP wrapped in TLS.
+::p
+FTPS and SFTP are not interchangeable. FTPS keeps the FTP model and its separate connections; SFTP uses an SSH channel. The choice depends on client compatibility, security requirements and firewall rules.
+::example Choosing SFTP for an automated transfer
+::p
+An application must upload a results file to a remote server every night. SFTP can use one SSH channel, key-based authentication and account-level access control. The process can be automated without putting a plain-text password in a script.
+::code bash
+=
+::p
+The private key must remain protected on the sending system; the matching public key is installed in the remote account. Limit the transfer account’s permissions to the required directory.
+::end
+::h Secure remote access: SSH and Telnet
+::p
+Telnet provides a remote terminal but sends data, including credentials, without encryption. SSH (Secure Shell) provides encrypted remote access and also supports file transfer, port forwarding and command execution.
+::list
+- SSH generally uses TCP 22; Telnet uses TCP 23.
+- SSH authentication can use a password or a key pair.
+- The private key remains on the client and must be protected; the public key is installed in the remote account.
+- Host-key fingerprints should be checked to avoid trusting an impersonated server.
+::code bash | Generate a key and open an SSH session
+=
+::p
+For a production server, disable Telnet, restrict authorized accounts, prefer keys or stronger authentication and log connections. Administrative connections should be limited to a management network or designated workstations.
+::h Time synchronization and centralized logging
+::p
+NTP (Network Time Protocol) synchronizes device clocks with time servers. Consistent time is essential for correlating logs, investigating incidents, checking certificates and understanding event order. NTP generally uses UDP port 123.
+::p
+The **stratum** level indicates the logical distance from a time reference. A stratum 1 server is directly synchronized with a reference source; other servers synchronize downstream. The stratum number alone does not measure actual accuracy.
+::p
+Syslog centralizes events sent by servers, routers, switches and applications. Messages generally include a priority, timestamp, host, application and text. Severity levels range from 0 (Emergency) to 7 (Debug). UDP 514 is common; TCP or TLS transports may be used depending on the architecture.
+::list
+- Configure a reliable NTP source and multiple servers if needed.
+- Use UTC or a consistent time-zone policy to simplify correlation.
+- Send important logs to a protected central server.
+- Synchronize clocks before analysing events.
+- Control log retention, access and integrity.
+::h Monitoring: SNMP, SMB and NFS
+::p
+SNMP (Simple Network Management Protocol) allows a monitoring system to query devices and receive events. The **manager** sends requests to an **agent** installed on the device. Managed objects are described in a MIB and identified by OIDs.
+::def MIB
+A management information base describing the objects and counters an SNMP agent can expose; each object is identified by an OID.
+::list
+- Get and GetNext read values; Set changes a value when the agent allows it.
+- A **trap** is an event sent spontaneously by the agent to the manager.
+- An **inform** is an event acknowledged by the receiver.
+- Requests generally use UDP 161; traps and informs use UDP 162.
+::p
+SNMPv1 and SNMPv2c use community strings that do not provide sufficient cryptographic protection. SNMPv3 can provide authentication and privacy; prefer authPriv when encryption is required and protect credentials.
+::p
+File services allow several systems to share data:
+::list
+- **SMB** is common in Windows environments for file and printer sharing; it generally uses TCP 445.
+- **NFS** is common in Unix/Linux environments; NFSv4 generally uses TCP 2049.
+- Both share permissions and file-system permissions must be checked.
+::h Directory and centralized authentication: LDAP and Active Directory
+::p
+LDAP (Lightweight Directory Access Protocol) allows a directory organized into entries, attributes and object classes to be queried and modified. An entry has a distinguished name (DN) and may contain attributes such as name, department, email address or group membership.
+::p
+Active Directory is a Microsoft directory service that relies in particular on LDAP for object access, but also on Kerberos for authentication, DNS for service discovery and other protocols for administration and group policies. LDAP alone therefore does not describe all the functions of an Active Directory domain.
+::list
+- LDAP generally uses TCP/UDP 389.
+- LDAPS generally uses TCP 636 for LDAP protected by TLS.
+- A Bind operation authenticates a client to the directory.
+- Search finds entries using a search base and filter.
+- Access rights must restrict sensitive attributes and modification operations.
+::code bash | Example of a secure LDAP search
+=
+::h Proxy, load balancing and DMZ
+::p
+A **forward proxy** acts on behalf of internal clients accessing external services. A **reverse proxy** receives external requests for internal applications and forwards them to the appropriate servers. It can terminate TLS, filter requests, apply limits and hide the internal architecture.
+::p
+A **load balancer** distributes requests across several servers. It may use round-robin, connection count, address hashing or an application policy. Health checks temporarily remove an unavailable server from the pool. Load balancing improves capacity and availability, but does not replace backups or infrastructure-wide fault tolerance.
+::def DMZ
+An intermediate network zone isolated from the internal network, where externally accessible services are placed and inbound and outbound flows are controlled by filtering rules.
+::diagram Publishing architecture with a DMZ
+flowchart LR
+  I["Internet"] --> F1["External firewall"]
+  F1 --> P["DMZ<br/>Reverse proxy and Web"]
+  P --> F2["Internal firewall"]
+  F2 --> A["Internal network<br/>Applications and databases"]
+  P --> L["Load balancer"]
+  L --> W["Web servers"]
+::p
+A DMZ limits the impact of a compromised public server. Flows must be explicitly allowed: Internet to the proxy on published ports, proxy to application servers on required ports, and administration from a management network. A public web server should not receive unlimited direct access to the internal database.
+::example Publishing a Web application in a DMZ
+::p
+A university wants to publish a Web portal hosted on two internal application servers. The reverse proxy is placed in the DMZ and terminates TLS. The load balancer distributes requests to both servers after checking their health.
+::olist
+- The external firewall allows HTTPS to the reverse proxy, not to the internal servers.
+- The proxy checks requests and forwards them to the application pool on a defined port.
+- The internal firewall allows only the required flows from the proxy to the applications.
+- The application servers access the database using a restricted account and the required port.
+- Firewall, proxy and application logs are centralized.
+::p
+If one application server fails, the health check removes it from the pool and the other server continues responding. The DMZ is effective only if filtering rules and accounts remain restricted.
+::end
+::exercise 1
+Match each service to its default port: HTTPS, SSH, DNS, server-to-server SMTP, secure IMAP, NTP and SNMP trap.
+::hint
+Distinguish Web, remote access, email and monitoring ports.
+::solution
+::p
+HTTPS: TCP 443. SSH: TCP 22. DNS: TCP/UDP 53. Server-to-server SMTP: TCP 25. IMAPS: TCP 993. NTP: UDP 123. SNMP trap: UDP 162. These are common default ports and may be changed.
+::end
+::exercise 2
+Explain the difference between HTTP and HTTPS and give two checks to perform when a browser displays a certificate error.
+::hint
+HTTPS adds TLS; check the name and certificate chain.
+::solution
+::p
+HTTPS carries HTTP over TLS, which protects confidentiality and integrity and authenticates the server through a certificate. Check that the domain name matches the certificate, that the chain leads to a trusted authority, that the certificate has not expired and that the workstation clock is correct.
+::end
+::exercise 2
+A domain has two MX records: mail1 with priority 10 and mail2 with priority 20. Which server is normally tried first? Which protocol carries the message between servers?
+::hint
+The lowest MX priority number is preferred.
+::solution
+::p
+mail1 is normally tried first because its priority 10 is lower than 20. The message is carried between servers using SMTP, generally over TCP 25. mail2 may be used as a backup if mail1 is unavailable.
+::end
+::exercise 3
+An FTP transfer works on the local network but fails from a client behind NAT. Explain why passive mode may help and why SFTP is another solution.
+::hint
+Consider which side initiates the data connection in active and passive FTP.
+::solution
+::p
+In active mode, the server initiates the data connection to the client, which may be blocked by the client’s NAT or firewall. In passive mode, the client also initiates the data connection to a port announced by the server; the passive port range must be allowed. SFTP uses one SSH channel, generally TCP 22, and does not depend on FTP’s separate data connection.
+::end
+::exercise 3
+A monitoring team wants to query a switch’s counters and receive an alert when a link goes down. Which protocol should it use, which components are involved and which version should be preferred to protect exchanges?
+::hint
+Think of the manager, agent, MIB, OIDs and authentication.
+::solution
+::p
+Use SNMP. The manager queries the agent; the MIB describes objects identified by OIDs. Requests generally use UDP 161 and the agent can send a trap to UDP 162. Prefer SNMPv3 with authentication and privacy (authPriv) rather than SNMPv1/v2c community strings.
+::end
+::exercise 3
+A public Web application must remain available if one server fails while protecting the internal database. Propose an architecture using a proxy, load balancer and DMZ.
+::hint
+Public servers should not be directly exposed to the internal network.
+::solution
+::p
+Place a reverse proxy and load balancer in the DMZ behind the external firewall. The proxy terminates TLS and forwards requests to a pool of application servers. The internal firewall allows only the required application-to-database flows on defined ports. Health checks remove a failed server from the pool; logs are centralized and administration uses a dedicated network.
+::end
+::recap
+- The client-server model uses ports to identify services; TCP and UDP have different characteristics.
+- HTTP uses methods and status codes; HTTPS adds TLS protection and certificate validation.
+- SMTP carries messages; POP3 and IMAP access mailboxes; MX identifies receiving servers.
+- FTP uses control and data channels; FTPS adds TLS and SFTP runs over SSH.
+- SSH protects remote access; Telnet sends data without encryption.
+- NTP synchronizes clocks; syslog centralizes events; SNMP monitors devices.
+- SMB and NFS provide file services; LDAP and Active Directory organize identities and access.
+- Proxies, load balancing and a DMZ publish services while restricting flows into the internal network.
