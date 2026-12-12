@@ -280,7 +280,7 @@ An order must be confirmed even if an optional discount cannot be applied. The s
 ::p
 The **transaction log** stores the information required to track operations, commit changes and recover the database after a crash. Depending on the engine, it may contain transaction identifiers, modified pages or records, old and new values, commit markers and checkpoints.
 ::def Write-ahead logging (WAL)
-A principle requiring recovery information to be written to durable storage before the corresponding data pages are flushed to the main data files.
+A principle requiring recovery information to reach durable storage before the corresponding data pages are flushed to the main data files.
 ::p
 With WAL, the DBMS can confirm a COMMIT after making the commit record durable in the log, even if all data pages have not yet been written to the data files. After a crash, the log helps reconstruct a consistent state. Log format and protocol details depend on the database engine.
 ::list
