@@ -1,0 +1,568 @@
+@fr
+::objectives
+- Distinguer les interfaces List, Set, Queue et Map du framework des collections
+- Choisir entre ArrayList, LinkedList, HashSet, LinkedHashSet, TreeSet, HashMap et TreeMap
+- Utiliser les génériques, les méthodes génériques, les jokers et les bornes
+- Parcourir et trier les collections avec Iterator, Comparable et Comparator
+- Écrire des expressions lambda et construire des traitements avec l’API Stream
+
+::h Le framework des collections
+::p
+Une collection regroupe plusieurs objets pour les stocker et les manipuler. Le framework Java fournit des interfaces, des implémentations et des algorithmes réutilisables. Collection est l’interface de base de List, Set et Queue. Map appartient au même framework, mais ne dérive pas de Collection : elle associe des clés à des valeurs.
+
+::def Collection
+Interface représentant un groupe d’éléments. Elle définit notamment des opérations comme add, remove, contains, size et iterator.
+::def List
+Collection ordonnée qui conserve les positions et autorise les doublons. Les éléments sont accessibles par indice.
+::def Set
+Collection qui n’accepte pas plusieurs éléments égaux selon les règles de l’implémentation.
+::def Map
+Structure associant chaque clé à au plus une valeur. Les clés sont uniques, mais plusieurs clés peuvent partager une même valeur.
+::diagram Hiérarchie simplifiée des interfaces
+flowchart TB
+  C["Collection"] --> L["List"]
+  C --> S["Set"]
+  C --> Q["Queue"]
+  L --> A["ArrayList"]
+  L --> LL["LinkedList"]
+  S --> H["HashSet"]
+  S --> T["TreeSet"]
+  M["Map"] --> HM["HashMap"]
+  M --> TM["TreeMap"]
+
+::p
+Queue représente une file d’attente, généralement selon le principe FIFO : le premier élément ajouté est le premier retiré. Deque autorise les opérations aux deux extrémités. LinkedList implémente notamment List et Deque. Map reste distincte, même si ses vues keySet, values et entrySet fournissent des collections.
+
+::h List : ArrayList et LinkedList
+::p
+ArrayList repose sur un tableau redimensionnable. L’accès par indice est rapide, en temps constant dans le modèle usuel. L’ajout en fin de liste est généralement peu coûteux ; une insertion ou suppression au milieu impose souvent de décaler des éléments.
+
+LinkedList repose sur des nœuds reliés. Les ajouts et retraits aux extrémités sont efficaces, mais l’accès à un indice nécessite un parcours linéaire. Une insertion au milieu n’est donc pas automatiquement plus rapide : il faut d’abord atteindre la position.
+
+::list
+- Préférez ArrayList pour les accès fréquents par indice et les parcours courants.
+- Envisagez LinkedList pour les opérations aux extrémités ou les usages de deque.
+- Mesurez les performances sur des données réelles si elles sont déterminantes.
+
+::note
+Les complexités sont des ordres de grandeur asymptotiques. Elles ne garantissent pas une durée précise et dépendent aussi de la taille des données et de l’environnement.
+
+::h Set : unicité et ordre
+::p
+HashSet élimine les doublons grâce au hachage et ne garantit pas l’ordre d’itération. LinkedHashSet conserve l’ordre d’insertion. TreeSet maintient les éléments triés selon leur ordre naturel ou un Comparator ; ses opérations principales sont généralement logarithmiques.
+
+::def Hachage
+Technique qui utilise une valeur calculée à partir d’un objet pour déterminer une zone de stockage. hashCode participe à la localisation ; equals vérifie l’égalité.
+::p
+Le contrat est essentiel : deux objets égaux selon equals doivent produire le même hashCode. Évitez de modifier une clé ou un élément stocké dans une table de hachage si cette modification change son égalité ou son hachage.
+
+::h Map : clés et valeurs
+::p
+HashMap associe une clé à une valeur sans garantir l’ordre des entrées. TreeMap trie les clés. LinkedHashMap conserve un ordre défini, habituellement l’ordre d’insertion. Une clé est unique : un put avec une clé déjà présente remplace sa valeur.
+
+entrySet permet de parcourir directement les paires clé-valeur. Chaque entrée fournit getKey() et getValue(). Cette approche évite de rechercher séparément chaque valeur.
+
+::code java | Parcourir les entrées d’une Map
+Map<String, Integer> effectifs = new HashMap<>();
+effectifs.put("ICT205", 40);
+effectifs.put("ICT207", 42);
+
+for (Map.Entry<String, Integer> entree : effectifs.entrySet()) {
+    System.out.println(entree.getKey() + " : " + entree.getValue());
+}
+
+::diagram Principe de recherche dans une table de hachage
+flowchart TB
+  K["Clé"] --> H["Calcul hashCode"]
+  H --> B["Choix du compartiment"]
+  B --> E["Vérification avec equals"]
+  E --> V["Valeur associée"]
+  E --> C["Collision : comparer les clés"]
+
+::p
+Une collision survient lorsque plusieurs clés aboutissent au même compartiment. La structure interne la gère. Le programmeur doit surtout respecter le contrat equals/hashCode et ne jamais supposer un ordre d’affichage pour HashMap.
+
+::h Génériques et jokers
+::p
+Les génériques paramètrent une classe, une interface ou une méthode par un type. List<String> indique que la liste contient des chaînes ; le compilateur vérifie les ajouts et les récupérations. Cette sécurité évite de nombreuses conversions et erreurs de type.
+
+::def Paramètre de type
+Symbole, souvent T, E, K ou V, qui représente un type fourni lors de la déclaration ou de l’utilisation d’un type générique.
+::code java | Classe générique
+class Boite<T> {
+    private T valeur;
+
+    public void ranger(T valeur) {
+        this.valeur = valeur;
+    }
+
+    public T ouvrir() {
+        return valeur;
+    }
+}
+
+Boite<String> boite = new Boite<>();
+boite.ranger("Inscription validée");
+String message = boite.ouvrir();
+
+::p
+Une méthode peut aussi être générique. Son paramètre de type se déclare avant le type de retour. Une borne comme T extends Number limite les types acceptés à Number et à ses sous-classes. Pour une borne multiple, la classe éventuelle précède les interfaces.
+
+::code java | Méthode générique bornée
+static <T extends Number> double somme(T a, T b) {
+    return a.doubleValue() + b.doubleValue();
+}
+
+double total = somme(12, 8.5);
+
+::p
+Le joker ? désigne un type inconnu. List<?> permet de lire des éléments comme Object, mais pas d’ajouter une valeur arbitraire. ? extends Number convient à une source de nombres que l’on lit ; ? super Integer convient à une destination à laquelle on ajoute des entiers. Cette règle est résumée par PECS : Producer Extends, Consumer Super.
+
+::note
+Java utilise l’effacement des types génériques à l’exécution. Il n’est donc pas possible d’instancier directement T avec new T() ni de tester précisément si un objet est une List<String> avec instanceof.
+
+::h Parcours et tri des collections
+::p
+La boucle for-each convient au parcours simple. Iterator fournit hasNext() et next(), et permet de retirer l’élément courant avec remove() lorsque l’implémentation le permet. Modifier directement une collection pendant son parcours peut provoquer ConcurrentModificationException ; utilisez l’Iterator ou les méthodes prévues à cet effet.
+
+Comparable définit l’ordre naturel d’une classe avec compareTo. Comparator définit un ordre externe et permet plusieurs tris sans modifier la classe. compareTo renvoie une valeur négative si le premier élément précède le second, zéro s’ils sont équivalents pour cet ordre, et une valeur positive s’il le suit.
+
+::code java | Comparaison naturelle et externe
+class Etudiant implements Comparable<Etudiant> {
+    String matricule;
+    String nom;
+
+    Etudiant(String matricule, String nom) {
+        this.matricule = matricule;
+        this.nom = nom;
+    }
+
+    public int compareTo(Etudiant autre) {
+        return matricule.compareTo(autre.matricule);
+    }
+}
+
+Comparator<Etudiant> parNom =
+    Comparator.comparing(e -> e.nom);
+
+::p
+Comparator fournit comparing, thenComparing et reversed pour composer des critères. Évitez de comparer des nombres en soustrayant leurs valeurs : un débordement peut fausser le résultat.
+
+::h Lambdas et interfaces fonctionnelles
+::p
+Une interface fonctionnelle possède une seule méthode abstraite. Une expression lambda en fournit une implémentation concise : (paramètres) -> expression ou (paramètres) -> { instructions; }. Elle permet de transmettre un comportement, par exemple un critère de tri ou une condition.
+
+::def Expression lambda
+Expression qui implémente de manière concise la méthode abstraite d’une interface fonctionnelle.
+::code java | Trier par nom puis matricule
+List<Etudiant> etudiants = new ArrayList<>();
+etudiants.sort(
+    Comparator.comparing((Etudiant e) -> e.nom)
+              .thenComparing(e -> e.matricule)
+);
+
+::p
+Predicate<T> teste une condition, Function<T,R> transforme une valeur, Consumer<T> consomme une valeur et Supplier<T> fournit une valeur. Une lambda reçoit son type de l’interface fonctionnelle attendue.
+
+::h Introduction à l’API Stream
+::p
+Un Stream représente une séquence d’éléments à traiter. Il ne stocke pas lui-même les données : il traite une source, par exemple une collection. Les opérations intermédiaires filter, map et sorted construisent un pipeline et sont généralement évaluées à la demande. Une opération terminale comme collect, forEach, count ou reduce déclenche le traitement. Un Stream ne peut pas être réutilisé après l’opération terminale.
+
+::diagram Pipeline de traitement d’un Stream
+flowchart LR
+  S["Source : liste"] --> F["filter : filtrer"]
+  F --> M["map : transformer"]
+  M --> O["sorted : trier"]
+  O --> T["collect : résultat"]
+
+::code java | Filtrer et trier des notes
+List<Integer> notes = List.of(8, 14, 11, 17, 9);
+
+List<Integer> admises = notes.stream()
+    .filter(note -> note >= 10)
+    .sorted()
+    .toList();
+
+System.out.println(admises);
+
+::p
+filter conserve les éléments satisfaisant un Predicate. map transforme chaque élément. sorted trie. collect rassemble les résultats ; toList() fournit une liste non modifiable depuis Java 16. reduce combine les éléments pour produire une valeur, comme une somme. Les opérations Stream expriment un traitement ; elles ne doivent pas servir à modifier directement la collection source pendant le parcours.
+
+::example Traiter les inscriptions d’une promotion
+::p
+Une promotion possède les noms de ses étudiants. On souhaite éliminer les doublons, conserver les noms commençant par A, les trier puis afficher le résultat.
+::code java
+List<String> noms = List.of(
+    "Amina", "Brice", "Amina", "Armel", "Chantal"
+);
+
+List<String> resultat = noms.stream()
+    .distinct()
+    .filter(nom -> nom.startsWith("A"))
+    .sorted()
+    .toList();
+
+System.out.println(resultat);
+::p
+distinct élimine la répétition de Amina. filter conserve Amina et Armel. sorted les place dans l’ordre alphabétique. Le résultat est [Amina, Armel].
+::end
+
+::example Calculer la moyenne des étudiants admis
+::p
+Les notes d’un groupe sont stockées dans une liste. On veut compter les notes supérieures ou égales à 10 et calculer leur moyenne.
+::code java
+List<Integer> notes = List.of(8, 12, 15, 9, 16);
+
+List<Integer> admises = notes.stream()
+    .filter(n -> n >= 10)
+    .toList();
+
+double moyenne = admises.stream()
+    .mapToInt(Integer::intValue)
+    .average()
+    .orElse(0.0);
+
+System.out.println(admises.size());
+System.out.println(moyenne);
+::p
+Les notes admises sont 12, 15 et 16 : leur nombre est 3 et leur moyenne est 43 / 3, soit environ 14,33. average renvoie un OptionalDouble ; orElse fournit une valeur de repli si aucune note n’est admise.
+::end
+
+::h Choisir la bonne collection
+::p
+Le choix dépend des besoins : doublons autorisés ou non, ordre d’insertion ou tri, accès par indice ou par clé, fréquence des recherches, ajouts et suppressions.
+
+::list
+- Liste ordonnée avec doublons et accès par indice : ArrayList.
+- File ou opérations aux deux extrémités : ArrayDeque ; LinkedList implémente aussi Deque.
+- Éléments uniques sans ordre garanti : HashSet.
+- Éléments uniques dans l’ordre d’insertion : LinkedHashSet.
+- Éléments uniques triés : TreeSet.
+- Associations clé-valeur sans ordre garanti : HashMap.
+- Associations clé-valeur triées par clé : TreeMap.
+
+::note
+Ne supposez pas que les collections sont synchronisées. Si plusieurs threads partagent une collection modifiable, choisissez une synchronisation ou une implémentation concurrente adaptée. Une collection non modifiable convient lorsque les données ne doivent pas changer.
+
+::exercise 1
+Déclarez une liste de noms pouvant contenir des doublons, ajoutez trois noms et affichez le deuxième élément. Expliquez pourquoi List convient.
+::hint
+Utilisez ArrayList<String>, add et get avec un indice qui commence à zéro.
+::solution
+::code java
+List<String> noms = new ArrayList<>();
+noms.add("Amina");
+noms.add("Brice");
+noms.add("Chantal");
+System.out.println(noms.get(1)); // Brice
+::p
+List conserve l’ordre d’insertion et autorise les doublons. Le deuxième élément a l’indice 1.
+::end
+
+::exercise 2
+Une liste contient 4, 7, 4, 9 et 7. Construisez un Set qui élimine les doublons et indiquez combien d’éléments distincts restent.
+::hint
+HashSet n’accepte pas deux éléments égaux.
+::solution
+::code java
+Set<Integer> valeurs = new HashSet<>(
+    List.of(4, 7, 4, 9, 7)
+);
+System.out.println(valeurs.size()); // 3
+::p
+Les valeurs distinctes sont 4, 7 et 9. L’ordre d’affichage d’un HashSet n’est pas garanti.
+::end
+
+::exercise 2
+Créez une Map associant trois codes de cours à leurs effectifs, puis affichez chaque code et son effectif avec entrySet.
+::hint
+Utilisez Map<String, Integer> et parcourez Map.Entry<String, Integer>.
+::solution
+::code java
+Map<String, Integer> effectifs = new HashMap<>();
+effectifs.put("ICT205", 40);
+effectifs.put("ICT206", 36);
+effectifs.put("ICT207", 42);
+
+for (Map.Entry<String, Integer> e : effectifs.entrySet()) {
+    System.out.println(e.getKey() + " : " + e.getValue());
+}
+::p
+Chaque entrée fournit sa clé avec getKey() et sa valeur avec getValue(). HashMap ne garantit pas l’ordre d’itération.
+::end
+
+::exercise 3
+Écrivez une méthode générique afficherPremier qui reçoit une List<T> et affiche son premier élément. Que doit-elle faire si la liste est vide ?
+::hint
+Déclarez le paramètre de type avant le type de retour et vérifiez isEmpty().
+::solution
+::code java
+static <T> void afficherPremier(List<T> elements) {
+    if (elements.isEmpty()) {
+        System.out.println("Liste vide");
+    } else {
+        System.out.println(elements.get(0));
+    }
+}
+::p
+Le type T est déterminé lors de l’appel. La vérification évite IndexOutOfBoundsException lorsque la liste est vide.
+::end
+
+::exercise 3
+À partir de la liste 3, 12, 5, 18, 7, produisez avec un Stream une liste contenant uniquement les nombres pairs, triés par ordre croissant.
+::hint
+Enchaînez stream, filter, sorted et toList.
+::solution
+::code java
+List<Integer> nombres = List.of(3, 12, 5, 18, 7);
+List<Integer> pairs = nombres.stream()
+    .filter(n -> n % 2 == 0)
+    .sorted()
+    .toList();
+System.out.println(pairs); // [12, 18]
+::p
+Seuls 12 et 18 sont pairs. Ils sont présentés dans l’ordre croissant.
+::end
+
+::recap
+- Collection est la base de List, Set et Queue ; Map associe des clés à des valeurs et reste distincte.
+- ArrayList favorise l’accès par indice ; LinkedList favorise les opérations aux extrémités, mais l’accès par indice est linéaire.
+- HashSet et HashMap reposent sur equals et hashCode ; TreeSet et TreeMap maintiennent un ordre trié.
+- Les génériques assurent la sécurité de type ; jokers et bornes précisent les types acceptés.
+- Iterator contrôle le parcours ; Comparable définit l’ordre naturel et Comparator un ordre externe.
+- Les lambdas implémentent des interfaces fonctionnelles.
+- Un Stream enchaîne des opérations intermédiaires et une opération terminale ; il ne se réutilise pas.
+- Choisissez selon l’unicité, l’ordre, le mode d’accès et les opérations dominantes.
+
+@en
+::objectives
+- Distinguish the List, Set, Queue and Map interfaces in the Collections Framework
+- Choose between ArrayList, LinkedList, HashSet, LinkedHashSet, TreeSet, HashMap and TreeMap
+- Use generics, generic methods, wildcards and bounds
+- Traverse and sort collections with Iterator, Comparable and Comparator
+- Write lambda expressions and build processing pipelines with the Stream API
+
+::h The Collections Framework
+::p
+A collection groups several objects for storage and manipulation. The Java framework provides reusable interfaces, implementations and algorithms. Collection is the base interface for List, Set and Queue. Map belongs to the same framework, but does not extend Collection: it associates keys with values.
+
+::def Collection
+An interface representing a group of elements. It defines operations such as add, remove, contains, size and iterator.
+::def List
+An ordered Collection that preserves positions and allows duplicates. Elements can be accessed by index.
+::def Set
+A Collection that does not accept multiple equal elements according to the implementation's equality rules.
+::def Map
+A structure associating each key with at most one value. Keys are unique, but several keys may share the same value.
+::diagram Simplified interface hierarchy
+flowchart TB
+  C["Collection"] --> L["List"]
+  C --> S["Set"]
+  C --> Q["Queue"]
+  L --> A["ArrayList"]
+  L --> LL["LinkedList"]
+  S --> H["HashSet"]
+  S --> T["TreeSet"]
+  M["Map"] --> HM["HashMap"]
+  M --> TM["TreeMap"]
+
+::p
+Queue represents a waiting line, usually following FIFO: the first element added is the first removed. Deque allows operations at both ends. LinkedList implements both List and Deque. Map remains separate, even though its keySet, values and entrySet views provide collections.
+
+::h List: ArrayList and LinkedList
+::p
+ArrayList is backed by a resizable array. Indexed access is fast, in constant time in the usual model. Adding at the end is generally inexpensive; inserting or removing in the middle often requires shifting elements.
+
+LinkedList is backed by linked nodes. Adding and removing at the ends is efficient, but accessing an index requires a linear traversal. Insertion in the middle is therefore not automatically faster: the position must first be reached.
+
+::list
+- Prefer ArrayList for frequent indexed access and ordinary traversal.
+- Consider LinkedList for end operations or deque use cases.
+- Measure performance on real data when it matters.
+
+::note
+Complexities are asymptotic orders of growth. They do not guarantee a precise duration and also depend on data size and the environment.
+
+::h Set: uniqueness and ordering
+::p
+HashSet removes duplicates through hashing and does not guarantee iteration order. LinkedHashSet preserves insertion order. TreeSet keeps elements sorted according to their natural order or a Comparator; its main operations are generally logarithmic.
+
+::def Hashing
+A technique that uses a value computed from an object to determine a storage location. hashCode helps locate an element; equals checks equality.
+::p
+The contract is essential: two objects equal according to equals must produce the same hashCode. Avoid modifying a key or element stored in a hash table if the change affects its equality or hash value.
+
+::h Map: keys and values
+::p
+HashMap associates a key with a value without guaranteeing entry order. TreeMap sorts keys. LinkedHashMap preserves a defined order, usually insertion order. A key is unique: put with an existing key replaces its value.
+
+entrySet makes it possible to traverse key-value pairs directly. Each entry provides getKey() and getValue(). This avoids looking up each value separately.
+
+::code java | Traversing Map entries
+=
+::diagram Hash table lookup principle
+flowchart TB
+  K["Key"] --> H["Compute hashCode"]
+  H --> B["Choose bucket"]
+  B --> E["Check with equals"]
+  E --> V["Associated value"]
+  E --> C["Collision: compare keys"]
+
+::p
+A collision occurs when several keys reach the same bucket. The internal structure handles it. The programmer mainly needs to respect the equals/hashCode contract and never assume a display order for HashMap.
+
+::h Generics and wildcards
+::p
+Generics parameterize a class, interface or method with a type. List<String> indicates that the list contains strings; the compiler checks additions and retrievals. This type safety prevents many conversions and type errors.
+
+::def Type parameter
+A symbol, often T, E, K or V, representing a type supplied when a generic type is declared or used.
+::code java | Generic class
+=
+::p
+A method can also be generic. Its type parameter is declared before the return type. A bound such as T extends Number restricts accepted types to Number and its subclasses. For multiple bounds, a possible class comes before the interfaces.
+
+::code java | Bounded generic method
+=
+::p
+The wildcard ? denotes an unknown type. List<?> allows elements to be read as Object, but does not allow an arbitrary value to be added. ? extends Number suits a source of numbers that is read; ? super Integer suits a destination to which integers are added. This rule is summarized by PECS: Producer Extends, Consumer Super.
+
+::note
+Java uses type erasure for generic types at run time. Therefore, it is not possible to instantiate T directly with new T() or to test precisely whether an object is a List<String> with instanceof.
+
+::h Traversal and sorting
+::p
+The for-each loop is suitable for simple traversal. Iterator provides hasNext() and next(), and can remove the current element with remove() when the implementation supports it. Directly modifying a collection during traversal may cause ConcurrentModificationException; use the Iterator or the methods designed for that purpose.
+
+Comparable defines a class's natural order with compareTo. Comparator defines an external order and allows several sorts without modifying the class. compareTo returns a negative value if the first element precedes the second, zero if they are equivalent for that order, and a positive value if it follows.
+
+::code java | Natural and external comparison
+=
+::p
+Comparator provides comparing, thenComparing and reversed to compose criteria. Avoid comparing numbers by subtracting their values: overflow may produce an incorrect result.
+
+::h Lambdas and functional interfaces
+::p
+A functional interface has exactly one abstract method. A lambda expression provides a concise implementation: (parameters) -> expression or (parameters) -> { statements; }. It makes it possible to pass behaviour, such as a sorting criterion or a condition.
+
+::def Lambda expression
+An expression that concisely implements the abstract method of a functional interface.
+::code java | Sorting by name then student ID
+=
+::p
+Predicate<T> tests a condition, Function<T,R> transforms a value, Consumer<T> consumes a value and Supplier<T> supplies a value. A lambda receives its type from the expected functional interface.
+
+::h Introduction to the Stream API
+::p
+A Stream represents a sequence of elements to process. It does not store the data itself: it processes a source, such as a collection. Intermediate operations filter, map and sorted build a pipeline and are generally evaluated lazily. A terminal operation such as collect, forEach, count or reduce triggers processing. A Stream cannot be reused after the terminal operation.
+
+::diagram Stream processing pipeline
+flowchart LR
+  S["Source: list"] --> F["filter: filter"]
+  F --> M["map: transform"]
+  M --> O["sorted: sort"]
+  O --> T["collect: result"]
+
+::code java | Filtering and sorting marks
+=
+::p
+filter keeps elements satisfying a Predicate. map transforms each element. sorted sorts them. collect gathers results; toList() provides an unmodifiable list since Java 16. reduce combines elements to produce a value, such as a sum. Stream operations express processing; they should not be used to directly modify the source collection during traversal.
+
+::example Processing a class's enrolments
+::p
+A class has the names of its students. We want to remove duplicates, keep names starting with A, sort them and display the result.
+::code java
+=
+::p
+distinct removes the repeated Amina. filter keeps Amina and Armel. sorted places them in alphabetical order. The result is [Amina, Armel].
+::end
+
+::example Calculating the average of passing students
+::p
+A group's marks are stored in a list. We want to count marks greater than or equal to 10 and calculate their average.
+::code java
+=
+::p
+The passing marks are 12, 15 and 16: their count is 3 and their average is 43 / 3, or about 14.33. average returns an OptionalDouble; orElse provides a fallback value if no mark passes.
+::end
+
+::h Choosing the right collection
+::p
+The choice depends on requirements: whether duplicates are allowed, insertion order or sorting, access by index or key, and the frequency of searches, insertions and removals.
+
+::list
+- Ordered list with duplicates and indexed access: ArrayList.
+- Queue or operations at both ends: ArrayDeque; LinkedList also implements Deque.
+- Unique elements with no guaranteed order: HashSet.
+- Unique elements in insertion order: LinkedHashSet.
+- Unique sorted elements: TreeSet.
+- Key-value associations with no guaranteed order: HashMap.
+- Key-value associations sorted by key: TreeMap.
+
+::note
+Do not assume collections are synchronized. If several threads share a modifiable collection, choose suitable synchronization or a concurrent implementation. An unmodifiable collection is suitable when data must not change.
+
+::exercise 1
+Declare a list of names that may contain duplicates, add three names and display the second element. Explain why List is suitable.
+::hint
+Use ArrayList<String>, add and get with an index starting at zero.
+::solution
+::code java
+=
+::p
+List preserves insertion order and allows duplicates. The second element has index 1.
+::end
+
+::exercise 2
+A list contains 4, 7, 4, 9 and 7. Build a Set that removes duplicates and state how many distinct elements remain.
+::hint
+HashSet does not accept two equal elements.
+::solution
+::code java
+=
+::p
+The distinct values are 4, 7 and 9. A HashSet's display order is not guaranteed.
+::end
+
+::exercise 2
+Create a Map associating three course codes with their enrolment counts, then display each code and its count with entrySet.
+::hint
+Use Map<String, Integer> and traverse Map.Entry<String, Integer>.
+::solution
+::code java
+=
+::p
+Each entry provides its key with getKey() and its value with getValue(). HashMap does not guarantee iteration order.
+::end
+
+::exercise 3
+Write a generic method named afficherPremier that receives a List<T> and displays its first element. What should it do if the list is empty?
+::hint
+Declare the type parameter before the return type and check isEmpty().
+::solution
+::code java
+=
+::p
+The type T is determined at the call site. The check prevents IndexOutOfBoundsException when the list is empty.
+::end
+
+::exercise 3
+Given the list 3, 12, 5, 18, 7, use a Stream to produce a list containing only even numbers, sorted in ascending order.
+::hint
+Chain stream, filter, sorted and toList.
+::solution
+::code java
+=
+::p
+Only 12 and 18 are even. They are displayed in ascending order.
+::end
+
+::recap
+- Collection is the base of List, Set and Queue; Map associates keys with values and remains separate.
+- ArrayList favours indexed access; LinkedList favours end operations, but indexed access is linear.
+- HashSet and HashMap rely on equals and hashCode; TreeSet and TreeMap maintain sorted order.
+- Generics provide type safety; wildcards and bounds specify accepted types.
+- Iterator controls traversal; Comparable defines natural order and Comparator defines an external order.
+- Lambdas implement functional interfaces.
+- A Stream chains intermediate operations and a terminal operation; it cannot be reused.
+- Choose according to uniqueness, ordering, access mode and dominant operations.
