@@ -1,0 +1,116 @@
+{
+  "objectives": [
+    {
+      "fr": "Rédiger un courriel professionnel.",
+      "en": "Write a professional email."
+    },
+    {
+      "fr": "Préparer un CV et une lettre de motivation simples.",
+      "en": "Prepare a simple CV and cover letter."
+    },
+    {
+      "fr": "Utiliser un registre formel et réviser un texte.",
+      "en": "Use formal register and edit a text."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Structure du courriel",
+        "en": "Email structure"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un courriel professionnel comprend un objet (*Subject*), une salutation, une introduction qui annonce le motif, un corps organisé, une demande ou conclusion, une formule de politesse et une signature. Choisis un objet précis : *Request for internship information* plutôt que *Hello*. Adapte la formule au destinataire : *Dear Dr Ngu* pour un enseignant ; *Dear Sir or Madam* si le nom est inconnu.",
+        "en": "A professional email includes a subject, greeting, opening that states the purpose, organised body, request or conclusion, closing and signature. Choose a specific subject: *Request for internship information* rather than *Hello*. Adapt the greeting to the recipient: *Dear Dr Ngu* for a lecturer; *Dear Sir or Madam* when the name is unknown."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Formuler une demande polie et joindre un document",
+        "en": "Making polite requests and attaching a file"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Utilise *Could you please…?* ou *Would it be possible to…?* pour une demande respectueuse. Pour annoncer une pièce jointe : *Please find attached my CV* ou *I have attached the report*. Pour remercier : *Thank you for your time and assistance.* Évite les abréviations de messagerie (*u, pls, thx*), les majuscules intégrales et les demandes brusques.",
+        "en": "Use *Could you please…?* or *Would it be possible to…?* for a respectful request. To mention an attachment, write *Please find attached my CV* or *I have attached the report*. To thank someone, use *Thank you for your time and assistance.* Avoid text-message abbreviations (*u, pls, thx*), all-capital messages and abrupt requests."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "CV et lettre de motivation",
+        "en": "CV and cover letter"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un CV présente les coordonnées, un profil bref, la formation (*Education*), les compétences techniques (*Technical Skills*), les projets (*Projects*), l’expérience (*Experience*) et les langues (*Languages*). Utilise des verbes d’action : *designed, developed, tested, configured, collaborated*. La lettre de motivation explique pourquoi tu postules et relie tes compétences au stage ou poste. Elle ne doit pas répéter tout le CV.",
+        "en": "A CV presents contact details, a short profile, education, technical skills, projects, experience and languages. Use action verbs: *designed, developed, tested, configured, collaborated*. A cover letter explains why you are applying and connects your skills to the internship or job. It should not repeat the entire CV."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Courriel modèle",
+        "en": "Email model"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Subject: Request for clarification on the ICT assignment\\n\\nDear Dr Ngu,\\n\\nI am writing to ask for clarification about the assignment due next Friday. Could you please confirm whether we should submit the report in PDF format?\\n\\nThank you for your assistance.\\n\\nKind regards,\\nAmina N. Vérifie toujours l’adresse du destinataire, l’objet, les pièces jointes et la signature avant l’envoi.",
+            "en": "Subject: Request for clarification on the ICT assignment\\n\\nDear Dr Ngu,\\n\\nI am writing to ask for clarification about the assignment due next Friday. Could you please confirm whether we should submit the report in PDF format?\\n\\nThank you for your assistance.\\n\\nKind regards,\\nAmina N. Always check the recipient, subject, attachments and signature before sending."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Réécris de manière professionnelle : *Hi teacher, send me the notes ASAP. Thx.*",
+        "en": "Rewrite professionally: *Hi teacher, send me the notes ASAP. Thx.*"
+      },
+      "hints": [
+        {
+          "fr": "Utilise un objet précis, une salutation et une demande polie.",
+          "en": "Use a clear subject, greeting and polite request."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Subject: Request for lecture notes. Dear [Lecturer’s Name], Could you please share the lecture notes when you have a moment? Thank you for your assistance. Kind regards, [Your Name].",
+            "en": "Subject: Request for lecture notes. Dear [Lecturer’s Name], Could you please share the lecture notes when you have a moment? Thank you for your assistance. Kind regards, [Your Name]."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Un courriel contient objet, salutation, message, clôture et signature.",
+          "en": "An email contains a subject, greeting, message, closing and signature."
+        },
+        {
+          "fr": "Un CV sélectionne les informations pertinentes et vérifiables.",
+          "en": "A CV selects relevant and verifiable information."
+        },
+        {
+          "fr": "Une lettre de motivation relie les compétences au poste visé.",
+          "en": "A cover letter connects skills to the target position."
+        }
+      ]
+    }
+  ]
+}
