@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Expliquer les propriétés ACID.",
+      "en": "Explain ACID properties."
+    },
+    {
+      "fr": "Identifier les anomalies de concurrence.",
+      "en": "Identify concurrency anomalies."
+    },
+    {
+      "fr": "Choisir un niveau d’isolation adapté.",
+      "en": "Choose an appropriate isolation level."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Transaction et propriétés ACID",
+        "en": "Transactions and ACID properties"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une **transaction** est un ensemble d’opérations traité comme une unité logique. Un virement bancaire comporte un débit et un crédit : les deux doivent réussir ensemble. **Atomicité** : tout ou rien. **Cohérence** : les règles d’intégrité restent respectées. **Isolation** : les transactions concurrentes ne produisent pas de résultats incohérents. **Durabilité** : après COMMIT, les changements validés persistent même après une panne.",
+        "en": "A **transaction** is a set of operations treated as one logical unit. A bank transfer contains a debit and a credit: both must succeed together. **Atomicity**: all or nothing. **Consistency**: integrity rules remain satisfied. **Isolation**: concurrent transactions do not produce inconsistent results. **Durability**: after COMMIT, committed changes persist even after a failure."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "COMMIT, ROLLBACK et SAVEPOINT",
+        "en": "COMMIT, ROLLBACK and SAVEPOINT"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une transaction commence avec BEGIN ou START TRANSACTION selon le SGBD. **COMMIT** valide les modifications ; **ROLLBACK** annule les changements non validés ; **SAVEPOINT** crée un point de retour intermédiaire. Les opérations liées doivent être regroupées pour éviter un état partiel. En mode autocommit, chaque instruction peut être validée automatiquement si aucune transaction explicite n’est ouverte.",
+        "en": "A transaction starts with BEGIN or START TRANSACTION, depending on the DBMS. **COMMIT** saves changes; **ROLLBACK** cancels uncommitted changes; **SAVEPOINT** creates an intermediate rollback point. Related operations should be grouped to avoid a partial state. In autocommit mode, each statement may be committed automatically when no explicit transaction is open."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Concurrence et isolation",
+        "en": "Concurrency and isolation"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une **mise à jour perdue** survient lorsqu’une écriture écrase une autre. Une **lecture sale** lit une donnée non validée. Une **lecture non répétable** relit une ligne modifiée par une autre transaction. Une **lecture fantôme** voit apparaître de nouvelles lignes correspondant au même filtre. Les niveaux usuels sont READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ et SERIALIZABLE. Plus l’isolation est forte, plus elle peut réduire la concurrence ou augmenter les blocages.",
+        "en": "A **lost update** occurs when one write overwrites another. A **dirty read** reads uncommitted data. A **non-repeatable read** sees a row changed by another transaction. A **phantom read** sees new rows matching the same filter. Common isolation levels are READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ and SERIALIZABLE. Stronger isolation can reduce concurrency or increase blocking."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Explique pourquoi un virement doit être atomique et donne un exemple d’anomalie de concurrence.",
+        "en": "Explain why a bank transfer must be atomic and give an example of a concurrency anomaly."
+      },
+      "hints": [
+        {
+          "fr": "Imagine que le débit réussit mais que le crédit échoue.",
+          "en": "Imagine the debit succeeds but the credit fails."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "L’atomicité garantit que le débit et le crédit réussissent ensemble ou sont tous deux annulés. Sans cela, l’argent peut disparaître du compte source sans apparaître sur le compte destinataire. Une mise à jour perdue peut se produire si deux opérations lisent le même solde puis écrivent chacune leur résultat.",
+            "en": "Atomicity ensures that debit and credit both succeed or are both cancelled. Otherwise, money could disappear from the source account without appearing in the destination account. A lost update may occur if two operations read the same balance and then each writes its own result."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "ACID garantit des propriétés essentielles aux transactions.",
+          "en": "ACID defines essential transaction properties."
+        },
+        {
+          "fr": "COMMIT valide ; ROLLBACK annule les changements non validés.",
+          "en": "COMMIT saves; ROLLBACK cancels uncommitted changes."
+        },
+        {
+          "fr": "L’isolation contrôle les effets des accès concurrents.",
+          "en": "Isolation controls the effects of concurrent access."
+        }
+      ]
+    }
+  ]
+}
