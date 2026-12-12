@@ -314,3 +314,31 @@ textarea.json { font-family: var(--mono); font-size: 0.85rem; resize: vertical; 
 @media (max-width: 1000px) { .hero-profile { top: -112px; right: -10px; width: 180px; } }
 @media (max-width: 780px) { .hero-profile { top: -150px; right: 0; width: 160px; } .hero-profile-photo { width: 96px; } .hero-profile-copy { padding: 8px 9px; } .hero-profile-copy strong { font-size: .62rem; } .hero-profile-copy span { font-size: .65rem; } }
 @media (prefers-reduced-motion: reduce) { .hero-profile { animation: none; } }
+
+/* Keep the student profile and interactive lab in separate layout rows. */
+.hero-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 22px;
+  min-width: 0;
+  padding-top: 0;
+}
+.hero-showcase > .trace { position: relative; z-index: 1; width: 100%; }
+.hero-profile {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  align-self: flex-end;
+  width: min(210px, 42%);
+  margin: 0 12px 0 0;
+}
+@media (max-width: 1000px) {
+  .hero-showcase { gap: 18px; }
+  .hero-profile { position: relative; inset: auto; align-self: flex-end; width: 190px; margin-right: 8px; }
+}
+@media (max-width: 780px) {
+  .hero-showcase { gap: 16px; }
+  .hero-profile { position: relative; inset: auto; align-self: flex-end; width: 160px; margin-right: 4px; }
+}
+
