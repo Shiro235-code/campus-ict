@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Check, Lock, ArrowRight, Award } from 'lucide-react'
 import { COMMON, PROJECT, SPECIALTIES, BY_SLUG, SPECIALTY_UNLOCK, ueTitle } from '../data/curriculum'
@@ -9,6 +9,7 @@ import { Counter, MaskTitle, Reveal, Ring, SegmentBar } from '../components/moti
 
 export default function Dashboard() {
   const { tr, loc, lang } = useI18n()
+  const navigate = useNavigate()
   const { user, isAdmin, done, specialty, canReadUe, chooseSpecialty, setAuthOpen, resetProgress } = useStore()
   const g = globalProgress(done, specialty)
   const next = nextChapter(done)
@@ -115,8 +116,8 @@ export default function Dashboard() {
                 return <li key={slug}><Link to={`/ue/${slug}`}><b className="mono">{BY_SLUG[slug].code}</b> {loc(BY_SLUG[slug].title)}</Link> <span className="muted small">{st.done}/{st.total}</span></li>
               })}
             </ul>
-            <button className="btn btn-ghost btn-sm" disabled={!unlocked || specialty === s.id} onClick={() => chooseSpecialty(s.id)}>
-              {specialty === s.id ? tr('Ta voie', 'Your path') : unlocked ? tr('Choisir', 'Choose') : <><Lock size={14} /> {tr('Verrouillé', 'Locked')}</>}
+            <button className="btn btn-ghost btn-sm" disabled={!unlocked || specialty === s.id} onClick={() => { if (chooseSpecialty(s.id)) navigate(`/ue/${s.ues[0]}`) }}>
+              {specialty === s.id ? tr('Ouvrir ma spécialité', 'Open my specialty') : unlocked ? tr('Choisir et ouvrir', 'Choose and open') : <><Lock size={14} /> {tr('Verrouillé', 'Locked')}</>}
             </button>
           </div>
         ))}
