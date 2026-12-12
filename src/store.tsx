@@ -42,7 +42,7 @@ interface Store {
 
 const Ctx = createContext<Store | null>(null)
 const CACHE = 'campus.cache.v1'
-const THEME = 'campus.theme'
+const THEME = 'campus.theme.v2'
 
 interface Cache {
   done: Done
@@ -77,7 +77,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
-    return 'dark'
+    return 'light'
   })
   const queue = useRef<Op[]>([])
   const toastId = useRef(1)
@@ -293,8 +293,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const { lang } = { lang: document.documentElement.lang }
     const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, lang, section }, emailRedirectTo: 'https://campus-ict.vercel.app' } })
     if (error) return error.message
-    if (!data.session) return tr('Compte créé. Vérifie ta boîte mail pour confirmer l’adresse, puis connecte-toi.', 'Account created. Check your inbox to confirm your address, then sign in.')
+    if (!data.session) return tr(
+      'Le compte a été créé, mais Supabase exige encore une confirmation par e-mail. Vérifie que « Confirm email » est désactivé dans Authentication > Providers > Email.',
+      'The account was created, but Supabase still requires email confirmation. Make sure “Confirm email” is disabled in Authentication > Providers > Email.',
+    )
     setAuthOpen(false)
+    await pull()
     return null
   }
   const signIn: Store['signIn'] = async (email, password) => {
