@@ -1,0 +1,541 @@
+@fr
+::objectives
+- Expliquer le rôle de PL/SQL comme extension procédurale de SQL exécutée côté serveur
+- Construire des blocs anonymes et imbriqués avec DECLARE, BEGIN, EXCEPTION et END
+- Déclarer des variables, constantes, types ancrés et structures de contrôle
+- Utiliser SELECT INTO, les instructions DML et les curseurs
+- Traiter les exceptions prédéfinies et personnalisées
+- Créer des procédures, fonctions, paquetages et déclencheurs
+
+::h Pourquoi PL/SQL ?
+::p
+SQL décrit les données à lire ou à modifier, mais ne suffit pas toujours à exprimer une suite de décisions, de répétitions et de traitements. **PL/SQL** est l’extension procédurale d’Oracle : elle permet de regrouper des instructions SQL et des instructions de programmation dans un bloc exécuté par le serveur. Un traitement peut ainsi vérifier une condition, effectuer plusieurs opérations et gérer les erreurs sans multiplier les échanges avec l’application cliente.
+::def PL/SQL
+Langage procédural associé à Oracle Database qui ajoute à SQL des variables, des conditions, des boucles, des curseurs, des exceptions et des sous-programmes.
+::p
+Les exemples de ce chapitre ciblent Oracle Database et son environnement SQL*Plus ou SQL Developer. Les types et certaines syntaxes diffèrent de PostgreSQL, MySQL et SQLite : ne copiez pas un bloc PL/SQL dans un autre SGBD sans adaptation.
+::diagram Anatomie d’un bloc PL/SQL
+flowchart TB
+  D["DECLARE<br/>variables et curseurs facultatifs"] --> B["BEGIN<br/>instructions exécutables"]
+  B --> E["EXCEPTION<br/>traitement des erreurs facultatif"]
+  E --> F["END;<br/>fin du bloc"]
+  B --> F
+::h Structure d’un bloc et variables
+::p
+Un bloc comporte une partie de déclaration facultative, une partie exécutable obligatoire et une partie de gestion des exceptions facultative. Les blocs anonymes sont exécutés ponctuellement et ne sont pas enregistrés comme procédure ou fonction. Un bloc peut contenir un autre bloc, ce qui permet de limiter la portée des variables et de traiter localement une erreur.
+::code sql | Bloc anonyme simple
+DECLARE
+    v_total NUMBER := 0;
+    c_taux CONSTANT NUMBER := 0.10;
+BEGIN
+    v_total := 25000 + (25000 * c_taux);
+    DBMS_OUTPUT.PUT_LINE('Total : ' || v_total);
+END;
+/
+::p
+Une variable se déclare avec un nom et un type ; l’opérateur := affecte une valeur. CONSTANT rend la valeur non modifiable après son initialisation. Le point-virgule termine les instructions PL/SQL. Dans SQL*Plus et SQL Developer, le slash isolé sur une ligne demande l’exécution du bloc saisi.
+::p
+Les attributs de type évitent de recopier les définitions des tables. TABLE.COLONNE%TYPE reprend le type d’une colonne ; TABLE%ROWTYPE déclare un enregistrement ayant la structure d’une ligne entière. Si le type de la colonne change, la déclaration ancrée suit la définition de la table.
+::code sql | Types ancrés
+DECLARE
+    v_student_id Student.student_id%TYPE;
+    v_student    Student%ROWTYPE;
+BEGIN
+    SELECT student_id
+      INTO v_student_id
+      FROM Student
+     WHERE student_id = 101;
+
+    SELECT *
+      INTO v_student
+      FROM Student
+     WHERE student_id = 101;
+END;
+/
+::note
+SELECT ... INTO affecte le résultat à des variables PL/SQL et doit renvoyer exactement une ligne. Zéro ligne déclenche NO_DATA_FOUND ; plusieurs lignes déclenchent TOO_MANY_ROWS. Pour plusieurs lignes, utilisez un curseur ou une boucle FOR sur une requête.
+::h Conditions, boucles et SQL dans un bloc
+::p
+IF ... THEN ... ELSIF ... ELSE ... END IF permet de choisir un traitement. CASE convient à une sélection par valeur ou par conditions. Les boucles LOOP, WHILE et FOR répètent des instructions ; choisissez celle qui rend la condition d’arrêt la plus claire.
+::code sql | Conditions et boucle FOR
+DECLARE
+    v_grade NUMBER := 14;
+BEGIN
+    IF v_grade >= 10 THEN
+        DBMS_OUTPUT.PUT_LINE('Admis');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Ajourné');
+    END IF;
+
+    FOR i IN 1..3 LOOP
+        DBMS_OUTPUT.PUT_LINE('Essai ' || i);
+    END LOOP;
+END;
+/
+::p
+Un bloc peut exécuter INSERT, UPDATE et DELETE comme une instruction SQL ordinaire. Il peut aussi lire une valeur avec SELECT INTO. Pour les opérations qui doivent être validées ensemble, utilisez une transaction et décidez explicitement où placer COMMIT ou ROLLBACK ; évitez de valider prématurément dans une procédure appelée par d’autres traitements.
+::example Mettre à jour une moyenne et afficher le résultat
+::p
+Supposons une table Student(student_id, average_grade). On veut augmenter la moyenne d’un étudiant de deux points, sans dépasser 20, puis afficher la nouvelle valeur.
+::code sql
+DECLARE
+    v_id Student.student_id%TYPE := 101;
+    v_grade Student.average_grade%TYPE;
+BEGIN
+    UPDATE Student
+       SET average_grade = LEAST(20, average_grade + 2)
+     WHERE student_id = v_id;
+
+    SELECT average_grade
+      INTO v_grade
+      FROM Student
+     WHERE student_id = v_id;
+
+    DBMS_OUTPUT.PUT_LINE('Nouvelle moyenne : ' || v_grade);
+END;
+/
+::p
+Si l’identifiant ne correspond à aucune ligne, UPDATE ne modifie rien puis SELECT INTO déclenche NO_DATA_FOUND. Une application réelle doit décider si cette situation est une erreur métier ou un résultat normal.
+::end
+::h Curseurs implicites et explicites
+::p
+Un **curseur** représente le contexte associé à une requête SQL et à son résultat. Oracle crée automatiquement un curseur implicite pour les instructions SQL exécutées. Après un INSERT, UPDATE ou DELETE, les attributs SQL%ROWCOUNT, SQL%FOUND et SQL%NOTFOUND renseignent sur le résultat de la dernière instruction SQL.
+::def Curseur
+Structure de traitement qui permet de parcourir le résultat d’une requête, notamment lorsque celle-ci retourne plusieurs lignes.
+::p
+Un curseur explicite est déclaré par le programmeur pour contrôler le parcours d’un résultat. Son cycle classique comprend quatre étapes : déclaration, ouverture, récupération des lignes avec FETCH, puis fermeture. Les attributs nom_curseur%FOUND, %NOTFOUND, %ROWCOUNT et %ISOPEN renseignent sur son état.
+::diagram Cycle de vie d’un curseur explicite
+flowchart LR
+  D["Déclarer le curseur"] --> O["OPEN"]
+  O --> F["FETCH"]
+  F --> Q{"Une ligne ?"}
+  Q -->|"Oui"| T["Traiter la ligne"]
+  T --> F
+  Q -->|"Non"| C["CLOSE"]
+::code sql | Curseur explicite avec FETCH
+DECLARE
+    CURSOR c_students IS
+        SELECT student_id, full_name
+          FROM Student
+         ORDER BY student_id;
+    v_id Student.student_id%TYPE;
+    v_name Student.full_name%TYPE;
+BEGIN
+    OPEN c_students;
+    LOOP
+        FETCH c_students INTO v_id, v_name;
+        EXIT WHEN c_students%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(v_id || ' - ' || v_name);
+    END LOOP;
+    CLOSE c_students;
+END;
+/
+::p
+La boucle doit tester %NOTFOUND immédiatement après FETCH. Le test avant FETCH peut utiliser une valeur ancienne ou ne jamais détecter la fin. En cas d’erreur pendant le traitement, une fermeture explicite ou un curseur FOR simplifie la gestion des ressources.
+::p
+Un curseur FOR automatise OPEN, FETCH et CLOSE. Il est souvent plus lisible lorsqu’aucun contrôle manuel n’est nécessaire. Un curseur peut aussi recevoir des paramètres pour filtrer les lignes selon une valeur fournie à l’ouverture.
+::code sql | Curseur FOR et paramètre
+DECLARE
+    CURSOR c_by_course(p_course NUMBER) IS
+        SELECT student_id, grade
+          FROM Enrollment
+         WHERE course_id = p_course;
+BEGIN
+    FOR r IN c_by_course(203) LOOP
+        DBMS_OUTPUT.PUT_LINE(r.student_id || ' : ' || r.grade);
+    END LOOP;
+END;
+/
+::h Exceptions : détecter et traiter les erreurs
+::p
+Une exception interrompt le déroulement normal du bloc et transfère le contrôle vers la section EXCEPTION. Les exceptions prédéfinies couvrent des situations fréquentes : NO_DATA_FOUND (aucune ligne pour SELECT INTO), TOO_MANY_ROWS (plusieurs lignes), ZERO_DIVIDE (division par zéro) et DUP_VAL_ON_INDEX (doublon sur une contrainte d’unicité).
+::def Exception
+Événement signalant une situation qui empêche l’exécution normale d’une instruction et qui peut être traité dans une section EXCEPTION.
+::code sql | Traiter les exceptions prédéfinies
+DECLARE
+    v_name Student.full_name%TYPE;
+BEGIN
+    SELECT full_name
+      INTO v_name
+      FROM Student
+     WHERE student_id = 9999;
+    DBMS_OUTPUT.PUT_LINE(v_name);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Etudiant introuvable');
+    WHEN TOO_MANY_ROWS THEN
+        DBMS_OUTPUT.PUT_LINE('La requête retourne plusieurs lignes');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Erreur : ' || SQLERRM);
+        RAISE;
+END;
+/
+::note
+WHEN OTHERS doit rester un dernier recours. Si l’erreur ne peut pas être réellement corrigée ou transformée en résultat métier, relancez-la avec RAISE afin de ne pas masquer un défaut.
+::p
+Une exception personnalisée se déclare dans la partie DECLARE, puis se déclenche avec RAISE. RAISE_APPLICATION_ERROR permet de retourner un code applicatif compris entre -20000 et -20999 accompagné d’un message.
+::code sql | Exception définie par le programmeur
+DECLARE
+    e_grade_invalid EXCEPTION;
+    v_grade NUMBER := 24;
+BEGIN
+    IF v_grade < 0 OR v_grade > 20 THEN
+        RAISE e_grade_invalid;
+    END IF;
+EXCEPTION
+    WHEN e_grade_invalid THEN
+        RAISE_APPLICATION_ERROR(-20001, 'La note doit être comprise entre 0 et 20');
+END;
+/
+::h Procédures et fonctions stockées
+::p
+Une **procédure** stockée est un sous-programme nommé enregistré dans le schéma de la base. Elle réalise une action et peut recevoir des paramètres. Une **fonction** renvoie une valeur avec RETURN et peut être utilisée dans une expression SQL si elle respecte les restrictions imposées par Oracle.
+::def Procédure stockée
+Sous-programme nommé et enregistré dans la base, appelé pour exécuter un traitement ; ses paramètres peuvent être IN, OUT ou IN OUT.
+::p
+IN transmet une valeur à lire ; OUT renvoie une valeur au programme appelant ; IN OUT permet de recevoir puis de modifier une valeur. IN est le mode par défaut. Déclarez les types des paramètres sans taille, par exemple VARCHAR2 et non VARCHAR2(50).
+::code sql | Procédure avec paramètre OUT
+CREATE OR REPLACE PROCEDURE get_student_name (
+    p_id   IN  Student.student_id%TYPE,
+    p_name OUT Student.full_name%TYPE
+) AS
+BEGIN
+    SELECT full_name
+      INTO p_name
+      FROM Student
+     WHERE student_id = p_id;
+END;
+/
+::code sql | Fonction qui calcule une mention
+CREATE OR REPLACE FUNCTION get_mention (
+    p_grade IN NUMBER
+) RETURN VARCHAR2 AS
+BEGIN
+    IF p_grade >= 16 THEN
+        RETURN 'Tres bien';
+    ELSIF p_grade >= 14 THEN
+        RETURN 'Bien';
+    ELSIF p_grade >= 12 THEN
+        RETURN 'Assez bien';
+    ELSIF p_grade >= 10 THEN
+        RETURN 'Passable';
+    ELSE
+        RETURN 'Insuffisant';
+    END IF;
+END;
+/
+::p
+Les sous-programmes centralisent une règle et évitent de recopier le même traitement dans plusieurs applications. Ils doivent avoir un nom explicite, des paramètres cohérents et une gestion d’erreurs documentée. Une procédure ne devrait pas effectuer un COMMIT caché si l’appelant doit garder le contrôle de la transaction.
+::h Paquetages et déclencheurs
+::p
+Un **paquetage** (package) regroupe des procédures, fonctions, types, variables et exceptions liés à un même domaine. Sa spécification expose les éléments accessibles depuis l’extérieur ; son corps contient leur implémentation. Cette séparation forme une interface stable et facilite la maintenance.
+::code sql | Spécification et corps d’un paquetage
+CREATE OR REPLACE PACKAGE student_api AS
+    PROCEDURE get_name(
+        p_id IN NUMBER,
+        p_name OUT VARCHAR2
+    );
+    FUNCTION mention(p_grade IN NUMBER) RETURN VARCHAR2;
+END student_api;
+/
+
+CREATE OR REPLACE PACKAGE BODY student_api AS
+    PROCEDURE get_name(
+        p_id IN NUMBER,
+        p_name OUT VARCHAR2
+    ) AS
+    BEGIN
+        SELECT full_name INTO p_name
+          FROM Student WHERE student_id = p_id;
+    END;
+
+    FUNCTION mention(p_grade IN NUMBER) RETURN VARCHAR2 AS
+    BEGIN
+        IF p_grade >= 10 THEN RETURN 'Admis';
+        ELSE RETURN 'Ajourné';
+        END IF;
+    END;
+END student_api;
+/
+::p
+Un **déclencheur** (trigger) s’exécute automatiquement à l’occasion d’un événement défini. BEFORE intervient avant l’opération ; AFTER intervient après. FOR EACH ROW crée un déclencheur par ligne affectée ; sans cette clause, le déclencheur est déclenché une fois par instruction. Les déclencheurs ligne peuvent accéder aux anciennes et nouvelles valeurs avec :OLD et :NEW.
+::diagram Chronologie d’un déclencheur
+sequenceDiagram
+  participant C as Client
+  participant T as Trigger
+  participant DB as Database
+  C->>DB: INSERT or UPDATE
+  DB->>T: BEFORE trigger
+  T-->>DB: Validation
+  DB->>DB: Apply the change
+  DB->>T: AFTER trigger
+  DB-->>C: Statement result
+::code sql | Déclencheur ligne de contrôle d’une note
+CREATE OR REPLACE TRIGGER check_grade
+BEFORE INSERT OR UPDATE OF grade ON Enrollment
+FOR EACH ROW
+BEGIN
+    IF :NEW.grade < 0 OR :NEW.grade > 20 THEN
+        RAISE_APPLICATION_ERROR(-20002, 'Grade out of range');
+    END IF;
+END;
+/
+::note
+Les déclencheurs ne sont pas un substitut systématique aux contraintes CHECK, UNIQUE ou FOREIGN KEY. Utilisez une contrainte déclarative lorsqu’elle exprime directement la règle ; réservez le trigger aux traitements qui exigent une logique procédurale ou une réaction automatique.
+::exercise 1
+Écrivez un bloc anonyme qui déclare une variable numérique, lui affecte 12, puis affiche sa valeur avec DBMS_OUTPUT.PUT_LINE.
+::hint
+Déclarez la variable avant BEGIN et utilisez := pour l’affectation.
+::solution
+::code sql
+DECLARE
+    v_value NUMBER := 12;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(v_value);
+END;
+/
+::end
+::exercise 2
+Une requête SELECT INTO recherche un étudiant par matricule. Expliquez les deux exceptions possibles lorsque la requête retourne zéro ligne ou plusieurs lignes, et indiquez comment parcourir plusieurs résultats.
+::hint
+Distinguez SELECT INTO d’un curseur.
+::solution
+::p
+Zéro ligne déclenche NO_DATA_FOUND ; plusieurs lignes déclenchent TOO_MANY_ROWS. Pour plusieurs résultats, déclarez un curseur explicite et utilisez OPEN, FETCH, EXIT WHEN c%NOTFOUND puis CLOSE, ou utilisez une boucle FOR sur le curseur.
+::end
+::exercise 2
+Écrivez un bloc qui affiche les identifiants des étudiants d’un cours donné en utilisant un curseur paramétré et une boucle FOR.
+::hint
+Déclarez un curseur avec un paramètre p_course et utilisez FOR r IN curseur(valeur).
+::solution
+::code sql
+DECLARE
+    CURSOR c_students(p_course NUMBER) IS
+        SELECT student_id
+          FROM Enrollment
+         WHERE course_id = p_course;
+BEGIN
+    FOR r IN c_students(203) LOOP
+        DBMS_OUTPUT.PUT_LINE(r.student_id);
+    END LOOP;
+END;
+/
+::end
+::exercise 3
+Concevez une procédure add_grade qui reçoit un identifiant étudiant, un identifiant de cours et une note. Elle doit refuser une note hors de l’intervalle 0 à 20 et insérer sinon une ligne dans Enrollment(student_id, course_id, grade).
+::hint
+Déclarez trois paramètres IN et utilisez RAISE_APPLICATION_ERROR pour une note invalide.
+::solution
+::code sql
+CREATE OR REPLACE PROCEDURE add_grade(
+    p_student_id IN NUMBER,
+    p_course_id  IN NUMBER,
+    p_grade      IN NUMBER
+) AS
+BEGIN
+    IF p_grade < 0 OR p_grade > 20 THEN
+        RAISE_APPLICATION_ERROR(-20003, 'Invalid grade');
+    END IF;
+
+    INSERT INTO Enrollment(student_id, course_id, grade)
+    VALUES (p_student_id, p_course_id, p_grade);
+END;
+/
+::p
+La procédure laisse la transaction à l’appelant. Elle ne valide pas elle-même les changements avec COMMIT ; le programme appelant décide de COMMIT ou ROLLBACK.
+::end
+::exercise 3
+Une table doit conserver automatiquement l’ancienne et la nouvelle note lors de chaque modification. Proposez un événement de déclenchement et expliquez pourquoi il doit être déclenché par ligne.
+::hint
+Chaque ligne modifiée possède ses propres valeurs :OLD et :NEW.
+::solution
+::p
+Créez un déclencheur AFTER UPDATE OF grade ON Enrollment FOR EACH ROW. Pour chaque ligne modifiée, il peut insérer dans une table GradeAudit l’identifiant étudiant, l’ancienne note :OLD.grade, la nouvelle note :NEW.grade et la date de modification. FOR EACH ROW est nécessaire pour obtenir une trace distincte pour chaque ligne affectée.
+::end
+::recap
+- PL/SQL associe les instructions SQL à des variables, conditions, boucles et exceptions.
+- Un bloc comprend DECLARE facultatif, BEGIN obligatoire, EXCEPTION facultatif et END.
+- %TYPE et %ROWTYPE ancrent les variables sur les structures de la base.
+- SELECT INTO attend exactement une ligne ; les curseurs parcourent plusieurs lignes.
+- OPEN, FETCH et CLOSE contrôlent le cycle d’un curseur explicite.
+- Les exceptions prédéfinies et personnalisées permettent de traiter les situations anormales.
+- Les procédures réalisent des actions ; les fonctions renvoient une valeur ; les paquetages regroupent des éléments liés.
+- Les déclencheurs BEFORE/AFTER peuvent agir par instruction ou par ligne.
+
+@en
+::objectives
+- Explain PL/SQL as a procedural extension of SQL running on the database server
+- Build anonymous and nested blocks using DECLARE, BEGIN, EXCEPTION and END
+- Declare variables, constants, anchored types and control structures
+- Use SELECT INTO, DML statements and cursors
+- Handle predefined and user-defined exceptions
+- Create procedures, functions, packages and triggers
+
+::h Why PL/SQL?
+::p
+SQL describes the data to read or modify, but it is not always sufficient to express a sequence of decisions, repetitions and processing steps. **PL/SQL** is Oracle’s procedural extension: it combines SQL statements and programming constructs in a block executed by the database server. A process can check a condition, perform several operations and handle errors without requiring multiple exchanges with the client application.
+::def PL/SQL
+A procedural language associated with Oracle Database that extends SQL with variables, conditions, loops, cursors, exceptions and subprograms.
+::p
+The examples in this chapter target Oracle Database and its SQL*Plus or SQL Developer environment. Data types and some syntax differ from PostgreSQL, MySQL and SQLite: do not copy a PL/SQL block into another DBMS without adapting it.
+::diagram Anatomy of a PL/SQL block
+flowchart TB
+  D["DECLARE<br/>optional variables and cursors"] --> B["BEGIN<br/>executable statements"]
+  B --> E["EXCEPTION<br/>optional error handling"]
+  E --> F["END;<br/>end of block"]
+  B --> F
+::h Block structure and variables
+::p
+A block contains an optional declaration section, a mandatory executable section and an optional exception-handling section. Anonymous blocks are run on demand and are not stored as procedures or functions. A block can contain another block, which helps limit variable scope and handle an error locally.
+::code sql | Simple anonymous block
+=
+::p
+A variable is declared with a name and a type; the := operator assigns a value. CONSTANT makes the value unchangeable after initialization. A semicolon terminates PL/SQL statements. In SQL*Plus and SQL Developer, a slash on a line by itself runs the block that has been entered.
+::p
+Anchored type attributes avoid copying table definitions. TABLE.COLUMN%TYPE adopts a column’s type; TABLE%ROWTYPE declares a record with the structure of an entire row. If the column type changes, the anchored declaration follows the table definition.
+::code sql | Anchored types
+=
+::note
+SELECT ... INTO assigns the result to PL/SQL variables and must return exactly one row. No row raises NO_DATA_FOUND; multiple rows raise TOO_MANY_ROWS. For several rows, use a cursor or a FOR loop over a query.
+::h Conditions, loops and SQL in a block
+::p
+IF ... THEN ... ELSIF ... ELSE ... END IF selects a processing path. CASE is suitable for selection by value or condition. LOOP, WHILE and FOR repeat statements; choose the construct that makes the stopping condition clearest.
+::code sql | Conditions and a FOR loop
+=
+::p
+A block can execute INSERT, UPDATE and DELETE like an ordinary SQL statement. It can also read a value with SELECT INTO. For operations that must be committed together, use a transaction and decide explicitly where COMMIT or ROLLBACK belongs; avoid committing too early inside a procedure called by other processes.
+::example Updating an average and displaying the result
+::p
+Assume a Student(student_id, average_grade) table. We want to increase one student’s average by two points without exceeding 20, then display the new value.
+::code sql
+=
+::p
+If the identifier matches no row, UPDATE changes nothing and SELECT INTO then raises NO_DATA_FOUND. A real application must decide whether this is a business error or an expected result.
+::end
+::h Implicit and explicit cursors
+::p
+A **cursor** represents the context associated with a SQL query and its result. Oracle automatically creates an implicit cursor for executed SQL statements. After an INSERT, UPDATE or DELETE, SQL%ROWCOUNT, SQL%FOUND and SQL%NOTFOUND report the outcome of the last SQL statement.
+::def Cursor
+A processing structure that allows a query result to be traversed, especially when the query returns several rows.
+::p
+An explicit cursor is declared by the programmer to control result traversal. Its classic lifecycle has four stages: declaration, opening, fetching rows with FETCH, and closing. The attributes cursor_name%FOUND, %NOTFOUND, %ROWCOUNT and %ISOPEN report its state.
+::diagram Explicit cursor lifecycle
+flowchart LR
+  D["Declare cursor"] --> O["OPEN"]
+  O --> F["FETCH"]
+  F --> Q{"A row returned?"}
+  Q -->|"Yes"| T["Process the row"]
+  T --> F
+  Q -->|"No"| C["CLOSE"]
+::code sql | Explicit cursor with FETCH
+=
+::p
+The loop must test %NOTFOUND immediately after FETCH. Testing before FETCH may use an old value or may never detect the end. If an error occurs during processing, explicit closure or a cursor FOR loop makes resource handling easier.
+::p
+A cursor FOR loop automates OPEN, FETCH and CLOSE. It is often clearer when no manual control is needed. A cursor can also receive parameters to filter rows using a value supplied when it is opened.
+::code sql | FOR cursor loop with a parameter
+=
+::h Exceptions: detecting and handling errors
+::p
+An exception interrupts normal block execution and transfers control to the EXCEPTION section. Predefined exceptions cover common situations: NO_DATA_FOUND (no row for SELECT INTO), TOO_MANY_ROWS (more than one row), ZERO_DIVIDE (division by zero) and DUP_VAL_ON_INDEX (duplicate value on a uniqueness constraint).
+::def Exception
+An event that signals a situation preventing normal statement execution and that can be handled in an EXCEPTION section.
+::code sql | Handle predefined exceptions
+=
+::note
+WHEN OTHERS should remain a last resort. If the error cannot actually be corrected or converted into a business result, re-raise it with RAISE so that a defect is not hidden.
+::p
+A user-defined exception is declared in the DECLARE section and raised with RAISE. RAISE_APPLICATION_ERROR returns an application error code between -20000 and -20999 together with a message.
+::code sql | Programmer-defined exception
+=
+::h Stored procedures and functions
+::p
+A **stored procedure** is a named subprogram saved in the database schema. It performs an action and may receive parameters. A **function** returns a value with RETURN and can be used in a SQL expression when it complies with Oracle’s restrictions.
+::def Stored procedure
+A named subprogram stored in the database and called to perform processing; its parameters can be IN, OUT or IN OUT.
+::p
+IN passes a value for reading; OUT returns a value to the calling program; IN OUT receives and then modifies a value. IN is the default mode. Declare parameter types without a length, for example VARCHAR2 rather than VARCHAR2(50).
+::code sql | Procedure with an OUT parameter
+=
+::code sql | Function that computes a grade classification
+=
+::p
+Subprograms centralize a rule and avoid copying the same processing into several applications. They should have a clear name, consistent parameters and documented error handling. A procedure should not perform a hidden COMMIT if the caller must retain control of the transaction.
+::h Packages and triggers
+::p
+A **package** groups related procedures, functions, types, variables and exceptions. Its specification exposes the elements available from outside; its body contains their implementation. This separation provides a stable interface and makes maintenance easier.
+::code sql | Package specification and body
+=
+::p
+A **trigger** runs automatically when a defined event occurs. BEFORE runs before the operation; AFTER runs after it. FOR EACH ROW creates a trigger for every affected row; without this clause, the trigger runs once per statement. Row-level triggers can access old and new values using :OLD and :NEW.
+::diagram Trigger timeline
+sequenceDiagram
+  participant C as Client
+  participant T as Trigger
+  participant DB as Database
+  C->>DB: INSERT or UPDATE
+  DB->>T: BEFORE trigger
+  T-->>DB: Validation
+  DB->>DB: Apply the change
+  DB->>T: AFTER trigger
+  DB-->>C: Statement result
+::code sql | Row trigger to validate a grade
+=
+::note
+Triggers are not a systematic substitute for CHECK, UNIQUE or FOREIGN KEY constraints. Use a declarative constraint when it directly expresses the rule; reserve triggers for processing that requires procedural logic or an automatic reaction.
+::exercise 1
+Write an anonymous block that declares a numeric variable, assigns 12 to it and displays its value with DBMS_OUTPUT.PUT_LINE.
+::hint
+Declare the variable before BEGIN and use := for assignment.
+::solution
+::code sql
+DECLARE
+    v_value NUMBER := 12;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE(v_value);
+END;
+/
+::end
+::exercise 2
+A SELECT INTO query searches for a student by student number. Explain the two possible exceptions when the query returns zero rows or several rows, and state how to traverse several results.
+::hint
+Distinguish SELECT INTO from a cursor.
+::solution
+::p
+No row raises NO_DATA_FOUND; several rows raise TOO_MANY_ROWS. For several results, declare an explicit cursor and use OPEN, FETCH, EXIT WHEN c%NOTFOUND and then CLOSE, or use a FOR loop over the cursor.
+::end
+::exercise 2
+Write a block that displays the identifiers of students in a given course using a parameterized cursor and a FOR loop.
+::hint
+Declare a cursor with parameter p_course and use FOR r IN cursor(value).
+::solution
+::code sql
+=
+::end
+::exercise 3
+Design an add_grade procedure that receives a student identifier, a course identifier and a grade. It must reject a grade outside the 0 to 20 range and otherwise insert a row into Enrollment(student_id, course_id, grade).
+::hint
+Declare three IN parameters and use RAISE_APPLICATION_ERROR for an invalid grade.
+::solution
+::code sql
+=
+::p
+The procedure leaves the transaction to the caller. It does not commit changes itself; the calling program decides whether to COMMIT or ROLLBACK.
+::end
+::exercise 3
+A table must automatically keep the old and new grade whenever a grade is changed. Propose a trigger event and explain why it must be row-level.
+::hint
+Each modified row has its own :OLD and :NEW values.
+::solution
+::p
+Create an AFTER UPDATE OF grade ON Enrollment FOR EACH ROW trigger. For every modified row, it can insert the student identifier, old grade :OLD.grade, new grade :NEW.grade and modification date into a GradeAudit table. FOR EACH ROW is required to create a separate audit record for every affected row.
+::end
+::recap
+- PL/SQL combines SQL statements with variables, conditions, loops and exceptions.
+- A block has an optional DECLARE section, a mandatory BEGIN section, an optional EXCEPTION section and END.
+- %TYPE and %ROWTYPE anchor variables to database structures.
+- SELECT INTO expects exactly one row; cursors traverse multiple rows.
+- OPEN, FETCH and CLOSE control an explicit cursor lifecycle.
+- Predefined and user-defined exceptions handle abnormal situations.
+- Procedures perform actions; functions return values; packages group related elements.
+- BEFORE/AFTER triggers can run once per statement or once per row.
