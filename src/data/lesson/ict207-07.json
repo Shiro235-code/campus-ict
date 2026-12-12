@@ -1,0 +1,759 @@
+{
+ "objectives": [
+  {
+   "fr": "Réutiliser et spécialiser une classe avec extends et appeler le constructeur parent avec super(...)",
+   "en": "Reuse and specialize a class with extends and call the parent constructor with super(...)"
+  },
+  {
+   "fr": "Redéfinir une méthode avec @Override et expliquer le polymorphisme ainsi que la liaison dynamique",
+   "en": "Override a method with @Override and explain polymorphism and dynamic dispatch"
+  },
+  {
+   "fr": "Effectuer un transtypage ascendant ou descendant en contrôlant les types avec instanceof",
+   "en": "Perform upcasting or downcasting and check types with instanceof"
+  },
+  {
+   "fr": "Concevoir des classes abstraites et des interfaces avec implements et des méthodes par défaut",
+   "en": "Design abstract classes and interfaces using implements and default methods"
+  },
+  {
+   "fr": "Distinguer les rôles de Object, final et des classes scellées",
+   "en": "Distinguish the roles of Object, final and sealed classes"
+  },
+  {
+   "fr": "Choisir entre héritage et composition selon les relations « est un » et « a un »",
+   "en": "Choose between inheritance and composition according to « is-a » and « has-a » relationships"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Héritage : réutiliser et spécialiser",
+    "en": "Inheritance: reusing and specializing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’**héritage** permet de créer une classe nouvelle à partir d’une classe existante. La classe existante est appelée **superclasse** ou classe parente ; la nouvelle classe est la **sous-classe** ou classe enfant. En Java, le mot-clé extends établit cette relation. La sous-classe récupère les membres accessibles de sa superclasse et peut ajouter ses propres attributs et méthodes ou spécialiser un comportement hérité.",
+    "en": "**Inheritance** creates a new class from an existing class. The existing class is called the **superclass** or parent class; the new class is the **subclass** or child class. In Java, the extends keyword establishes this relationship. A subclass inherits the accessible members of its superclass and can add its own fields and methods or specialize inherited behaviour."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Héritage",
+    "en": "Inheritance"
+   },
+   "text": {
+    "fr": "Mécanisme de programmation orientée objet par lequel une classe dérivée reprend et peut spécialiser les caractéristiques accessibles d’une autre classe.",
+    "en": "An object-oriented programming mechanism through which a derived class reuses and may specialize the accessible features of another class."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Considérons une plateforme universitaire. Une classe Utilisateur peut contenir un nom et une méthode afficherProfil(). Les classes Etudiant et Enseignant peuvent hériter de cette base et ajouter respectivement un matricule ou un département. La relation doit exprimer une spécialisation réelle : un étudiant est un utilisateur. En revanche, un étudiant n’est pas un cours.",
+    "en": "Consider a university platform. A User class may contain a name and a displayProfile() method. Student and Teacher classes can inherit from this base and add a student ID or a department respectively. The relationship must express a genuine specialization: a student is a user. A student is not a course."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "class Utilisateur {\n    protected String nom;\n\n    public Utilisateur(String nom) {\n        this.nom = nom;\n    }\n\n    public void afficherProfil() {\n        System.out.println(\"Utilisateur : \" + nom);\n    }\n}\n\nclass Etudiant extends Utilisateur {\n    private String matricule;\n\n    public Etudiant(String nom, String matricule) {\n        super(nom);\n        this.matricule = matricule;\n    }\n\n    public void afficherMatricule() {\n        System.out.println(matricule);\n    }\n}",
+   "code_en": "class User {\n    protected String name;\n\n    public User(String name) {\n        this.name = name;\n    }\n\n    public void displayProfile() {\n        System.out.println(\"User: \" + name);\n    }\n}\n\nclass Student extends User {\n    private String studentId;\n\n    public Student(String name, String studentId) {\n        super(name);\n        this.studentId = studentId;\n    }\n\n    public void displayStudentId() {\n        System.out.println(studentId);\n    }\n}",
+   "caption": {
+    "fr": "Une superclasse et deux sous-classes",
+    "en": "A superclass and two subclasses"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Etudiant hérite de Utilisateur. Elle peut utiliser le champ protégé nom et la méthode publique afficherProfil(). Elle ajoute matricule et afficherMatricule(). La sous-classe n’a pas besoin de recopier le code commun. En Java, une classe ne peut étendre directement qu’une seule classe, mais elle peut implémenter plusieurs interfaces.",
+    "en": "Student inherits from User. It can use the protected name field and the public displayProfile() method. It adds studentId and displayStudentId(). The subclass does not need to copy the shared code. In Java, a class can directly extend only one class, but it can implement several interfaces."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "classDiagram\n  class Utilisateur {\n    #String nom\n    +afficherProfil() void\n  }\n  class Etudiant {\n    -String matricule\n    +afficherMatricule() void\n  }\n  class Enseignant {\n    -String departement\n    +afficherCours() void\n  }\n  Utilisateur <|-- Etudiant\n  Utilisateur <|-- Enseignant",
+    "en": "classDiagram\n  class User {\n    #String name\n    +displayProfile() void\n  }\n  class Student {\n    -String studentId\n    +displayStudentId() void\n  }\n  class Teacher {\n    -String department\n    +displayCourses() void\n  }\n  User <|-- Student\n  User <|-- Teacher"
+   },
+   "caption": {
+    "fr": "Hiérarchie entre Utilisateur et ses spécialisations",
+    "en": "Hierarchy between User and its specializations"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "L’héritage ne rend pas automatiquement tous les membres accessibles. Un membre private reste directement accessible uniquement dans la classe qui le déclare. Une sous-classe peut cependant utiliser une méthode publique ou protégée fournie par la superclasse.",
+    "en": "Inheritance does not automatically make every member accessible. A private member remains directly accessible only within the class that declares it. A subclass can, however, use a public or protected method supplied by the superclass."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Constructeurs parents : utiliser super(...)",
+    "en": "Parent constructors: using super(...)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un constructeur n’est pas hérité comme une méthode ordinaire. Lorsqu’un objet enfant est créé, le constructeur de sa classe doit aussi assurer l’initialisation de la partie héritée. L’appel super(...) invoque un constructeur de la superclasse. Il doit être la première instruction du constructeur, lorsqu’il est écrit explicitement. Si aucun appel n’est écrit, Java tente d’insérer super() ; cela échoue si la superclasse ne possède pas de constructeur sans argument accessible.",
+    "en": "A constructor is not inherited like an ordinary method. When a child object is created, its constructor must also initialize the inherited part. The super(...) call invokes a superclass constructor. When written explicitly, it must be the first statement in the constructor. If no call is written, Java attempts to insert super(); this fails if the superclass has no accessible no-argument constructor."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "super",
+    "en": "super"
+   },
+   "text": {
+    "fr": "Dans un constructeur, super(...) désigne l’appel au constructeur de la superclasse. Dans une méthode d’instance, super peut aussi servir à invoquer une version héritée d’une méthode redéfinie.",
+    "en": "Inside a constructor, super(...) calls the superclass constructor. Inside an instance method, super can also invoke an inherited version of an overridden method."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "class Compte {\n    protected String titulaire;\n\n    public Compte(String titulaire) {\n        this.titulaire = titulaire;\n    }\n}\n\nclass CompteEpargne extends Compte {\n    private double taux;\n\n    public CompteEpargne(String titulaire, double taux) {\n        super(titulaire);\n        this.taux = taux;\n    }\n\n    public void afficher() {\n        System.out.println(titulaire + \" : \" + taux + \" %\");\n    }\n}\n\nclass TestCompte {\n    public static void main(String[] args) {\n        CompteEpargne c = new CompteEpargne(\"Awa\", 3.5);\n        c.afficher();\n    }\n}",
+   "code_en": "class Account {\n    protected String owner;\n\n    public Account(String owner) {\n        this.owner = owner;\n    }\n}\n\nclass SavingsAccount extends Account {\n    private double rate;\n\n    public SavingsAccount(String owner, double rate) {\n        super(owner);\n        this.rate = rate;\n    }\n\n    public void display() {\n        System.out.println(owner + \": \" + rate + \" %\");\n    }\n}\n\nclass TestAccount {\n    public static void main(String[] args) {\n        SavingsAccount a = new SavingsAccount(\"Awa\", 3.5);\n        a.display();\n    }\n}",
+   "caption": {
+    "fr": "Initialiser la partie parente avant la partie enfant",
+    "en": "Initialize the parent part before the child part"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’appel super(titulaire) initialise d’abord le champ de la classe Compte. Ensuite, le constructeur de CompteEpargne initialise taux. Pour un compte d’épargne au taux de 3,5 %, l’affichage est « Awa : 3.5 % ». L’ordre évite de laisser la partie héritée dans un état incomplet.",
+    "en": "The super(owner) call first initializes the field in Account. The SavingsAccount constructor then initializes rate. For a savings account with a 3.5% rate, the output is \"Awa: 3.5 %\". This order prevents the inherited part from remaining incomplete."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "N’écrivez pas this(...) et super(...) dans le même constructeur : chacun doit être le premier appel de constructeur. Si vous déléguez avec this(...), le constructeur appelé doit prendre en charge l’initialisation parente.",
+    "en": "Do not write this(...) and super(...) in the same constructor: each must be the first constructor call. If you delegate with this(...), the called constructor must take care of parent initialization."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Redéfinition de méthode et annotation @Override",
+    "en": "Method overriding and the @Override annotation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une sous-classe peut fournir une nouvelle implémentation d’une méthode d’instance héritée : c’est la **redéfinition** (*overriding*). La méthode redéfinie conserve la même signature (nom et paramètres compatibles) et un type de retour compatible. L’annotation @Override indique l’intention de redéfinir une méthode ; le compilateur signale une erreur si aucune méthode héritée ne correspond.",
+    "en": "A subclass can provide a new implementation of an inherited instance method: this is **method overriding**. The overridden method keeps the same signature (name and compatible parameters) and a compatible return type. The @Override annotation indicates the intention to override a method; the compiler reports an error if no matching inherited method exists."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Redéfinition",
+    "en": "Method overriding"
+   },
+   "text": {
+    "fr": "Déclaration, dans une sous-classe, d’une méthode d’instance qui remplace le comportement hérité pour les objets de cette sous-classe.",
+    "en": "A declaration in a subclass of an instance method that replaces the inherited behaviour for objects of that subclass."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "class Notification {\n    public void envoyer() {\n        System.out.println(\"Notification standard\");\n    }\n}\n\nclass NotificationSMS extends Notification {\n    @Override\n    public void envoyer() {\n        System.out.println(\"Envoi par SMS\");\n    }\n}\n\nclass TestNotification {\n    public static void main(String[] args) {\n        NotificationSMS n = new NotificationSMS();\n        n.envoyer(); // Envoi par SMS\n    }\n}",
+   "code_en": "class Notification {\n    public void send() {\n        System.out.println(\"Standard notification\");\n    }\n}\n\nclass SMSNotification extends Notification {\n    @Override\n    public void send() {\n        System.out.println(\"Sending by SMS\");\n    }\n}\n\nclass TestNotification {\n    public static void main(String[] args) {\n        SMSNotification n = new SMSNotification();\n        n.send(); // Sending by SMS\n    }\n}",
+   "caption": {
+    "fr": "Redéfinir une méthode",
+    "en": "Override a method"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La méthode envoyer() de NotificationSMS remplace le comportement hérité pour les objets SMS. L’annotation @Override n’est pas obligatoire pour que la redéfinition fonctionne, mais elle est fortement recommandée : elle détecte notamment une faute de frappe dans le nom ou une mauvaise liste de paramètres. Une méthode redéfinie ne peut pas réduire la visibilité de la méthode parente.",
+    "en": "The send() method in SMSNotification replaces the inherited behaviour for SMS objects. The @Override annotation is not required for overriding to work, but it is strongly recommended: it detects a typo in the method name or an incorrect parameter list. An overriding method cannot reduce the visibility of the parent method."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le mot-clé super peut appeler explicitement la version parente à l’intérieur de la méthode redéfinie. Par exemple, super.envoyer() exécute d’abord le comportement standard, puis la sous-classe peut ajouter son propre traitement. Attention : une méthode static n’est pas redéfinie de la même façon ; une méthode static de même signature dans la sous-classe masque celle de la superclasse.",
+    "en": "The super keyword can explicitly call the parent version from inside the overriding method. For example, super.send() first runs the standard behaviour, after which the subclass can add its own processing. Note that a static method is not overridden in the same way: a static method with the same signature in the subclass hides the superclass method."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "La surcharge (*overloading*) et la redéfinition (*overriding*) sont différentes. La surcharge propose plusieurs méthodes de même nom avec des paramètres différents. La redéfinition remplace le comportement hérité d’une méthode d’instance.",
+    "en": "Overloading and overriding are different. Overloading provides several methods with the same name but different parameters. Overriding replaces the inherited behaviour of an instance method."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Polymorphisme et liaison dynamique",
+    "en": "Polymorphism and dynamic dispatch"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **polymorphisme** permet de manipuler des objets de classes différentes à travers un même type parent. Une variable déclarée Forme peut ainsi désigner un Cercle ou un Rectangle si ces classes héritent de Forme. Le type de la référence détermine les membres accessibles à la compilation ; le type réel de l’objet détermine quelle version d’une méthode d’instance redéfinie sera exécutée.",
+    "en": "**Polymorphism** allows objects of different classes to be handled through the same parent type. A variable declared as Shape can therefore refer to a Circle or a Rectangle if these classes inherit from Shape. The reference type determines which members are available at compile time; the actual object type determines which implementation of an overridden instance method is executed."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Polymorphisme",
+    "en": "Polymorphism"
+   },
+   "text": {
+    "fr": "Capacité à utiliser des objets de types concrets différents au moyen d’un type commun, tout en obtenant le comportement adapté à l’objet réel.",
+    "en": "The ability to use objects of different concrete types through a common type while obtaining behaviour appropriate to the actual object."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Liaison dynamique",
+    "en": "Dynamic dispatch"
+   },
+   "text": {
+    "fr": "Mécanisme par lequel la JVM choisit à l’exécution l’implémentation redéfinie correspondant à la classe réelle de l’objet.",
+    "en": "The mechanism by which the JVM selects at run time the overridden implementation corresponding to the actual class of an object."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La liaison dynamique rend le code extensible : une méthode calculerAire() peut être appelée sans demander au programme appelant s’il manipule un cercle ou un rectangle. Chaque classe fournit sa propre formule.",
+    "en": "Dynamic dispatch makes code extensible: an area() method can be called without asking the calling program whether it is handling a circle or a rectangle. Each class supplies its own formula."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "abstract class Forme {\n    public abstract double aire();\n}\n\nclass Cercle extends Forme {\n    private final double rayon;\n\n    Cercle(double rayon) {\n        this.rayon = rayon;\n    }\n\n    @Override\n    public double aire() {\n        return Math.PI * rayon * rayon;\n    }\n}\n\nclass Rectangle extends Forme {\n    private final double largeur;\n    private final double hauteur;\n\n    Rectangle(double largeur, double hauteur) {\n        this.largeur = largeur;\n        this.hauteur = hauteur;\n    }\n\n    @Override\n    public double aire() {\n        return largeur * hauteur;\n    }\n}\n\nclass TestFormes {\n    public static void main(String[] args) {\n        Forme[] formes = {\n            new Cercle(2),\n            new Rectangle(3, 4)\n        };\n\n        for (Forme f : formes) {\n            System.out.printf(\"%.2f%n\", f.aire());\n        }\n    }\n}",
+   "code_en": "abstract class Shape {\n    public abstract double area();\n}\n\nclass Circle extends Shape {\n    private final double radius;\n\n    Circle(double radius) {\n        this.radius = radius;\n    }\n\n    @Override\n    public double area() {\n        return Math.PI * radius * radius;\n    }\n}\n\nclass Rectangle extends Shape {\n    private final double width;\n    private final double height;\n\n    Rectangle(double width, double height) {\n        this.width = width;\n        this.height = height;\n    }\n\n    @Override\n    public double area() {\n        return width * height;\n    }\n}\n\nclass TestShapes {\n    public static void main(String[] args) {\n        Shape[] shapes = {\n            new Circle(2),\n            new Rectangle(3, 4)\n        };\n\n        for (Shape s : shapes) {\n            System.out.printf(\"%.2f%n\", s.area());\n        }\n    }\n}",
+   "caption": {
+    "fr": "Un appel identique, deux comportements",
+    "en": "One call, two behaviours"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le tableau contient des références de type Forme, mais les objets réels sont un Cercle et un Rectangle. Les résultats sont environ 12,57 puis 12,00. La boucle appelle la même méthode aire() ; la JVM sélectionne la bonne implémentation pour chaque objet.",
+    "en": "The array contains Shape references, but the actual objects are a Circle and a Rectangle. The results are approximately 12.57 and 12.00. The loop calls the same area() method; the JVM selects the correct implementation for each object."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  L[\"Liste de références Forme\"] --> C[\"Objet Cercle\"]\n  L --> R[\"Objet Rectangle\"]\n  C --> MC[\"Cercle.aire()\"]\n  R --> MR[\"Rectangle.aire()\"]\n  MC --> VC[\"Résultat du cercle\"]\n  MR --> VR[\"Résultat du rectangle\"]",
+    "en": "flowchart TB\n  L[\"List of Shape references\"] --> C[\"Circle object\"]\n  L --> R[\"Rectangle object\"]\n  C --> MC[\"Circle.area()\"]\n  R --> MR[\"Rectangle.area()\"]\n  MC --> VC[\"Circle result\"]\n  MR --> VR[\"Rectangle result\"]"
+   },
+   "caption": {
+    "fr": "Appel polymorphe sur une collection de formes",
+    "en": "Polymorphic call on a collection of shapes"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le polymorphisme ne signifie pas qu’une référence parent peut appeler directement toute méthode propre à l’enfant. Si afficherRayon() n’est déclaré que dans Cercle, une variable Forme ne peut pas l’appeler sans vérification et conversion appropriées.",
+    "en": "Polymorphism does not mean that a parent reference can directly call every method specific to a child. If getRadius() is declared only in Circle, a Shape variable cannot call it without an appropriate check and conversion."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Transtypage ascendant, descendant et instanceof",
+    "en": "Upcasting, downcasting and instanceof"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **transtypage ascendant** (*upcasting*) consiste à utiliser une référence de sous-classe comme référence de superclasse. Il est implicite et sûr : un Cercle est bien une Forme. Le **transtypage descendant** (*downcasting*) convertit une référence parent vers un type enfant. Il doit être explicite et n’est sûr que si l’objet réel est bien une instance de ce type.",
+    "en": "**Upcasting** uses a subclass reference as a superclass reference. It is implicit and safe: a Circle is a Shape. **Downcasting** converts a parent reference to a child type. It must be explicit and is safe only if the actual object is an instance of that type."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Transtypage",
+    "en": "Casting"
+   },
+   "text": {
+    "fr": "Conversion d’une référence d’un type vers un autre type compatible dans une hiérarchie d’héritage.",
+    "en": "Converting a reference from one type to another compatible type within an inheritance hierarchy."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "Forme forme = new Cercle(5);\n\n// Transtypage ascendant : implicite\nObject objet = forme;\n\n// Vérifier le type réel avant de descendre\nif (forme instanceof Cercle) {\n    Cercle cercle = (Cercle) forme;\n    System.out.println(cercle.getRayon());\n}",
+   "code_en": "Shape shape = new Circle(5);\n\n// Upcasting: implicit\nObject object = shape;\n\n// Check the actual type before downcasting\nif (shape instanceof Circle) {\n    Circle circle = (Circle) shape;\n    System.out.println(circle.getRadius());\n}",
+   "caption": {
+    "fr": "Vérifier avant un transtypage descendant",
+    "en": "Check before downcasting"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le transtypage ascendant ne perd pas l’objet : seule la vue offerte par la référence change. Le transtypage descendant incorrect provoque une ClassCastException à l’exécution. L’opérateur instanceof vérifie si l’objet est compatible avec un type avant la conversion. Depuis Java 16, une forme avec variable de motif est également disponible, par exemple if (forme instanceof Cercle cercle) ; le cours utilise la syntaxe classique pour rester lisible avec les versions antérieures.",
+    "en": "Upcasting does not lose the object: only the view offered by the reference changes. An incorrect downcast causes a ClassCastException at run time. The instanceof operator checks whether an object is compatible with a type before conversion. Since Java 16, a pattern variable is also available, for example if (shape instanceof Circle circle); this lesson uses the classic syntax for clarity and compatibility with earlier versions."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "instanceof renvoie false si la référence vaut null. Ne confondez pas le type déclaré d’une variable et la classe réelle de l’objet qu’elle désigne.",
+    "en": "instanceof returns false when the reference is null. Do not confuse a variable's declared type with the actual class of the object it refers to."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Classes abstraites et interfaces",
+    "en": "Abstract classes and interfaces"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **classe abstraite** est déclarée avec abstract et ne peut pas être instanciée directement. Elle peut contenir des attributs, des constructeurs, des méthodes déjà implémentées et des méthodes abstraites. Une méthode abstraite déclare un comportement sans fournir son corps ; toute sous-classe concrète doit l’implémenter, sauf si elle est elle-même abstraite.",
+    "en": "An **abstract class** is declared with abstract and cannot be instantiated directly. It may contain fields, constructors, implemented methods and abstract methods. An abstract method declares behaviour without providing a body; every concrete subclass must implement it unless that subclass is also abstract."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Classe abstraite",
+    "en": "Abstract class"
+   },
+   "text": {
+    "fr": "Classe incomplète destinée à servir de base à des sous-classes. Elle peut partager un état et du code commun tout en imposant certaines méthodes.",
+    "en": "An incomplete class intended to serve as a base for subclasses. It can share state and code while requiring certain methods."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "abstract class Employe {\n    protected String nom;\n\n    Employe(String nom) {\n        this.nom = nom;\n    }\n\n    public void sePresenter() {\n        System.out.println(\"Employé : \" + nom);\n    }\n\n    public abstract double calculerSalaire();\n}\n\nclass EmployeMensuel extends Employe {\n    private final double salaire;\n\n    EmployeMensuel(String nom, double salaire) {\n        super(nom);\n        this.salaire = salaire;\n    }\n\n    @Override\n    public double calculerSalaire() {\n        return salaire;\n    }\n}",
+   "code_en": "abstract class Employee {\n    protected String name;\n\n    Employee(String name) {\n        this.name = name;\n    }\n\n    public void introduce() {\n        System.out.println(\"Employee: \" + name);\n    }\n\n    public abstract double calculateSalary();\n}\n\nclass MonthlyEmployee extends Employee {\n    private final double salary;\n\n    MonthlyEmployee(String name, double salary) {\n        super(name);\n        this.salary = salary;\n    }\n\n    @Override\n    public double calculateSalary() {\n        return salary;\n    }\n}",
+   "caption": {
+    "fr": "Une classe abstraite avec une méthode à compléter",
+    "en": "An abstract class with a method to implement"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Employe partage le nom et la présentation. Elle impose calculerSalaire(), mais ne fixe pas la formule. EmployeMensuel fournit cette formule. Il est impossible d’écrire new Employe(\"Awa\") tant que la classe reste abstraite.",
+    "en": "Employee shares the name and introduction behaviour. It requires calculateSalary(), but does not define the formula. MonthlyEmployee supplies that formula. You cannot write new Employee(\"Awa\") while the class remains abstract."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **interface** définit un contrat de comportement. Une classe annonce qu’elle respecte ce contrat avec implements. Elle peut implémenter plusieurs interfaces, même si elle ne peut étendre qu’une seule classe. Les méthodes abstraites d’une interface sont publiques par défaut ; une méthode default peut fournir une implémentation commune. Une interface peut aussi déclarer des méthodes static et des constantes.",
+    "en": "An **interface** defines a behaviour contract. A class declares that it follows this contract with implements. It can implement several interfaces, even though it can extend only one class. Abstract methods in an interface are public by default; a default method can provide a shared implementation. An interface can also declare static methods and constants."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Interface",
+    "en": "Interface"
+   },
+   "text": {
+    "fr": "Type qui définit un contrat que les classes implémentantes s’engagent à respecter. Une classe peut implémenter plusieurs interfaces.",
+    "en": "A type that defines a contract which implementing classes agree to follow. A class can implement several interfaces."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "interface Rechargeable {\n    void recharger();\n\n    default String sourceEnergie() {\n        return \"Batterie\";\n    }\n}\n\ninterface Connectable {\n    void connecter();\n}\n\nclass Robot implements Rechargeable, Connectable {\n    @Override\n    public void recharger() {\n        System.out.println(\"Recharge en cours\");\n    }\n\n    @Override\n    public void connecter() {\n        System.out.println(\"Connexion au réseau\");\n    }\n}\n\nclass TestRobot {\n    public static void main(String[] args) {\n        Robot r = new Robot();\n        r.recharger();\n        r.connecter();\n        System.out.println(r.sourceEnergie());\n    }\n}",
+   "code_en": "interface Rechargeable {\n    void recharge();\n\n    default String energySource() {\n        return \"Battery\";\n    }\n}\n\ninterface Connectable {\n    void connect();\n}\n\nclass Robot implements Rechargeable, Connectable {\n    @Override\n    public void recharge() {\n        System.out.println(\"Recharging\");\n    }\n\n    @Override\n    public void connect() {\n        System.out.println(\"Connecting to the network\");\n    }\n}\n\nclass TestRobot {\n    public static void main(String[] args) {\n        Robot r = new Robot();\n        r.recharge();\n        r.connect();\n        System.out.println(r.energySource());\n    }\n}",
+   "caption": {
+    "fr": "Implémenter deux interfaces et une méthode par défaut",
+    "en": "Implement two interfaces and a default method"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Robot doit fournir recharger() et connecter(). Elle hérite de la méthode default sourceEnergie() et peut l’utiliser ou la redéfinir. Si deux interfaces fournissent des méthodes default conflictuelles de même signature, la classe doit résoudre explicitement le conflit en redéfinissant la méthode ; elle peut appeler une version précise avec NomInterface.super.methode().",
+    "en": "Robot must provide recharge() and connect(). It inherits the energySource() default method and may use or override it. If two interfaces provide conflicting default methods with the same signature, the class must explicitly resolve the conflict by overriding the method; it can call a specific version with InterfaceName.super.method()."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "classDiagram\n  class Rechargeable {\n    <<interface>>\n    +recharger() void\n  }\n  class Connectable {\n    <<interface>>\n    +connecter() void\n  }\n  class Robot {\n    +recharger() void\n    +connecter() void\n  }\n  Rechargeable <|.. Robot\n  Connectable <|.. Robot",
+    "en": "classDiagram\n  class Rechargeable {\n    <<interface>>\n    +recharge() void\n  }\n  class Connectable {\n    <<interface>>\n    +connect() void\n  }\n  class Robot {\n    +recharge() void\n    +connect() void\n  }\n  Rechargeable <|.. Robot\n  Connectable <|.. Robot"
+   },
+   "caption": {
+    "fr": "Une classe peut respecter plusieurs contrats",
+    "en": "A class can fulfil several contracts"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Choisissez une classe abstraite lorsqu’il existe une famille de classes proches qui partagent un état ou du code, par exemple Employe avec nom et date d’embauche. Choisissez une interface lorsqu’il faut exprimer une capacité ou un contrat que des classes parfois sans lien peuvent partager, par exemple Rechargeable pour un téléphone, un robot ou un véhicule. Les deux mécanismes peuvent être combinés.",
+    "en": "Choose an abstract class when a family of closely related classes shares state or code, for example Employee with a name and hire date. Choose an interface when you need to express a capability or contract that unrelated classes can share, for example Rechargeable for a phone, robot or vehicle. Both mechanisms can be combined."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Classe abstraite** : état d’instance possible, constructeur, méthodes concrètes et abstraites ; une seule superclasse directe.",
+     "en": "**Abstract class**: possible instance state, constructor, concrete and abstract methods; one direct superclass."
+    },
+    {
+     "fr": "**Interface** : contrat de type, constantes et méthodes abstraites ou default ; plusieurs interfaces peuvent être implémentées.",
+     "en": "**Interface**: type contract, constants and abstract or default methods; several interfaces can be implemented."
+    },
+    {
+     "fr": "**Décision pratique** : réutiliser une base commune avec abstract ; partager une capacité avec une interface.",
+     "en": "**Practical choice**: reuse a common base with abstract; share a capability with an interface."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Object, final et classes scellées",
+    "en": "Object, final and sealed classes"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Toutes les classes Java descendent directement ou indirectement de Object. Une classe hérite notamment de méthodes telles que toString(), equals() et hashCode(), qui peuvent être redéfinies. Object est la racine de la hiérarchie des classes ; une référence Object peut désigner tout objet Java, mais elle n’expose directement que les membres accessibles du type Object.",
+    "en": "All Java classes descend directly or indirectly from Object. A class inherits methods such as toString(), equals() and hashCode(), which can be overridden. Object is the root of the class hierarchy; an Object reference can refer to any Java object, but directly exposes only the accessible members of the Object type."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le mot-clé **final** limite l’extension ou la modification : une classe final ne peut pas être étendue ; une méthode final ne peut pas être redéfinie ; une variable final ne peut être réaffectée après initialisation. Pour une référence final vers un objet mutable, la référence ne change pas, mais l’état de l’objet peut encore changer.",
+    "en": "The **final** keyword restricts extension or modification: a final class cannot be extended; a final method cannot be overridden; a final variable cannot be reassigned after initialization. For a final reference to a mutable object, the reference cannot change, but the object's state may still change."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les **classes scellées** (*sealed classes*) contrôlent explicitement quelles classes peuvent hériter d’une classe ou étendre une interface. Depuis Java 17, une déclaration sealed utilise permits pour énumérer les sous-types autorisés. Chaque sous-type direct doit préciser s’il est final, sealed ou non-sealed. Cette fonctionnalité est utile quand le modèle doit avoir un ensemble de variantes maîtrisé.",
+    "en": "**Sealed classes** explicitly control which classes may inherit from a class or extend an interface. Since Java 17, a sealed declaration uses permits to list the allowed subtypes. Each direct subtype must specify whether it is final, sealed or non-sealed. This feature is useful when a model must have a controlled set of variants."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "sealed abstract class Figure permits Disque, Carre {\n    abstract double aire();\n}\n\nfinal class Disque extends Figure {\n    private final double rayon;\n\n    Disque(double rayon) {\n        this.rayon = rayon;\n    }\n\n    @Override\n    double aire() {\n        return Math.PI * rayon * rayon;\n    }\n}\n\nfinal class Carre extends Figure {\n    private final double cote;\n\n    Carre(double cote) {\n        this.cote = cote;\n    }\n\n    @Override\n    double aire() {\n        return cote * cote;\n    }\n}",
+   "code_en": "sealed abstract class Figure permits Disk, Square {\n    abstract double area();\n}\n\nfinal class Disk extends Figure {\n    private final double radius;\n\n    Disk(double radius) {\n        this.radius = radius;\n    }\n\n    @Override\n    double area() {\n        return Math.PI * radius * radius;\n    }\n}\n\nfinal class Square extends Figure {\n    private final double side;\n\n    Square(double side) {\n        this.side = side;\n    }\n\n    @Override\n    double area() {\n        return side * side;\n    }\n}",
+   "caption": {
+    "fr": "Hiérarchie scellée de formes (Java 17 ou plus récent)",
+    "en": "A sealed shape hierarchy (Java 17 or newer)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Ici, seuls Disque et Carre peuvent étendre directement Figure. Ils sont final : aucune autre classe ne peut les spécialiser. Une sous-classe déclarée non-sealed rouvrirait au contraire la possibilité d’étendre cette branche. Les classes scellées ne remplacent pas les classes abstraites ; elles contrôlent les sous-types autorisés.",
+    "en": "Here, only Disk and Square can directly extend Figure. They are final: no other class can specialize them. A subtype declared non-sealed would instead reopen the possibility of extending that branch. Sealed classes do not replace abstract classes; they control which subtypes are allowed."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le code utilisant sealed et permits exige Java 17 ou une version ultérieure. Sur un JDK plus ancien, il ne compile pas. Les exemples précédents sans sealed restent utilisables sur des versions Java plus anciennes compatibles avec leur syntaxe.",
+    "en": "Code using sealed and permits requires Java 17 or newer. It will not compile on an older JDK. The earlier examples without sealed remain usable on older Java versions compatible with their syntax."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Composition ou héritage : « a un » et « est un »",
+    "en": "Composition or inheritance: « has-a » and « is-a »"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’héritage représente une relation **« est un »** : un Cercle est une Forme. La composition représente une relation **« a un »** : une Voiture a un Moteur. Dans une composition, une classe contient une référence vers un objet collaborateur et lui délègue une partie du travail. Cette solution réduit souvent le couplage et permet de remplacer un composant sans modifier la hiérarchie.",
+    "en": "Inheritance represents an **« is-a »** relationship: a Circle is a Shape. Composition represents a **« has-a »** relationship: a Car has an Engine. In composition, a class holds a reference to a collaborating object and delegates part of its work to it. This solution often reduces coupling and allows a component to be replaced without changing the class hierarchy."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Composition",
+    "en": "Composition"
+   },
+   "text": {
+    "fr": "Relation de conception dans laquelle un objet est construit à partir d’autres objets auxquels il délègue certaines responsabilités.",
+    "en": "A design relationship in which an object is built from other objects and delegates some responsibilities to them."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Modéliser un véhicule avec héritage et composition",
+    "en": "Modelling a vehicle with inheritance and composition"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une application de transport doit calculer l’aire de formes utilisées sur une carte et démarrer des véhicules. Cercle est une Forme : l’héritage est cohérent. Une Voiture utilise un Moteur : elle n’est pas un moteur, elle en possède un ; la composition est donc préférable.",
+      "en": "A transport application must calculate the area of shapes displayed on a map and start vehicles. Circle is a Shape: inheritance is appropriate. A Car uses an Engine: it is not an engine; it has one, so composition is preferable."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "class Moteur {\n    public void demarrer() {\n        System.out.println(\"Moteur démarré\");\n    }\n}\n\nclass Voiture {\n    private final Moteur moteur;\n\n    public Voiture(Moteur moteur) {\n        this.moteur = moteur;\n    }\n\n    public void demarrer() {\n        moteur.demarrer();\n    }\n}\n\nclass TestVoiture {\n    public static void main(String[] args) {\n        Voiture v = new Voiture(new Moteur());\n        v.demarrer();\n    }\n}",
+     "code_en": "class Engine {\n    public void start() {\n        System.out.println(\"Engine started\");\n    }\n}\n\nclass Car {\n    private final Engine engine;\n\n    public Car(Engine engine) {\n        this.engine = engine;\n    }\n\n    public void start() {\n        engine.start();\n    }\n}\n\nclass TestCar {\n    public static void main(String[] args) {\n        Car car = new Car(new Engine());\n        car.start();\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La Voiture délègue le démarrage au Moteur. Le moteur peut être remplacé par une autre implémentation sans faire de Voiture une sous-classe de Moteur. L’injection du moteur par le constructeur facilite aussi les tests.",
+      "en": "Car delegates the start operation to Engine. The engine can be replaced by another implementation without making Car a subclass of Engine. Injecting the engine through the constructor also makes testing easier."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer l’aire de plusieurs formes",
+    "en": "Calculating the area of several shapes"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un service cartographique reçoit un cercle de rayon 2 cm et un rectangle de 3 cm sur 4 cm. Il doit calculer les aires sans connaître à l’avance la classe de chaque forme.",
+      "en": "A mapping service receives a circle with a radius of 2 cm and a rectangle measuring 3 cm by 4 cm. It must calculate their areas without knowing each shape's class in advance."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "abstract class Forme {\n    abstract double aire();\n}\n\nclass Cercle extends Forme {\n    private final double rayon;\n\n    Cercle(double rayon) {\n        this.rayon = rayon;\n    }\n\n    @Override\n    double aire() {\n        return Math.PI * rayon * rayon;\n    }\n}\n\nclass Rectangle extends Forme {\n    private final double largeur;\n    private final double hauteur;\n\n    Rectangle(double largeur, double hauteur) {\n        this.largeur = largeur;\n        this.hauteur = hauteur;\n    }\n\n    @Override\n    double aire() {\n        return largeur * hauteur;\n    }\n}\n\nclass Calcul {\n    public static void main(String[] args) {\n        Forme[] formes = {new Cercle(2), new Rectangle(3, 4)};\n        for (Forme forme : formes) {\n            System.out.printf(\"%.2f cm2%n\", forme.aire());\n        }\n    }\n}",
+     "code_en": "abstract class Shape {\n    abstract double area();\n}\n\nclass Circle extends Shape {\n    private final double radius;\n\n    Circle(double radius) {\n        this.radius = radius;\n    }\n\n    @Override\n    double area() {\n        return Math.PI * radius * radius;\n    }\n}\n\nclass Rectangle extends Shape {\n    private final double width;\n    private final double height;\n\n    Rectangle(double width, double height) {\n        this.width = width;\n        this.height = height;\n    }\n\n    @Override\n    double area() {\n        return width * height;\n    }\n}\n\nclass Calculation {\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Rectangle(3, 4)};\n        for (Shape shape : shapes) {\n            System.out.printf(\"%.2f cm2%n\", shape.area());\n        }\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le cercle a une aire de π × 2², soit environ 12,57 cm². Le rectangle a une aire de 3 × 4, soit 12 cm². Le tableau de type Forme permet de traiter les deux objets uniformément, tandis que la liaison dynamique choisit chaque formule.",
+      "en": "The circle has an area of π × 2², approximately 12.57 cm². The rectangle has an area of 3 × 4, or 12 cm². The Shape array allows both objects to be processed uniformly, while dynamic dispatch selects each formula."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Créez une classe Personne avec un champ nom et un constructeur. Créez ensuite Etudiant qui hérite de Personne et ajoute un matricule. Le constructeur d’Etudiant doit appeler le constructeur parent. Instanciez un étudiant nommé Awa, matricule ICT2401.",
+    "en": "Create a Person class with a name field and a constructor. Then create Student, which extends Person and adds a student ID. The Student constructor must call the parent constructor. Instantiate a student named Awa with ID ICT2401."
+   },
+   "hints": [
+    {
+     "fr": "Déclarez Etudiant avec extends Personne et placez super(nom) en première instruction du constructeur.",
+     "en": "Declare Student with extends Person and put super(name) as the first statement in its constructor."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "class Personne {\n    protected String nom;\n\n    Personne(String nom) {\n        this.nom = nom;\n    }\n}\n\nclass Etudiant extends Personne {\n    private final String matricule;\n\n    Etudiant(String nom, String matricule) {\n        super(nom);\n        this.matricule = matricule;\n    }\n\n    void afficher() {\n        System.out.println(nom + \" - \" + matricule);\n    }\n}\n\nclass TestEtudiant {\n    public static void main(String[] args) {\n        new Etudiant(\"Awa\", \"ICT2401\").afficher();\n        // Awa - ICT2401\n    }\n}",
+     "code_en": "class Person {\n    protected String name;\n\n    Person(String name) {\n        this.name = name;\n    }\n}\n\nclass Student extends Person {\n    private final String studentId;\n\n    Student(String name, String studentId) {\n        super(name);\n        this.studentId = studentId;\n    }\n\n    void display() {\n        System.out.println(name + \" - \" + studentId);\n    }\n}\n\nclass TestStudent {\n    public static void main(String[] args) {\n        new Student(\"Awa\", \"ICT2401\").display();\n        // Awa - ICT2401\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Etudiant réutilise le champ nom de Personne et initialise son propre matricule. super(nom) transmet le nom au constructeur parent avant l’initialisation du champ enfant.",
+      "en": "Student reuses the name field from Person and initializes its own studentId. super(name) passes the name to the parent constructor before the child field is initialized."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une classe Appareil possède la méthode allumer(). Créez Telephone qui redéfinit cette méthode pour afficher « Téléphone allumé ». Utilisez @Override et expliquez son utilité.",
+    "en": "An Appliance class has an allOn() method. Create Phone, which overrides this method to display \"Phone is on\". Use @Override and explain its purpose."
+   },
+   "hints": [
+    {
+     "fr": "La méthode enfant doit avoir le même nom et les mêmes paramètres que la méthode d’instance parente.",
+     "en": "The child method must have the same name and parameters as the inherited instance method."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "class Appareil {\n    public void allumer() {\n        System.out.println(\"Appareil allumé\");\n    }\n}\n\nclass Telephone extends Appareil {\n    @Override\n    public void allumer() {\n        System.out.println(\"Téléphone allumé\");\n    }\n}\n\nclass TestAppareil {\n    public static void main(String[] args) {\n        Appareil a = new Telephone();\n        a.allumer(); // Téléphone allumé\n    }\n}",
+     "code_en": "class Appliance {\n    public void turnOn() {\n        System.out.println(\"Appliance is on\");\n    }\n}\n\nclass Phone extends Appliance {\n    @Override\n    public void turnOn() {\n        System.out.println(\"Phone is on\");\n    }\n}\n\nclass TestAppliance {\n    public static void main(String[] args) {\n        Appliance a = new Phone();\n        a.turnOn(); // Phone is on\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "@Override demande au compilateur de vérifier que la méthode redéfinit bien une méthode héritée. La référence est de type Appareil, mais l’objet est un Telephone : la liaison dynamique appelle Telephone.allumer().",
+      "en": "@Override asks the compiler to check that the method really overrides an inherited method. The reference is of type Appliance, but the object is a Phone: dynamic dispatch calls Phone.turnOn()."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "On dispose d’une classe Forme et de deux sous-classes Cercle et Rectangle. Expliquez pourquoi un tableau Forme[] peut contenir ces deux types. Écrivez une boucle qui affiche l’aire de chaque élément.",
+    "en": "A Shape class and two subclasses, Circle and Rectangle, are available. Explain why a Shape[] array can contain both types. Write a loop that displays the area of each element."
+   },
+   "hints": [
+    {
+     "fr": "Déclarez aire() dans Forme, puis redéfinissez-la dans chaque sous-classe. Parcourez le tableau avec for-each.",
+     "en": "Declare area() in Shape, then override it in each subclass. Traverse the array with an enhanced for loop."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "abstract class Forme {\n    abstract double aire();\n}\n\nclass Cercle extends Forme {\n    private final double r;\n    Cercle(double r) { this.r = r; }\n    @Override double aire() { return Math.PI * r * r; }\n}\n\nclass Rectangle extends Forme {\n    private final double l, h;\n    Rectangle(double l, double h) { this.l = l; this.h = h; }\n    @Override double aire() { return l * h; }\n}\n\nclass TestAires {\n    public static void main(String[] args) {\n        Forme[] formes = {new Cercle(1), new Rectangle(2, 5)};\n        for (Forme f : formes) {\n            System.out.printf(\"%.2f%n\", f.aire());\n        }\n    }\n}",
+     "code_en": "abstract class Shape {\n    abstract double area();\n}\n\nclass Circle extends Shape {\n    private final double r;\n    Circle(double r) { this.r = r; }\n    @Override double area() { return Math.PI * r * r; }\n}\n\nclass Rectangle extends Shape {\n    private final double w, h;\n    Rectangle(double w, double h) { this.w = w; this.h = h; }\n    @Override double area() { return w * h; }\n}\n\nclass TestAreas {\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(1), new Rectangle(2, 5)};\n        for (Shape s : shapes) {\n            System.out.printf(\"%.2f%n\", s.area());\n        }\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Chaque élément est assignable à Forme parce que Cercle et Rectangle en sont des sous-classes. La méthode appelée dépend de la classe réelle de l’objet. Les résultats sont environ 3,14 et 10,00.",
+      "en": "Each element can be assigned to Shape because Circle and Rectangle are subclasses. The called method depends on the actual class of the object. The results are approximately 3.14 and 10.00."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une référence Forme désigne un objet Cercle. Écrivez le code qui vérifie le type avec instanceof avant de convertir la référence en Cercle et d’accéder au rayon. Que se passerait-il si l’objet était en réalité un Rectangle ?",
+    "en": "A Shape reference refers to a Circle object. Write code that checks the type with instanceof before converting the reference to Circle and accessing its radius. What would happen if the object were actually a Rectangle?"
+   },
+   "hints": [
+    {
+     "fr": "Utilisez if (f instanceof Cercle), puis le cast (Cercle) f à l’intérieur du bloc.",
+     "en": "Use if (s instanceof Circle), then cast (Circle) s inside the block."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "abstract class Forme {\n}\n\nclass Cercle extends Forme {\n    private final double rayon;\n    Cercle(double rayon) { this.rayon = rayon; }\n    double getRayon() { return rayon; }\n}\n\nclass Rectangle extends Forme {\n}\n\nclass TestConversion {\n    public static void main(String[] args) {\n        Forme f = new Cercle(4);\n        if (f instanceof Cercle) {\n            Cercle c = (Cercle) f;\n            System.out.println(c.getRayon()); // 4.0\n        }\n    }\n}",
+     "code_en": "abstract class Shape {\n}\n\nclass Circle extends Shape {\n    private final double radius;\n    Circle(double radius) { this.radius = radius; }\n    double getRadius() { return radius; }\n}\n\nclass Rectangle extends Shape {\n}\n\nclass TestCasting {\n    public static void main(String[] args) {\n        Shape s = new Circle(4);\n        if (s instanceof Circle) {\n            Circle c = (Circle) s;\n            System.out.println(c.getRadius()); // 4.0\n        }\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le test confirme que l’objet réel est un Cercle. Si f désignait un Rectangle, la condition serait fausse et le cast ne serait pas exécuté. Un cast forcé sans vérification vers Cercle provoquerait une ClassCastException.",
+      "en": "The test confirms that the actual object is a Circle. If s referred to a Rectangle, the condition would be false and the cast would not run. An unchecked forced cast to Circle would cause a ClassCastException."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une application possède les classes CarteBancaire et Telephone. Toutes deux doivent pouvoir être bloquées, mais elles ne partagent pas de données ni de classe parente naturelle. Proposez une interface Bloquable, faites implémenter cette interface par les deux classes et justifiez le choix par rapport à une classe abstraite. Ajoutez ensuite une classe Portefeuille qui contient une CarteBancaire : expliquez pourquoi il s’agit de composition.",
+    "en": "An application has Card and Phone classes. Both must be blockable, but they share neither data nor a natural parent class. Propose a Blockable interface, make both classes implement it and justify this choice compared with an abstract class. Then add a Wallet class that contains a Card: explain why this is composition."
+   },
+   "hints": [
+    {
+     "fr": "Le contrat doit déclarer une méthode bloquer(). Les deux classes fournissent leur propre implémentation. Une classe peut implémenter l’interface sans hériter d’une base commune.",
+     "en": "The contract must declare a block() method. Both classes provide their own implementation. A class can implement the interface without inheriting from a common base class."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "interface Bloquable {\n    void bloquer();\n}\n\nclass CarteBancaire implements Bloquable {\n    @Override\n    public void bloquer() {\n        System.out.println(\"Carte bloquée\");\n    }\n}\n\nclass Telephone implements Bloquable {\n    @Override\n    public void bloquer() {\n        System.out.println(\"Téléphone verrouillé\");\n    }\n}\n\nclass Portefeuille {\n    private final CarteBancaire carte;\n\n    Portefeuille(CarteBancaire carte) {\n        this.carte = carte;\n    }\n\n    void bloquerCarte() {\n        carte.bloquer();\n    }\n}",
+     "code_en": "interface Blockable {\n    void block();\n}\n\nclass Card implements Blockable {\n    @Override\n    public void block() {\n        System.out.println(\"Card blocked\");\n    }\n}\n\nclass Phone implements Blockable {\n    @Override\n    public void block() {\n        System.out.println(\"Phone locked\");\n    }\n}\n\nclass Wallet {\n    private final Card card;\n\n    Wallet(Card card) {\n        this.card = card;\n    }\n\n    void blockCard() {\n        card.block();\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Bloquable exprime une capacité commune sans imposer une classe parente artificielle. Une classe abstraite serait pertinente si CarteBancaire et Telephone partageaient réellement un état et une implémentation. Portefeuille possède une CarteBancaire et lui délègue une opération : c’est une relation « a un », donc une composition.",
+      "en": "Blockable expresses a shared capability without imposing an artificial parent class. An abstract class would be appropriate if Card and Phone genuinely shared state and implementation. Wallet has a Card and delegates an operation to it: this is a « has-a » relationship, so it is composition."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "extends établit une relation d’héritage ; une classe Java n’étend directement qu’une seule classe.",
+     "en": "extends establishes inheritance; a Java class directly extends only one class."
+    },
+    {
+     "fr": "super(...) appelle le constructeur parent et doit être le premier appel du constructeur.",
+     "en": "super(...) calls the parent constructor and must be the first constructor call."
+    },
+    {
+     "fr": "@Override signale une redéfinition ; la liaison dynamique sélectionne la méthode selon l’objet réel.",
+     "en": "@Override marks overriding; dynamic dispatch selects the method according to the actual object."
+    },
+    {
+     "fr": "Le polymorphisme permet de traiter plusieurs sous-classes à travers une référence parent.",
+     "en": "Polymorphism allows several subclasses to be handled through a parent reference."
+    },
+    {
+     "fr": "Le transtypage ascendant est implicite ; le transtypage descendant doit être contrôlé avec instanceof.",
+     "en": "Upcasting is implicit; downcasting should be checked with instanceof."
+    },
+    {
+     "fr": "Une classe abstraite partage état et code ; une interface définit un contrat et autorise plusieurs implémentations.",
+     "en": "An abstract class shares state and code; an interface defines a contract and allows multiple implementations."
+    },
+    {
+     "fr": "Object est la racine des classes ; final interdit certaines extensions et sealed contrôle les sous-types autorisés.",
+     "en": "Object is the root of classes; final restricts extension and sealed controls permitted subtypes."
+    },
+    {
+     "fr": "L’héritage exprime « est un » ; la composition exprime « a un » et favorise la délégation.",
+     "en": "Inheritance expresses « is-a »; composition expresses « has-a » and encourages delegation."
+    }
+   ]
+  }
+ ]
+}
