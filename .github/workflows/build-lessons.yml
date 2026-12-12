@@ -97,4 +97,16 @@ jobs:
             exit 0
           fi
           git commit -m "build(lessons): generate validated lesson JSON"
-          git push origin HEAD:main
+          # Another source commit may land while this job is building. Rebase
+          # the generated JSON commit onto the latest main before publishing.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying after fetching main."
+            sleep $((attempt * 2))
+          done
+          echo "Could not publish generated lesson JSON after 5 attempts."
+          exit 1
