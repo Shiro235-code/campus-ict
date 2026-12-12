@@ -185,7 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setGrants((gr.data ?? []) as Grant[])
     setOpen(new Set((op.data ?? []).map((r) => r.chapter_id)))
     flush()
-  }, [flush])
+  }, [flush, pushToast, tr])
 
   const refreshAccess = useCallback(async () => {
     if (demo) {
