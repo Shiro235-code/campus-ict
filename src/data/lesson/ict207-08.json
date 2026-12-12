@@ -1,0 +1,673 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir une exception et expliquer son rôle dans la robustesse d’un programme Java",
+   "en": "Define an exception and explain its role in making a Java program robust"
+  },
+  {
+   "fr": "Décrire la hiérarchie Throwable, Error, Exception et RuntimeException",
+   "en": "Describe the Throwable, Error, Exception and RuntimeException hierarchy"
+  },
+  {
+   "fr": "Distinguer les exceptions vérifiées et non vérifiées",
+   "en": "Distinguish checked and unchecked exceptions"
+  },
+  {
+   "fr": "Traiter une anomalie avec try, catch et finally",
+   "en": "Handle an abnormal situation with try, catch and finally"
+  },
+  {
+   "fr": "Lancer une exception avec throw et déclarer sa propagation avec throws",
+   "en": "Throw an exception with throw and declare its propagation with throws"
+  },
+  {
+   "fr": "Utiliser try-with-resources et créer une exception personnalisée avec sa cause",
+   "en": "Use try-with-resources and create a custom exception with its cause"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comprendre le mécanisme des exceptions",
+    "en": "Understanding the exception mechanism"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **exception** est un événement qui interrompt le déroulement normal d’un programme. Elle peut apparaître lorsqu’une opération ne peut pas être effectuée correctement : convertir un texte qui ne représente pas un nombre, accéder à un élément inexistant d’un tableau ou ouvrir une ressource indisponible. Le support officiel ICT207 présente la gestion des exceptions comme un mécanisme souple qui permet de **dissocier la détection d’une anomalie de son traitement** et de séparer ce traitement du reste du programme. Il souligne ainsi son rôle dans la lisibilité et la robustesse du logiciel. Le support cite notamment ArithmeticException pour la division entière par zéro et ArrayIndexOutOfBoundsException pour un indice de tableau invalide.",
+    "en": "An **exception** is an event that interrupts the normal flow of a program. It may occur when an operation cannot be completed correctly: converting text that does not represent a number, accessing a nonexistent array element, or opening an unavailable resource. The official ICT207 course support presents exception handling as a flexible mechanism that makes it possible to **separate the detection of an abnormal condition from its handling** and to keep that handling apart from the rest of the program. It therefore highlights its contribution to readability and robustness. The support mentions ArithmeticException for integer division by zero and ArrayIndexOutOfBoundsException for an invalid array index."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Exception",
+    "en": "Exception"
+   },
+   "text": {
+    "fr": "Objet signalant qu’un événement empêche une opération ou le déroulement normal du programme. Java peut le propager jusqu’à un bloc capable de le traiter.",
+    "en": "An object that signals an event preventing an operation or the normal flow of a program. Java can propagate it until it reaches a block able to handle it."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Lorsqu’une exception est levée, Java interrompt les instructions restantes du bloc courant et recherche un gestionnaire compatible en remontant la pile des appels. Si aucun gestionnaire ne la traite, le thread se termine et la JVM affiche généralement une trace d’erreur. Une exception n’est donc pas une instruction de correction automatique : le programmeur doit décider quoi faire, par exemple demander une nouvelle saisie, afficher un message ou transmettre le problème à l’appelant.",
+    "en": "When an exception is thrown, Java interrupts the remaining instructions in the current block and looks for a compatible handler while moving up the call stack. If no handler deals with it, the thread terminates and the JVM usually displays an error trace. An exception does not automatically fix the problem: the programmer must decide what to do, such as requesting new input, displaying a message or passing the problem to the caller."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Une opération est exécutée\"] --> B{\"Anomalie ?\"}\n  B -->|\"Non\"| C[\"Le programme continue\"]\n  B -->|\"Oui\"| D[\"Une exception est levée\"]\n  D --> E[\"Recherche d'un gestionnaire\"]\n  E --> F{\"Gestionnaire trouvé ?\"}\n  F -->|\"Oui\"| G[\"Le bloc catch traite le problème\"]\n  F -->|\"Non\"| H[\"Propagation et arrêt du thread\"]\n  G --> I[\"Suite prévue du programme\"]",
+    "en": "flowchart TB\n  A[\"An operation is executed\"] --> B{\"Abnormal condition?\"}\n  B -->|\"No\"| C[\"The program continues\"]\n  B -->|\"Yes\"| D[\"An exception is thrown\"]\n  D --> E[\"A handler is searched\"]\n  E --> F{\"Handler found?\"}\n  F -->|\"Yes\"| G[\"The catch block handles the problem\"]\n  F -->|\"No\"| H[\"Propagation and thread termination\"]\n  G --> I[\"The planned program flow resumes\"]"
+   },
+   "caption": {
+    "fr": "Détection et traitement séparés",
+    "en": "Separating detection from handling"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "La hiérarchie des exceptions Java",
+    "en": "The Java exception hierarchy"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les objets lançables en Java appartiennent à la hiérarchie qui commence par la classe Throwable. Deux grandes branches en dérivent : Error et Exception. Cette organisation permet de traiter des catégories différentes d’événements avec des gestionnaires adaptés.",
+    "en": "Throwable is the root class of Java's throwable hierarchy. Two main branches extend it: Error and Exception. This organisation makes it possible to handle different categories of events with suitable handlers."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Throwable",
+    "en": "Throwable"
+   },
+   "text": {
+    "fr": "Classe mère de Error et Exception. Seuls les objets de types Throwable ou de ses sous-classes peuvent être lancés avec throw et interceptés par catch.",
+    "en": "The parent class of Error and Exception. Only objects of type Throwable or one of its subclasses can be thrown with throw and caught with catch."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Error",
+    "en": "Error"
+   },
+   "text": {
+    "fr": "Catégorie représentant des problèmes graves liés généralement à la JVM ou à l’environnement d’exécution. Une application ordinaire ne doit généralement pas essayer de les récupérer.",
+    "en": "A category representing serious problems generally related to the JVM or the execution environment. An ordinary application should generally not try to recover from them."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "RuntimeException",
+    "en": "RuntimeException"
+   },
+   "text": {
+    "fr": "Sous-classe de Exception qui regroupe notamment des erreurs de programmation détectées à l’exécution, comme NullPointerException, ArithmeticException et NumberFormatException.",
+    "en": "A subclass of Exception that groups run-time programming errors such as NullPointerException, ArithmeticException and NumberFormatException."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  T[\"Throwable\"] --> E[\"Error\"]\n  T --> X[\"Exception\"]\n  X --> R[\"RuntimeException\"]\n  R --> N[\"NullPointerException\"]\n  R --> A[\"ArithmeticException\"]\n  R --> F[\"NumberFormatException\"]\n  X --> C[\"IOException\"]",
+    "en": "flowchart TB\n  T[\"Throwable\"] --> E[\"Error\"]\n  T --> X[\"Exception\"]\n  X --> R[\"RuntimeException\"]\n  R --> N[\"NullPointerException\"]\n  R --> A[\"ArithmeticException\"]\n  R --> F[\"NumberFormatException\"]\n  X --> C[\"IOException\"]"
+   },
+   "caption": {
+    "fr": "Vue simplifiée de la hiérarchie",
+    "en": "Simplified view of the hierarchy"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La hiérarchie ci-dessus est volontairement simplifiée : de nombreuses autres sous-classes existent. Error et RuntimeException sont des exceptions non vérifiées. IOException illustre une exception vérifiée. Le choix du type doit décrire la nature du problème, et non servir uniquement à éviter une erreur de compilation.",
+    "en": "The hierarchy above is intentionally simplified: many other subclasses exist. Error and RuntimeException are unchecked exceptions. IOException is an example of a checked exception. Choose a type that describes the nature of the problem rather than merely avoiding a compilation error."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Exceptions vérifiées et non vérifiées",
+    "en": "Checked and unchecked exceptions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le compilateur impose un traitement particulier pour les **exceptions vérifiées** (*checked exceptions*). Une méthode qui peut en produire doit soit les intercepter, soit annoncer leur propagation avec throws. Elles représentent souvent des situations externes que l’application peut anticiper, comme un problème d’entrée-sortie. Les **exceptions non vérifiées** (*unchecked exceptions*) comprennent RuntimeException et Error. Le compilateur n’oblige pas à les intercepter ni à les déclarer. Elles signalent fréquemment une utilisation incorrecte d’une API, une valeur invalide ou un défaut de logique.",
+    "en": "The compiler requires special handling for **checked exceptions**. A method that may produce one must either catch it or declare its propagation with throws. They often represent external situations that an application can anticipate, such as an input/output problem. **Unchecked exceptions** include RuntimeException and Error. The compiler does not require them to be caught or declared. They often indicate incorrect API use, an invalid value or a logic defect."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Vérifiée : IOException. Le code doit la traiter avec catch ou la déclarer avec throws.",
+     "en": "Checked: IOException. Code must catch it or declare it with throws."
+    },
+    {
+     "fr": "Non vérifiée : NumberFormatException. Une conversion de texte en entier peut échouer si le texte n’est pas numérique.",
+     "en": "Unchecked: NumberFormatException. Converting text to an integer may fail if the text is not numeric."
+    },
+    {
+     "fr": "Non vérifiée : NullPointerException. Une référence vaut null alors que le code tente d’utiliser l’objet.",
+     "en": "Unchecked: NullPointerException. A reference is null when the code tries to use the object."
+    },
+    {
+     "fr": "Non vérifiée : ArithmeticException. Une opération arithmétique entière, comme une division par zéro, est invalide.",
+     "en": "Unchecked: ArithmeticException. An integer arithmetic operation such as division by zero is invalid."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le support officiel précise qu’une division entière par zéro déclenche ArithmeticException. Pour les nombres float et double, la division par zéro produit plutôt une valeur spéciale comme Infinity ou NaN : elle ne déclenche pas cette exception. Il faut donc tenir compte du type numérique utilisé.",
+    "en": "The official course support states that integer division by zero triggers ArithmeticException. For float and double values, division by zero instead produces a special value such as Infinity or NaN: it does not trigger this exception. The numeric type therefore matters."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Il ne faut pas confondre une exception vérifiée avec une exception « plus grave ». La distinction indique surtout si le compilateur oblige le programmeur à prévoir explicitement sa prise en charge.",
+    "en": "A checked exception is not necessarily more serious than an unchecked one. The distinction mainly indicates whether the compiler requires the programmer to plan explicitly for its handling."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Intercepter avec try, catch et finally",
+    "en": "Handling exceptions with try, catch and finally"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le bloc **try** entoure les instructions susceptibles de lever une exception. Un ou plusieurs blocs **catch** indiquent comment traiter les types d’exceptions concernés. Le bloc **finally**, lorsqu’il est présent, sert aux opérations de nettoyage qui doivent être exécutées après le traitement du try ou du catch, que l’exécution se termine normalement ou par une exception.",
+    "en": "The **try** block surrounds instructions that may throw an exception. One or more **catch** blocks specify how to handle the relevant exception types. When present, the **finally** block is used for cleanup operations that must run after try or catch, whether execution completes normally or through an exception."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "String texte = \"abc\";\ntry {\n    int age = Integer.parseInt(texte);\n    System.out.println(\"Âge : \" + age);\n} catch (NumberFormatException e) {\n    System.out.println(\"Saisissez un entier valide.\");\n} finally {\n    System.out.println(\"Fin du traitement.\");\n}",
+   "caption": {
+    "fr": "Conversion contrôlée d'une saisie",
+    "en": "Controlled input conversion"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans cet exemple, parseInt ne peut pas convertir abc. Java saute donc l’instruction d’affichage de l’âge et exécute le catch correspondant. Le finally s’exécute ensuite. Si la chaîne avait contenu 20, le programme aurait affiché l’âge puis le message final.",
+    "en": "In this example, parseInt cannot convert abc. Java therefore skips the age display instruction and runs the matching catch block. The finally block then runs. If the string had contained 20, the program would have displayed the age followed by the final message."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Il est possible de placer plusieurs catch après un même try. Chaque gestionnaire doit être suffisamment précis. Lorsqu’un catch vise une classe mère, il doit apparaître après les catch visant ses sous-classes ; sinon, ces derniers deviennent inaccessibles.",
+    "en": "Several catch blocks may follow one try block. Each handler must be sufficiently specific. When a catch targets a parent class, it must appear after catches targeting its subclasses; otherwise, those later handlers become unreachable."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "try {\n    int valeur = Integer.parseInt(\"12\");\n    int resultat = 100 / valeur;\n    System.out.println(resultat);\n} catch (NumberFormatException e) {\n    System.out.println(\"Le texte n'est pas un entier.\");\n} catch (ArithmeticException e) {\n    System.out.println(\"Division impossible.\");\n} catch (RuntimeException e) {\n    System.out.println(\"Autre erreur d'exécution.\");\n}",
+   "caption": {
+    "fr": "Plusieurs gestionnaires dans le bon ordre",
+    "en": "Multiple handlers in the correct order"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Évitez un catch trop général qui masque la nature du problème. N’interceptez pas une exception pour ne rien faire : un catch vide, parfois appelé exception avalée, empêche de comprendre l’échec et peut laisser le programme dans un état incohérent.",
+    "en": "Avoid an overly general catch that hides the nature of the problem. Do not catch an exception and do nothing: an empty catch block, sometimes called a swallowed exception, makes the failure difficult to understand and may leave the program in an inconsistent state."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Entrée dans try\"] --> B{\"Exception levée ?\"}\n  B -->|\"Non\"| C[\"Fin des instructions try\"]\n  B -->|\"Oui\"| D[\"Recherche du catch compatible\"]\n  D --> E{\"Catch trouvé ?\"}\n  E -->|\"Oui\"| F[\"Exécution du catch\"]\n  E -->|\"Non\"| G[\"Propagation de l'exception\"]\n  C --> H[\"Exécution de finally\"]\n  F --> H\n  G --> H\n  H --> I[\"Suite ou propagation\"]",
+    "en": "flowchart TB\n  A[\"Enter try\"] --> B{\"Exception thrown?\"}\n  B -->|\"No\"| C[\"End of try instructions\"]\n  B -->|\"Yes\"| D[\"Search for a compatible catch\"]\n  D --> E{\"Catch found?\"}\n  E -->|\"Yes\"| F[\"Run catch\"]\n  E -->|\"No\"| G[\"Propagate the exception\"]\n  C --> H[\"Run finally\"]\n  F --> H\n  G --> H\n  H --> I[\"Continue or propagate\"]"
+   },
+   "caption": {
+    "fr": "Ordre d'exécution d'un try-catch-finally",
+    "en": "Execution order of try-catch-finally"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Lancer une exception avec throw et throws",
+    "en": "Throwing an exception with throw and throws"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le mot-clé **throw** sert à lancer explicitement un objet exception. Il permet de signaler qu’une règle métier n’est pas respectée, par exemple un retrait supérieur au solde disponible. Le mot-clé **throws** apparaît dans la déclaration d’une méthode pour annoncer les exceptions vérifiées qu’elle peut transmettre à son appelant.",
+    "en": "The **throw** keyword explicitly throws an exception object. It can signal that a business rule has not been respected, for example a withdrawal that exceeds the available balance. The **throws** keyword appears in a method declaration to announce checked exceptions that the method may pass to its caller."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Propagation",
+    "en": "Propagation"
+   },
+   "text": {
+    "fr": "Transmission d’une exception vers la méthode appelante lorsqu’aucun bloc de la méthode courante ne la traite.",
+    "en": "Passing an exception to the calling method when no block in the current method handles it."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "static void retirer(double solde, double montant)\n        throws Exception {\n    if (montant <= 0) {\n        throw new Exception(\"Le montant doit être positif.\");\n    }\n    if (montant > solde) {\n        throw new Exception(\"Solde insuffisant.\");\n    }\n    System.out.println(\"Retrait accepté.\");\n}",
+   "caption": {
+    "fr": "Vérifier un retrait",
+    "en": "Checking a withdrawal"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Ici, throw déclenche l’exception lorsque le montant est invalide ou supérieur au solde. La déclaration throws indique que la méthode peut transmettre une exception vérifiée. L’appelant doit donc la traiter avec try-catch ou la déclarer à son tour.",
+    "en": "Here, throw triggers the exception when the amount is invalid or exceeds the balance. The throws declaration indicates that the method may pass a checked exception to its caller. The caller must therefore handle it with try-catch or declare it in turn."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Traiter une saisie incorrecte",
+    "en": "Handling invalid input"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une application d’inscription reçoit l’âge d’un étudiant sous forme de texte. Elle doit refuser un texte non numérique et un âge négatif.",
+      "en": "An enrolment application receives a student's age as text. It must reject non-numeric text and a negative age."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "static int convertirAge(String texte) {\n    try {\n        int age = Integer.parseInt(texte);\n        if (age < 0) {\n            throw new IllegalArgumentException(\n                \"L'âge ne peut pas être négatif.\");\n        }\n        return age;\n    } catch (NumberFormatException e) {\n        throw new IllegalArgumentException(\n            \"L'âge doit être un entier.\", e);\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La conversion peut déclencher NumberFormatException. La méthode la transforme en IllegalArgumentException avec un message adapté et conserve l’exception initiale comme cause. Une valeur négative déclenche directement IllegalArgumentException. La méthode appelante peut alors afficher un message clair sans devoir connaître chaque détail de la conversion.",
+      "en": "The conversion may throw NumberFormatException. The method converts it into IllegalArgumentException with a suitable message and preserves the original exception as its cause. A negative value directly triggers IllegalArgumentException. The calling method can then display a clear message without needing to know every conversion detail."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Fermer les ressources avec try-with-resources",
+    "en": "Closing resources with try-with-resources"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un fichier, un flux ou une connexion utilise une ressource qu’il faut libérer après usage. Oublier de la fermer peut maintenir un fichier verrouillé ou gaspiller des ressources système. Java propose **try-with-resources**, qui ferme automatiquement les ressources déclarées entre parenthèses à la fin du bloc, y compris lorsqu’une exception survient.",
+    "en": "A file, stream or connection uses a resource that must be released after use. Forgetting to close it may keep a file locked or waste system resources. Java provides **try-with-resources**, which automatically closes resources declared in parentheses at the end of the block, even when an exception occurs."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "AutoCloseable",
+    "en": "AutoCloseable"
+   },
+   "text": {
+    "fr": "Interface Java qui déclare la méthode close(). Une ressource qui l’implémente peut être déclarée dans un try-with-resources et sera fermée automatiquement.",
+    "en": "A Java interface declaring the close() method. A resource that implements it can be declared in try-with-resources and will be closed automatically."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "try (java.io.StringReader lecteur =\n         new java.io.StringReader(\"Campus ICT4D\")) {\n    int premier = lecteur.read();\n    System.out.println((char) premier);\n} catch (java.io.IOException e) {\n    System.out.println(\"Erreur de lecture : \" + e.getMessage());\n}",
+   "caption": {
+    "fr": "Fermer automatiquement une ressource",
+    "en": "Automatically closing a resource"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "StringReader est ici utilisé pour illustrer une ressource fermable. À la sortie du bloc try, Java appelle automatiquement close(). Avec plusieurs ressources, elles sont fermées dans l’ordre inverse de leur déclaration. Une exception déclenchée pendant close peut être conservée comme exception supprimée si une autre exception était déjà en cours.",
+    "en": "StringReader is used here to illustrate a closeable resource. When the try block exits, Java automatically calls close(). With several resources, they are closed in the reverse order of their declaration. An exception thrown during close may be kept as a suppressed exception if another exception was already in progress."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Préférez try-with-resources pour les ressources qui implémentent AutoCloseable. finally reste utile pour d’autres opérations de nettoyage, mais il ne faut pas fermer deux fois inutilement une ressource déjà gérée automatiquement.",
+    "en": "Prefer try-with-resources for resources that implement AutoCloseable. finally remains useful for other cleanup operations, but there is no need to close a resource twice when it is already managed automatically."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Lire une ressource sans oublier sa fermeture",
+    "en": "Reading a resource without forgetting to close it"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une application doit lire le contenu d’un fichier texte. La ressource est déclarée dans le try : même si la lecture échoue, Java tente de la fermer avant de quitter le bloc.",
+      "en": "An application must read the contents of a text file. The resource is declared in try: even if reading fails, Java attempts to close it before leaving the block."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "try (java.io.BufferedReader lecteur =\n         java.nio.file.Files.newBufferedReader(\n             java.nio.file.Path.of(\"etudiants.txt\"))) {\n    String ligne;\n    while ((ligne = lecteur.readLine()) != null) {\n        System.out.println(ligne);\n    }\n} catch (java.io.IOException e) {\n    System.out.println(\"Lecture du fichier impossible : \"\n                       + e.getMessage());\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le chemin est relatif au répertoire de travail du programme. IOException est vérifiée : le catch est donc nécessaire ici, sauf si la méthode déclare sa propagation avec throws.",
+      "en": "The path is relative to the program's working directory. IOException is checked: the catch is therefore required here unless the method declares its propagation with throws."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Créer et chaîner des exceptions personnalisées",
+    "en": "Creating and chaining custom exceptions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une application peut définir une exception adaptée à son domaine. Pour créer une exception vérifiée, la classe étend Exception. Pour une exception non vérifiée, elle étend RuntimeException. Le nom doit décrire le problème métier et le message doit aider à le comprendre.",
+    "en": "An application can define an exception suited to its domain. To create a checked exception, the class extends Exception. For an unchecked exception, it extends RuntimeException. The name should describe the business problem and the message should help explain it."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "class SoldeInsuffisantException extends Exception {\n    public SoldeInsuffisantException(String message) {\n        super(message);\n    }\n}\n\nstatic void retirer(double solde, double montant)\n        throws SoldeInsuffisantException {\n    if (montant > solde) {\n        throw new SoldeInsuffisantException(\n            \"Solde insuffisant : \" + solde + \" FCFA.\");\n    }\n}",
+   "caption": {
+    "fr": "Exception métier personnalisée",
+    "en": "A custom business exception"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **exception chaînée** conserve une autre exception comme cause. Le constructeur d’une exception peut recevoir le message et la cause, puis transmettre les deux à super(message, cause). Cette technique permet d’ajouter un contexte utile sans perdre l’origine technique de l’échec.",
+    "en": "A **chained exception** preserves another exception as its cause. An exception constructor can receive the message and cause, then pass both to super(message, cause). This technique adds useful context without losing the technical origin of the failure."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "try {\n    int age = Integer.parseInt(\"inconnu\");\n} catch (NumberFormatException cause) {\n    throw new IllegalArgumentException(\n        \"L'âge fourni est invalide.\", cause);\n}",
+   "caption": {
+    "fr": "Conserver la cause d'une erreur",
+    "en": "Preserving the cause of an error"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour analyser une exception, utilisez getMessage() pour lire son message, getCause() pour examiner sa cause et printStackTrace() pour obtenir la trace complète pendant le diagnostic. En production, privilégiez une journalisation adaptée plutôt que des affichages dispersés.",
+    "en": "To analyse an exception, use getMessage() to read its message, getCause() to inspect its cause and printStackTrace() to obtain the full trace during diagnosis. In production, prefer suitable logging over scattered print statements."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Bonnes pratiques de gestion",
+    "en": "Exception-handling best practices"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Interceptez uniquement les exceptions que vous savez traiter à ce niveau du programme.",
+     "en": "Catch only exceptions that you can handle at that level of the program."
+    },
+    {
+     "fr": "Donnez des messages précis, compréhensibles et utiles à l’utilisateur ou à l’équipe de maintenance.",
+     "en": "Provide precise messages that are understandable and useful to users or the maintenance team."
+    },
+    {
+     "fr": "Ne laissez pas un bloc catch vide et ne masquez pas silencieusement une anomalie.",
+     "en": "Never leave a catch block empty or silently hide an abnormal condition."
+    },
+    {
+     "fr": "Préservez la cause lorsqu’une exception est transformée en une autre.",
+     "en": "Preserve the cause when converting one exception into another."
+    },
+    {
+     "fr": "Utilisez les exceptions pour signaler des situations anormales, pas pour remplacer les conditions ordinaires d’un algorithme.",
+     "en": "Use exceptions to signal abnormal situations, not to replace ordinary algorithmic conditions."
+    },
+    {
+     "fr": "Fermez les ressources avec try-with-resources dès que cela est possible.",
+     "en": "Use try-with-resources whenever possible for closing resources."
+    },
+    {
+     "fr": "Journalisez les détails techniques nécessaires sans exposer de données sensibles.",
+     "en": "Log the technical details needed without exposing sensitive data."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le bon traitement dépend du contexte. Une erreur de saisie peut être présentée à l’utilisateur pour qu’il corrige sa valeur. Une panne d’accès à un fichier peut être journalisée et signalée. Une erreur de programmation comme une référence null doit souvent être corrigée dans le code plutôt que masquée par un catch général.",
+    "en": "Good handling depends on the context. An input error can be shown to the user so that they can correct the value. A file access failure can be logged and reported. A programming error such as a null reference often needs to be fixed in the code rather than hidden by a general catch."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Expliquez pourquoi le code suivant peut interrompre le programme. Donnez le type d’exception et proposez une correction pour éviter la division entière par zéro.",
+    "en": "Explain why the following code may interrupt the program. Give the exception type and suggest a correction to prevent integer division by zero."
+   },
+   "hints": [
+    {
+     "fr": "Repérez le type des deux opérandes et la valeur du diviseur.",
+     "en": "Check the types of both operands and the value of the divisor."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int quantite = 0;\nint resultat = 120 / quantite;\nSystem.out.println(resultat);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le diviseur vaut zéro et les opérandes sont des entiers. Java lève donc ArithmeticException avant l’affichage. Il faut vérifier le diviseur avant le calcul.",
+      "en": "The divisor is zero and the operands are integers. Java therefore throws ArithmeticException before displaying the result. Check the divisor before calculating."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int quantite = 0;\nif (quantite != 0) {\n    int resultat = 120 / quantite;\n    System.out.println(resultat);\n} else {\n    System.out.println(\"La quantité doit être différente de zéro.\");\n}"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Écrivez un bloc qui convertit la chaîne \"vingt\" en entier, intercepte l’exception correspondante et affiche un message compréhensible.",
+    "en": "Write a block that converts the string \"vingt\" to an integer, catches the corresponding exception and displays an understandable message."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez Integer.parseInt et identifiez le type d’exception levé pour un texte non numérique.",
+     "en": "Use Integer.parseInt and identify the exception thrown for non-numeric text."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "try {\n    int valeur = Integer.parseInt(\"vingt\");\n    System.out.println(valeur);\n} catch (NumberFormatException e) {\n    System.out.println(\"Veuillez saisir un nombre entier.\");\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "NumberFormatException est une RuntimeException : elle est non vérifiée, mais peut être interceptée explicitement.",
+      "en": "NumberFormatException is a RuntimeException: it is unchecked, but it can still be caught explicitly."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une méthode lireFichier() utilise une opération susceptible de lancer IOException. Écrivez sa signature si elle choisit de transmettre cette exception à son appelant, puis montrez comment l’appelant peut la traiter.",
+    "en": "A lireFichier() method uses an operation that may throw IOException. Write its signature if it chooses to pass this exception to its caller, then show how the caller can handle it."
+   },
+   "hints": [
+    {
+     "fr": "La déclaration se fait après la liste des paramètres avec le mot-clé throws.",
+     "en": "The declaration appears after the parameter list with the throws keyword."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "static void lireFichier() throws java.io.IOException {\n    java.nio.file.Files.readString(\n        java.nio.file.Path.of(\"notes.txt\"));\n}\n\npublic static void main(String[] args) {\n    try {\n        lireFichier();\n    } catch (java.io.IOException e) {\n        System.out.println(\"Impossible de lire le fichier.\");\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La méthode déclare IOException avec throws. L’appelant choisit de la traiter avec catch. Le fichier doit exister dans le répertoire de travail pour que la lecture réussisse.",
+      "en": "The method declares IOException with throws. The caller chooses to handle it with catch. The file must exist in the working directory for reading to succeed."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Créez une exception vérifiée appelée AgeInvalideException. Écrivez une méthode verifierAge(int age) qui la lance si l’âge est négatif et déclare cette possibilité.",
+    "en": "Create a checked exception named AgeInvalideException. Write a verifierAge(int age) method that throws it if the age is negative and declares this possibility."
+   },
+   "hints": [
+    {
+     "fr": "Faites hériter votre classe de Exception et utilisez throw new AgeInvalideException(...).",
+     "en": "Extend Exception and use throw new AgeInvalideException(...)."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "class AgeInvalideException extends Exception {\n    AgeInvalideException(String message) {\n        super(message);\n    }\n}\n\nstatic void verifierAge(int age)\n        throws AgeInvalideException {\n    if (age < 0) {\n        throw new AgeInvalideException(\"Âge négatif.\");\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L’exception est vérifiée parce qu’elle hérite directement de Exception et non de RuntimeException. La méthode doit donc la déclarer ou la traiter.",
+      "en": "The exception is checked because it directly extends Exception rather than RuntimeException. The method must therefore declare or handle it."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une méthode convertit un texte en entier et veut ajouter un message métier sans perdre l’exception d’origine. Écrivez le catch qui transforme NumberFormatException en IllegalArgumentException en conservant sa cause.",
+    "en": "A method converts text to an integer and wants to add a business message without losing the original exception. Write the catch block that converts NumberFormatException into IllegalArgumentException while preserving its cause."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez le constructeur IllegalArgumentException(String message, Throwable cause).",
+     "en": "Use the IllegalArgumentException(String message, Throwable cause) constructor."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "try {\n    int nombre = Integer.parseInt(\"12a\");\n} catch (NumberFormatException cause) {\n    throw new IllegalArgumentException(\n        \"Le code fourni doit être numérique.\", cause);\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L’exception d’origine reste accessible avec getCause(). La nouvelle exception apporte un message adapté au contexte métier.",
+      "en": "The original exception remains available through getCause(). The new exception provides a message suited to the business context."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une exception signale un événement qui interrompt le déroulement normal d’une opération.",
+     "en": "An exception signals an event that interrupts the normal flow of an operation."
+    },
+    {
+     "fr": "Throwable est la racine de la hiérarchie ; Error et Exception en sont les deux grandes branches.",
+     "en": "Throwable is the root of the hierarchy; Error and Exception are its two main branches."
+    },
+    {
+     "fr": "Les exceptions vérifiées doivent être traitées ou déclarées avec throws ; les non vérifiées ne sont pas imposées par le compilateur.",
+     "en": "Checked exceptions must be caught or declared with throws; unchecked exceptions are not enforced by the compiler."
+    },
+    {
+     "fr": "try contient le code risqué, catch traite un type d’exception et finally réalise un nettoyage.",
+     "en": "try contains risky code, catch handles an exception type and finally performs cleanup."
+    },
+    {
+     "fr": "throw lance une exception ; throws annonce sa propagation possible.",
+     "en": "throw throws an exception; throws declares its possible propagation."
+    },
+    {
+     "fr": "try-with-resources ferme automatiquement les ressources AutoCloseable.",
+     "en": "try-with-resources automatically closes AutoCloseable resources."
+    },
+    {
+     "fr": "Une exception personnalisée décrit un problème métier ; une cause chaînée conserve l’origine technique.",
+     "en": "A custom exception describes a business problem; a chained cause preserves the technical origin."
+    },
+    {
+     "fr": "Un bon gestionnaire ne masque pas l’erreur : il la traite, la transmet ou la journalise clairement.",
+     "en": "A good handler does not hide an error: it handles, passes on or clearly logs it."
+    }
+   ]
+  }
+ ]
+}
