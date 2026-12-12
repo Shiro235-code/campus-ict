@@ -1,0 +1,116 @@
+{
+  "objectives": [
+    {
+      "fr": "Distinguer les temps anglais les plus utiles.",
+      "en": "Distinguish the most useful English tenses."
+    },
+    {
+      "fr": "Donner des instructions techniques.",
+      "en": "Give technical instructions."
+    },
+    {
+      "fr": "Construire la voix passive.",
+      "en": "Build the passive voice."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Présent simple et présent continu",
+        "en": "Present simple and present continuous"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le **present simple** exprime une habitude ou un fait : *The application stores data.* Le **present continuous** décrit une action en cours : **am/is/are + verbe-ing** : *The technician is installing an update now.* Les marqueurs *usually/every day* indiquent souvent une habitude ; *now/at the moment/currently* signalent une action actuelle.",
+        "en": "The **present simple** expresses a habit or fact: *The application stores data.* The **present continuous** describes an action in progress: **am/is/are + verb-ing**: *The technician is installing an update now.* Clues such as *usually/every day* often indicate a habit; *now/at the moment/currently* indicate an action happening now."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Past simple et present perfect",
+        "en": "Past simple and present perfect"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le **past simple** décrit une action terminée à un moment passé : *We tested the system yesterday.* Les verbes réguliers prennent généralement -ed ; les irréguliers ont une forme à apprendre (*write/wrote, build/built, go/went*). Le **present perfect** se forme avec **have/has + participe passé** et relie un fait passé au présent : *We have completed the prototype.* Ne l’utilise pas avec un moment passé terminé comme *yesterday*.",
+        "en": "The **past simple** describes an action completed at a finished past time: *We tested the system yesterday.* Regular verbs usually take -ed; irregular verbs have forms to learn (*write/wrote, build/built, go/went*). The **present perfect** uses **have/has + past participle** and links a past event to the present: *We have completed the prototype.* Do not use it with a finished past time such as *yesterday*."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Impératif, séquence et voix passive",
+        "en": "Imperatives, sequence and passive voice"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "L’impératif donne une instruction avec la base verbale : *Open the settings. Click Save. Do not disconnect the device.* Les connecteurs *first, next, then, after that, finally* organisent les étapes. La voix passive se forme avec **BE + participe passé** : *The software is installed; The files were deleted; The system will be updated.* Elle est utile quand le résultat ou l’objet est plus important que la personne qui agit.",
+        "en": "The imperative gives an instruction using the base verb: *Open the settings. Click Save. Do not disconnect the device.* Connectors such as *first, next, then, after that, finally* organise steps. The passive is formed with **BE + past participle**: *The software is installed; The files were deleted; The system will be updated.* It is useful when the result or object matters more than the person performing the action."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Procédure d’installation",
+        "en": "Installation procedure"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "First, download the installer from the official website. Next, open the downloaded file. Then, follow the instructions on the screen. Finally, restart the computer. The software is installed automatically, and the configuration file is created.",
+            "en": "First, download the installer from the official website. Next, open the downloaded file. Then, follow the instructions on the screen. Finally, restart the computer. The software is installed automatically, and the configuration file is created."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Mets à la voix passive : *The administrator updates the system.*",
+        "en": "Change into the passive: *The administrator updates the system.*"
+      },
+      "hints": [
+        {
+          "fr": "L’objet devient sujet et le verbe BE reste au présent.",
+          "en": "The object becomes the subject and BE stays in the present tense."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "The system is updated by the administrator.",
+            "en": "The system is updated by the administrator."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Present simple = habitude ; present continuous = action en cours.",
+          "en": "Present simple = habit; present continuous = action in progress."
+        },
+        {
+          "fr": "Past simple = passé terminé ; present perfect = résultat lié au présent.",
+          "en": "Past simple = finished past; present perfect = result linked to now."
+        },
+        {
+          "fr": "La voix passive utilise BE + participe passé.",
+          "en": "The passive uses BE + past participle."
+        }
+      ]
+    }
+  ]
+}
