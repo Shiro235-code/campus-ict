@@ -342,3 +342,35 @@ textarea.json { font-family: var(--mono); font-size: 0.85rem; resize: vertical; 
   .hero-profile { position: relative; inset: auto; align-self: flex-end; width: 160px; margin-right: 4px; }
 }
 
+
+/* Final hero layout override: profile occupies its own row above the lab. */
+.hero-showcase {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 24px !important;
+  padding-top: 0 !important;
+}
+.hero-showcase .hero-profile {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none;
+  align-self: flex-end !important;
+  width: min(210px, 44%) !important;
+  margin: 0 12px 0 0 !important;
+  z-index: 1;
+}
+.hero-showcase .hero-profile-photo { width: clamp(112px, 13vw, 164px); }
+@media (max-width: 1000px) {
+  .hero-showcase { gap: 20px !important; }
+  .hero-showcase .hero-profile { width: 180px !important; margin-right: 8px !important; }
+}
+@media (max-width: 780px) {
+  .hero-showcase { gap: 16px !important; }
+  .hero-showcase .hero-profile { width: 160px !important; margin-right: 4px !important; }
+  .hero-showcase .hero-profile-photo { width: 96px; }
+}
