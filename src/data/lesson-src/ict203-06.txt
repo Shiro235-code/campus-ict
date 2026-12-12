@@ -495,7 +495,6 @@ PRINT v_name;
 A **package** groups related procedures, functions, types, variables and exceptions. Its specification exposes the elements available from outside; its body contains their implementation. This separation provides a stable interface and makes maintenance easier.
 ::code sql | Package specification and body
 =
-::p
 ::h Triggers
 ::p
 A **trigger** runs automatically when a defined event occurs. BEFORE runs before the operation; AFTER runs after it. FOR EACH ROW creates a trigger for every affected row; without this clause, the trigger runs once per statement. Row-level triggers can access old and new values using :OLD and :NEW.
