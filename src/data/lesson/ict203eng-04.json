@@ -1,0 +1,116 @@
+{
+  "objectives": [
+    {
+      "fr": "Lire activement un texte en anglais.",
+      "en": "Read an English text actively."
+    },
+    {
+      "fr": "Identifier thème, idée principale, arguments et détails.",
+      "en": "Identify topic, main idea, arguments and details."
+    },
+    {
+      "fr": "Rédiger un résumé fidèle.",
+      "en": "Write an accurate summary."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Les objectifs de l’étude de texte",
+        "en": "The aims of text study"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "L’étude de texte (*text analysis/reading comprehension*) consiste à comprendre le sujet, l’intention de l’auteur, l’organisation des idées et les preuves utilisées. Un texte peut informer, expliquer, décrire, raconter, convaincre ou instruire. Pose-toi les questions : **Who? What? For whom? Why? How?** Distingue le thème général (*topic*) de l’idée principale (*main idea*), c’est-à-dire ce que l’auteur affirme à propos du thème.",
+        "en": "Text study (*text analysis/reading comprehension*) means understanding the subject, the writer's purpose, the organisation of ideas and the evidence used. A text may inform, explain, describe, narrate, persuade or instruct. Ask: **Who? What? For whom? Why? How?** Distinguish the general topic from the main idea, which is what the writer says about that topic."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Skimming, scanning et lecture approfondie",
+        "en": "Skimming, scanning and close reading"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "**Skimming** est une lecture rapide pour saisir le sens général : titre, sous-titres, première et dernière phrases. **Scanning** consiste à chercher une information précise : date, nom, chiffre ou définition. La **close reading** examine attentivement le vocabulaire, les connecteurs, les pronoms, les arguments et les nuances. Utilise les trois méthodes dans cet ordre : vue d’ensemble, recherche ciblée, analyse détaillée.",
+        "en": "**Skimming** is quick reading for the general meaning: title, headings, first and last sentences. **Scanning** searches for specific information: a date, name, number or definition. **Close reading** examines vocabulary, connectors, pronouns, arguments and nuances carefully. Use these methods in this order: overview, targeted search, detailed analysis."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Analyser les paragraphes et les connecteurs",
+        "en": "Analysing paragraphs and connectors"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un paragraphe possède souvent une phrase directrice (*topic sentence*), des phrases d’appui (*supporting details*) et une phrase de clôture. Les connecteurs révèlent le raisonnement : *however* marque l’opposition ; *because* la cause ; *therefore* la conséquence ; *moreover* l’addition ; *for example* l’illustration. Les pronoms *it, they, this, these* reprennent des éléments déjà cités. Pour un mot inconnu, observe sa définition, les exemples et les mots opposés autour de lui.",
+        "en": "A paragraph often has a topic sentence, supporting details and a concluding sentence. Connectors reveal reasoning: *however* signals contrast; *because* cause; *therefore* result; *moreover* addition; *for example* illustration. Pronouns such as *it, they, this, these* refer to previously mentioned ideas. For an unfamiliar word, examine nearby definitions, examples and contrasting words."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Texte court à analyser",
+        "en": "Short text for analysis"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Digital technology can support education by providing access to online courses and digital libraries. However, not all learners have a reliable Internet connection or a suitable device. Schools can reduce this gap by offering shared computer rooms and offline resources. Technology is most useful when teachers guide learners and when digital materials match their needs. Thème : digital technology and education. Idée principale : la technologie aide l’éducation si l’accès et l’accompagnement sont assurés. *However* introduit l’opposition ; *this gap* reprend l’inégalité d’accès.",
+            "en": "Digital technology can support education by providing access to online courses and digital libraries. However, not all learners have a reliable Internet connection or a suitable device. Schools can reduce this gap by offering shared computer rooms and offline resources. Technology is most useful when teachers guide learners and when digital materials match their needs. Topic: digital technology and education. Main idea: technology supports education when access and guidance are provided. *However* introduces contrast; *this gap* refers to unequal access."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Donne le thème, l’idée principale et deux solutions proposées dans le texte.",
+        "en": "State the topic, main idea and two solutions suggested in the text."
+      },
+      "hints": [
+        {
+          "fr": "Distingue le sujet général de l’affirmation centrale ; repère la troisième phrase.",
+          "en": "Distinguish the general subject from the central claim; look at the third sentence."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Thème : technologie numérique et éducation. Idée principale : elle soutient l’apprentissage si l’accès et l’accompagnement sont suffisants. Solutions : salles informatiques partagées et ressources hors ligne.",
+            "en": "Topic: digital technology and education. Main idea: it supports learning when access and guidance are sufficient. Solutions: shared computer rooms and offline resources."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Skimming donne le sens général ; scanning trouve un détail ; close reading analyse.",
+          "en": "Skimming gives the general meaning; scanning finds a detail; close reading analyses."
+        },
+        {
+          "fr": "L’idée principale exprime ce que l’auteur affirme sur le thème.",
+          "en": "The main idea states what the writer claims about the topic."
+        },
+        {
+          "fr": "Un résumé reprend l’essentiel avec ses propres mots.",
+          "en": "A summary restates the essentials in your own words."
+        }
+      ]
+    }
+  ]
+}
