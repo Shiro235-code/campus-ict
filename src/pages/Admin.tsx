@@ -3,7 +3,7 @@ import { Download, FileUp, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react'
 import { ALL, BY_SLUG, chapterId } from '../data/curriculum'
 import {
   ACCEPT, MAX_FILE_MB, docUrl, grantAccess, listDocs, listGrants, listLog, listUsers, removeDoc, revokeAccess,
-  saveLesson, setChapterOpen, setRole, setSuspended, uploadDoc, type UploadMeta,
+  saveLesson, setChapterOpen, setSuspended, uploadDoc, type UploadMeta,
 } from '../lib/admin'
 import type { AdminUser, DocKind, DocMeta, Grant, LogEntry } from '../lib/demo'
 import { validateLesson } from '../lib/lesson'
