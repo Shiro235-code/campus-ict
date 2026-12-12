@@ -1,0 +1,382 @@
+@fr
+::objectives
+- Distinguer les quatre options de traitement d’un risque et leurs conséquences
+- Choisir des mesures préventives, détectives, correctives ou dissuasives
+- Utiliser les catalogues ISO/IEC 27001 et ISO/IEC 27002 pour sélectionner des contrôles
+- Comparer le coût d’une mesure à la réduction attendue des pertes
+- Construire un plan de traitement avec actions, responsables, budget et échéances
+- Formaliser le risque résiduel, la SoA et le suivi par indicateurs
+
+::h Les quatre options de traitement du risque
+::p
+Après l’évaluation, l’organisation décide quoi faire de chaque risque qui dépasse ou approche ses seuils. Le traitement doit être cohérent avec les objectifs métier, les obligations, les ressources et l’appétit pour le risque.
+::def Traitement du risque
+Processus qui consiste à sélectionner et à mettre en œuvre une ou plusieurs options pour modifier le niveau de risque.
+::list
+- **Réduire** : diminuer la vraisemblance ou l’impact par des mesures de sécurité.
+- **Éviter** : arrêter l’activité risquée, supprimer la fonctionnalité ou changer le processus qui crée l’exposition.
+- **Transférer ou partager** : répartir une partie des conséquences avec un assureur, un fournisseur ou un partenaire par un contrat.
+- **Accepter** : conserver le risque résiduel après une décision formelle prise par une personne autorisée.
+::diagram Arbre de décision des options de traitement
+flowchart TB
+  R["Risque évalué"] --> D{"Activité indispensable ?"}
+  D -->|"Non"| E["Éviter l'activité"]
+  D -->|"Oui"| M{"Réduction possible ?"}
+  M -->|"Oui"| C["Mettre en place des contrôles"]
+  M -->|"Non ou insuffisant"| T["Transférer ou partager"]
+  C --> A["Réévaluer le risque résiduel"]
+  T --> A
+  A --> F["Accepter formellement ou traiter davantage"]
+::p
+Le transfert ne supprime pas toutes les responsabilités. Une assurance peut exclure certains événements, imposer une franchise ou plafonner l’indemnisation. L’externalisation transfère certaines opérations, mais l’organisation reste responsable de ses obligations et de la surveillance du prestataire.
+::h Mesures préventives, détectives, correctives et dissuasives
+::p
+Une stratégie de réduction combine plusieurs types de mesures. Une mesure isolée est rarement suffisante : la prévention diminue la probabilité, la détection raccourcit le délai de réaction et la correction limite les conséquences.
+::list
+- **Préventives** : authentification multifacteur, durcissement, segmentation, mises à jour, contrôle des accès et sensibilisation.
+- **Détectives** : journalisation, supervision, IDS, alertes, contrôle des anomalies et revues d’accès.
+- **Correctives** : restauration des sauvegardes, correction d’une configuration, réponse à incident et remise en service.
+- **Dissuasives** : politique claire, avertissements, contrôle visible, sanctions prévues et clauses contractuelles.
+::p
+Une sauvegarde isolée est une mesure corrective ou de reprise ; elle ne prévient pas nécessairement une intrusion. Un système de détection peut signaler une activité anormale, mais il doit être associé à une procédure de réponse et à des personnes capables d’agir.
+::h Catalogues de contrôles : ISO/IEC 27001 et ISO/IEC 27002
+::p
+ISO/IEC 27001 définit les exigences d’un SMSI et contient en annexe A un ensemble de contrôles de référence. ISO/IEC 27002 fournit des recommandations plus détaillées pour comprendre et mettre en œuvre ces contrôles. La version 2022 regroupe 93 contrôles en quatre thèmes : organisationnels, humains, physiques et technologiques.
+::p
+Les contrôles ne doivent pas être sélectionnés uniquement parce qu’ils apparaissent dans un catalogue. Il faut les relier aux risques, aux obligations légales, aux contrats et aux objectifs de sécurité. Un contrôle peut être adapté, combiné à d’autres ou justifié comme non applicable selon le contexte.
+::list
+- Contrôles organisationnels : politiques, responsabilités, fournisseurs, gestion des incidents et continuité.
+- Contrôles liés aux personnes : sensibilisation, compétences, responsabilités et départ des collaborateurs.
+- Contrôles physiques : accès aux locaux, protection des équipements et environnement.
+- Contrôles technologiques : identité, accès, chiffrement, journalisation, sauvegarde et sécurité réseau.
+::p
+Les contrôles doivent être définis de manière vérifiable : objectif, propriétaire, périmètre, fréquence, preuve attendue et procédure en cas d’échec. Une formulation comme « améliorer la sécurité » n’est pas une action suffisamment précise.
+::h Transfert du risque : assurance et contrats
+::p
+Le transfert ou partage peut compléter la réduction lorsque l’organisation ne peut pas absorber seule certaines conséquences. Il peut prendre plusieurs formes :
+::list
+- **Assurance cyber** : couverture de certains coûts de réponse, restauration, interruption ou responsabilité, selon les exclusions et plafonds du contrat.
+- **Sous-traitance** : confier une activité à un fournisseur disposant de compétences ou d’infrastructures adaptées.
+- **Clauses contractuelles** : définir les responsabilités, les niveaux de service, la notification d’incident, les audits, la protection des données et les conditions de sortie.
+::p
+L’organisation doit évaluer le risque fournisseur : dépendance, concentration, accès aux données, localisation, sous-traitants ultérieurs, continuité et capacité de réversibilité. Une clause contractuelle ne garantit pas qu’un fournisseur pourra réparer les conséquences d’un incident.
+::h Analyse coût-bénéfice des mesures
+::p
+Une mesure doit être comparée à la réduction de risque qu’elle apporte, sans limiter la décision aux seuls montants financiers. On peut utiliser l’ALE calculée dans le chapitre précédent pour comparer une perte annuelle estimée avant et après le contrôle.
+::code text | Calcul économique simplifié
+Réduction annuelle attendue = ALE avant mesure - ALE après mesure
+Bénéfice net estimé = réduction annuelle attendue - coût annuel de la mesure
+::p
+Exemple : si l’ALE passe de 4 000 000 FCFA à 1 500 000 FCFA, la réduction annuelle estimée est de 2 500 000 FCFA. Si le coût annuel de la mesure est de 1 800 000 FCFA, le bénéfice financier net estimé est de 700 000 FCFA par an.
+::p
+Ce calcul reste une aide à la décision. Il doit tenir compte des coûts de déploiement, de formation, de maintenance et d’exploitation, ainsi que des bénéfices non financiers : conformité, confiance, sécurité des personnes et continuité des activités.
+::diagram Déplacement d’un risque après traitement
+flowchart LR
+  I["Avant mesure<br/>Vraisemblance 3 × impact 4 = 12"] --> C["Contrôle de réduction"]
+  C --> R["Après mesure<br/>Vraisemblance 2 × impact 3 = 6"]
+  R --> D["Risque résiduel à réévaluer"]
+::h Plan de traitement et planification des actions
+::p
+Le plan de traitement transforme les décisions en actions réalisables. Le support de cours présente le plan de gestion des risques (RMP) et des outils de planification tels que WBS, Gantt, chemin critique et matrice RACI.
+::def Plan de traitement des risques
+Document qui décrit les mesures retenues, les actions nécessaires, les responsables, les ressources, les échéances et les critères de suivi pour modifier les risques.
+::p
+Un plan de gestion des risques peut préciser :
+::list
+- Le périmètre, les objectifs, les hypothèses et la méthode d’évaluation.
+- Les rôles, les responsabilités et les règles de décision.
+- Le calendrier des ateliers, évaluations, traitements et revues.
+- Le budget, les ressources, les dépendances et les contraintes.
+- Les modalités de communication, de reporting et d’escalade.
+- Les indicateurs, les preuves attendues et les modalités de mise à jour.
+::p
+Le **WBS** (Work Breakdown Structure) décompose le travail en tâches et livrables. Le diagramme de **Gantt** représente les tâches dans le temps, leurs durées et leurs dépendances. Le **chemin critique** identifie la séquence de tâches qui détermine la durée minimale du projet.
+::p
+La matrice **RACI** clarifie les rôles : Responsible réalise l’action, Accountable en porte la responsabilité finale, Consulted donne un avis et Informed est tenu informé. Une tâche doit avoir un responsable de réalisation et une personne clairement redevable de son résultat.
+::diagram Structure d’un plan de traitement
+flowchart TB
+  P["Risque et objectif"] --> A["Action et contrôle"]
+  A --> O["Responsable"]
+  A --> D["Échéance et dépendances"]
+  A --> B["Budget et ressources"]
+  O --> S["Indicateur et preuve"]
+  D --> S
+  B --> S
+::p
+Une action doit être formulée avec un résultat vérifiable. « Sécuriser les comptes » est trop vague ; « activer MFA pour tous les comptes administrateurs avant le 30 juin, avec un rapport de couverture » est mesurable.
+::h Risque résiduel, acceptation et déclaration d’applicabilité
+::p
+Après mise en œuvre des mesures, l’organisation réévalue le scénario. Le niveau obtenu est le **risque résiduel**. Il peut rester supérieur au seuil d’acceptation si les mesures sont coûteuses, techniquement impossibles ou disproportionnées.
+::p
+L’acceptation doit être formelle et documentée. Elle précise le scénario, le niveau résiduel, la justification, le propriétaire qui décide, la date, les conditions et la date de réexamen. Un risque accepté n’est pas un risque oublié : il doit rester surveillé.
+::p
+La **déclaration d’applicabilité** (Statement of Applicability, SoA) est un document du SMSI ISO/IEC 27001. Elle identifie les contrôles retenus, justifie leur inclusion, indique leur état de mise en œuvre et justifie l’exclusion des contrôles de référence qui ne sont pas applicables. Elle relie ainsi l’évaluation des risques aux contrôles choisis.
+::def Déclaration d’applicabilité (SoA)
+Document du SMSI qui répertorie les contrôles applicables, justifie leur sélection ou leur exclusion et indique leur état de mise en œuvre.
+::h Suivi, indicateurs et réévaluation
+::p
+Le traitement ne s’arrête pas à la clôture d’une tâche. Les indicateurs permettent de vérifier que les mesures fonctionnent et que le risque reste dans les limites acceptées.
+::list
+- **KPI (Key Performance Indicator)** : mesure la performance d’une activité ou d’un contrôle, par exemple le pourcentage de correctifs critiques installés dans le délai prévu.
+- **KRI (Key Risk Indicator)** : signale une évolution de l’exposition, par exemple le nombre de vulnérabilités critiques exposées sur Internet ou le nombre de comptes privilégiés sans MFA.
+- **Preuves** : rapports de configuration, journaux, tests de restauration, résultats d’audit et comptes rendus de revue.
+::p
+Planifiez des revues périodiques et une réévaluation après un incident, une modification importante, un nouveau fournisseur, une application exposée ou une évolution réglementaire. Si un indicateur dépasse son seuil, le propriétaire doit analyser la cause et décider d’une action.
+::example Traiter le risque de compromission des comptes administrateurs
+::p
+Une organisation constate que plusieurs comptes administrateurs utilisent uniquement un mot de passe. Le risque de compromission est élevé parce que ces comptes permettent de modifier les systèmes critiques.
+::olist
+- Réduire : activer MFA, limiter les privilèges, séparer les comptes d’administration et surveiller les connexions.
+- Détecter : envoyer les événements d’authentification vers un système de journalisation et déclencher des alertes.
+- Planifier : attribuer le déploiement MFA à l’équipe identité, fixer une échéance et prévoir un budget de licences.
+- Vérifier : mesurer le pourcentage de comptes administrateurs protégés et tester les procédures de secours.
+- Réévaluer : recalculer le risque résiduel et faire approuver son acceptation si nécessaire.
+::p
+Le risque n’est pas considéré comme traité simplement parce que MFA est activé. Il faut vérifier la couverture, les comptes d’urgence, les méthodes de récupération et la surveillance.
+::end
+::example Comparer le coût d’un contrôle à la réduction de l’ALE
+::p
+Un risque présente une ALE de 6 000 000 FCFA par an. Une mesure de segmentation et de surveillance devrait ramener l’ALE à 2 000 000 FCFA. Son coût annuel total est estimé à 2 500 000 FCFA.
+::p
+La réduction annuelle attendue est de 4 000 000 FCFA et le bénéfice financier net estimé est de 1 500 000 FCFA par an. La décision doit toutefois examiner les effets sur la disponibilité, la conformité, les compétences nécessaires et les coûts de transition.
+::end
+::exercise 1
+Associez chaque situation à une option de traitement : arrêter un service trop risqué, déployer MFA, souscrire une assurance cyber ou conserver formellement un risque faible.
+::hint
+Les quatre options sont éviter, réduire, transférer et accepter.
+::solution
+::p
+Arrêter le service : éviter. Déployer MFA : réduire. Souscrire une assurance cyber : transférer ou partager une partie des conséquences. Conserver formellement un risque faible : accepter, avec justification et suivi.
+::end
+::exercise 1
+Classez les mesures suivantes : système IDS, sauvegarde restaurable, MFA et avertissement visible sur une zone sensible.
+::hint
+Pensez à détecter, corriger ou restaurer, prévenir et dissuader.
+::solution
+::p
+IDS : mesure détective. Sauvegarde restaurable : mesure corrective ou de reprise. MFA : mesure préventive. Avertissement visible : mesure dissuasive. Une même mesure peut contribuer à plusieurs objectifs selon sa conception.
+::end
+::exercise 2
+Une mesure fait passer l’ALE de 5 000 000 FCFA à 1 800 000 FCFA par an. Son coût annuel est de 2 000 000 FCFA. Calculez la réduction attendue et le bénéfice net estimé.
+::hint
+Soustrayez d’abord l’ALE après mesure de l’ALE avant mesure, puis le coût.
+::solution
+::p
+Réduction annuelle attendue = 5 000 000 − 1 800 000 = 3 200 000 FCFA. Bénéfice net estimé = 3 200 000 − 2 000 000 = 1 200 000 FCFA par an. Les impacts non financiers doivent aussi être pris en compte.
+::end
+::exercise 2
+Citez cinq informations qui doivent apparaître dans un plan de traitement et expliquez l’utilité de RACI.
+::hint
+Pensez aux actions, propriétaires, échéances, budget, preuves et responsabilités.
+::solution
+::p
+Le plan doit indiquer le risque concerné, la mesure ou l’action, le responsable, l’échéance, le budget, les dépendances, les indicateurs et les preuves attendues. RACI clarifie qui réalise l’action, qui en est responsable au final, qui doit être consulté et qui doit être informé.
+::end
+::exercise 3
+Un contrôle est déployé, mais le risque résiduel reste au-dessus du seuil d’acceptation. Que doit faire le propriétaire du risque ? Quel rôle joue la SoA ?
+::hint
+Le propriétaire doit décider d’un traitement supplémentaire ou d’une acceptation autorisée ; la SoA documente les contrôles du SMSI.
+::solution
+::p
+Le propriétaire doit examiner les options supplémentaires, réduire davantage le risque, éviter l’activité ou demander une acceptation formelle à une autorité compétente. La décision doit préciser le niveau résiduel, sa justification et une date de réexamen. La SoA documente les contrôles retenus, leur justification et leur état de mise en œuvre dans le SMSI.
+::end
+::recap
+- Les quatre options sont réduire, éviter, transférer ou partager, et accepter.
+- Les mesures peuvent être préventives, détectives, correctives ou dissuasives.
+- ISO/IEC 27001 et ISO/IEC 27002 fournissent des références pour sélectionner et décrire les contrôles.
+- Le transfert ne supprime pas la responsabilité de l’organisation ni tous les risques résiduels.
+- L’analyse coût-bénéfice compare la réduction de perte attendue au coût annuel de la mesure.
+- Le plan de traitement précise actions, responsables, échéances, budget, dépendances et preuves.
+- Le risque résiduel doit être réévalué et son acceptation formalisée par le propriétaire autorisé.
+- La SoA documente les contrôles applicables ; les KPI, KRI et revues assurent le suivi.
+
+@en
+::objectives
+- Distinguish the four risk treatment options and their consequences
+- Select preventive, detective, corrective or deterrent measures
+- Use ISO/IEC 27001 and ISO/IEC 27002 control catalogues to select controls
+- Compare the cost of a measure with the expected reduction in loss
+- Build a treatment plan with actions, owners, budget and deadlines
+- Formalize residual risk, the SoA and monitoring through indicators
+
+::h The four risk treatment options
+::p
+After assessment, the organization decides what to do with each risk that exceeds or approaches its thresholds. Treatment must align with business objectives, obligations, resources and risk appetite.
+::def Risk treatment
+The process of selecting and implementing one or more options to modify the level of risk.
+::list
+- **Reduce**: lower likelihood or impact through security measures.
+- **Avoid**: stop the risky activity, remove the feature or change the process that creates the exposure.
+- **Transfer or share**: distribute some consequences with an insurer, supplier or partner through a contract.
+- **Accept**: retain residual risk after a formal decision by an authorized person.
+::diagram Risk treatment decision tree
+flowchart TB
+  R["Assessed risk"] --> D{"Is the activity essential?"}
+  D -->|"No"| E["Avoid the activity"]
+  D -->|"Yes"| M{"Can it be reduced?"}
+  M -->|"Yes"| C["Implement controls"]
+  M -->|"No or insufficient"| T["Transfer or share"]
+  C --> A["Reassess residual risk"]
+  T --> A
+  A --> F["Formally accept or treat further"]
+::p
+Transfer does not remove every responsibility. Insurance may exclude certain events, impose a deductible or cap compensation. Outsourcing transfers some operations, but the organization remains responsible for its obligations and supplier oversight.
+::h Preventive, detective, corrective and deterrent measures
+::p
+A risk-reduction strategy combines several types of measures. A single measure is rarely sufficient: prevention lowers the likelihood, detection shortens response time and correction limits consequences.
+::list
+- **Preventive**: multifactor authentication, hardening, segmentation, updates, access control and awareness.
+- **Detective**: logging, monitoring, IDS, alerts, anomaly checks and access reviews.
+- **Corrective**: backup restoration, configuration correction, incident response and service recovery.
+- **Deterrent**: clear policy, warnings, visible monitoring, defined sanctions and contractual clauses.
+::p
+An isolated backup is a corrective or recovery measure; it does not necessarily prevent an intrusion. A detection system may report abnormal activity, but it must be linked to a response procedure and people able to act.
+::h Control catalogues: ISO/IEC 27001 and ISO/IEC 27002
+::p
+ISO/IEC 27001 defines ISMS requirements and includes a reference set of controls in Annex A. ISO/IEC 27002 provides more detailed guidance for understanding and implementing these controls. The 2022 edition groups 93 controls into four themes: organizational, people, physical and technological.
+::p
+Controls should not be selected only because they appear in a catalogue. They must be linked to risks, legal obligations, contracts and security objectives. A control may be adapted, combined with others or justified as not applicable depending on context.
+::list
+- Organizational controls: policies, responsibilities, suppliers, incident management and continuity.
+- People controls: awareness, skills, responsibilities and employee departure.
+- Physical controls: premises access, equipment protection and environment.
+- Technological controls: identity, access, encryption, logging, backup and network security.
+::p
+Controls should be defined in a verifiable way: objective, owner, scope, frequency, expected evidence and procedure in case of failure. A statement such as “improve security” is not a sufficiently precise action.
+::h Risk transfer: insurance and contracts
+::p
+Transfer or sharing can complement risk reduction when the organization cannot absorb certain consequences alone. It may take several forms:
+::list
+- **Cyber insurance**: coverage for certain response, restoration, interruption or liability costs, subject to contract exclusions and limits.
+- **Outsourcing**: entrusting an activity to a supplier with appropriate skills or infrastructure.
+- **Contractual clauses**: define responsibilities, service levels, incident notification, audits, data protection and exit conditions.
+::p
+The organization must assess supplier risk: dependency, concentration, data access, location, downstream suppliers, continuity and reversibility. A contractual clause does not guarantee that a supplier can repair the consequences of an incident.
+::h Cost-benefit analysis of measures
+::p
+A measure should be compared with the risk reduction it provides, without limiting the decision to financial amounts alone. The ALE calculated in the previous chapter can compare estimated annual loss before and after the control.
+::code text | Simplified economic calculation
+=
+::p
+Example: if ALE decreases from 4,000,000 XAF to 1,500,000 XAF, the estimated annual reduction is 2,500,000 XAF. If the annual cost of the measure is 1,800,000 XAF, the estimated net financial benefit is 700,000 XAF per year.
+::p
+This calculation is a decision aid. It should include deployment, training, maintenance and operating costs, as well as non-financial benefits: compliance, trust, personal safety and business continuity.
+::diagram Risk movement after treatment
+flowchart LR
+  I["Before control<br/>Likelihood 3 × impact 4 = 12"] --> C["Risk-reduction control"]
+  C --> R["After control<br/>Likelihood 2 × impact 3 = 6"]
+  R --> D["Residual risk to reassess"]
+::h Treatment plan and action planning
+::p
+The treatment plan turns decisions into achievable actions. The course material presents the risk management plan (RMP) and planning tools such as WBS, Gantt, critical path and RACI.
+::def Risk treatment plan
+A document describing selected measures, required actions, owners, resources, deadlines and monitoring criteria to modify risks.
+::p
+A risk management plan may specify:
+::list
+- Scope, objectives, assumptions and assessment method.
+- Roles, responsibilities and decision rules.
+- Schedule for workshops, assessments, treatments and reviews.
+- Budget, resources, dependencies and constraints.
+- Communication, reporting and escalation arrangements.
+- Indicators, expected evidence and update procedures.
+::p
+A **WBS** (Work Breakdown Structure) decomposes work into tasks and deliverables. A **Gantt chart** represents tasks over time, their duration and dependencies. The **critical path** identifies the sequence of tasks that determines the minimum project duration.
+::p
+A **RACI** matrix clarifies roles: Responsible performs the task, Accountable owns the final outcome, Consulted provides input and Informed is kept up to date. A task should have an execution owner and a clearly accountable person.
+::diagram Risk treatment plan structure
+flowchart TB
+  P["Risk and objective"] --> A["Action and control"]
+  A --> O["Owner"]
+  A --> D["Deadline and dependencies"]
+  A --> B["Budget and resources"]
+  O --> S["Indicator and evidence"]
+  D --> S
+  B --> S
+::p
+An action must have a verifiable outcome. “Secure the accounts” is too vague; “enable MFA for all administrator accounts by 30 June, with a coverage report” is measurable.
+::h Residual risk, acceptance and statement of applicability
+::p
+After measures are implemented, the organization reassesses the scenario. The resulting level is the **residual risk**. It may remain above the acceptance threshold if controls are expensive, technically impossible or disproportionate.
+::p
+Acceptance must be formal and documented. It specifies the scenario, residual level, rationale, decision owner, date, conditions and review date. Accepted risk is not forgotten risk: it must remain monitored.
+::p
+The **Statement of Applicability (SoA)** is an ISO/IEC 27001 ISMS document. It identifies selected controls, justifies their inclusion, indicates their implementation status and justifies the exclusion of reference controls that are not applicable. It therefore links risk assessment to selected controls.
+::def Statement of Applicability (SoA)
+An ISMS document listing applicable controls, justifying their selection or exclusion and indicating their implementation status.
+::h Monitoring, indicators and reassessment
+::p
+Treatment does not end when a task is closed. Indicators help verify that measures work and that risk remains within accepted limits.
+::list
+- **KPI (Key Performance Indicator)**: measures the performance of an activity or control, for example the percentage of critical patches installed within the required time.
+- **KRI (Key Risk Indicator)**: signals a change in exposure, for example the number of critical vulnerabilities exposed to the Internet or privileged accounts without MFA.
+- **Evidence**: configuration reports, logs, restore tests, audit results and review minutes.
+::p
+Schedule periodic reviews and reassessment after an incident, major change, new supplier, exposed application or regulatory change. If an indicator exceeds its threshold, the owner must analyse the cause and decide on an action.
+::example Treating the risk of administrator account compromise
+::p
+An organization finds that several administrator accounts use only a password. The compromise risk is high because these accounts can modify critical systems.
+::olist
+- Reduce: enable MFA, limit privileges, separate administrative accounts and monitor logins.
+- Detect: send authentication events to a logging system and trigger alerts.
+- Plan: assign MFA deployment to the identity team, set a deadline and provide a license budget.
+- Verify: measure the percentage of protected administrator accounts and test recovery procedures.
+- Reassess: recalculate residual risk and obtain approval for acceptance if necessary.
+::p
+Risk is not considered treated merely because MFA is enabled. Coverage, emergency accounts, recovery methods and monitoring must also be checked.
+::end
+::example Comparing a control cost with ALE reduction
+::p
+A risk has an ALE of 6,000,000 XAF per year. A segmentation and monitoring measure is expected to reduce ALE to 2,000,000 XAF. Its total annual cost is estimated at 2,500,000 XAF.
+::p
+The expected annual reduction is 4,000,000 XAF and the estimated net financial benefit is 1,500,000 XAF per year. The decision must also consider availability, compliance, required skills and transition costs.
+::end
+::exercise 1
+Match each situation to a treatment option: stop a service that is too risky, deploy MFA, purchase cyber insurance or formally retain a low risk.
+::hint
+The four options are avoid, reduce, transfer and accept.
+::solution
+::p
+Stop the service: avoid. Deploy MFA: reduce. Purchase cyber insurance: transfer or share some consequences. Formally retain a low risk: accept, with rationale and monitoring.
+::end
+::exercise 1
+Classify these measures: IDS, restorable backup, MFA and a visible warning in a sensitive area.
+::hint
+Think of detecting, correcting or restoring, preventing and deterring.
+::solution
+::p
+IDS: detective measure. Restorable backup: corrective or recovery measure. MFA: preventive measure. Visible warning: deterrent measure. A measure may contribute to more than one objective depending on its design.
+::end
+::exercise 2
+A measure reduces ALE from 5,000,000 XAF to 1,800,000 XAF per year. Its annual cost is 2,000,000 XAF. Calculate the expected reduction and estimated net benefit.
+::hint
+First subtract ALE after the measure from ALE before it, then subtract the cost.
+::solution
+::p
+Expected annual reduction = 5,000,000 − 1,800,000 = 3,200,000 XAF. Estimated net benefit = 3,200,000 − 2,000,000 = 1,200,000 XAF per year. Non-financial impacts must also be considered.
+::end
+::exercise 2
+Name five pieces of information that should appear in a treatment plan and explain the purpose of RACI.
+::hint
+Think of actions, owners, deadlines, budget, evidence and responsibilities.
+::solution
+::p
+The plan should state the risk, measure or action, owner, deadline, budget, dependencies, indicators and expected evidence. RACI clarifies who performs the action, who is ultimately accountable, who must be consulted and who must be informed.
+::end
+::exercise 3
+A control has been deployed, but residual risk remains above the acceptance threshold. What should the risk owner do? What is the role of the SoA?
+::hint
+The owner must decide on further treatment or authorized acceptance; the SoA documents ISMS controls.
+::solution
+::p
+The owner should consider further options, reduce the risk further, avoid the activity or request formal acceptance from an appropriate authority. The decision must specify the residual level, its rationale and a review date. The SoA documents selected controls, their rationale and their implementation status in the ISMS.
+::end
+::recap
+- The four options are reduce, avoid, transfer or share, and accept.
+- Measures may be preventive, detective, corrective or deterrent.
+- ISO/IEC 27001 and ISO/IEC 27002 provide references for selecting and describing controls.
+- Transfer does not remove the organization’s responsibility or all residual risks.
+- Cost-benefit analysis compares expected loss reduction with the annual cost of a measure.
+- The treatment plan specifies actions, owners, deadlines, budget, dependencies and evidence.
+- Residual risk must be reassessed and its acceptance formalized by the authorized owner.
+- The SoA documents applicable controls; KPIs, KRIs and reviews provide monitoring.
