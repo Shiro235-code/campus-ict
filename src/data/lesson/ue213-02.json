@@ -120,17 +120,6 @@
    }
   },
   {
-   "t": "diagram",
-   "src": {
-    "fr": "flowchart TB\n  A[\"ISO 31000<br/>Management général du risque\"] --> B[\"ISO/IEC 27005<br/>Risque de sécurité de l'information\"]\n  B --> C[\"ISO/IEC 27001<br/>Exigences du SMSI\"]\n  D[\"ISO/IEC 27002<br/>Catalogue de mesures\"] --> C",
-    "en": "flowchart TB\n  A[\"ISO 31000<br/>General risk management\"] --> B[\"ISO/IEC 27005<br/>Information security risk\"]\n  B --> C[\"ISO/IEC 27001<br/>ISMS requirements\"]\n  D[\"ISO/IEC 27002<br/>Control guidance\"] --> C"
-   },
-   "caption": {
-    "fr": "Relations entre les références ISO",
-    "en": "Relationships between ISO references"
-   }
-  },
-  {
    "t": "h",
    "text": {
     "fr": "Processus ISO/IEC 27005 présenté en six étapes",
