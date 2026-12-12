@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Identifier les parties prenantes et recueillir leurs besoins.",
+      "en": "Identify stakeholders and gather their requirements."
+    },
+    {
+      "fr": "Distinguer besoins fonctionnels et non fonctionnels.",
+      "en": "Distinguish functional and non-functional requirements."
+    },
+    {
+      "fr": "Rédiger des exigences vérifiables et des cas d’utilisation.",
+      "en": "Write verifiable requirements and use cases."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Recueil des besoins et parties prenantes",
+        "en": "Requirements gathering and stakeholders"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un besoin décrit un problème à résoudre ou un résultat attendu. Les **parties prenantes** (*stakeholders*) sont toutes les personnes ou organisations concernées : utilisateurs, commanditaire, direction, équipe technique, service informatique et parfois autorités réglementaires. Les entretiens approfondissent les attentes ; les questionnaires recueillent des réponses comparables ; l’observation révèle les pratiques réelles ; l’analyse documentaire étudie les formulaires et procédures existants. Il faut confronter plusieurs sources, car un utilisateur ne formule pas toujours précisément son besoin.",
+        "en": "A requirement describes a problem to solve or an expected outcome. **Stakeholders** are all people or organisations concerned: users, sponsor, management, technical team, IT department and sometimes regulators. Interviews explore expectations; questionnaires collect comparable answers; observation reveals actual practices; document analysis studies existing forms and procedures. Compare several sources because users do not always express their needs precisely."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Besoins fonctionnels et non fonctionnels",
+        "en": "Functional and non-functional requirements"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un besoin **fonctionnel** décrit ce que le système doit faire : enregistrer un étudiant, calculer une moyenne, produire un reçu. Un besoin **non fonctionnel** décrit une qualité ou une contrainte : sécurité, performance, disponibilité, accessibilité, ergonomie ou compatibilité. Une exigence doit être claire, unique, réalisable et vérifiable. « Le site doit être rapide » est vague ; « 95 % des pages doivent s’afficher en moins de deux secondes dans les conditions de test définies » est mesurable.",
+        "en": "A **functional** requirement describes what the system must do: register a student, calculate an average, generate a receipt. A **non-functional** requirement describes a quality or constraint: security, performance, availability, accessibility, usability or compatibility. A requirement should be clear, unique, feasible and verifiable. “The website must be fast” is vague; “95% of pages must load in under two seconds under defined test conditions” is measurable."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Cahier des charges et cas d’utilisation",
+        "en": "Specification and use cases"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le cahier des charges présente contexte, objectifs, périmètre, acteurs, exigences, contraintes, livrables, calendrier et critères de réception. Un **cas d’utilisation** décrit un objectif réalisé par un acteur à travers le système. Il comprend un scénario nominal (déroulement normal), des alternatives (autres chemins valides) et des exceptions (erreurs ou conditions empêchant la réussite). La méthode MoSCoW classe les exigences : Must, Should, Could, Won’t for now.",
+        "en": "A specification describes context, objectives, scope, actors, requirements, constraints, deliverables, schedule and acceptance criteria. A **use case** describes a goal achieved by an actor through the system. It includes a main success scenario, alternatives (other valid paths) and exceptions (errors or conditions preventing success). MoSCoW prioritises requirements as Must, Should, Could and Won’t for now."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Rédige une exigence fonctionnelle et une exigence non fonctionnelle vérifiables pour un système de bibliothèque.",
+        "en": "Write one verifiable functional and one non-functional requirement for a library system."
+      },
+      "hints": [
+        {
+          "fr": "Précise un comportement observable et une mesure.",
+          "en": "Specify an observable behaviour and a measurement."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Fonctionnelle : le système doit permettre au bibliothécaire d’enregistrer un emprunt associé à un adhérent et à un exemplaire disponible. Non fonctionnelle : 95 % des recherches de livres doivent répondre en moins de deux secondes avec 100 utilisateurs simultanés lors du test de charge.",
+            "en": "Functional: the system shall allow a librarian to record a loan linked to a member and an available copy. Non-functional: 95% of book searches shall respond within two seconds with 100 concurrent users during the load test."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Les parties prenantes doivent être identifiées avant la conception.",
+          "en": "Stakeholders must be identified before design."
+        },
+        {
+          "fr": "Une exigence doit être claire, unique et vérifiable.",
+          "en": "A requirement should be clear, unique and verifiable."
+        },
+        {
+          "fr": "Le cahier des charges fixe le périmètre et les critères d’acceptation.",
+          "en": "The specification defines scope and acceptance criteria."
+        }
+      ]
+    }
+  ]
+}
