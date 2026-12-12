@@ -1,8 +1,7 @@
 @fr
 ::objectives
 - Expliquer pourquoi le trafic entre VLAN nécessite un équipement de couche 3
-- Configurer un routeur sur un bras avec des sous-interfaces 802.1Q
-- Créer des interfaces virtuelles de VLAN (SVI) sur un commutateur de couche 3
+- Configurer le routage inter-VLAN avec un routeur sur un bras ou des SVI sur un commutateur de couche 3
 - Comparer routeur sur un bras et commutateur de couche 3
 - Définir la passerelle par défaut et interpréter les routes directement connectées
 - Expliquer la redondance de passerelle avec HSRP et VRRP
@@ -128,7 +127,10 @@ Si une seule passerelle tombe en panne, les hôtes du VLAN peuvent perdre l’ac
 - Les hôtes utilisent l’adresse IP virtuelle comme passerelle ; ils n’ont pas besoin de changer leur configuration lorsqu’un équipement prend le relais.
 ::p
 Les équipements échangent des messages de contrôle pour déterminer le rôle actif et détecter une panne. Les priorités et les options de préemption permettent d’influencer le choix de l’équipement actif. HSRP et VRRP ne remplacent pas la redondance des liens, des alimentations ou du routage amont.
-::code bash | Exemple HSRP sur deux équipements Cisco
+::example Déployer une passerelle HSRP redondante
+::p
+Deux équipements de couche 3 partagent l’adresse virtuelle 192.168.10.1. Le routeur A possède une priorité plus élevée ; les hôtes du VLAN utilisent l’adresse virtuelle comme passerelle.
+::code bash
 ! Routeur A : priorité plus élevée
 interface gigabitethernet 0/1
  ip address 192.168.10.2 255.255.255.0
@@ -144,6 +146,7 @@ interface gigabitethernet 0/1
  standby 10 preempt
 
 show standby brief
+::end
 ::note
 L’exemple utilise la syntaxe HSRP courante sur Cisco IOS. Les commandes exactes, les versions HSRP et les fonctions de suivi dépendent de la plateforme. Ne configurez pas deux groupes indépendants avec des adresses virtuelles différentes si les hôtes doivent partager la même passerelle.
 ::h Dépannage du routage inter-VLAN
@@ -232,8 +235,7 @@ Vérifiez d’abord que la passerelle possède une route vers 192.168.20.0/24, p
 @en
 ::objectives
 - Explain why traffic between VLANs requires a Layer 3 device
-- Configure router-on-a-stick with 802.1Q subinterfaces
-- Create switch virtual interfaces (SVIs) on a Layer 3 switch
+- Configure inter-VLAN routing with router-on-a-stick or SVIs on a Layer 3 switch
 - Compare router-on-a-stick with a Layer 3 switch
 - Define the default gateway and interpret directly connected routes
 - Explain gateway redundancy with HSRP and VRRP
@@ -325,8 +327,26 @@ If a single gateway fails, hosts in the VLAN may lose access to other networks. 
 - Hosts use the virtual IP address as their gateway; they do not need to change their configuration when a device takes over.
 ::p
 The devices exchange control messages to determine the active role and detect failure. Priorities and preemption options influence which device becomes active. HSRP and VRRP do not replace redundancy for links, power supplies or upstream routing.
-::code bash | HSRP example on two Cisco devices
-=
+::example Deploy a redundant HSRP gateway
+::p
+Two Layer 3 devices share the virtual address 192.168.10.1. Router A has a higher priority; hosts in the VLAN use the virtual address as their gateway.
+::code bash
+! Router A: higher priority
+interface gigabitethernet 0/1
+ ip address 192.168.10.2 255.255.255.0
+ standby 10 ip 192.168.10.1
+ standby 10 priority 110
+ standby 10 preempt
+
+! Router B: standby router
+interface gigabitethernet 0/1
+ ip address 192.168.10.3 255.255.255.0
+ standby 10 ip 192.168.10.1
+ standby 10 priority 100
+ standby 10 preempt
+
+show standby brief
+::end
 ::note
 The example uses common HSRP syntax on Cisco IOS. Exact commands, HSRP versions and tracking features depend on the platform. Do not configure two separate groups with different virtual addresses if hosts must share the same gateway.
 ::h Troubleshooting inter-VLAN routing
