@@ -105,6 +105,8 @@ Avant la remise, l'équipe vérifie que les tests d'acceptation sont signés, qu
 - Réserves, risques résiduels et support documentés.
 
 ::h Exercices corrigés
+::end
+
 ::exercise 1
 Classez : correction d'un bug, adaptation à une nouvelle version d'OS, ajout d'un filtre de recherche, mise à jour préventive d'une dépendance vulnérable.
 ::hint
@@ -112,6 +114,8 @@ Identifiez la raison du changement.
 ::solution
 ::p
 Bug : corrective. Nouvelle version d'OS : adaptative. Filtre : perfective. Mise à jour anticipée de sécurité : préventive.
+
+::end
 
 ::exercise 1
 Pourquoi un README ne remplace-t-il pas toute la documentation ?
@@ -121,6 +125,8 @@ Les lecteurs et les usages sont différents.
 ::p
 Le README donne une vue d'entrée et des instructions essentielles. Il ne remplace pas la référence d'API, le guide utilisateur, les procédures d'exploitation, les décisions d'architecture ou le dossier de conception lorsque ces documents sont nécessaires.
 
+::end
+
 ::exercise 2
 Un projet comporte analyse 4 jours, développement 8 jours après analyse, tests 3 jours après développement. Quelle est la durée minimale sans chevauchement ?
 ::hint
@@ -129,6 +135,8 @@ Additionnez les tâches dépendantes.
 ::p
 4 + 8 + 3 = 15 jours ouvrés, sans compter jours non travaillés, marges ou retards. Les trois tâches forment le chemin critique si aucune autre dépendance ou tâche parallèle ne détermine une durée supérieure.
 
+::end
+
 ::exercise 3
 Un client demande une nouvelle fonction à deux semaines de la livraison sans budget supplémentaire. Comment gérer la demande ?
 ::hint
@@ -136,6 +144,8 @@ Un client demande une nouvelle fonction à deux semaines de la livraison sans bu
 ::solution
 ::p
 Enregistrez la demande, clarifiez le besoin et estimez l'effort. Analysez les impacts sur tests, sécurité, documentation et date. Proposez de remplacer une fonction de priorité moindre, de reporter la demande à une version ultérieure ou d'ajuster ressources et délai. Faites approuver la décision et mettez à jour périmètre, planning et risques.
+
+::end
 
 ::recap
 - La documentation doit être exacte, à jour et adaptée à son public.
@@ -254,6 +264,8 @@ Before handover, the team checks that acceptance tests are signed, the repositor
 - Outstanding issues, residual risks and support documented.
 
 ::h Worked exercises
+::end
+
 ::exercise 1
 Classify: fixing a bug, adapting to a new OS version, adding a search filter, proactively updating a vulnerable dependency.
 ::hint
@@ -261,6 +273,8 @@ Identify the reason for the change.
 ::solution
 ::p
 Bug: corrective. New OS version: adaptive. Filter: perfective. Proactive security update: preventive.
+
+::end
 
 ::exercise 1
 Why does a README not replace all documentation?
@@ -270,6 +284,8 @@ Readers and use cases differ.
 ::p
 The README provides an entry point and essential instructions. It does not replace API reference, user guide, operations procedures, architecture decisions or design documentation when those are needed.
 
+::end
+
 ::exercise 2
 A project has analysis for 4 days, development for 8 days after analysis and testing for 3 days after development. What is the minimum duration without overlap?
 ::hint
@@ -278,6 +294,8 @@ Add the dependent tasks.
 ::p
 4 + 8 + 3 = 15 working days, excluding non-working days, buffers or delays. The three tasks form the critical path if no other dependency or parallel task determines a longer duration.
 
+::end
+
 ::exercise 3
 A client requests a new feature two weeks before delivery with no extra budget. How should the request be managed?
 ::hint
@@ -285,6 +303,8 @@ Assess impact, value, risks and options before committing.
 ::solution
 ::p
 Record the request, clarify the need and estimate effort. Analyse effects on testing, security, documentation and date. Offer to replace a lower-priority feature, postpone the request to a later release or adjust resources and schedule. Get approval and update scope, plan and risks.
+
+::end
 
 ::recap
 - Documentation must be accurate, current and suited to its audience.
