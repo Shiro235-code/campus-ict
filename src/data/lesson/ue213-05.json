@@ -1,0 +1,763 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir la continuité d’activité et la distinguer de la reprise informatique après sinistre",
+   "en": "Define business continuity and distinguish it from IT disaster recovery"
+  },
+  {
+   "fr": "Réaliser une analyse d’impact sur l’activité et identifier les dépendances critiques",
+   "en": "Perform a business impact analysis and identify critical dependencies"
+  },
+  {
+   "fr": "Calculer et interpréter RTO, RPO, MTPD et niveau minimal d’activité",
+   "en": "Calculate and interpret RTO, RPO, MTPD and minimum service level"
+  },
+  {
+   "fr": "Comparer les stratégies de continuité et les sites de secours froid, tiède et chaud",
+   "en": "Compare continuity strategies and cold, warm and hot recovery sites"
+  },
+  {
+   "fr": "Structurer un PCA, un PRA et une organisation de gestion de crise",
+   "en": "Structure a BCP, DRP and crisis management organization"
+  },
+  {
+   "fr": "Planifier les tests, les retours d’expérience et l’amélioration selon ISO 22301",
+   "en": "Plan tests, lessons learned and improvement under ISO 22301"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Continuité d’activité et reprise après sinistre",
+    "en": "Business continuity and disaster recovery"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une interruption majeure peut provenir d’une cyberattaque, d’une panne, d’un incendie, d’une inondation, d’une coupure d’énergie ou de l’indisponibilité d’un fournisseur. La **continuité d’activité** vise à maintenir les activités essentielles à un niveau acceptable pendant la perturbation et à organiser leur retour à la normale.",
+    "en": "A major disruption may result from a cyberattack, outage, fire, flood, power failure or supplier unavailability. **Business continuity** aims to maintain essential activities at an acceptable level during the disruption and organize their return to normal."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Continuité d’activité",
+    "en": "Business continuity"
+   },
+   "text": {
+    "fr": "Capacité d’une organisation à poursuivre la livraison de produits ou de services à un niveau prédéfini et acceptable pendant une perturbation.",
+    "en": "The ability of an organization to continue delivering products or services at a predefined and acceptable level during a disruption."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **plan de continuité d’activité (PCA)** couvre les processus métier, les personnes, les locaux, les fournisseurs, les communications et les solutions de fonctionnement dégradé. Le **plan de reprise d’activité (PRA)** se concentre sur la restauration des systèmes informatiques, des données, des réseaux et des services techniques. Le PRA contribue au PCA, mais ne le remplace pas.",
+    "en": "A **Business Continuity Plan (BCP)** covers business processes, people, premises, suppliers, communications and degraded operating solutions. A **Disaster Recovery Plan (DRP)** focuses on restoring IT systems, data, networks and technical services. The DRP contributes to the BCP but does not replace it."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Continuité : comment maintenir les activités essentielles et servir les utilisateurs pendant la crise ?",
+     "en": "Continuity: how do we maintain essential activities and serve users during the crisis?"
+    },
+    {
+     "fr": "Reprise : comment restaurer les systèmes et les données nécessaires au retour à la normale ?",
+     "en": "Recovery: how do we restore the systems and data required to return to normal?"
+    },
+    {
+     "fr": "Gestion de crise : qui décide, coordonne, communique et autorise les actions exceptionnelles ?",
+     "en": "Crisis management: who decides, coordinates, communicates and authorizes exceptional actions?"
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Analyse d’impact sur l’activité (BIA)",
+    "en": "Business Impact Analysis (BIA)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La BIA (Business Impact Analysis) identifie les activités critiques et étudie les conséquences d’une interruption dans le temps. Elle ne commence pas par choisir une technologie : elle part des processus métier et de leurs besoins, puis identifie les ressources qui les soutiennent.",
+    "en": "A BIA identifies critical activities and studies the consequences of an interruption over time. It does not start by choosing a technology: it starts with business processes and their needs, then identifies the resources that support them."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "BIA (Business Impact Analysis)",
+    "en": "BIA (Business Impact Analysis)"
+   },
+   "text": {
+    "fr": "Analyse structurée des conséquences d’une interruption sur les activités, les obligations, les ressources et les parties prenantes, afin de définir les priorités de continuité.",
+    "en": "A structured analysis of the consequences of disruption on activities, obligations, resources and stakeholders, used to define continuity priorities."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour chaque activité, la BIA examine :",
+    "en": "For each activity, the BIA examines:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Le service rendu, les utilisateurs et les périodes de forte activité.",
+     "en": "The service delivered, users and periods of peak activity."
+    },
+    {
+     "fr": "Les impacts opérationnels, financiers, juridiques, humains et réputationnels selon la durée d’interruption.",
+     "en": "Operational, financial, legal, human and reputational impacts as interruption duration increases."
+    },
+    {
+     "fr": "Les dépendances : personnel, compétences, locaux, énergie, applications, données, réseau, fournisseurs et partenaires.",
+     "en": "Dependencies: staff, skills, premises, power, applications, data, network, suppliers and partners."
+    },
+    {
+     "fr": "Les ressources minimales nécessaires pour poursuivre l’activité en mode dégradé.",
+     "en": "Minimum resources required to continue in degraded mode."
+    },
+    {
+     "fr": "Les délais acceptables de reprise et les pertes de données tolérables.",
+     "en": "Acceptable recovery times and tolerable data loss."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La BIA produit une hiérarchie des activités, les dépendances critiques et les objectifs de continuité. Une activité peut dépendre d’un service apparemment secondaire : par exemple, l’inscription des étudiants peut dépendre de l’identité numérique, du DNS, du réseau, du paiement et de la base de données.",
+    "en": "The BIA produces an activity hierarchy, critical dependencies and continuity objectives. An activity may depend on a seemingly secondary service: for example, student enrollment may depend on digital identity, DNS, the network, payment and the database."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "RTO, RPO, MTPD et niveau minimal d’activité",
+    "en": "RTO, RPO, MTPD and minimum service level"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les objectifs de reprise doivent être mesurables et définis par activité ou service :",
+    "en": "Recovery objectives must be measurable and defined for each activity or service:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**MTPD / MAO** : durée maximale tolérable d’interruption avant que les conséquences deviennent inacceptables.",
+     "en": "**MTPD / MAO**: maximum tolerable period of disruption before consequences become unacceptable."
+    },
+    {
+     "fr": "**RTO (Recovery Time Objective)** : délai cible pour rétablir un service ou une activité après l’interruption.",
+     "en": "**RTO (Recovery Time Objective)**: target time to restore a service or activity after disruption."
+    },
+    {
+     "fr": "**RPO (Recovery Point Objective)** : quantité maximale de données qu’il est acceptable de perdre, exprimée en durée entre le dernier point de restauration et l’incident.",
+     "en": "**RPO (Recovery Point Objective)**: maximum acceptable amount of data loss, expressed as the time between the last recovery point and the incident."
+    },
+    {
+     "fr": "**MBCO (Minimum Business Continuity Objective)** : niveau minimal de service que l’organisation doit maintenir ou rétablir.",
+     "en": "**MBCO (Minimum Business Continuity Objective)**: minimum level of service the organization must maintain or restore."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "RTO",
+    "en": "RTO"
+   },
+   "text": {
+    "fr": "Objectif de délai de reprise : durée cible entre le début de l’interruption et le rétablissement du service au niveau défini.",
+    "en": "Recovery Time Objective: the target duration between the start of an interruption and restoration of the service to its defined level."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le RTO doit être inférieur au MTPD pour laisser une marge avant que l’impact ne devienne inacceptable. Le RPO ne mesure pas la durée de restauration : il mesure le recul maximal acceptable des données. Un RPO de deux heures signifie que l’organisation accepte au maximum de perdre les modifications réalisées pendant les deux heures précédant le point de restauration.",
+    "en": "RTO should be shorter than MTPD to leave a margin before the impact becomes unacceptable. RPO does not measure restoration time: it measures the maximum acceptable age of recovered data. An RPO of two hours means the organization accepts losing at most the changes made during the two hours before the recovery point."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  B[\"Dernier point de sauvegarde\"] --> I[\"Incident<br/>T0\"]\n  I --> R[\"Service rétabli<br/>RTO = 6 h\"]\n  B -.->|\"Perte de données tolérée<br/>RPO = 2 h\"| I\n  R --> M[\"Limite d'interruption<br/>MTPD = 12 h\"]",
+    "en": "flowchart LR\n  B[\"Last backup point\"] --> I[\"Incident<br/>T0\"]\n  I --> R[\"Service restored<br/>RTO = 6 h\"]\n  B -.->|\"Tolerable data loss<br/>RPO = 2 h\"| I\n  R --> M[\"Disruption limit<br/>MTPD = 12 h\"]"
+   },
+   "caption": {
+    "fr": "Chronologie d’un incident avec RPO et RTO",
+    "en": "Incident timeline with RPO and RTO"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Exemple : un service de paiement a un RTO de deux heures et un RPO de quinze minutes. Il faut donc prévoir une capacité de restauration suffisamment rapide et des mécanismes de sauvegarde ou de réplication assez fréquents pour respecter ces objectifs. Ces valeurs doivent être justifiées par la BIA et le budget.",
+    "en": "Example: a payment service has an RTO of two hours and an RPO of fifteen minutes. It therefore needs recovery capacity that is fast enough and backup or replication mechanisms frequent enough to meet these objectives. Values must be justified by the BIA and budget."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Stratégies de continuité et sites de secours",
+    "en": "Continuity strategies and recovery sites"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les stratégies combinent prévention, maintien en mode dégradé et restauration :",
+    "en": "Strategies combine prevention, degraded operation and recovery:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Redondance** : plusieurs équipements ou liaisons réduisent la dépendance à un composant unique.",
+     "en": "**Redundancy**: multiple devices or links reduce dependence on a single component."
+    },
+    {
+     "fr": "**Sauvegardes** : copies restaurables, isolées ou immuables pour récupérer les données après perte ou corruption.",
+     "en": "**Backups**: restorable, isolated or immutable copies recover data after loss or corruption."
+    },
+    {
+     "fr": "**Réplication** : copie des données ou services vers un autre site, avec un délai de synchronisation adapté au RPO.",
+     "en": "**Replication**: copies data or services to another site, with synchronization delay suited to the RPO."
+    },
+    {
+     "fr": "**Mode dégradé** : procédure manuelle ou service limité pour maintenir les fonctions essentielles.",
+     "en": "**Degraded mode**: manual procedure or limited service to maintain essential functions."
+    },
+    {
+     "fr": "**Fournisseur alternatif** : solution de secours pour une ressource ou un service externe critique.",
+     "en": "**Alternative supplier**: backup solution for a critical external resource or service."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La réplication ne remplace pas les sauvegardes : une suppression, une corruption ou un chiffrement malveillant peut être répliqué. Il faut donc conserver des copies isolées, protégées et testées.",
+    "en": "Replication does not replace backups: deletion, corruption or malicious encryption may also be replicated. Isolated, protected and tested copies must therefore be retained."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les sites de secours se distinguent par leur niveau de préparation :",
+    "en": "Recovery sites differ by their level of readiness:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Site froid** : locaux et infrastructures de base ; équipements, données et configuration doivent être installés ou restaurés. Coût faible, délai de reprise long.",
+     "en": "**Cold site**: premises and basic infrastructure; equipment, data and configuration must be installed or restored. Low cost, long recovery time."
+    },
+    {
+     "fr": "**Site tiède** : équipements partiellement prêts et données régulièrement transférées ; configuration finale nécessaire. Coût et délai intermédiaires.",
+     "en": "**Warm site**: partially ready equipment and regularly transferred data; final configuration is required. Intermediate cost and recovery time."
+    },
+    {
+     "fr": "**Site chaud** : environnement presque prêt, systèmes et données synchronisés ; bascule rapide mais coût élevé.",
+     "en": "**Hot site**: nearly ready environment with synchronized systems and data; fast failover but high cost."
+    },
+    {
+     "fr": "**Reprise cloud** : ressources activables à la demande ; dépend des accès, du réseau, du fournisseur, des identités et des coûts de consommation.",
+     "en": "**Cloud recovery**: resources can be activated on demand; it depends on access, network, provider, identity and consumption costs."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  C[\"Site froid<br/>Préparation limitée<br/>Reprise lente\"] --> W[\"Site tiède<br/>Équipements partiels<br/>Reprise intermédiaire\"]\n  W --> H[\"Site chaud<br/>Systèmes prêts<br/>Reprise rapide\"]",
+    "en": "flowchart LR\n  C[\"Cold site<br/>Limited readiness<br/>Slow recovery\"] --> W[\"Warm site<br/>Partial equipment<br/>Intermediate recovery\"]\n  W --> H[\"Hot site<br/>Ready systems<br/>Fast recovery\"]"
+   },
+   "caption": {
+    "fr": "Comparaison des sites de secours",
+    "en": "Comparing recovery sites"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le choix dépend du RTO, du RPO, du coût, de la distance, des risques communs entre sites et de la capacité de l’équipe à exploiter l’environnement de secours.",
+    "en": "The choice depends on RTO, RPO, cost, distance, common risks between sites and the team’s ability to operate the recovery environment."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Construire le PCA et le PRA",
+    "en": "Building the BCP and DRP"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le PCA décrit comment les activités essentielles continuent pendant la perturbation. Il précise les priorités, les modes dégradés, les personnes mobilisables, les ressources alternatives, les communications et les conditions de retour à la normale.",
+    "en": "The BCP describes how essential activities continue during disruption. It specifies priorities, degraded modes, mobilized staff, alternative resources, communications and conditions for returning to normal."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le PRA décrit la restauration technique : ordre de redémarrage, sauvegardes à utiliser, dépendances, comptes d’urgence, réseau, DNS, identité, applications, bases de données et vérifications après restauration.",
+    "en": "The DRP describes technical restoration: restart order, backups to use, dependencies, emergency accounts, network, DNS, identity, applications, databases and post-recovery checks."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Définir le périmètre, les scénarios de perturbation et les activités prioritaires.",
+     "en": "Define scope, disruption scenarios and priority activities."
+    },
+    {
+     "fr": "Fixer les RTO, RPO, MTPD et MBCO à partir de la BIA.",
+     "en": "Set RTO, RPO, MTPD and MBCO based on the BIA."
+    },
+    {
+     "fr": "Décrire les procédures, les rôles, les contacts et les ressources.",
+     "en": "Describe procedures, roles, contacts and resources."
+    },
+    {
+     "fr": "Identifier les dépendances et les séquences de reprise.",
+     "en": "Identify dependencies and recovery sequences."
+    },
+    {
+     "fr": "Définir les critères de déclenchement, de bascule et de retour au fonctionnement normal.",
+     "en": "Define trigger, failover and return-to-normal criteria."
+    },
+    {
+     "fr": "Prévoir les tests, les preuves, les mises à jour et les budgets.",
+     "en": "Plan tests, evidence, updates and budgets."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Analyser<br/>BIA et risques\"] --> D[\"Concevoir<br/>PCA et PRA\"]\n  D --> T[\"Tester<br/>Exercices et restauration\"]\n  T --> M[\"Maintenir<br/>Mise à jour\"]\n  M --> A",
+    "en": "flowchart LR\n  A[\"Analyse<br/>BIA and risks\"] --> D[\"Design<br/>BCP and DRP\"]\n  D --> T[\"Test<br/>Exercises and recovery\"]\n  T --> M[\"Maintain<br/>Update\"]\n  M --> A"
+   },
+   "caption": {
+    "fr": "Cycle de vie d’un plan de continuité",
+    "en": "Business continuity plan life cycle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un plan doit être utilisable sous pression : version accessible hors ligne, procédures courtes, contacts à jour, accès d’urgence testés et responsabilités connues. Une documentation trop complexe ou inaccessible pendant la crise perd une grande partie de sa valeur.",
+    "en": "A plan must be usable under pressure: an offline-accessible version, short procedures, current contacts, tested emergency access and known responsibilities. Overly complex or inaccessible documentation loses much of its value during a crisis."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Gestion de crise et communication",
+    "en": "Crisis management and communication"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La cellule de crise coordonne les décisions lorsque l’événement dépasse la gestion courante. Sa composition dépend de l’organisation, mais elle doit réunir les fonctions capables d’évaluer les impacts et de mobiliser les ressources.",
+    "en": "The crisis team coordinates decisions when an event exceeds normal operations. Its composition depends on the organization, but it must include functions able to assess impacts and mobilize resources."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Direction de crise** : fixe les priorités, arbitre les ressources et autorise les décisions majeures.",
+     "en": "**Crisis leadership**: sets priorities, allocates resources and authorizes major decisions."
+    },
+    {
+     "fr": "**Coordination opérationnelle** : suit la situation, les actions, les dépendances et les échéances.",
+     "en": "**Operational coordination**: tracks the situation, actions, dependencies and deadlines."
+    },
+    {
+     "fr": "**Responsable informatique / sécurité** : qualifie l’incident, coordonne les équipes techniques et informe sur les risques.",
+     "en": "**IT / security lead**: qualifies the incident, coordinates technical teams and reports risks."
+    },
+    {
+     "fr": "**Responsable métier** : confirme les activités à maintenir et le niveau de service acceptable.",
+     "en": "**Business owner**: confirms activities to maintain and acceptable service levels."
+    },
+    {
+     "fr": "**Communication et juridique** : prépare les messages internes et externes, les notifications et les obligations.",
+     "en": "**Communications and legal**: prepares internal and external messages, notifications and obligations."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’annuaire de crise doit contenir les contacts principaux et suppléants, les fournisseurs, les autorités et les moyens de communication alternatifs. Il faut prévoir qu’un outil de messagerie ou un annuaire d’entreprise puisse être indisponible.",
+    "en": "The crisis contact list must include primary and backup contacts, suppliers, authorities and alternative communication methods. An email or corporate directory may itself be unavailable."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les décisions, heures, responsables, informations confirmées et hypothèses doivent être consignés dans un journal de crise. La communication doit être factuelle, cohérente, régulière et adaptée aux publics concernés ; évitez de diffuser des informations non vérifiées.",
+    "en": "Decisions, times, owners, confirmed information and assumptions should be recorded in a crisis log. Communication must be factual, consistent, regular and tailored to the audiences concerned; avoid distributing unverified information."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Tests, exercices et retour d’expérience",
+    "en": "Tests, exercises and lessons learned"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un PCA ou PRA non testé peut échouer au moment où il est nécessaire. Les exercices vérifient les procédures, les compétences, les accès, les délais, les dépendances et la qualité des communications.",
+    "en": "An untested BCP or DRP may fail when needed. Exercises check procedures, skills, access, timelines, dependencies and communication quality."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Simulation sur table** : les participants discutent d’un scénario et de leurs décisions sans interrompre les systèmes.",
+     "en": "**Tabletop exercise**: participants discuss a scenario and decisions without interrupting systems."
+    },
+    {
+     "fr": "**Parcours guidé** : les équipes parcourent les procédures et vérifient que les rôles et contacts sont corrects.",
+     "en": "**Walkthrough**: teams review procedures and verify that roles and contacts are correct."
+    },
+    {
+     "fr": "**Test de restauration** : une sauvegarde est restaurée dans un environnement contrôlé et les données sont vérifiées.",
+     "en": "**Restore test**: a backup is restored in a controlled environment and data are checked."
+    },
+    {
+     "fr": "**Test de bascule** : un service passe vers un site ou une infrastructure de secours.",
+     "en": "**Failover test**: a service moves to a recovery site or infrastructure."
+    },
+    {
+     "fr": "**Exercice complet** : plusieurs équipes exécutent le plan dans des conditions proches d’une crise réelle, avec un périmètre maîtrisé.",
+     "en": "**Full exercise**: several teams execute the plan under conditions close to a real crisis, within a controlled scope."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après chaque test, documentez les résultats, les écarts, les temps mesurés, les décisions, les actions correctives, les responsables et les dates de réalisation. Testez les procédures de retour au site principal autant que la bascule vers le secours.",
+    "en": "After each test, document results, gaps, measured times, decisions, corrective actions, owners and completion dates. Test procedures for returning to the primary site as well as switching to recovery."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "ISO 22301 et amélioration continue",
+    "en": "ISO 22301 and continual improvement"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "ISO 22301 spécifie les exigences d’un système de management de la continuité d’activité (SMCA). Elle aide l’organisation à établir, mettre en œuvre, maintenir et améliorer un dispositif adapté à ses besoins et à ses obligations.",
+    "en": "ISO 22301 specifies requirements for a Business Continuity Management System (BCMS). It helps an organization establish, implement, maintain and improve a continuity arrangement suited to its needs and obligations."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le système de management suit une logique d’amélioration continue :",
+    "en": "The management system follows a continual improvement logic:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Contexte et leadership** : comprendre l’organisation, les parties intéressées et l’engagement de la direction.",
+     "en": "**Context and leadership**: understand the organization, interested parties and management commitment."
+    },
+    {
+     "fr": "**Planification** : définir les objectifs de continuité, les risques et les actions.",
+     "en": "**Planning**: define continuity objectives, risks and actions."
+    },
+    {
+     "fr": "**Support** : fournir compétences, ressources, documentation et communication.",
+     "en": "**Support**: provide skills, resources, documentation and communication."
+    },
+    {
+     "fr": "**Opération** : réaliser la BIA, l’appréciation des risques, les stratégies et les plans.",
+     "en": "**Operation**: perform the BIA, risk assessment, strategies and plans."
+    },
+    {
+     "fr": "**Évaluation de performance** : mesurer, auditer et revoir le système.",
+     "en": "**Performance evaluation**: measure, audit and review the system."
+    },
+    {
+     "fr": "**Amélioration** : corriger les écarts et améliorer les plans après les exercices, incidents ou changements.",
+     "en": "**Improvement**: correct gaps and improve plans after exercises, incidents or changes."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La conformité à ISO 22301 ne garantit pas qu’aucune interruption ne surviendra. Elle aide à démontrer qu’un système de continuité est défini, testé, surveillé et amélioré.",
+    "en": "ISO 22301 compliance does not guarantee that no disruption will occur. It helps demonstrate that a continuity system is defined, tested, monitored and continually improved."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "BIA d’un service d’inscription universitaire",
+    "en": "BIA for a university enrollment service"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une université doit maintenir l’inscription des étudiants pendant une période de rentrée. La BIA identifie le portail, l’identité numérique, le réseau, le paiement et la base de données comme dépendances essentielles.",
+      "en": "A university must maintain student enrollment during the start-of-year period. The BIA identifies the portal, digital identity, network, payment and database as essential dependencies."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Le processus d’inscription est critique pendant la période de rentrée.",
+       "en": "The enrollment process is critical during the start-of-year period."
+      },
+      {
+       "fr": "Le MTPD est fixé à 24 heures ; au-delà, les conséquences deviennent inacceptables.",
+       "en": "MTPD is set at 24 hours; beyond that, consequences become unacceptable."
+      },
+      {
+       "fr": "Le RTO est fixé à 4 heures afin de laisser une marge avant le MTPD.",
+       "en": "RTO is set at 4 hours to leave a margin before MTPD."
+      },
+      {
+       "fr": "Le RPO est fixé à 30 minutes pour limiter la perte de nouvelles inscriptions.",
+       "en": "RPO is set at 30 minutes to limit the loss of new enrollments."
+      },
+      {
+       "fr": "Un mode dégradé permet de recueillir temporairement les demandes si le portail est indisponible.",
+       "en": "A degraded mode allows requests to be collected temporarily if the portal is unavailable."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le PCA organise le mode dégradé et la communication aux étudiants ; le PRA définit l’ordre de restauration de l’identité, du réseau, de la base et du portail.",
+      "en": "The BCP organizes degraded operation and communication with students; the DRP defines the recovery order for identity, network, database and portal."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Reprise d’un service de santé après une panne majeure",
+    "en": "Recovering a healthcare service after a major outage"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un établissement de santé héberge un dossier patient. Il choisit un site tiède avec des sauvegardes isolées et une réplication des données critiques. Le PRA prévoit de restaurer d’abord l’identité et le réseau, puis la base de données et l’application.",
+      "en": "A healthcare facility hosts a patient record system. It chooses a warm site with isolated backups and replication of critical data. The DRP plans to restore identity and network first, then the database and application."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un exercice de restauration mesure le temps réel, vérifie l’intégrité des dossiers et contrôle que les équipes savent utiliser les procédures. Si le RTO cible n’est pas respecté, l’organisation doit revoir la stratégie ou les ressources.",
+      "en": "A restore exercise measures actual time, verifies record integrity and checks that teams can use the procedures. If the RTO target is not met, the organization must review its strategy or resources."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un service doit être rétabli en moins de 6 heures et peut perdre au maximum 30 minutes de données. Identifiez le RTO et le RPO et expliquez leur différence.",
+    "en": "A service must be restored within 6 hours and can lose at most 30 minutes of data. Identify the RTO and RPO and explain the difference."
+   },
+   "hints": [
+    {
+     "fr": "L’un mesure le délai de remise en service ; l’autre mesure le recul maximal des données.",
+     "en": "One measures service restoration time; the other measures the maximum data rollback."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "RTO = 6 heures : le service doit être rétabli dans ce délai. RPO = 30 minutes : le point de restauration ne doit pas remonter à plus de 30 minutes avant l’incident. Le RTO concerne la durée d’interruption ; le RPO concerne la perte de données.",
+      "en": "RTO = 6 hours: the service must be restored within this time. RPO = 30 minutes: the recovery point must not be more than 30 minutes before the incident. RTO concerns downtime; RPO concerns data loss."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une activité devient inacceptable après 12 heures d’interruption. Son RTO est de 4 heures. Quelle marge reste-t-il entre le RTO et le MTPD ?",
+    "en": "An activity becomes unacceptable after 12 hours of disruption. Its RTO is 4 hours. What margin remains between RTO and MTPD?"
+   },
+   "hints": [
+    {
+     "fr": "Soustrayez le RTO du MTPD.",
+     "en": "Subtract RTO from MTPD."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La marge est de 12 − 4 = 8 heures. Le service doit être rétabli dans les 4 heures, ce qui laisse 8 heures avant la limite maximale tolérable. Cette marge doit tenir compte des incertitudes et des dépendances.",
+      "en": "The margin is 12 − 4 = 8 hours. The service must be restored within 4 hours, leaving 8 hours before the maximum tolerable limit. This margin must account for uncertainty and dependencies."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une BIA révèle qu’un processus dépend d’une application, d’un fournisseur cloud, du réseau et d’une équipe de trois spécialistes. Citez quatre éléments à prévoir dans le PCA ou le PRA.",
+    "en": "A BIA shows that a process depends on an application, a cloud provider, the network and a team of three specialists. Name four items to include in the BCP or DRP."
+   },
+   "hints": [
+    {
+     "fr": "Pensez aux dépendances, aux ressources humaines, au fournisseur et aux solutions alternatives.",
+     "en": "Think of dependencies, human resources, the provider and alternative solutions."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Prévoir une procédure de contact et d’escalade du fournisseur cloud, une solution réseau alternative, des suppléants formés pour les trois spécialistes et une procédure de restauration de l’application. Le plan doit aussi préciser les objectifs RTO/RPO et les conditions de fonctionnement dégradé.",
+      "en": "Include a provider contact and escalation procedure, an alternative network solution, trained backups for the three specialists and an application recovery procedure. The plan must also specify RTO/RPO objectives and degraded-operation conditions."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Comparez un site froid, un site tiède et un site chaud en fonction du coût et du délai de reprise.",
+    "en": "Compare a cold, warm and hot site in terms of cost and recovery time."
+   },
+   "hints": [
+    {
+     "fr": "Plus l’environnement est prêt et synchronisé, plus le délai est court et le coût élevé.",
+     "en": "The more ready and synchronized the environment, the shorter the recovery time and the higher the cost."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le site froid est peu préparé : son coût est généralement faible mais sa mise en service est lente. Le site tiède dispose d’équipements partiellement prêts et de données transférées : coût et délai intermédiaires. Le site chaud est presque prêt et synchronisé : reprise rapide mais coût élevé.",
+      "en": "A cold site is minimally prepared: its cost is generally low but activation is slow. A warm site has partially ready equipment and transferred data: cost and time are intermediate. A hot site is nearly ready and synchronized: recovery is fast but cost is high."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Expliquez la différence entre PCA et PRA et indiquez deux types de tests qui permettent de vérifier leur efficacité.",
+    "en": "Explain the difference between a BCP and a DRP and name two types of tests that can verify their effectiveness."
+   },
+   "hints": [
+    {
+     "fr": "Le PCA concerne la continuité des activités ; le PRA concerne la restauration technique.",
+     "en": "The BCP concerns business continuity; the DRP concerns technical recovery."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le PCA décrit comment maintenir les activités essentielles, y compris les modes dégradés, les personnes et la communication. Le PRA décrit la restauration des systèmes, des données et des infrastructures informatiques. Une simulation sur table teste les décisions et les rôles ; un test de restauration ou de bascule vérifie les capacités techniques et les délais.",
+      "en": "The BCP describes how to maintain essential activities, including degraded modes, people and communication. The DRP describes the restoration of IT systems, data and infrastructure. A tabletop exercise tests decisions and roles; a restore or failover test checks technical capabilities and timelines."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "La continuité maintient les activités essentielles ; le PRA restaure les systèmes et contribue au PCA.",
+     "en": "Continuity maintains essential activities; the DRP restores systems and contributes to the BCP."
+    },
+    {
+     "fr": "La BIA identifie les processus critiques, les impacts et les dépendances.",
+     "en": "The BIA identifies critical processes, impacts and dependencies."
+    },
+    {
+     "fr": "Le MTPD fixe la limite d’interruption ; le RTO fixe le délai cible de reprise ; le RPO fixe la perte de données tolérable.",
+     "en": "MTPD sets the interruption limit; RTO sets the recovery target; RPO sets tolerable data loss."
+    },
+    {
+     "fr": "Les stratégies combinent redondance, sauvegardes, réplication, mode dégradé et sites de secours.",
+     "en": "Strategies combine redundancy, backups, replication, degraded mode and recovery sites."
+    },
+    {
+     "fr": "Les sites froid, tiède et chaud diffèrent par leur préparation, leur coût et leur délai de reprise.",
+     "en": "Cold, warm and hot sites differ in readiness, cost and recovery time."
+    },
+    {
+     "fr": "Le PCA et le PRA précisent les rôles, les procédures, les contacts, les ressources et les critères de bascule.",
+     "en": "The BCP and DRP specify roles, procedures, contacts, resources and failover criteria."
+    },
+    {
+     "fr": "Les tests, exercices et retours d’expérience vérifient les plans et révèlent les écarts.",
+     "en": "Tests, exercises and lessons learned verify plans and reveal gaps."
+    },
+    {
+     "fr": "ISO 22301 soutient un système de continuité mesuré, audité et amélioré continuellement.",
+     "en": "ISO 22301 supports a continuity system that is measured, audited and continually improved."
+    }
+   ]
+  }
+ ]
+}
