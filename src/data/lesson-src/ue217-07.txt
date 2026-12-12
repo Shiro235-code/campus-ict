@@ -85,6 +85,8 @@ La revue de code examine lisibilité, logique, sécurité, tests et cohérence a
 Les métriques servent à observer une tendance, pas à classer les développeurs. Définissez leur mode de calcul, leur période et leurs limites. Une hausse des défauts peut provenir d'une meilleure détection plutôt que d'une baisse de qualité. Reliez toujours les chiffres aux risques et aux retours des utilisateurs.
 
 ::h Exercices corrigés
+::end
+
 ::exercise 1
 Distinguez vérification et validation pour un portail de notes.
 ::hint
@@ -92,6 +94,8 @@ L'une porte sur la conformité aux spécifications, l'autre sur l'adéquation au
 ::solution
 ::p
 Vérification : contrôler que l'accès exige une authentification et que les notes sont calculées selon les règles spécifiées. Validation : vérifier avec enseignants et étudiants que le parcours et les informations répondent à leur besoin réel.
+
+::end
 
 ::exercise 1
 Pour une valeur autorisée de 1 à 10, donnez les valeurs limites à tester.
@@ -101,6 +105,8 @@ Testez juste en dessous, aux deux bornes et juste au-dessus.
 ::p
 Les valeurs sont 0, 1, 10 et 11. Ajoutez une valeur intérieure, par exemple 5. Les résultats attendus sont rejet, acceptation, acceptation, rejet, acceptation.
 
+::end
+
 ::exercise 2
 Un test passe mais ne contient aucune assertion. Pourquoi est-il insuffisant ?
 ::hint
@@ -109,6 +115,8 @@ L'exécution seule ne compare pas le résultat au comportement attendu.
 ::p
 Le test peut exécuter le code sans détecter une sortie erronée. Ajoutez une assertion sur la valeur, l'état ou l'exception attendue. Un test doit échouer si le comportement vérifié devient incorrect.
 
+::end
+
 ::exercise 3
 Après une correction du calcul de frais, un ancien parcours de paiement échoue. Quelle démarche adopter ?
 ::hint
@@ -116,6 +124,8 @@ Pensez à reproduire, isoler la cause et vérifier les fonctions déjà livrées
 ::solution
 ::p
 Reproduisez le défaut, identifiez si la correction a modifié un contrat, ajoutez un test de régression, corrigez la cause et exécutez tests unitaires, intégration et parcours de paiement. Documentez le défaut et vérifiez qu'aucune autre règle de frais n'est affectée.
+
+::end
 
 ::recap
 - La qualité comprend fiabilité, sécurité, utilisabilité et maintenabilité.
@@ -214,6 +224,8 @@ A code review examines readability, logic, security, tests and architectural con
 Metrics help observe trends; they should not rank developers. Define their calculation, period and limitations. A rise in reported defects may result from better detection rather than lower quality. Always relate figures to risks and user feedback.
 
 ::h Worked exercises
+::end
+
 ::exercise 1
 Distinguish verification and validation for a grade portal.
 ::hint
@@ -221,6 +233,8 @@ One concerns conformance to specifications; the other concerns suitability for t
 ::solution
 ::p
 Verification: check that access requires authentication and grades are calculated according to specified rules. Validation: confirm with lecturers and students that the workflow and information meet their actual needs.
+
+::end
 
 ::exercise 1
 For an allowed value from 1 to 10, give boundary values to test.
@@ -230,6 +244,8 @@ Test just below, both boundaries and just above.
 ::p
 The values are 0, 1, 10 and 11. Add an interior value such as 5. Expected results are reject, accept, accept, reject and accept.
 
+::end
+
 ::exercise 2
 A test passes but contains no assertion. Why is it insufficient?
 ::hint
@@ -238,6 +254,8 @@ Execution alone does not compare the result with expected behaviour.
 ::p
 The test may execute code without detecting an incorrect output. Add an assertion for the expected value, state or exception. A test should fail when the checked behaviour becomes incorrect.
 
+::end
+
 ::exercise 3
 After a fee calculation fix, an old payment journey fails. What should the team do?
 ::hint
@@ -245,6 +263,8 @@ Reproduce, isolate the cause and check already delivered features.
 ::solution
 ::p
 Reproduce the defect, determine whether the fix changed a contract, add a regression test, correct the cause and run unit, integration and payment journey tests. Document the defect and check that no other fee rule is affected.
+
+::end
 
 ::recap
 - Quality includes reliability, security, usability and maintainability.
