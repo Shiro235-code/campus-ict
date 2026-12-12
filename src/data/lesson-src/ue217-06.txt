@@ -1,0 +1,275 @@
+@fr
+::objectives
+- Expliquer le rôle de l'architecture et les qualités qu'elle influence.
+- Décrire architecture en couches et séparation des responsabilités.
+- Comparer MVC, MVP et MVVM.
+- Distinguer client-serveur, trois niveaux, monolithe et microservices.
+- Expliquer événements, files de messages, cache et montée en charge.
+- Documenter une architecture avec vues et décisions ADR.
+
+::h Rôle de l'architecture logicielle
+::p
+L'**architecture logicielle** décrit les décisions structurantes d'un système : composants majeurs, responsabilités, interfaces, dépendances, données et déploiement. Elle influence directement la performance, la sécurité, la maintenabilité, la disponibilité et l'évolutivité. Une architecture n'est pas seulement un dessin : elle contient des décisions et leurs raisons. Une mauvaise décision prise tôt peut rendre les évolutions coûteuses, même si le code de chaque module est bien écrit.
+::def Architecture logicielle
+Organisation fondamentale d'un système, de ses éléments, de leurs relations et des principes qui guident sa conception et son évolution.
+::p
+Les qualités sont souvent en tension. Un cache améliore la rapidité mais peut rendre les données périmées. La réplication augmente la disponibilité mais complique la cohérence. La sécurité peut ajouter des contrôles et de la latence. Il faut donc définir les scénarios prioritaires, mesurer les contraintes et documenter les compromis plutôt que rechercher une architecture prétendument parfaite.
+::list
+- Performance : temps de réponse et débit.
+- Sécurité : confidentialité, intégrité, authentification et autorisation.
+- Maintenabilité : facilité de correction et d'évolution.
+- Évolutivité : capacité à absorber de nouveaux besoins et une charge croissante.
+- Disponibilité et résilience : continuité du service et reprise après panne.
+
+::h Architecture en couches et MVC
+::p
+Une architecture en couches sépare les responsabilités. La couche présentation gère l'interaction ; la couche métier applique les règles ; la couche accès aux données communique avec le stockage. Une couche ne doit pas contourner systématiquement la suivante, sinon les dépendances deviennent difficiles à maîtriser. Les règles métier ne doivent pas être dupliquées dans plusieurs écrans.
+::diagram Architecture en trois couches
+flowchart TB
+ U["Utilisateur"] --> P["Présentation"]
+ P --> M["Services métier"]
+ M --> D["Accès aux données"]
+ D --> DB[("Base de données")]
+::p
+MVC distingue Modèle, Vue et Contrôleur. Le Modèle porte les données et règles ; la Vue présente l'information ; le Contrôleur interprète les actions et coordonne. MVP confie davantage la logique de présentation à un Presenter qui dialogue avec une vue abstraite. MVVM expose un ViewModel contenant l'état et les commandes de l'écran, souvent relié à la vue par liaison de données. Ces variantes visent la séparation, mais leurs détails dépendent du framework.
+::diagram Échanges MVC
+flowchart LR
+ U["Utilisateur"] --> V["Vue"]
+ V --> C["Contrôleur"]
+ C --> M["Modèle"]
+ M --> C
+ C --> V
+ V --> U
+
+::h Client-serveur, API et trois niveaux
+::p
+Dans une architecture client-serveur, le client demande un service et le serveur le fournit. Le client peut être un navigateur ou une application mobile ; le serveur traite les requêtes et accède aux ressources. Une architecture à trois niveaux distingue client / présentation, serveur applicatif / logique métier et serveur de données. Cette séparation facilite la maintenance et la répartition de charge, mais introduit des échanges réseau.
+::def API REST
+Interface HTTP exposant des ressources identifiées par des URI et manipulées au moyen de méthodes telles que GET, POST, PUT, PATCH et DELETE, avec des représentations et des codes de statut adaptés.
+::p
+Une API REST doit utiliser les méthodes de manière cohérente, valider les entrées, contrôler les autorisations et renvoyer des erreurs compréhensibles. GET consulte une ressource ; POST crée ou déclenche un traitement ; PUT remplace généralement une représentation ; PATCH effectue une modification partielle ; DELETE demande la suppression. L'idempotence et la sécurité doivent être prises en compte, particulièrement lors des nouvelles tentatives sur réseau instable.
+::example Requête d'inscription
+::p
+Une application mobile envoie POST /api/registrations avec l'identifiant du cours. Le serveur authentifie l'étudiant, vérifie les prérequis et les places disponibles, enregistre l'inscription puis renvoie un statut adapté. Le client ne doit pas décider seul qu'une inscription est acceptée. Une clé d'idempotence peut éviter une double création si le réseau coupe après l'enregistrement et avant la réponse.
+
+::h Monolithe et microservices
+::p
+Un **monolithe** regroupe les fonctions dans une application déployée comme une unité. Il peut être modulaire et simple à exploiter au début. Les **microservices** divisent le système en services autonomes, chacun responsable d'un domaine et communiquant par API ou messages. Ils permettent des déploiements et mises à l'échelle indépendants, mais ajoutent réseau, observabilité, sécurité distribuée, cohérence et complexité opérationnelle.
+::diagram Monolithe et microservices
+flowchart LR
+ subgraph Mono["Monolithe"]
+  A["Interface"]
+  B["Métier"]
+  C["Données"]
+  A --> B --> C
+ end
+ subgraph Micro["Microservices"]
+  G["Passerelle API"] --> S1["Service comptes"]
+  G --> S2["Service cours"]
+  G --> S3["Service paiements"]
+ end
+
+::p
+Ne choisissez pas les microservices par mode. Une petite équipe et un domaine encore instable peuvent bénéficier d'un monolithe modulaire. Envisagez une séparation lorsque les frontières métier sont comprises, les besoins de mise à l'échelle diffèrent et l'équipe peut assurer supervision et déploiements indépendants. Chaque service ne doit pas partager directement toutes les tables des autres.
+::h Événements, messages, cache et résilience
+::p
+Une architecture orientée événements publie des événements décrivant des faits accomplis, par exemple InscriptionCréée. Les consommateurs réagissent sans que l'émetteur connaisse tous les destinataires. Une file de messages découple les producteurs et consommateurs, absorbe des pointes de charge et permet des reprises. Il faut gérer doublons, ordre, messages invalides et idempotence du consommateur.
+::p
+Le style pipes et filters fait passer les données par une suite de filtres indépendants : lecture, validation, transformation, enrichissement et sortie. Le cache conserve temporairement des résultats pour éviter des calculs ou lectures répétés. Définissez durée de vie, invalidation et tolérance aux données périmées. Pour monter en charge, combinez répartition de charge, instances stateless, index, cache et mesures ; prévoyez les pannes et la restauration.
+::example Choisir un cache
+::p
+Un portail affiche les cours disponibles. La liste change peu durant une journée, tandis que les inscriptions évoluent en permanence. La liste des cours peut être mise en cache pendant quelques minutes ; les places disponibles doivent être lues avec une stratégie plus fraîche ou vérifiées au moment de confirmer l'inscription. Un cache ne doit jamais devenir l'autorité pour une opération critique de réservation.
+::list
+- Définir quelles données peuvent être périmées.
+- Choisir une durée de vie adaptée.
+- Invalider après une modification importante.
+- Mesurer le taux de succès du cache et le temps de réponse.
+
+::h Documentation et décisions d'architecture
+::p
+Documentez plusieurs vues : contexte et acteurs, composants et interfaces, déploiement et flux de données. Un diagramme seul ne suffit pas ; ajoutez le périmètre, les hypothèses, les contraintes et les scénarios de qualité. Le journal des décisions d'architecture (ADR) conserve le problème, le contexte, les options, la décision, les conséquences et le statut. Une ADR courte permet de comprendre pourquoi une technologie ou un style a été choisi et quand le réexaminer.
+::def ADR
+Architecture Decision Record : document bref et versionné qui consigne une décision d'architecture, son contexte, les options étudiées et ses conséquences.
+::p
+Exemple de décision : « Le portail démarre comme monolithe modulaire car l'équipe est réduite et le domaine évolue. Les modules exposent des interfaces internes ; une extraction future sera étudiée si la charge ou l'organisation le justifie. » Cette justification évite de confondre une décision provisoire avec une règle intangible.
+
+::h Exercices corrigés
+::exercise 1
+Associez présentation, règles métier et accès aux données aux responsabilités d'un portail universitaire.
+::hint
+Séparez interface, décisions métier et persistance.
+::solution
+::p
+Présentation : formulaires et affichage. Métier : vérifier prérequis, places et dates d'inscription. Données : enregistrer étudiants, cours et inscriptions. La couche présentation ne doit pas contourner les règles métier pour écrire directement en base.
+
+::exercise 1
+Donnez une différence entre MVC et MVVM.
+::hint
+Repérez l'élément qui porte l'état et la logique de présentation.
+::solution
+::p
+MVC utilise un contrôleur qui interprète les actions et coordonne modèle et vue. MVVM utilise un ViewModel qui expose état et commandes à la vue, souvent avec liaison de données. Le choix dépend du framework et du besoin de testabilité.
+
+::exercise 2
+Une équipe de trois développeurs veut migrer immédiatement un portail monolithique en douze microservices. Évaluez la décision.
+::hint
+Considérez compétences opérationnelles, frontières métier et coûts distribués.
+::solution
+::p
+La migration est prématurée sans besoin démontré. Elle ajoute déploiement, réseau, observabilité, sécurité et cohérence distribuée. Préférez un monolithe modulaire, mesurez les goulots et extrayez un service seulement lorsqu'une frontière stable ou une contrainte mesurée le justifie.
+
+::exercise 3
+Le client renvoie une requête d'inscription après un délai d'attente. Comment éviter une double inscription ?
+::hint
+Le serveur peut avoir enregistré l'opération sans que la réponse soit arrivée.
+::solution
+::p
+Utilisez une clé d'idempotence unique pour la tentative métier, associée à l'utilisateur et à l'opération. Le serveur mémorise le résultat et renvoie la même réponse pour une répétition. Ajoutez une contrainte d'unicité métier sur étudiant et cours ; la clé ne remplace pas la validation des règles.
+
+::recap
+- L'architecture organise composants, responsabilités, interfaces et déploiement.
+- Les qualités visées impliquent des compromis à documenter.
+- Couches et MVC séparent présentation, logique et données.
+- REST expose des ressources via HTTP et des contrats cohérents.
+- Monolithe et microservices ont des coûts opérationnels différents.
+- Événements et files découplent producteurs et consommateurs.
+- Cache et montée en charge exigent invalidation, mesure et résilience.
+- Les vues et ADR rendent les décisions compréhensibles.
+
+@en
+::objectives
+- Explain the role of architecture and the qualities it influences.
+- Describe layered architecture and separation of concerns.
+- Compare MVC, MVP and MVVM.
+- Distinguish client-server, three-tier, monoliths and microservices.
+- Explain events, message queues, caching and scaling.
+- Document architecture with views and ADRs.
+
+::h Role of software architecture
+::p
+**Software architecture** describes a system's major structural decisions: main components, responsibilities, interfaces, dependencies, data and deployment. It directly influences performance, security, maintainability, availability and scalability. Architecture is more than a drawing: it includes decisions and their rationale. A poor early decision may make future changes expensive even when each module is well coded.
+::def Software architecture
+The fundamental organization of a system, its elements, their relationships and the principles guiding its design and evolution.
+::p
+Quality attributes often conflict. A cache improves speed but may serve stale data. Replication improves availability but complicates consistency. Security may add checks and latency. Define priority scenarios, measure constraints and document trade-offs instead of seeking a supposedly perfect architecture.
+::list
+- Performance: response time and throughput.
+- Security: confidentiality, integrity, authentication and authorization.
+- Maintainability: ease of correction and evolution.
+- Scalability: ability to handle new needs and growing load.
+- Availability and resilience: service continuity and recovery after failure.
+
+::h Layered architecture and MVC
+::p
+A layered architecture separates responsibilities. The presentation layer handles interaction; the business layer applies rules; the data-access layer communicates with storage. A layer should not routinely bypass the next one, otherwise dependencies become difficult to manage. Business rules should not be duplicated across screens.
+::diagram Three-tier architecture
+flowchart TB
+ U["User"] --> P["Presentation"]
+ P --> M["Business services"]
+ M --> D["Data access"]
+ D --> DB[("Database")]
+::p
+MVC separates Model, View and Controller. The Model holds data and rules; the View presents information; the Controller interprets actions and coordinates. MVP assigns more presentation logic to a Presenter that talks to an abstract view. MVVM exposes a ViewModel containing screen state and commands, often connected to the view through data binding. Details depend on the framework.
+::diagram MVC interactions
+flowchart LR
+ U["User"] --> V["View"]
+ V --> C["Controller"]
+ C --> M["Model"]
+ M --> C
+ C --> V
+ V --> U
+
+::h Client-server, APIs and three tiers
+::p
+In client-server architecture, a client requests a service and a server provides it. The client may be a browser or mobile application; the server processes requests and accesses resources. A three-tier architecture separates client/presentation, application server/business logic and data server. This separation supports maintenance and load distribution, but introduces network exchanges.
+::def REST API
+An HTTP interface exposing resources identified by URIs and manipulated through methods such as GET, POST, PUT, PATCH and DELETE, with suitable representations and status codes.
+::p
+A REST API should use methods consistently, validate input, enforce authorization and return understandable errors. GET retrieves a resource; POST creates or triggers processing; PUT generally replaces a representation; PATCH makes a partial change; DELETE requests removal. Consider idempotence and security, especially when retrying over unstable networks.
+::example Registration request
+::p
+A mobile application sends POST /api/registrations with a course identifier. The server authenticates the student, checks prerequisites and available seats, stores the registration and returns an appropriate status. The client must not decide by itself that registration succeeded. An idempotency key can prevent duplicate creation if the network fails after storage but before the response.
+
+::h Monoliths and microservices
+::p
+A **monolith** groups functions into an application deployed as one unit. It can be modular and easy to operate initially. **Microservices** split the system into autonomous services, each responsible for a domain and communicating through APIs or messages. They allow independent deployment and scaling, but add networking, observability, distributed security, consistency and operational complexity.
+::diagram Monolith and microservices
+flowchart LR
+ subgraph Mono["Monolith"]
+  A["Interface"]
+  B["Business"]
+  C["Data"]
+  A --> B --> C
+ end
+ subgraph Micro["Microservices"]
+  G["API gateway"] --> S1["Account service"]
+  G --> S2["Course service"]
+  G --> S3["Payment service"]
+ end
+
+::p
+Do not choose microservices because they are fashionable. A small team and an unstable domain may benefit from a modular monolith. Consider separation when business boundaries are understood, scaling needs differ and the team can operate independent deployments and monitoring. Services should not directly share every table owned by other services.
+::h Events, messaging, caching and resilience
+::p
+An event-driven architecture publishes events describing facts that have happened, such as RegistrationCreated. Consumers react without the sender knowing every recipient. A message queue decouples producers and consumers, absorbs load spikes and supports retries. Handle duplicates, ordering, invalid messages and consumer idempotence.
+::p
+The pipes-and-filters style passes data through independent filters: reading, validation, transformation, enrichment and output. A cache temporarily stores results to avoid repeated calculations or reads. Define lifetime, invalidation and tolerance for stale data. To scale, combine load balancing, stateless instances, indexes, caching and measurement; plan for failures and recovery.
+::example Choosing a cache
+::p
+A portal displays available courses. The list changes little during a day, while registrations change continuously. The course list may be cached for a few minutes; available seats need a fresher strategy or must be checked when confirming registration. A cache must never become the authority for a critical reservation.
+::list
+- Define which data may be stale.
+- Choose a suitable lifetime.
+- Invalidate after important changes.
+- Measure cache hit rate and response time.
+
+::h Architecture documentation and decisions
+::p
+Document several views: context and actors, components and interfaces, deployment and data flows. A diagram alone is insufficient; add scope, assumptions, constraints and quality scenarios. An architecture decision record (ADR) stores the problem, context, options, decision, consequences and status. A short ADR explains why a technology or style was chosen and when it should be reconsidered.
+::def ADR
+Architecture Decision Record: a short, versioned document recording an architectural decision, its context, considered options and consequences.
+::p
+Example decision: “The portal starts as a modular monolith because the team is small and the domain is evolving. Modules expose internal interfaces; future extraction will be considered if measured load or organization justifies it.” This rationale prevents a temporary decision from being mistaken for an unchangeable rule.
+
+::h Worked exercises
+::exercise 1
+Map presentation, business rules and data access to responsibilities in a university portal.
+::hint
+Separate interface, business decisions and persistence.
+::solution
+::p
+Presentation: forms and display. Business: check prerequisites, seats and registration dates. Data: store students, courses and registrations. The presentation layer must not bypass business rules to write directly to the database.
+
+::exercise 1
+Give one difference between MVC and MVVM.
+::hint
+Identify the element that holds state and presentation logic.
+::solution
+::p
+MVC uses a controller to interpret actions and coordinate model and view. MVVM uses a ViewModel exposing state and commands to the view, often through data binding. The choice depends on framework and testability needs.
+
+::exercise 2
+A team of three developers wants to immediately split a monolithic portal into twelve microservices. Assess the decision.
+::hint
+Consider operational skills, business boundaries and distributed-system costs.
+::solution
+::p
+The migration is premature without a demonstrated need. It adds deployment, networking, observability, security and distributed consistency. Prefer a modular monolith, measure bottlenecks and extract a service only when a stable boundary or measured constraint justifies it.
+
+::exercise 3
+The client retries a registration request after a timeout. How can duplicate registration be prevented?
+::hint
+The server may have stored the operation even though the response did not arrive.
+::solution
+::p
+Use a unique idempotency key associated with the user and business operation. The server stores the result and returns the same response for a retry. Add a business uniqueness constraint on student and course; the key does not replace rule validation.
+
+::recap
+- Architecture organizes components, responsibilities, interfaces and deployment.
+- Quality goals involve trade-offs that must be documented.
+- Layers and MVC separate presentation, logic and data.
+- REST exposes resources through HTTP and consistent contracts.
+- Monoliths and microservices have different operational costs.
+- Events and queues decouple producers and consumers.
+- Caching and scaling require invalidation, measurement and resilience.
+- Views and ADRs make decisions understandable.
