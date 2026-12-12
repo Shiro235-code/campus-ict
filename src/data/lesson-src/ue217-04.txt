@@ -1,0 +1,387 @@
+@fr
+::objectives
+- Expliquer le rôle et les familles de diagrammes UML.
+- Modéliser les acteurs et les cas d'utilisation d'un système.
+- Construire un diagramme de classes avec attributs, opérations et multiplicités.
+- Distinguer les relations entre classes.
+- Lire des diagrammes de séquence, d'activité et d'états.
+- Représenter composants et déploiement avec une notation lisible.
+
+::h UML : langage de modélisation
+::p
+UML (Unified Modeling Language) est un langage graphique standard permettant de décrire, concevoir et communiquer sur un système logiciel. UML n'est ni un langage de programmation ni une méthode complète de gestion de projet. Il fournit des notations que l'équipe choisit selon la question à résoudre : qui utilise le système, quelles classes le composent, comment un scénario se déroule ou sur quelles machines le logiciel est installé.
+::def Diagramme UML
+Représentation graphique normalisée d'un aspect structurel ou comportemental d'un système.
+::p
+La famille UML comporte 13 types de diagrammes dans la version 2.5. Ils sont souvent regroupés en diagrammes structurels et comportementaux. Les diagrammes structurels décrivent les éléments relativement stables : classes, objets, composants et déploiement. Les diagrammes comportementaux décrivent les fonctions, échanges, activités et changements d'état : cas d'utilisation, activité, états et séquence, entre autres. Il n'est pas nécessaire de dessiner les 13 pour chaque projet ; choisissez ceux qui éclairent une décision.
+::list
+- Structurels : classes, objets, composants, déploiement, paquetages, structure composite et profil.
+- Comportementaux : cas d'utilisation, activité, machine à états et diagrammes d'interaction (séquence, communication, vue d'ensemble des interactions, timing).
+::note
+Un diagramme utile possède un objectif, un périmètre et un niveau de détail explicites. Un dessin décoratif ou surchargé ne constitue pas une spécification.
+
+::h Cas d'utilisation : acteurs et objectifs
+::p
+Un **acteur** représente un rôle externe qui interagit avec le système ; ce n'est pas nécessairement une personne. Un service de paiement ou une horloge peuvent être acteurs. Un cas d'utilisation décrit un objectif observable apportant une valeur à un acteur. La frontière du système distingue les fonctions internes des rôles externes.
+::def Relation include
+Relation indiquant qu'un cas d'utilisation inclut obligatoirement le comportement d'un autre cas réutilisable.
+::def Relation extend
+Relation indiquant qu'un comportement supplémentaire peut étendre un cas de base sous une condition.
+::p
+Un acteur est relié par une association au cas qu'il déclenche ou auquel il participe. Une généralisation d'acteur exprime qu'un rôle spécialisé hérite des interactions d'un rôle plus général. N'utilisez include et extend que lorsqu'ils clarifient réellement le comportement ; ils ne remplacent pas une bonne description textuelle du scénario.
+::diagram Cas d'utilisation d'une bibliothèque
+flowchart LR
+ E["Étudiant"] --> C["Consulter catalogue"]
+ E --> R["Demander emprunt"]
+ L["Bibliothécaire"] --> V["Valider emprunt"]
+ L --> A["Enregistrer retour"]
+ C --> S["Système bibliothèque"]
+ R --> S
+ V --> S
+ A --> S
+
+::h Diagramme de classes et multiplicités
+::p
+Une **classe** décrit un ensemble d'objets partageant des attributs et des opérations. Le nom apparaît en haut du rectangle, les attributs au milieu et les opérations en bas. La visibilité est notée + public, - privé, # protégé et ~ package. Une instance concrète d'une classe est un objet. Les attributs décrivent l'état ; les opérations décrivent les services.
+::def Multiplicité
+Indication du nombre d'instances pouvant participer à une relation : 1, 0..1, 0..*, 1..* ou une plage comme 2..5.
+::p
+Une association relie deux classes. Par exemple, un étudiant peut effectuer plusieurs inscriptions et chaque inscription concerne un seul étudiant : Étudiant 1 — 0..* Inscription. Les multiplicités se lisent à chaque extrémité en fonction des instances opposées. Vérifiez les règles métier avant de choisir les valeurs.
+::diagram Classes d'un système universitaire
+classDiagram
+ class Etudiant {
+  -matricule: String
+  -nom: String
+  +consulterNotes()
+ }
+ class Inscription {
+  -date: Date
+  -statut: String
+  +annuler()
+ }
+ class Cours {
+  -code: String
+  -intitule: String
+  +ouvrir()
+ }
+ Etudiant "1" --> "0..*" Inscription : "effectue"
+ Cours "1" --> "0..*" Inscription : "concerne"
+
+::h Relations entre classes
+::p
+L'association exprime un lien durable. L'agrégation (losange blanc) représente un tout et ses parties lorsque celles-ci peuvent exister séparément. La composition (losange noir) indique une possession forte : le cycle de vie de la partie dépend du tout. L'héritage (généralisation) exprime une relation « est un ». La dépendance signifie qu'un élément utilise ponctuellement un autre. La réalisation relie une classe à l'interface qu'elle implémente.
+::list
+- Association : un étudiant est inscrit à un cours.
+- Agrégation : une équipe regroupe des membres qui existent indépendamment.
+- Composition : une commande contient des lignes qui n'ont pas de sens sans elle.
+- Héritage : Enseignant et Étudiant peuvent spécialiser Personne si le modèle métier le justifie.
+- Dépendance : un contrôleur utilise temporairement un service.
+- Réalisation : une classe concrète respecte le contrat d'une interface.
+::p
+N'utilisez pas l'héritage uniquement pour éviter de répéter quelques attributs. Une hiérarchie artificielle rend les modifications difficiles. Préférez une association ou une composition lorsque la relation exprime « possède » ou « utilise » plutôt que « est un ».
+::example Modéliser une commande
+::p
+Une commande possède une ou plusieurs lignes. Chaque ligne référence un produit et mémorise la quantité et le prix appliqué au moment de l'achat. Le produit existe indépendamment de la commande ; la ligne n'existe pas utilement sans celle-ci. On choisit donc une composition entre Commande et LigneCommande, et une association entre LigneCommande et Produit.
+::list
+- Commande 1 — 1..* LigneCommande : composition.
+- Produit 1 — 0..* LigneCommande : association.
+- LigneCommande : quantité entière positive et prixUnitaire non négatif.
+::p
+Le prix est mémorisé dans la ligne afin de conserver l'historique même si le prix courant du produit change.
+
+::h Séquence, activité et états
+::p
+Un diagramme de **séquence** montre les échanges ordonnés entre participants au fil du temps. Les lignes de vie représentent les participants ; les messages synchrones attendent une réponse, les messages asynchrones ne bloquent pas l'émetteur. Les fragments alt représentent des alternatives, loop une répétition et opt un comportement conditionnel.
+::diagram Séquence de connexion
+sequenceDiagram
+ actor U as Utilisateur
+ participant I as Interface
+ participant C as Controleur
+ participant D as Base
+ U->>I: "Saisir identifiants"
+ I->>C: "Demander connexion"
+ C->>D: "Verifier compte"
+ D-->>C: "Compte et empreinte"
+ C-->>I: "Résultat"
+ I-->>U: "Afficher accueil ou erreur"
+
+::p
+Un diagramme d'**activité** représente un flux de travail avec actions, décisions, gardes et éventuellement parallélisme. Un diagramme d'**états-transitions** décrit les états possibles d'un objet et les événements qui provoquent leur changement. Ils répondent à des questions différentes : le premier montre le déroulement d'une procédure, le second le cycle de vie d'un objet.
+::diagram Activité de traitement d'une commande
+flowchart TD
+ A["Recevoir commande"] --> B["Vérifier paiement"]
+ B --> C{"Paiement valide ?"}
+ C -->|"Oui"| D["Préparer commande"]
+ C -->|"Non"| E["Notifier échec"]
+ D --> F["Expédier"]
+ F --> G["Terminer"]
+ E --> H["Annuler"]
+
+::diagram États d'une commande
+stateDiagram-v2
+ [*] --> Creee
+ Creee --> Payee: paiement accepté
+ Creee --> Annulee: annulation
+ Payee --> Expediee: colis remis
+ Expediee --> Livree: livraison confirmée
+ Payee --> Remboursee: remboursement
+ Livree --> [*]
+ Annulee --> [*]
+ Remboursee --> [*]
+
+::h Composants, déploiement et outils
+::p
+Le diagramme de composants représente les modules logiciels et leurs interfaces fournies ou requises. Le diagramme de déploiement représente les nœuds matériels ou environnements d'exécution, les artefacts déployés et les communications. Un diagramme de composants répond à « de quels modules le système est-il constitué ? » ; le déploiement répond à « où s'exécutent-ils ? ».
+::p
+Pour un portail universitaire, le navigateur communique avec un serveur applicatif qui expose une API ; le serveur accède à une base de données. Cette vue aide à discuter sécurité, disponibilité et dépendances. PlantUML permet de produire des diagrammes depuis du texte versionnable ; draw.io facilite le dessin collaboratif. Dans tous les cas, gardez les noms cohérents avec le code et les documents.
+::diagram Déploiement simplifié
+flowchart LR
+ N["Navigateur étudiant"] --> W["Serveur web et API"]
+ W --> DB[("Base de données")]
+ W --> S["Service de notification"]
+
+::h Bonnes pratiques et méthode de modélisation
+::p
+Commencez par écrire la question à laquelle le diagramme doit répondre. Identifiez les acteurs et concepts du domaine, choisissez le diagramme adapté, puis ajoutez seulement les détails utiles. Nommez les éléments avec des termes métier, évitez les croisements inutiles et gardez une légende lorsque les conventions ne sont pas évidentes. Vérifiez le diagramme avec un scénario concret et faites-le relire par un développeur et un représentant métier.
+::example De la demande au modèle
+::p
+Pour une bibliothèque, la demande « un étudiant emprunte un livre » conduit d'abord à un cas d'utilisation Demander emprunt. Le scénario précise que l'étudiant est identifié, que l'exemplaire est disponible et que le bibliothécaire valide l'opération. Le diagramme de classes distingue Livre, Exemplaire, Étudiant et Emprunt : un livre peut avoir plusieurs exemplaires ; un emprunt porte sur un exemplaire et un emprunteur. Le diagramme d'états de l'exemplaire peut distinguer Disponible, Emprunté, Réservé et Retiré.
+::p
+Ces vues se complètent sans se substituer les unes aux autres. Le cas d'utilisation décrit l'objectif, les classes structurent les données, la séquence montre les échanges et les états décrivent les transitions autorisées.
+
+::h Exercices corrigés
+::exercise 1
+Dans un système de bibliothèque, identifiez deux acteurs et trois cas d'utilisation pertinents.
+::hint
+Un acteur est externe au système et représente un rôle.
+::solution
+::p
+Acteurs : Étudiant et Bibliothécaire. Cas : consulter catalogue, demander emprunt, enregistrer retour. L'étudiant consulte et demande ; le bibliothécaire valide et enregistre le retour.
+
+::exercise 1
+Choisissez une multiplicité : un client peut passer plusieurs commandes ; chaque commande appartient à un seul client.
+::hint
+Lisez le nombre de commandes pour un client, puis le nombre de clients pour une commande.
+::solution
+::p
+Client 1 — 0..* Commande ; chaque Commande est associée à exactement 1 Client. Le zéro signifie qu'un client peut n'avoir encore passé aucune commande.
+
+::exercise 2
+Expliquez la différence entre composition et agrégation avec un exemple de commande.
+::hint
+Demandez-vous si la partie peut exister indépendamment du tout.
+::solution
+::p
+Une LigneCommande dépend de sa Commande : la composition est adaptée. Un Produit existe indépendamment de chaque commande : on utilise une association, pas une composition. Une équipe et ses membres peuvent illustrer l'agrégation si les membres existent sans l'équipe.
+
+::exercise 3
+Un diagramme de séquence montre un paiement accepté, mais le diagramme d'états permet aussi à une commande annulée de devenir expédiée. Analysez l'erreur.
+::hint
+Vérifiez les transitions autorisées et la cohérence entre les vues.
+::solution
+::p
+La transition Annulée vers Expédiée est invalide dans le cycle de vie défini. Il faut la supprimer ou préciser une règle métier exceptionnelle avec un événement explicite. Les diagrammes de séquence et d'états doivent rester cohérents ; ajoutez un test qui interdit l'expédition d'une commande annulée.
+
+::recap
+- UML est un langage de modélisation, pas un langage de programmation.
+- Les diagrammes structurels et comportementaux répondent à des questions différentes.
+- Les cas d'utilisation décrivent acteurs et objectifs.
+- Les classes regroupent attributs et opérations ; les multiplicités expriment les cardinalités.
+- Association, agrégation, composition, héritage, dépendance et réalisation ont des sens distincts.
+- Séquence, activité et états modélisent échanges, flux et cycle de vie.
+- Composants et déploiement décrivent modules et environnements d'exécution.
+- Un diagramme doit rester lisible, cohérent et utile à une décision.
+
+@en
+::objectives
+- Explain the role and families of UML diagrams.
+- Model system actors and use cases.
+- Build a class diagram with attributes, operations and multiplicities.
+- Distinguish relationships between classes.
+- Read sequence, activity and state diagrams.
+- Represent components and deployment clearly.
+
+::h UML: a modeling language
+::p
+UML (Unified Modeling Language) is a standard graphical language for describing, designing and communicating about a software system. UML is neither a programming language nor a complete project management method. It provides notations selected according to the question to answer: who uses the system, which classes compose it, how a scenario unfolds or on which machines the software runs.
+::def UML diagram
+A standardized graphical representation of a structural or behavioural aspect of a system.
+::p
+The UML 2.5 family contains 13 diagram types. They are commonly grouped into structural and behavioural diagrams. Structural diagrams describe relatively stable elements: classes, objects, components and deployment. Behavioural diagrams describe functions, interactions, activities and state changes: use cases, activities, state machines and sequences, among others. A project does not need all 13 diagrams; select those that clarify a decision.
+::list
+- Structural: class, object, component, deployment, package, composite structure and profile.
+- Behavioural: use case, activity, state machine and interaction diagrams (sequence, communication, interaction overview and timing).
+::note
+A useful diagram has an explicit purpose, scope and level of detail. A decorative or overloaded drawing is not a specification.
+
+::h Use cases: actors and goals
+::p
+An **actor** represents an external role interacting with the system; it is not necessarily a person. A payment service or clock may be an actor. A use case describes an observable goal that provides value to an actor. The system boundary separates internal functions from external roles.
+::def Include relationship
+A relationship stating that a use case always includes the behaviour of another reusable use case.
+::def Extend relationship
+A relationship stating that additional behaviour may extend a base use case under a condition.
+::p
+An actor is connected by an association to a use case it initiates or participates in. Actor generalization means a specialized role inherits interactions from a more general role. Use include and extend only when they clarify behaviour; they do not replace a good textual scenario description.
+::diagram Library use cases
+flowchart LR
+ E["Student"] --> C["Browse catalogue"]
+ E --> R["Request a loan"]
+ L["Librarian"] --> V["Approve loan"]
+ L --> A["Record return"]
+ C --> S["Library system"]
+ R --> S
+ V --> S
+ A --> S
+
+::h Class diagrams and multiplicities
+::p
+A **class** describes a set of objects sharing attributes and operations. Its name appears at the top of the rectangle, attributes in the middle and operations at the bottom. Visibility is + public, - private, # protected and ~ package. A concrete instance of a class is an object. Attributes describe state; operations describe services.
+::def Multiplicity
+The number of instances that may participate in a relationship: 1, 0..1, 0..*, 1..* or a range such as 2..5.
+::p
+An association links two classes. For example, a student may have several registrations and each registration concerns one student: Student 1 — 0..* Registration. Read multiplicities at each end with respect to instances at the opposite end. Check business rules before choosing values.
+::diagram University system classes
+classDiagram
+ class Student {
+  -studentId: String
+  -name: String
+  +viewGrades()
+ }
+ class Registration {
+  -date: Date
+  -status: String
+  +cancel()
+ }
+ class Course {
+  -code: String
+  -title: String
+  +open()
+ }
+ Student "1" --> "0..*" Registration : "creates"
+ Course "1" --> "0..*" Registration : "concerns"
+
+::h Relationships between classes
+::p
+An association expresses a lasting link. Aggregation (white diamond) represents a whole and its parts when the parts can exist independently. Composition (black diamond) indicates strong ownership: the part's life cycle depends on the whole. Inheritance (generalization) expresses an “is a” relationship. Dependency means one element uses another temporarily. Realization connects a class to the interface it implements.
+::list
+- Association: a student is registered for a course.
+- Aggregation: a team groups members who exist independently.
+- Composition: an order contains lines that have no meaning without it.
+- Inheritance: Lecturer and Student may specialize Person if the domain model justifies it.
+- Dependency: a controller temporarily uses a service.
+- Realization: a concrete class follows an interface contract.
+::p
+Do not use inheritance merely to avoid repeating a few attributes. An artificial hierarchy makes change difficult. Prefer association or composition when the relationship means “owns” or “uses” rather than “is a”.
+::example Modeling an order
+::p
+An order contains one or more lines. Each line references a product and stores the quantity and price applied at purchase time. The product exists independently of the order; the line has no useful existence without it. Choose composition between Order and OrderLine, and association between OrderLine and Product.
+::list
+- Order 1 — 1..* OrderLine: composition.
+- Product 1 — 0..* OrderLine: association.
+- OrderLine: positive integer quantity and non-negative unit price.
+::p
+The price is stored on the line to preserve history even if the product's current price changes.
+
+::h Sequence, activity and state diagrams
+::p
+A **sequence diagram** shows ordered exchanges between participants over time. Lifelines represent participants; synchronous messages wait for a reply, while asynchronous messages do not block the sender. The alt fragment represents alternatives, loop a repetition and opt conditional behaviour.
+::diagram Login sequence
+sequenceDiagram
+ actor U as User
+ participant I as Interface
+ participant C as Controller
+ participant D as Database
+ U->>I: "Enter credentials"
+ I->>C: "Request login"
+ C->>D: "Check account"
+ D-->>C: "Account and hash"
+ C-->>I: "Result"
+ I-->>U: "Show home or error"
+
+::p
+An **activity diagram** represents a workflow with actions, decisions, guards and possible parallelism. A **state machine diagram** describes an object's possible states and the events that trigger transitions. They answer different questions: the first shows a procedure's flow, the second an object's life cycle.
+::diagram Order activity
+flowchart TD
+ A["Receive order"] --> B["Check payment"]
+ B --> C{"Payment valid?"}
+ C -->|"Yes"| D["Prepare order"]
+ C -->|"No"| E["Notify failure"]
+ D --> F["Ship"]
+ F --> G["Finish"]
+ E --> H["Cancel"]
+
+::diagram Order states
+stateDiagram-v2
+ [*] --> Created
+ Created --> Paid: payment accepted
+ Created --> Cancelled: cancellation
+ Paid --> Shipped: parcel handed over
+ Shipped --> Delivered: delivery confirmed
+ Paid --> Refunded: refund
+ Delivered --> [*]
+ Cancelled --> [*]
+ Refunded --> [*]
+
+::h Components, deployment and tools
+::p
+A component diagram represents software modules and their provided or required interfaces. A deployment diagram represents hardware nodes or runtime environments, deployed artefacts and communications. A component diagram answers “which modules compose the system?”; deployment answers “where do they run?”.
+::p
+For a university portal, the browser communicates with an application server exposing an API; the server accesses a database. This view helps discuss security, availability and dependencies. PlantUML creates diagrams from versionable text; draw.io supports collaborative drawing. In all cases, keep names consistent with code and documentation.
+::diagram Simplified deployment
+flowchart LR
+ N["Student browser"] --> W["Web and API server"]
+ W --> DB[("Database")]
+ W --> S["Notification service"]
+
+::h Modeling method and good practices
+::p
+Start by writing the question the diagram must answer. Identify domain actors and concepts, select a suitable diagram, then add only useful details. Use business terms, avoid unnecessary crossings and add a legend when conventions are not obvious. Check the diagram against a real scenario and ask a developer and a business representative to review it.
+::example From request to model
+::p
+For a library, “a student borrows a book” first leads to a Request loan use case. The scenario states that the student is identified, the copy is available and the librarian approves the operation. The class diagram distinguishes Book, Copy, Student and Loan: a book may have several copies; a loan concerns one copy and one borrower. The copy state machine may distinguish Available, Borrowed, Reserved and Withdrawn.
+::p
+These views complement one another without replacing one another. The use case describes the goal, classes structure data, the sequence shows exchanges and states describe allowed transitions.
+
+::h Worked exercises
+::exercise 1
+For a library system, identify two actors and three relevant use cases.
+::hint
+An actor is external to the system and represents a role.
+::solution
+::p
+Actors: Student and Librarian. Use cases: browse catalogue, request a loan, record return. The student browses and requests; the librarian approves and records returns.
+
+::exercise 1
+Choose a multiplicity: a customer may place several orders; each order belongs to one customer.
+::hint
+Read the number of orders per customer, then the number of customers per order.
+::solution
+::p
+Customer 1 — 0..* Order; each Order is associated with exactly 1 Customer. Zero means a customer may not have placed an order yet.
+
+::exercise 2
+Explain composition versus aggregation using an order example.
+::hint
+Ask whether the part can exist independently of the whole.
+::solution
+::p
+An OrderLine depends on its Order, so composition is suitable. A Product exists independently of each order, so use an association, not composition. A team and its members may illustrate aggregation if members exist without the team.
+
+::exercise 3
+A sequence diagram shows successful payment, but the state diagram also allows a cancelled order to become shipped. Analyse the error.
+::hint
+Check allowed transitions and consistency between views.
+::solution
+::p
+The Cancelled-to-Shipped transition is invalid in the defined life cycle. Remove it or specify an explicit exceptional business rule. Sequence and state diagrams must remain consistent; add a test preventing shipment of a cancelled order.
+
+::recap
+- UML is a modeling language, not a programming language.
+- Structural and behavioural diagrams answer different questions.
+- Use cases describe actors and goals.
+- Classes group attributes and operations; multiplicities express cardinalities.
+- Association, aggregation, composition, inheritance, dependency and realization differ.
+- Sequence, activity and state diagrams model exchanges, flows and life cycles.
+- Components and deployment describe modules and runtime environments.
+- A diagram must be readable, consistent and useful for a decision.
