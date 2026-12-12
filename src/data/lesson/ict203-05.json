@@ -1,0 +1,643 @@
+{
+ "objectives": [
+  {
+   "fr": "Repérer les anomalies d’insertion, de suppression et de mise à jour dans une relation",
+   "en": "Identify insertion, deletion and update anomalies in a relation"
+  },
+  {
+   "fr": "Écrire et interpréter une dépendance fonctionnelle X → Y",
+   "en": "Write and interpret a functional dependency X → Y"
+  },
+  {
+   "fr": "Appliquer les axiomes d’Armstrong et calculer la fermeture d’un ensemble d’attributs",
+   "en": "Apply Armstrong’s axioms and compute the closure of an attribute set"
+  },
+  {
+   "fr": "Déterminer les clés candidates d’une relation",
+   "en": "Determine candidate keys of a relation"
+  },
+  {
+   "fr": "Vérifier les formes 1FN, 2FN, 3FN et BCNF",
+   "en": "Check 1NF, 2NF, 3NF and BCNF"
+  },
+  {
+   "fr": "Décomposer une relation sans perte et en préservant autant que possible les dépendances",
+   "en": "Decompose a relation without loss and preserve dependencies whenever possible"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Pourquoi normaliser une base ?",
+    "en": "Why normalize a database?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **normalisation** est une démarche qui organise les attributs en relations cohérentes afin de réduire les répétitions et les anomalies. Une table unique peut sembler pratique au début, mais si elle mélange les étudiants, les cours et les enseignants, le nom d’un cours est répété sur chaque inscription. Une correction doit alors être appliquée à plusieurs lignes.",
+    "en": "**Normalization** is a design process that organizes attributes into coherent relations in order to reduce repetition and anomalies. A single table may seem convenient at first, but if it mixes students, courses and lecturers, a course name is repeated on every enrolment row. A correction must then be applied to several rows."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Normalisation",
+    "en": "Normalization"
+   },
+   "text": {
+    "fr": "Processus de conception qui décompose les relations selon leurs dépendances afin de limiter les redondances et de préserver la cohérence des données.",
+    "en": "A design process that decomposes relations according to their dependencies in order to limit redundancy and preserve data consistency."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Considérez une table INSCRIPTION(NumEtd, NomEtd, CodeCours, NomCours, Enseignant, Note). Si un cours accueille 80 étudiants, son nom et celui de son enseignant peuvent être répétés 80 fois.",
+    "en": "Consider an ENROLMENT table (StudentNo, StudentName, CourseCode, CourseName, Lecturer, Grade). If a course has 80 students, its name and lecturer may be repeated 80 times."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Anomalie de mise à jour** : changer le nom du cours dans certaines lignes seulement crée des valeurs contradictoires.",
+     "en": "**Update anomaly**: changing the course name in only some rows creates contradictory values."
+    },
+    {
+     "fr": "**Anomalie d’insertion** : impossible d’enregistrer un nouveau cours tant qu’aucun étudiant ne s’y inscrit, si la clé exige aussi un étudiant.",
+     "en": "**Insertion anomaly**: a new course cannot be stored until a student enrols, if the key also requires a student."
+    },
+    {
+     "fr": "**Anomalie de suppression** : supprimer la dernière inscription peut faire disparaître les seules informations conservées sur le cours.",
+     "en": "**Deletion anomaly**: deleting the last enrolment may remove the only stored information about the course."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "La normalisation ne cherche pas à créer le plus grand nombre de tables possible. Elle cherche une décomposition justifiée par les règles de dépendance, sans perte d’information et avec des contraintes vérifiables.",
+    "en": "Normalization does not aim to create as many tables as possible. It aims for a decomposition justified by dependency rules, without information loss and with verifiable constraints."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Dépendances fonctionnelles",
+    "en": "Functional dependencies"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une dépendance fonctionnelle exprime une règle du domaine. Dans une relation R, X → Y signifie que deux lignes qui ont les mêmes valeurs pour tous les attributs de X doivent aussi avoir les mêmes valeurs pour tous les attributs de Y. X **détermine** Y. La dépendance ne se déduit pas d’un échantillon de données : elle doit être justifiée par les règles métier.",
+    "en": "A functional dependency expresses a domain rule. In a relation R, X → Y means that two rows with the same values for every attribute in X must also have the same values for every attribute in Y. X **determines** Y. A dependency cannot be inferred from a small sample of data: it must be justified by business rules."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Dépendance fonctionnelle",
+    "en": "Functional dependency"
+   },
+   "text": {
+    "fr": "Dans une relation, X → Y signifie que chaque valeur de X est associée à au plus une valeur de Y dans toute instance valide de la relation.",
+    "en": "In a relation, X → Y means that each value of X is associated with at most one value of Y in every valid instance of the relation."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour la table des inscriptions, on peut poser les règles suivantes : NumEtd → NomEtd ; CodeCours → NomCours, Enseignant ; (NumEtd, CodeCours) → Note. En revanche, NumEtd ne détermine pas CodeCours puisqu’un étudiant peut suivre plusieurs cours.",
+    "en": "For the enrolment table, we may define these rules: StudentNo → StudentName; CourseCode → CourseName, Lecturer; (StudentNo, CourseCode) → Grade. However, StudentNo does not determine CourseCode because a student may take several courses."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  E[\"NumEtd\"] --> N[\"NomEtd\"]\n  C[\"CodeCours\"] --> T[\"NomCours\"]\n  C --> P[\"Enseignant\"]\n  E --> EC[\"(NumEtd, CodeCours)\"]\n  C --> EC\n  EC --> V[\"Note\"]",
+    "en": "flowchart LR\n  E[\"StudentNo\"] --> N[\"StudentName\"]\n  C[\"CourseCode\"] --> T[\"CourseName\"]\n  C --> P[\"Lecturer\"]\n  E --> EC[\"(StudentNo, CourseCode)\"]\n  C --> EC\n  EC --> V[\"Grade\"]"
+   },
+   "caption": {
+    "fr": "Graphe de dépendances fonctionnelles",
+    "en": "Functional dependency graph"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une dépendance est **triviale** lorsque Y est inclus dans X, par exemple (A, B) → A. Elle est **élémentaire** si aucun sous-ensemble strict de X ne détermine déjà Y. Une clé détermine tous les attributs de la relation, mais toutes les dépendances ne partent pas nécessairement d’une clé.",
+    "en": "A dependency is **trivial** when Y is included in X, for example (A, B) → A. It is **elementary** if no strict subset of X already determines Y. A key determines all attributes in a relation, but not every dependency must start from a key."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Axiomes d’Armstrong et fermeture",
+    "en": "Armstrong’s axioms and attribute closure"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les axiomes d’Armstrong permettent de déduire des dépendances à partir d’un ensemble initial. Ils sont corrects et complets pour les dépendances fonctionnelles.",
+    "en": "Armstrong’s axioms allow us to derive dependencies from an initial set. They are sound and complete for functional dependencies."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Réflexivité** : si Y est inclus dans X, alors X → Y.",
+     "en": "**Reflexivity**: if Y is included in X, then X → Y."
+    },
+    {
+     "fr": "**Augmentation** : si X → Y, alors XZ → YZ pour tout ensemble Z.",
+     "en": "**Augmentation**: if X → Y, then XZ → YZ for any attribute set Z."
+    },
+    {
+     "fr": "**Transitivité** : si X → Y et Y → Z, alors X → Z.",
+     "en": "**Transitivity**: if X → Y and Y → Z, then X → Z."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **fermeture** X⁺ est l’ensemble des attributs déterminés par X. Pour la calculer, commencez avec X, puis ajoutez chaque attribut Y dont la dépendance X' → Y possède un déterminant X' déjà inclus dans la fermeture. Répétez jusqu’à ce qu’aucun attribut ne puisse être ajouté.",
+    "en": "The **closure** X⁺ is the set of attributes determined by X. Start with X, then add every attribute Y whose dependency X' → Y has a determinant X' already included in the closure. Repeat until no new attribute can be added."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Fermeture d’attributs",
+    "en": "Attribute closure"
+   },
+   "text": {
+    "fr": "Ensemble X⁺ contenant X et tous les attributs que X détermine par application répétée des dépendances fonctionnelles.",
+    "en": "The set X⁺ containing X and every attribute that X determines through repeated application of functional dependencies."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer une fermeture",
+    "en": "Computing an attribute closure"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Soit R(A, B, C, D, E) avec F = {A → B, B → C, AC → D, D → E}. Calculons A⁺.",
+      "en": "Let R(A, B, C, D, E) with F = {A → B, B → C, AC → D, D → E}. Compute A⁺."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Départ : A⁺ = {A}.",
+       "en": "Start: A⁺ = {A}."
+      },
+      {
+       "fr": "Avec A → B : A⁺ = {A, B}.",
+       "en": "From A → B: A⁺ = {A, B}."
+      },
+      {
+       "fr": "Avec B → C : A⁺ = {A, B, C}.",
+       "en": "From B → C: A⁺ = {A, B, C}."
+      },
+      {
+       "fr": "Avec AC → D : A et C sont présents, donc ajouter D.",
+       "en": "From AC → D: both A and C are present, so add D."
+      },
+      {
+       "fr": "Avec D → E : ajouter E.",
+       "en": "From D → E: add E."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "On obtient A⁺ = {A, B, C, D, E}. A détermine tous les attributs : A est une superclé. Comme A ne contient aucun attribut superflu, c’est aussi une clé candidate.",
+      "en": "We obtain A⁺ = {A, B, C, D, E}. A determines every attribute, so A is a superkey. Since A contains no unnecessary attribute, it is also a candidate key."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Clés candidates et attributs premiers",
+    "en": "Candidate keys and prime attributes"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **superclé** est un ensemble d’attributs dont la fermeture contient tous les attributs de la relation. Une **clé candidate** est une superclé minimale : retirer n’importe lequel de ses attributs lui fait perdre cette propriété. Une relation peut avoir plusieurs clés candidates ; l’une est choisie comme clé primaire.",
+    "en": "A **superkey** is an attribute set whose closure contains every attribute in the relation. A **candidate key** is a minimal superkey: removing any one of its attributes makes it lose that property. A relation may have several candidate keys; one is selected as the primary key."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Clé candidate",
+    "en": "Candidate key"
+   },
+   "text": {
+    "fr": "Ensemble minimal d’attributs qui détermine fonctionnellement tous les attributs de la relation.",
+    "en": "A minimal set of attributes that functionally determines every attribute in the relation."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Méthode pratique : calculez les fermetures des ensembles plausibles, en commençant par les attributs qui n’apparaissent jamais à droite d’une dépendance. Vérifiez ensuite la minimalité en retirant chaque attribut. Un attribut présent dans au moins une clé candidate est dit **premier** ; les autres sont non premiers.",
+    "en": "A practical method is to compute the closures of plausible sets, starting with attributes that never appear on the right-hand side of a dependency. Then check minimality by removing each attribute. An attribute that belongs to at least one candidate key is called **prime**; all others are non-prime."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne confondez pas une clé candidate avec une combinaison qui identifie les lignes dans les données observées. Une clé doit rester valide pour toutes les données conformes aux règles métier.",
+    "en": "Do not confuse a candidate key with a combination that happens to identify rows in the observed data. A key must remain valid for all data that complies with the business rules."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Première forme normale : valeurs atomiques",
+    "en": "First normal form: atomic values"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une relation est en **première forme normale (1FN)** lorsque chaque cellule contient une valeur atomique du point de vue du domaine, sans liste répétée ni groupe de colonnes du type Cours1, Cours2, Cours3. Le mot atomique dépend du besoin : une adresse peut être conservée comme texte si aucune recherche séparée par rue, ville et code postal n’est nécessaire.",
+    "en": "A relation is in **first normal form (1NF)** when each cell contains an atomic value for its domain, with no repeated list or group of columns such as Course1, Course2 and Course3. Atomicity depends on the requirement: an address may remain one text value if no separate search by street, city and postal code is needed."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Etudiant(NumEtd, Nom, Cours1, Cours2)\"] --> B[\"Etudiant(NumEtd, Nom)\"]\n  A --> C[\"Inscription(NumEtd, CodeCours)\"]\n  B --> D[\"Une ligne par étudiant\"]\n  C --> E[\"Une ligne par inscription\"]",
+    "en": "flowchart TB\n  A[\"Student(StudentNo, Name, Course1, Course2)\"] --> B[\"Student(StudentNo, Name)\"]\n  A --> C[\"Enrolment(StudentNo, CourseCode)\"]\n  B --> D[\"One row per student\"]\n  C --> E[\"One row per enrolment\"]"
+   },
+   "caption": {
+    "fr": "Transformer une liste répétée en relation 1FN",
+    "en": "Turning a repeated list into 1NF relations"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La relation séparée INSCRIPTION permet d’enregistrer autant de cours que nécessaire sans ajouter une colonne à chaque nouveau cours. La clé naturelle est souvent (NumEtd, CodeCours), sauf si les règles autorisent plusieurs inscriptions au même cours à des périodes différentes.",
+    "en": "The separate ENROLMENT relation can store any number of courses without adding a new column for every course. Its natural key is often (StudentNo, CourseCode), unless the rules allow several enrolments in the same course at different periods."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Deuxième forme normale : éliminer les dépendances partielles",
+    "en": "Second normal form: remove partial dependencies"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une relation est en **deuxième forme normale (2FN)** si elle est en 1FN et si chaque attribut non premier dépend de la clé candidate entière, et non d’une partie seulement d’une clé composée. La 2FN est automatiquement satisfaite lorsque toutes les clés candidates sont simples.",
+    "en": "A relation is in **second normal form (2NF)** if it is in 1NF and every non-prime attribute depends on the whole candidate key, not merely part of a composite key. 2NF is automatically satisfied when all candidate keys are single-attribute keys."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans INSCRIPTION(NumEtd, CodeCours, NomEtd, NomCours, Note), la clé est (NumEtd, CodeCours). Or NumEtd → NomEtd et CodeCours → NomCours. Ces attributs dépendent d’une partie de la clé : la relation viole la 2FN.",
+    "en": "In ENROLMENT(StudentNo, CourseCode, StudentName, CourseName, Grade), the key is (StudentNo, CourseCode). However, StudentNo → StudentName and CourseCode → CourseName. These attributes depend on only part of the key, so the relation violates 2NF."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  I[\"INSCRIPTION(NumEtd, CodeCours, NomEtd, NomCours, Enseignant, Note)\"] --> E[\"ETUDIANT(NumEtd, NomEtd)\"]\n  I --> C[\"COURS(CodeCours, NomCours, Enseignant)\"]\n  I --> N[\"INSCRIPTION(NumEtd, CodeCours, Note)\"]\n  C --> P[\"COURS(CodeCours, NomCours, IdEns)\"]\n  P --> T[\"ENSEIGNANT(IdEns, NomEns)\"]",
+    "en": "flowchart TB\n  I[\"ENROLMENT(StudentNo, CourseCode, StudentName, CourseName, Lecturer, Grade)\"] --> E[\"STUDENT(StudentNo, StudentName)\"]\n  I --> C[\"COURSE(CourseCode, CourseName, Lecturer)\"]\n  I --> N[\"ENROLMENT(StudentNo, CourseCode, Grade)\"]\n  C --> P[\"COURSE(CourseCode, CourseName, LecturerId)\"]\n  P --> T[\"LECTURER(LecturerId, LecturerName)\"]"
+   },
+   "caption": {
+    "fr": "Décomposition de la relation en 2FN puis 3FN",
+    "en": "Decomposing the relation into 2NF and then 3NF"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La première décomposition retire les dépendances partielles. Si CodeCours → IdEns et IdEns → NomEns, alors NomEns dépend transitivement de CodeCours. Pour atteindre la 3FN, séparez également ENSEIGNANT.",
+    "en": "The first decomposition removes partial dependencies. If CourseCode → LecturerId and LecturerId → LecturerName, then LecturerName depends transitively on CourseCode. To reach 3NF, split out LECTURER as well."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Troisième forme normale et BCNF",
+    "en": "Third normal form and BCNF"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une relation est en **troisième forme normale (3FN)** si, pour toute dépendance non triviale X → A, au moins une condition est vraie : X est une superclé, ou A est un attribut premier. Cette formulation couvre les cas où certaines dépendances déterminent un attribut premier sans que leur déterminant soit une superclé.",
+    "en": "A relation is in **third normal form (3NF)** if, for every non-trivial dependency X → A, at least one condition holds: X is a superkey, or A is a prime attribute. This definition covers cases where some dependencies determine a prime attribute even though their determinant is not a superkey."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **forme normale de Boyce-Codd (BCNF)** est plus stricte : pour toute dépendance non triviale X → Y, X doit être une superclé. Une relation en BCNF est toujours en 3FN, mais une relation en 3FN n’est pas nécessairement en BCNF.",
+    "en": "**Boyce-Codd normal form (BCNF)** is stricter: for every non-trivial dependency X → Y, X must be a superkey. A relation in BCNF is always in 3NF, but a relation in 3NF is not necessarily in BCNF."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Forme normale de Boyce-Codd",
+    "en": "Boyce-Codd normal form"
+   },
+   "text": {
+    "fr": "Forme normale dans laquelle tout déterminant d’une dépendance fonctionnelle non triviale est une superclé.",
+    "en": "A normal form in which every determinant of a non-trivial functional dependency is a superkey."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"1FN\"] --> B[\"2FN\"]\n  B --> C[\"3FN\"]\n  C --> D[\"BCNF\"]",
+    "en": "flowchart TB\n  A[\"1NF\"] --> B[\"2NF\"]\n  B --> C[\"3NF\"]\n  C --> D[\"BCNF\"]"
+   },
+   "caption": {
+    "fr": "Emboîtement des formes normales",
+    "en": "Nesting of normal forms"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Une relation en 3FN mais pas en BCNF",
+    "en": "A relation in 3NF but not BCNF"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Considérez R(Etudiant, Cours, Enseignant) avec les dépendances (Etudiant, Cours) → Enseignant et Enseignant → Cours. Les clés candidates sont (Etudiant, Cours) et (Etudiant, Enseignant). Tous les attributs sont premiers. La dépendance Enseignant → Cours satisfait donc la 3FN, car Cours est premier, mais Enseignant n’est pas une superclé : la BCNF est violée.",
+      "en": "Consider R(Student, Course, Lecturer) with dependencies (Student, Course) → Lecturer and Lecturer → Course. The candidate keys are (Student, Course) and (Student, Lecturer). All attributes are prime. The dependency Lecturer → Course therefore satisfies 3NF because Course is prime, but Lecturer is not a superkey: BCNF is violated."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La décomposition en R1(Enseignant, Cours) et R2(Etudiant, Enseignant) est sans perte dans cet exemple, car l’intersection Enseignant détermine R1. Elle peut toutefois ne pas préserver toutes les dépendances dans d’autres cas : vérifiez séparément la préservation.",
+      "en": "Decomposing into R1(Lecturer, Course) and R2(Student, Lecturer) is lossless in this example because the intersection Lecturer determines R1. However, the decomposition may fail to preserve all dependencies in other cases: check dependency preservation separately."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Décomposition sans perte et préservation des dépendances",
+    "en": "Lossless decomposition and dependency preservation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une décomposition est **sans perte** si la jointure naturelle des relations obtenues reconstitue exactement la relation initiale, sans créer de lignes parasites ni perdre de lignes. Elle **préserve les dépendances** si les contraintes initiales peuvent être vérifiées sur les relations décomposées sans devoir effectuer une jointure.",
+    "en": "A decomposition is **lossless** if the natural join of the resulting relations reconstructs exactly the original relation, without creating spurious rows or losing rows. It **preserves dependencies** if the original constraints can be checked on the decomposed relations without performing a join."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Décomposition sans perte",
+    "en": "Lossless decomposition"
+   },
+   "text": {
+    "fr": "Décomposition d’une relation en plusieurs relations dont la jointure naturelle restitue exactement les tuples initiaux pour toute instance valide.",
+    "en": "A decomposition of a relation into several relations whose natural join exactly restores the original tuples for every valid instance."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "En décomposant R en R1 et R2, une condition suffisante classique de décomposition sans perte est que les attributs communs R1 ∩ R2 déterminent fonctionnellement tous les attributs de R1 ou tous ceux de R2. La préservation des dépendances est une propriété distincte : une décomposition sans perte peut ne pas préserver toutes les dépendances.",
+    "en": "When decomposing R into R1 and R2, a classical sufficient condition for a lossless decomposition is that the common attributes R1 ∩ R2 functionally determine all attributes of R1 or all attributes of R2. Dependency preservation is a separate property: a lossless decomposition may fail to preserve every dependency."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Identifiez les dépendances à partir des règles métier, pas seulement des lignes présentes.",
+     "en": "Identify dependencies from business rules, not only from existing rows."
+    },
+    {
+     "fr": "Calculez les clés candidates et les attributs premiers.",
+     "en": "Compute candidate keys and prime attributes."
+    },
+    {
+     "fr": "Décomposez les relations qui violent la forme normale visée.",
+     "en": "Decompose relations that violate the target normal form."
+    },
+    {
+     "fr": "Vérifiez l’absence de perte par les attributs communs et les dépendances.",
+     "en": "Check losslessness using common attributes and dependencies."
+    },
+    {
+     "fr": "Vérifiez que les dépendances peuvent encore être contrôlées localement.",
+     "en": "Check that dependencies can still be enforced locally."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Dénormalisation maîtrisée",
+    "en": "Controlled denormalization"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La normalisation réduit les redondances, mais une application analytique peut avoir besoin de lectures rapides et répétées. Une **dénormalisation** ajoute volontairement une redondance contrôlée, par exemple une table de synthèse contenant le total mensuel des emprunts. Elle peut accélérer les rapports, mais impose une stratégie de synchronisation, de recalcul et de contrôle.",
+    "en": "Normalization reduces redundancy, but an analytical application may need fast, repeated reads. **Denormalization** deliberately adds controlled redundancy, for example a summary table containing the monthly total number of loans. It may speed up reports, but requires a synchronization, recalculation and validation strategy."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne dénormalisez pas avant d’avoir mesuré un problème de performance. Documentez la donnée dupliquée, sa source de vérité, le moment de mise à jour et la procédure de reconstruction après une panne.",
+    "en": "Do not denormalize before measuring a performance problem. Document the duplicated data, its source of truth, its update timing and its rebuild procedure after a failure."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Soit R(A, B, C, D) et F = {A → B, B → C, AC → D}. Calculez A⁺ et dites si A est une clé candidate.",
+    "en": "Let R(A, B, C, D) and F = {A → B, B → C, AC → D}. Compute A⁺ and state whether A is a candidate key."
+   },
+   "hints": [
+    {
+     "fr": "Appliquez les dépendances jusqu’à ce qu’aucun attribut nouveau ne puisse être ajouté.",
+     "en": "Apply dependencies until no new attribute can be added."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Départ : A⁺ = {A}. A → B ajoute B. B → C ajoute C. Comme A et C sont présents, AC → D ajoute D. Donc A⁺ = {A, B, C, D} = R. A est une superclé et elle est minimale puisqu’elle ne contient qu’un attribut : A est une clé candidate.",
+      "en": "Start: A⁺ = {A}. A → B adds B. B → C adds C. Since A and C are present, AC → D adds D. Thus A⁺ = {A, B, C, D} = R. A is a superkey and is minimal because it contains only one attribute: A is a candidate key."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Dans INSCRIPTION(NumEtd, CodeCours, NomEtd, NomCours, Note), la clé candidate est (NumEtd, CodeCours), avec NumEtd → NomEtd, CodeCours → NomCours et (NumEtd, CodeCours) → Note. Identifiez les violations de 2FN et proposez une décomposition.",
+    "en": "In ENROLMENT(StudentNo, CourseCode, StudentName, CourseName, Grade), the candidate key is (StudentNo, CourseCode), with StudentNo → StudentName, CourseCode → CourseName and (StudentNo, CourseCode) → Grade. Identify the 2NF violations and propose a decomposition."
+   },
+   "hints": [
+    {
+     "fr": "Repérez les attributs non premiers qui dépendent d’une partie de la clé composée.",
+     "en": "Find non-prime attributes that depend on only part of the composite key."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "NomEtd dépend seulement de NumEtd et NomCours seulement de CodeCours : les deux dépendances sont partielles. Décomposez en ETUDIANT(NumEtd, NomEtd), COURS(CodeCours, NomCours) et INSCRIPTION(NumEtd, CodeCours, Note). La clé de la dernière relation est (NumEtd, CodeCours).",
+      "en": "StudentName depends only on StudentNo and CourseName only on CourseCode: both are partial dependencies. Decompose into STUDENT(StudentNo, StudentName), COURSE(CourseCode, CourseName) and ENROLMENT(StudentNo, CourseCode, Grade). The key of the last relation is (StudentNo, CourseCode)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Expliquez les trois anomalies possibles dans une table qui stocke le code du cours, son nom, l’étudiant inscrit et sa note sur chaque ligne.",
+    "en": "Explain the three possible anomalies in a table that stores the course code, course name, enrolled student and grade on every row."
+   },
+   "hints": [
+    {
+     "fr": "Imaginez le changement de nom d’un cours, l’ajout d’un cours sans étudiant et la suppression de sa dernière inscription.",
+     "en": "Consider changing a course name, adding a course with no student, and deleting its last enrolment."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Mise à jour : le nom du cours doit être modifié sur toutes ses lignes, sinon des versions contradictoires apparaissent. Insertion : le cours ne peut pas être enregistré indépendamment d’une inscription si la clé exige un étudiant. Suppression : effacer la dernière inscription peut effacer aussi la seule copie du nom du cours. Séparer COURS, ETUDIANT et INSCRIPTION supprime ces dépendances parasites.",
+      "en": "Update: the course name must be changed in every row, otherwise contradictory versions appear. Insertion: the course cannot be stored independently of an enrolment if the key requires a student. Deletion: removing the last enrolment may also remove the only copy of the course name. Separating COURSE, STUDENT and ENROLMENT removes these unwanted dependencies."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Soit R(A, B, C) avec F = {AB → C, C → B}. Déterminez les clés candidates et indiquez si R est en 3FN et en BCNF.",
+    "en": "Let R(A, B, C) with F = {AB → C, C → B}. Determine the candidate keys and state whether R is in 3NF and BCNF."
+   },
+   "hints": [
+    {
+     "fr": "Calculez (AB)⁺ et (AC)⁺, puis examinez C → B.",
+     "en": "Compute (AB)⁺ and (AC)⁺, then examine C → B."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "(AB)⁺ = {A, B, C}, donc AB est une clé. (AC)⁺ contient A et C, puis B par C → B : AC est aussi une clé. B et C sont premiers puisqu’ils apparaissent dans une clé candidate. Pour C → B, C n’est pas une superclé, mais B est premier : la dépendance respecte la 3FN. Elle viole la BCNF car son déterminant C n’est pas une superclé.",
+      "en": "(AB)⁺ = {A, B, C}, so AB is a key. (AC)⁺ contains A and C, then B through C → B: AC is also a key. B and C are prime because they belong to candidate keys. For C → B, C is not a superkey, but B is prime: the dependency satisfies 3NF. It violates BCNF because its determinant C is not a superkey."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une équipe veut remplacer une relation R(A, B, C) par R1(A, B) et R2(B, C). Quelles propriétés devez-vous vérifier avant d’accepter la décomposition ?",
+    "en": "A team wants to replace relation R(A, B, C) with R1(A, B) and R2(B, C). Which properties must be checked before accepting the decomposition?"
+   },
+   "hints": [
+    {
+     "fr": "Distinguez la reconstruction des données et le contrôle des règles.",
+     "en": "Distinguish data reconstruction from constraint checking."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Vérifiez d’abord que la décomposition est sans perte : la jointure naturelle de R1 et R2 doit restituer exactement R, sans tuple parasite. Vérifiez ensuite la préservation des dépendances : les dépendances initiales doivent pouvoir être contrôlées sur R1 et R2 sans jointure. Ces deux propriétés sont distinctes ; la présence de l’attribut B dans les deux relations ne suffit pas à les garantir.",
+      "en": "First check that the decomposition is lossless: the natural join of R1 and R2 must restore exactly R, without spurious tuples. Then check dependency preservation: the original dependencies must still be enforceable on R1 and R2 without a join. These properties are distinct; the fact that attribute B appears in both relations is not sufficient to guarantee either one."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Les anomalies d’insertion, de mise à jour et de suppression proviennent souvent de redondances mal contrôlées.",
+     "en": "Insertion, update and deletion anomalies often result from uncontrolled redundancy."
+    },
+    {
+     "fr": "X → Y signifie que X détermine fonctionnellement Y selon les règles métier.",
+     "en": "X → Y means that X functionally determines Y according to business rules."
+    },
+    {
+     "fr": "Les axiomes d’Armstrong permettent de déduire les dépendances ; X⁺ sert à calculer les clés.",
+     "en": "Armstrong’s axioms derive dependencies; X⁺ is used to compute keys."
+    },
+    {
+     "fr": "Une clé candidate est une superclé minimale ; un attribut premier appartient à au moins une clé candidate.",
+     "en": "A candidate key is a minimal superkey; a prime attribute belongs to at least one candidate key."
+    },
+    {
+     "fr": "1FN impose des valeurs atomiques ; 2FN élimine les dépendances partielles.",
+     "en": "1NF requires atomic values; 2NF removes partial dependencies."
+    },
+    {
+     "fr": "3FN autorise certains déterminants non superclés si l’attribut déterminé est premier ; BCNF exige un déterminant superclé.",
+     "en": "3NF permits certain non-superkey determinants when the dependent attribute is prime; BCNF requires a superkey determinant."
+    },
+    {
+     "fr": "Une bonne décomposition doit être sans perte et, si possible, préserver les dépendances.",
+     "en": "A sound decomposition must be lossless and should preserve dependencies whenever possible."
+    },
+    {
+     "fr": "La dénormalisation est une optimisation mesurée qui exige une stratégie de synchronisation.",
+     "en": "Denormalization is a measured optimization that requires a synchronization strategy."
+    }
+   ]
+  }
+ ]
+}
