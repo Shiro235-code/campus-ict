@@ -34,6 +34,8 @@ L’adresse compressée représente toujours huit groupes de 16 bits. Une écrit
 ::h Structure d’une adresse et préfixes
 ::p
 Une adresse IPv6 comprend 128 bits, soit huit groupes de 16 bits. Le préfixe indique la partie réseau et la longueur du préfixe est notée après une barre oblique. Une allocation d’entreprise peut recevoir un /48 puis créer plusieurs sous-réseaux /64, par exemple un /64 par VLAN.
+::def Préfixe IPv6
+Partie initiale d’une adresse IPv6, indiquée par une longueur en bits, qui identifie le réseau ou le sous-réseau auquel l’interface appartient.
 ::diagram Découpage courant d’un préfixe IPv6
 flowchart LR
   G["Préfixe global<br/>48 bits"] --> S["Identifiant de sous-réseau<br/>16 bits"]
