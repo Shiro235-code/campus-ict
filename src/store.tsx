@@ -231,12 +231,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (slug: string) => {
       if (!user || user.suspended) return false
       if (isAdmin) return true
-      if (specialty && BY_SLUG[slug]?.specialty === specialty) return true
       if (grants.some((g) => g.scope === 'all' || (g.scope === 'ue' && g.ref === slug))) return true
       const ue = BY_SLUG[slug]
       return ue ? ue.chapters.some((_, i) => open.has(chapterId(slug, i)) || grants.some((g) => g.scope === 'chapter' && g.ref === chapterId(slug, i))) : false
     },
-    [user, isAdmin, grants, open, specialty],
+    [user, isAdmin, grants, open],
   )
   const canRead = useCallback(
     (id: string) => {
@@ -244,11 +243,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!meta) return false
       if (!user || user.suspended) return false
       if (isAdmin) return true
-      if (specialty && meta.ue.specialty === specialty) return true
       if (open.has(id)) return true
       return grants.some((g) => g.scope === 'all' || (g.scope === 'ue' && g.ref === meta.ue.slug) || (g.scope === 'chapter' && g.ref === id))
     },
-    [user, isAdmin, grants, open, specialty],
+    [user, isAdmin, grants, open],
   )
 
   /* ---- progression ---- */
