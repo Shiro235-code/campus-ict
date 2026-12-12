@@ -1,0 +1,599 @@
+{
+ "objectives": [
+  {
+   "fr": "Construire une requête SELECT avec FROM, WHERE, GROUP BY, HAVING et ORDER BY",
+   "en": "Build a SELECT query with FROM, WHERE, GROUP BY, HAVING and ORDER BY"
+  },
+  {
+   "fr": "Utiliser DISTINCT et les prédicats de comparaison, BETWEEN, IN, LIKE et IS NULL",
+   "en": "Use DISTINCT and comparison, BETWEEN, IN, LIKE and IS NULL predicates"
+  },
+  {
+   "fr": "Calculer des agrégats avec COUNT, SUM, AVG, MIN et MAX",
+   "en": "Compute aggregates with COUNT, SUM, AVG, MIN and MAX"
+  },
+  {
+   "fr": "Distinguer le filtrage des lignes avec WHERE du filtrage des groupes avec HAVING",
+   "en": "Distinguish row filtering with WHERE from group filtering with HAVING"
+  },
+  {
+   "fr": "Relier des tables par jointures internes, externes et auto-jointures",
+   "en": "Link tables using inner joins, outer joins and self-joins"
+  },
+  {
+   "fr": "Écrire des sous-requêtes et combiner des résultats avec UNION, INTERSECT et EXCEPT",
+   "en": "Write subqueries and combine results with UNION, INTERSECT and EXCEPT"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Interroger une base avec SELECT",
+    "en": "Querying a database with SELECT"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La commande **SELECT** extrait des informations sans modifier les données. Une requête indique les colonnes à afficher, les tables à consulter et les conditions qui déterminent les lignes retenues. Le support de cours illustre ces opérations avec les tables SOMMET, LOCALISATION, PREMIERE et CONQUETE. Les exercices utilisent aussi un schéma universitaire simple.",
+    "en": "The **SELECT** statement retrieves information without changing stored data. A query specifies the columns to display, the tables to read and the conditions that determine which rows are retained. The course material illustrates these operations with the SOMMET, LOCALISATION, PREMIERE and CONQUETE tables. Exercises also use a simple university schema."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Requête",
+    "en": "Query"
+   },
+   "text": {
+    "fr": "Instruction SQL qui demande au SGBD de produire un résultat à partir d'une ou plusieurs tables ou vues.",
+    "en": "An SQL statement that asks the DBMS to produce a result from one or more tables or views."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Projection",
+    "en": "Projection"
+   },
+   "text": {
+    "fr": "Choix des colonnes à afficher avec la liste placée après SELECT.",
+    "en": "The choice of columns to display, specified in the list after SELECT."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT [DISTINCT] expression1, expression2\nFROM table1\nWHERE condition\nGROUP BY expression1, expression2\nHAVING condition_sur_groupe\nORDER BY expression1 [ASC | DESC];",
+   "caption": {
+    "fr": "Structure générale d'une requête",
+    "en": "General query structure"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les clauses sont facultatives sauf SELECT et FROM dans une requête ordinaire. L'étoile demande toutes les colonnes ; dans une application, il est préférable de nommer les colonnes utiles. DISTINCT élimine les doublons du résultat. AS donne un alias à une colonne ou à une table.",
+    "en": "The clauses are optional except SELECT and FROM in an ordinary query. The asterisk requests every column; in an application, it is better to name only the columns you need. DISTINCT removes duplicate rows from the result. AS assigns an alias to a column or table."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "L'ordre écrit des clauses est important : WHERE précède GROUP BY, et HAVING vient après le regroupement.",
+    "en": "The written order of clauses matters: WHERE comes before GROUP BY, and HAVING follows grouping."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  F[\"FROM et JOIN<br/>former les lignes\"] --> W[\"WHERE<br/>filtrer les lignes\"]\n  W --> G[\"GROUP BY<br/>former les groupes\"]\n  G --> H[\"HAVING<br/>filtrer les groupes\"]\n  H --> S[\"SELECT<br/>calculer les colonnes\"]\n  S --> D[\"DISTINCT<br/>retirer les doublons\"]\n  D --> O[\"ORDER BY<br/>trier le résultat\"]\n  O --> R[\"Résultat retourné\"]",
+    "en": "flowchart TB\n  F[\"FROM and JOIN<br/>build rows\"] --> W[\"WHERE<br/>filter rows\"]\n  W --> G[\"GROUP BY<br/>form groups\"]\n  G --> H[\"HAVING<br/>filter groups\"]\n  H --> S[\"SELECT<br/>compute columns\"]\n  S --> D[\"DISTINCT<br/>remove duplicates\"]\n  D --> O[\"ORDER BY<br/>sort the result\"]\n  O --> R[\"Returned result\"]"
+   },
+   "caption": {
+    "fr": "Ordre logique de traitement d'une requête",
+    "en": "Logical processing order of a query"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Filtrer et trier les lignes",
+    "en": "Filtering and sorting rows"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La clause WHERE conserve uniquement les lignes pour lesquelles la condition vaut TRUE. Les comparaisons usuelles sont =, <>, <, <=, > et >=. Les conditions peuvent être combinées avec AND, OR et NOT ; utilisez des parenthèses pour rendre les priorités explicites.",
+    "en": "The WHERE clause keeps only rows for which the condition is TRUE. Common comparisons are =, <>, <, <=, > and >=. Conditions can be combined with AND, OR and NOT; use parentheses to make precedence explicit."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**BETWEEN min AND max** : teste un intervalle inclusif, bornes comprises.",
+     "en": "**BETWEEN min AND max**: tests an inclusive interval, including both endpoints."
+    },
+    {
+     "fr": "**IN (valeurs)** : teste l'appartenance à une liste ou au résultat d'une sous-requête.",
+     "en": "**IN (values)**: tests membership in a list or in a subquery result."
+    },
+    {
+     "fr": "**LIKE motif** : recherche un motif ; % représente zéro ou plusieurs caractères et _ exactement un caractère.",
+     "en": "**LIKE pattern**: matches a pattern; % represents zero or more characters and _ exactly one character."
+    },
+    {
+     "fr": "**IS NULL / IS NOT NULL** : teste l'absence ou la présence d'une valeur.",
+     "en": "**IS NULL / IS NOT NULL**: tests whether a value is absent or present."
+    },
+    {
+     "fr": "**ORDER BY** : trie le résultat ; ASC est croissant par défaut et DESC décroissant.",
+     "en": "**ORDER BY**: sorts the result; ASC is the default and DESC sorts in descending order."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une comparaison avec NULL ne donne pas TRUE ou FALSE : elle donne UNKNOWN. Il faut donc écrire IS NULL, jamais = NULL. Dans WHERE, seules les lignes dont la condition est TRUE sont conservées.",
+    "en": "A comparison with NULL does not produce TRUE or FALSE: it produces UNKNOWN. Therefore, write IS NULL, never = NULL. In WHERE, only rows whose condition is TRUE are kept."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT nom, note\nFROM Etudiant\nWHERE note BETWEEN 10 AND 20\n  AND filiere IN ('ICT4D', 'Computer Science')\nORDER BY note DESC, nom ASC;\n\nSELECT nom\nFROM Etudiant\nWHERE email IS NULL;\n\nSELECT nom\nFROM Etudiant\nWHERE nom LIKE 'A%';",
+   "caption": {
+    "fr": "Exemples de prédicats",
+    "en": "Predicate examples"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Calculer des agrégats et regrouper",
+    "en": "Aggregate functions and grouping"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **fonction d'agrégation** calcule une valeur à partir de plusieurs lignes. COUNT(*) compte les lignes ; COUNT(colonne) compte les valeurs non NULL de cette colonne ; COUNT(DISTINCT colonne) compte les valeurs distinctes non NULL. SUM, AVG, MIN et MAX calculent respectivement la somme, la moyenne, le minimum et le maximum des valeurs non NULL.",
+    "en": "An **aggregate function** computes a value from several rows. COUNT(*) counts rows; COUNT(column) counts non-NULL values in that column; COUNT(DISTINCT column) counts distinct non-NULL values. SUM, AVG, MIN and MAX respectively compute the sum, average, minimum and maximum of non-NULL values."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Agrégat",
+    "en": "Aggregate"
+   },
+   "text": {
+    "fr": "Fonction SQL qui résume plusieurs lignes en une seule valeur, par exemple une moyenne ou un nombre d'enregistrements.",
+    "en": "An SQL function that summarizes several rows into one value, such as an average or a record count."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Sans GROUP BY, les agrégats résument l'ensemble des lignes retenues. Avec GROUP BY, ils sont calculés séparément pour chaque groupe. Toute expression affichée dans SELECT qui n'est pas agrégée doit généralement figurer dans GROUP BY ; les extensions fonctionnelles varient selon le SGBD.",
+    "en": "Without GROUP BY, aggregates summarize all retained rows. With GROUP BY, they are computed separately for each group. Any selected expression that is not aggregated should generally appear in GROUP BY; functional-dependency extensions differ between DBMS products."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT COUNT(*) AS effectif,\n       AVG(note) AS moyenne,\n       MIN(note) AS note_min,\n       MAX(note) AS note_max\nFROM Etudiant;\n\nSELECT filiere, COUNT(*) AS effectif, AVG(note) AS moyenne\nFROM Etudiant\nGROUP BY filiere;",
+   "caption": {
+    "fr": "Agrégats et groupes",
+    "en": "Aggregates and groups"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "WHERE et HAVING : deux filtrages différents",
+    "en": "WHERE and HAVING: two different filters"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "WHERE filtre les lignes **avant** la constitution des groupes. HAVING filtre les groupes **après** le calcul des agrégats. Une condition portant sur une moyenne ou un nombre de lignes doit donc être placée dans HAVING. Les deux clauses peuvent être utilisées dans la même requête.",
+    "en": "WHERE filters rows **before** groups are formed. HAVING filters groups **after** aggregate calculations. A condition involving an average or a row count therefore belongs in HAVING. Both clauses can be used in the same query."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Toutes les inscriptions\"] --> W[\"WHERE<br/>garder les lignes de 2025\"]\n  W --> G[\"GROUP BY filière<br/>calculer effectif et moyenne\"]\n  G --> H[\"HAVING<br/>garder les filières avec effectif ≥ 2\"]\n  H --> R[\"Groupes affichés\"]",
+    "en": "flowchart TB\n  A[\"All registrations\"] --> W[\"WHERE<br/>keep 2025 rows\"]\n  W --> G[\"GROUP BY programme<br/>compute count and average\"]\n  G --> H[\"HAVING<br/>keep programmes with count ≥ 2\"]\n  H --> R[\"Displayed groups\"]"
+   },
+   "caption": {
+    "fr": "Filtrage avant et après le regroupement",
+    "en": "Filtering before and after grouping"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer les effectifs par filière",
+    "en": "Counting students by programme"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une faculté veut connaître l'effectif des étudiants inscrits en 2025 dans chaque filière, mais n'afficher que les filières ayant au moins deux étudiants. La table Inscription contient matricule, filiere et annee.",
+      "en": "A faculty wants the number of students registered in 2025 for each programme, but only wants to display programmes with at least two students. The Inscription table contains matricule, filiere and annee."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT filiere, COUNT(*) AS effectif\nFROM Inscription\nWHERE annee = 2025\nGROUP BY filiere\nHAVING COUNT(*) >= 2\nORDER BY effectif DESC;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "WHERE écarte les inscriptions des autres années ; GROUP BY rassemble les lignes par filière ; COUNT(*) calcule chaque effectif ; HAVING retire les groupes trop petits ; ORDER BY classe les groupes retenus. Le filtre sur l'année porte sur chaque ligne et reste donc dans WHERE.",
+      "en": "WHERE removes registrations from other years; GROUP BY collects rows by programme; COUNT(*) computes each count; HAVING removes groups that are too small; ORDER BY sorts the remaining groups. The year filter applies to individual rows and therefore stays in WHERE."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Joindre plusieurs tables",
+    "en": "Joining multiple tables"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **jointure** associe les lignes de tables selon une condition de correspondance, souvent une clé primaire et une clé étrangère. INNER JOIN ne conserve que les correspondances. Une jointure externe conserve aussi certaines lignes sans correspondance : LEFT JOIN conserve toutes les lignes de gauche, RIGHT JOIN celles de droite et FULL OUTER JOIN celles des deux côtés. Les colonnes absentes du côté sans correspondance prennent la valeur NULL.",
+    "en": "A **join** combines rows from tables according to a matching condition, often a primary key and a foreign key. INNER JOIN keeps only matching rows. An outer join also keeps selected unmatched rows: LEFT JOIN keeps every left-side row, RIGHT JOIN every right-side row and FULL OUTER JOIN rows from both sides. Columns missing on the unmatched side are set to NULL."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Auto-jointure",
+    "en": "Self-join"
+   },
+   "text": {
+    "fr": "Jointure d'une table avec elle-même, en utilisant deux alias pour représenter deux rôles différents de ses lignes.",
+    "en": "A join of a table to itself, using two aliases to represent two different roles played by its rows."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  L[\"Table gauche<br/>A, B, C\"] --> I[\"INNER<br/>B\"]\n  R[\"Table droite<br/>B, C, D\"] --> I\n  L --> LE[\"LEFT<br/>A, B, C\"]\n  R --> RE[\"RIGHT<br/>B, C, D\"]\n  L --> FU[\"FULL<br/>A, B, C, D\"]\n  R --> FU",
+    "en": "flowchart LR\n  L[\"Left table<br/>A, B, C\"] --> I[\"INNER<br/>B\"]\n  R[\"Right table<br/>B, C, D\"] --> I\n  L --> LE[\"LEFT<br/>A, B, C\"]\n  R --> RE[\"RIGHT<br/>B, C, D\"]\n  L --> FU[\"FULL<br/>A, B, C, D\"]\n  R --> FU"
+   },
+   "caption": {
+    "fr": "Résultats des jointures selon les correspondances",
+    "en": "Join results according to matching rows"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La condition de jointure s'écrit après ON. Qualifiez les colonnes avec leur alias lorsqu'elles portent le même nom dans plusieurs tables. Une jointure peut produire plusieurs lignes pour une même ligne de départ si plusieurs correspondances existent.",
+    "en": "The join condition follows ON. Qualify columns with their aliases when the same name appears in more than one table. A join may produce several rows for one starting row if several matches exist."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT e.nom, f.nom AS filiere\nFROM Etudiant AS e\nINNER JOIN Filiere AS f\n  ON e.filiere_id = f.id;",
+   "caption": {
+    "fr": "Jointure interne explicite",
+    "en": "Explicit inner join"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT e.nom, i.date_inscription\nFROM Etudiant AS e\nLEFT JOIN Inscription AS i\n  ON i.matricule = e.matricule;\n\nSELECT e.nom AS employe, r.nom AS responsable\nFROM Employe AS e\nLEFT JOIN Employe AS r\n  ON e.responsable_id = r.id;",
+   "caption": {
+    "fr": "Jointure externe et auto-jointure",
+    "en": "Outer join and self-join"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le support de cours présente aussi la jointure en écrivant plusieurs tables dans FROM puis leur égalité dans WHERE. Cette écriture reste rencontrée, mais JOIN ... ON rend les relations plus lisibles et sépare les conditions de jointure des filtres.",
+    "en": "The course material also presents joins by listing several tables in FROM and putting their equality condition in WHERE. This form is still encountered, but JOIN ... ON is easier to read and separates join conditions from filters."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Sous-requêtes : interroger le résultat d'une autre requête",
+    "en": "Subqueries: querying the result of another query"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **sous-requête** est un SELECT placé à l'intérieur d'une autre instruction. Une sous-requête scalaire renvoie une seule valeur et peut être utilisée dans une comparaison. Une sous-requête avec IN teste l'appartenance à un ensemble. EXISTS teste si la sous-requête renvoie au moins une ligne. Une sous-requête est **corrélée** lorsqu'elle fait référence à une colonne de la requête externe.",
+    "en": "A **subquery** is a SELECT placed inside another statement. A scalar subquery returns one value and can be used in a comparison. A subquery with IN tests membership in a set. EXISTS tests whether the subquery returns at least one row. A subquery is **correlated** when it refers to a column from the outer query."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT nom, note\nFROM Etudiant\nWHERE note > (SELECT AVG(note) FROM Etudiant);",
+   "caption": {
+    "fr": "Sous-requête scalaire",
+    "en": "Scalar subquery"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT nom\nFROM Etudiant\nWHERE filiere_id IN (\n  SELECT id FROM Filiere WHERE departement = 'Informatique'\n);\n\nSELECT e.nom\nFROM Etudiant AS e\nWHERE EXISTS (\n  SELECT 1\n  FROM Inscription AS i\n  WHERE i.matricule = e.matricule\n);",
+   "caption": {
+    "fr": "IN et EXISTS",
+    "en": "IN and EXISTS"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "ANY (ou SOME) compare une valeur à au moins une valeur produite par la sous-requête ; ALL exige que la comparaison soit vraie pour toutes les valeurs produites. Par exemple, note > ALL (sous-requête) signifie que la note dépasse chacune des valeurs retournées. Attention aux ensembles vides et aux valeurs NULL, qui influencent la logique des comparaisons.",
+    "en": "ANY (or SOME) compares a value with at least one value returned by the subquery; ALL requires the comparison to be true for every returned value. For example, note > ALL (subquery) means the grade is greater than each returned value. Be careful with empty sets and NULL values, which affect comparison logic."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Étudiants au-dessus de la moyenne",
+    "en": "Students above the average"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "On veut afficher les étudiants dont la note dépasse la moyenne générale. La moyenne est d'abord calculée par une requête interne, puis utilisée par la requête externe.",
+      "en": "We want to display students whose grade is above the overall average. The inner query first calculates the average, then the outer query uses that value."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT nom, note\nFROM Etudiant\nWHERE note > (\n  SELECT AVG(note)\n  FROM Etudiant\n);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Si les notes sont 8, 10, 12 et 18, la moyenne est 12.5 ; la requête retourne uniquement l'étudiant ayant 18. La sous-requête est scalaire car AVG renvoie une seule valeur.",
+      "en": "If the grades are 8, 10, 12 and 18, the average is 12.5; the query returns only the student with 18. The subquery is scalar because AVG returns one value."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Opérateurs ensemblistes et ordre logique",
+    "en": "Set operators and logical processing order"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les opérateurs ensemblistes combinent les résultats de plusieurs SELECT. UNION réunit les lignes et élimine les doublons ; UNION ALL les conserve. INTERSECT conserve les lignes communes et EXCEPT les lignes du premier résultat absentes du second. Sous Oracle, l'opérateur correspondant à EXCEPT se nomme MINUS. Les SELECT combinés doivent fournir le même nombre de colonnes, dans le même ordre, avec des types compatibles.",
+    "en": "Set operators combine the results of several SELECT statements. UNION combines rows and removes duplicates; UNION ALL keeps them. INTERSECT keeps rows common to both results, and EXCEPT keeps rows from the first result that are absent from the second. In Oracle, the corresponding operator for EXCEPT is named MINUS. Combined SELECT statements must return the same number of columns, in the same order, with compatible data types."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT ville FROM Etudiant\nUNION\nSELECT ville FROM Enseignant;\n\nSELECT ville FROM Etudiant\nINTERSECT\nSELECT ville FROM Enseignant;\n\nSELECT ville FROM Etudiant\nEXCEPT\nSELECT ville FROM Enseignant;",
+   "caption": {
+    "fr": "Opérateurs ensemblistes",
+    "en": "Set operators"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'ordre logique aide à comprendre une requête : les sources et jointures sont formées, WHERE filtre les lignes, GROUP BY regroupe, HAVING filtre les groupes, SELECT calcule les expressions, DISTINCT élimine les doublons, puis ORDER BY trie. Cet ordre logique n'impose pas l'ordre physique choisi par l'optimiseur du SGBD.",
+    "en": "The logical processing order helps explain query behaviour: sources and joins are formed, WHERE filters rows, GROUP BY creates groups, HAVING filters groups, SELECT computes expressions, DISTINCT removes duplicates, and ORDER BY sorts the result. This logical order does not dictate the physical order chosen by the DBMS optimizer."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un plan d'exécution simple décrit comment le SGBD prévoit d'obtenir le résultat : lecture d'une table ou d'un index, filtrage, jointure, regroupement et tri. Il sert à repérer les opérations coûteuses. Le plan choisi dépend du SGBD, des index, des statistiques et du volume des données ; les commandes d'affichage varient selon le produit.",
+    "en": "A simple execution plan describes how the DBMS expects to obtain the result: reading a table or index, filtering, joining, grouping and sorting. It helps identify expensive operations. The actual plan depends on the DBMS, indexes, statistics and data volume; commands for displaying it vary by product."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez une requête qui affiche les noms et les notes des étudiants ayant une note comprise entre 12 et 16 inclus, classés de la meilleure à la moins bonne note.",
+    "en": "Write a query that displays student names and grades for grades between 12 and 16 inclusive, sorted from highest to lowest grade."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez BETWEEN puis ORDER BY avec DESC.",
+     "en": "Use BETWEEN followed by ORDER BY with DESC."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT nom, note\nFROM Etudiant\nWHERE note BETWEEN 12 AND 16\nORDER BY note DESC;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "BETWEEN inclut les deux bornes : les notes 12 et 16 sont retenues.",
+      "en": "BETWEEN includes both endpoints, so grades 12 and 16 are retained."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "La table Inscription contient matricule, filiere et annee. Affichez le nombre d'inscriptions par filière pour l'année 2025, uniquement pour les filières ayant au moins 10 inscriptions.",
+    "en": "The Inscription table contains matricule, filiere and annee. Display the number of registrations per programme for 2025, keeping only programmes with at least 10 registrations."
+   },
+   "hints": [
+    {
+     "fr": "Filtrez d'abord les lignes avec WHERE, puis regroupez et filtrez les groupes.",
+     "en": "First filter rows with WHERE, then group and filter the groups."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT filiere, COUNT(*) AS effectif\nFROM Inscription\nWHERE annee = 2025\nGROUP BY filiere\nHAVING COUNT(*) >= 10\nORDER BY effectif DESC;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "WHERE porte sur l'année de chaque inscription ; HAVING porte sur le nombre calculé pour chaque filière.",
+      "en": "WHERE applies to each registration year; HAVING applies to the count calculated for each programme."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Les tables Etudiant(matricule, nom, filiere_id) et Filiere(id, nom) sont liées par filiere_id. Écrivez une requête qui affiche tous les étudiants, même ceux dont la filière n'est pas renseignée ou ne correspond à aucune ligne de Filiere.",
+    "en": "The Etudiant(matricule, nom, filiere_id) and Filiere(id, nom) tables are linked by filiere_id. Write a query that displays every student, including those whose programme is missing or does not match a row in Filiere."
+   },
+   "hints": [
+    {
+     "fr": "La table Etudiant doit être placée à gauche d'une jointure externe gauche.",
+     "en": "Place Etudiant on the left side of a left outer join."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT e.matricule, e.nom, f.nom AS filiere\nFROM Etudiant AS e\nLEFT JOIN Filiere AS f\n  ON e.filiere_id = f.id;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "LEFT JOIN conserve chaque étudiant. Si aucune filière ne correspond, f.nom vaut NULL dans le résultat.",
+      "en": "LEFT JOIN preserves every student. If no programme matches, f.nom is NULL in the result."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Écrivez une requête qui affiche les étudiants dont la note est supérieure à la moyenne générale. Expliquez le rôle de la requête interne.",
+    "en": "Write a query that displays students whose grade is above the overall average. Explain the role of the inner query."
+   },
+   "hints": [
+    {
+     "fr": "La fonction AVG renvoie une valeur unique.",
+     "en": "The AVG function returns a single value."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT nom, note\nFROM Etudiant\nWHERE note > (SELECT AVG(note) FROM Etudiant);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La sous-requête calcule la moyenne de toutes les notes. La requête externe compare chaque note à cette valeur.",
+      "en": "The subquery calculates the average of all grades. The outer query compares each grade with that value."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "On souhaite trouver les filières qui possèdent au moins un étudiant inscrit. Écrivez une requête avec EXISTS et expliquez pourquoi elle est corrélée.",
+    "en": "We want to find programmes that have at least one registered student. Write a query using EXISTS and explain why it is correlated."
+   },
+   "hints": [
+    {
+     "fr": "Reliez l'identifiant de la filière externe à la clé étrangère de la sous-requête.",
+     "en": "Match the outer programme identifier with the foreign key in the subquery."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT f.nom\nFROM Filiere AS f\nWHERE EXISTS (\n  SELECT 1\n  FROM Etudiant AS e\n  WHERE e.filiere_id = f.id\n);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La sous-requête référence f.id, qui appartient à la requête externe. Elle teste l'existence d'au moins un étudiant pour chaque filière.",
+      "en": "The subquery refers to f.id, which belongs to the outer query. It tests whether at least one student exists for each programme."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "SELECT projette les colonnes et FROM indique les sources.",
+     "en": "SELECT projects columns and FROM identifies the data sources."
+    },
+    {
+     "fr": "WHERE filtre les lignes ; HAVING filtre les groupes.",
+     "en": "WHERE filters rows; HAVING filters groups."
+    },
+    {
+     "fr": "BETWEEN, IN, LIKE et IS NULL servent à exprimer des prédicats fréquents.",
+     "en": "BETWEEN, IN, LIKE and IS NULL express common predicates."
+    },
+    {
+     "fr": "COUNT, SUM, AVG, MIN et MAX résument des valeurs.",
+     "en": "COUNT, SUM, AVG, MIN and MAX summarize values."
+    },
+    {
+     "fr": "GROUP BY construit les groupes ; ORDER BY trie le résultat.",
+     "en": "GROUP BY creates groups; ORDER BY sorts the result."
+    },
+    {
+     "fr": "INNER, LEFT, RIGHT et FULL JOIN associent les tables selon leurs correspondances.",
+     "en": "INNER, LEFT, RIGHT and FULL JOIN combine tables according to matching rows."
+    },
+    {
+     "fr": "Les sous-requêtes peuvent être scalaires, avec IN, EXISTS, ANY ou ALL, et corrélées.",
+     "en": "Subqueries can be scalar, use IN, EXISTS, ANY or ALL, and be correlated."
+    },
+    {
+     "fr": "UNION, INTERSECT et EXCEPT combinent des résultats compatibles.",
+     "en": "UNION, INTERSECT and EXCEPT combine compatible query results."
+    }
+   ]
+  }
+ ]
+}
