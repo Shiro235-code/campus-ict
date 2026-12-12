@@ -41,6 +41,9 @@ jobs:
         uses: browser-actions/setup-chrome@v1
         id: chrome
 
+      - name: Expose Chrome at the path expected by the validator
+        run: sudo ln -sf "${{ steps.chrome.outputs.chrome-path }}" /usr/bin/google-chrome
+
       - name: Select lesson chapters
         id: chapters
         shell: bash
