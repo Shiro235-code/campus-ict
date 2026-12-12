@@ -214,17 +214,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [demo, pull, flush])
 
   /* ---- droits de lecture ---- */
-  const isAdmin = user?.role === 'super_admin'
+  const isAdmin = !demo && user?.role === 'super_admin'
   const canReadUe = useCallback(
     (slug: string) => {
       if (!user) return false
       if (isAdmin) return true
       if (user.suspended) return false
+      if (specialty && BY_SLUG[slug]?.specialty === specialty) return true
       if (grants.some((g) => g.scope === 'all' || (g.scope === 'ue' && g.ref === slug))) return true
       const ue = BY_SLUG[slug]
       return ue ? ue.chapters.some((_, i) => open.has(chapterId(slug, i)) || grants.some((g) => g.scope === 'chapter' && g.ref === chapterId(slug, i))) : false
     },
-    [user, isAdmin, grants, open],
+    [user, isAdmin, grants, open, specialty],
   )
   const canRead = useCallback(
     (id: string) => {
@@ -232,11 +233,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!meta) return false
       if (isAdmin) return true
       if (user?.suspended) return false
+      if (specialty && meta.ue.specialty === specialty) return true
       if (open.has(id)) return true
       if (!user) return false
       return grants.some((g) => g.scope === 'all' || (g.scope === 'ue' && g.ref === meta.ue.slug) || (g.scope === 'chapter' && g.ref === id))
     },
-    [user, isAdmin, grants, open],
+    [user, isAdmin, grants, open, specialty],
   )
 
   /* ---- progression ---- */
@@ -273,7 +275,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setAuthOpen(true)
         return false
       }
-      if (globalProgress(done, specialty).validatedCommon < SPECIALTY_UNLOCK) return false
       setSpecialty(id)
       persist(done, id)
       if (!demo) {
