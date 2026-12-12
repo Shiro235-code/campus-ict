@@ -1,0 +1,379 @@
+@fr
+::objectives
+- Expliquer pourquoi les transactions concurrentes peuvent améliorer le débit tout en créant des anomalies
+- Reconnaître les lectures sales, lectures non répétables, lectures fantômes et mises à jour perdues
+- Analyser un ordonnancement et tester sa sérialisabilité avec un graphe de précédence
+- Utiliser les verrous partagés et exclusifs et expliquer le protocole 2PL
+- Détecter un interblocage à l’aide d’un graphe d’attente et proposer un traitement
+- Comparer les niveaux d’isolation, l’estampillage, MVCC et le contrôle optimiste
+
+::h Pourquoi contrôler la concurrence ?
+::p
+Un SGBD doit servir plusieurs utilisateurs simultanément. Si chaque transaction attendait que toutes les autres soient terminées, la base serait simple à raisonner mais le temps d’attente serait élevé. L’exécution concurrente permet de chevaucher les opérations d’entrées-sorties et d’augmenter le débit. Elle devient dangereuse lorsque deux transactions lisent ou modifient les mêmes données sans coordination.
+::def Contrôle de concurrence
+Ensemble de mécanismes qui coordonnent les transactions simultanées afin de préserver l’isolation et la cohérence des résultats.
+::p
+Le but n’est pas d’interdire toute simultanéité. Il s’agit d’autoriser les opérations compatibles et de retarder, annuler ou recommencer celles dont l’entrelacement pourrait produire un résultat incorrect.
+::h Anomalies d’accès concurrent
+::p
+Les anomalies apparaissent lorsque l’ordre des lectures et des écritures modifie le résultat attendu. Le support de cours distingue notamment la perte de mise à jour, la lecture impropre et la lecture non reproductible. Les lectures fantômes complètent cette liste au niveau des ensembles de lignes.
+::list
+- **Mise à jour perdue** : deux transactions lisent la même valeur, calculent chacune une nouvelle valeur et la dernière écriture écrase le résultat de l’autre.
+- **Lecture sale (dirty read)** : une transaction lit une valeur écrite par une autre transaction qui n’a pas encore validé ; si cette dernière annule, la première a lu une donnée qui n’a jamais été validée.
+- **Lecture non répétable** : une transaction relit une ligne et obtient une valeur différente parce qu’une autre transaction l’a modifiée et validée entre les deux lectures.
+- **Lecture fantôme** : une même requête de recherche retourne un ensemble de lignes différent parce qu’une autre transaction a inséré ou supprimé des lignes qui satisfont le prédicat.
+::diagram Entrelacement provoquant une mise à jour perdue
+sequenceDiagram
+  participant T1 as Transaction T1
+  participant DB as Database
+  participant T2 as Transaction T2
+  T1->>DB: Read balance = 100
+  T2->>DB: Read balance = 100
+  T1->>DB: Write balance = 110
+  T2->>DB: Write balance = 120
+  Note over DB: Le résultat 110 est écrasé
+::example Deux achats simultanés sur un même stock
+::p
+Un magasin possède 10 unités d’un produit. T1 prépare une vente de 3 unités et T2 une vente de 4 unités. Les deux transactions lisent 10 avant d’écrire. T1 calcule 7 et T2 calcule 6. Si T1 écrit 7 puis T2 écrit 6, la base indique 6 unités restantes alors que 7 unités ont été vendues : une mise à jour a été perdue.
+::p
+Un verrou exclusif sur la ligne, une mise à jour atomique telle que quantity = quantity - 3 avec contrôle du stock, ou une validation optimiste par version peuvent empêcher ce résultat. La stratégie doit aussi vérifier que le stock ne devient jamais négatif.
+::end
+::h Ordonnancements et sérialisabilité
+::p
+Un **ordonnancement** (schedule) décrit l’ordre dans lequel les opérations de plusieurs transactions sont exécutées. Un ordonnancement série exécute chaque transaction entièrement avant de commencer la suivante. Un ordonnancement entrelacé alterne leurs opérations. Il est correct s’il est équivalent à un ordonnancement série admissible.
+::def Sérialisabilité par conflits
+Propriété d’un ordonnancement qui peut être transformé en un ordonnancement série équivalent en échangeant uniquement des opérations non conflictuelles.
+::p
+Deux opérations de transactions différentes sont en conflit si elles portent sur le même objet et si au moins l’une est une écriture. Lecture-lecture ne crée pas de conflit ; lecture-écriture, écriture-lecture et écriture-écriture sont conflictuelles. Le graphe de précédence représente ces conflits : un sommet par transaction et une arête Ti → Tj si une opération de Ti doit précéder une opération conflictuelle de Tj.
+::list
+- Construisez un sommet pour chaque transaction.
+- Pour chaque paire d’opérations conflictuelles sur le même objet, ajoutez une arête de la transaction de la première opération vers celle de la seconde.
+- Si le graphe est acyclique, l’ordonnancement est sérialisable par conflits.
+- Si le graphe contient un cycle, il n’est pas sérialisable par conflits.
+::note
+La sérialisabilité par conflits est une méthode d’analyse. Elle ne signifie pas que le SGBD exécute physiquement les transactions une par une ; il garantit un résultat équivalent à un ordre série.
+::h Verrous partagés et exclusifs
+::p
+Un **verrou** limite les opérations autorisées sur un objet pendant une période. Un verrou partagé S autorise la lecture et peut être détenu par plusieurs transactions. Un verrou exclusif X autorise l’écriture et doit être exclusif : une transaction qui détient X empêche les autres transactions d’obtenir S ou X sur le même objet.
+::def Verrou partagé (S)
+Verrou de lecture qui permet à plusieurs transactions de consulter simultanément un même objet, tant qu’aucun verrou exclusif ne le bloque.
+::def Verrou exclusif (X)
+Verrou qui réserve un objet à une transaction pour une modification et empêche les autres transactions de le lire ou de le modifier sous verrou.
+::code text | Matrice de compatibilité des verrous
+Demande / Verrou détenu     S           X
+S                          Oui         Non
+X                          Non         Non
+
+S avec S : compatible
+S avec X : incompatible
+X avec X : incompatible
+::p
+Avant de lire, une transaction demande généralement un verrou S ; avant d’écrire, elle demande un verrou X. Si le verrou demandé est incompatible avec un verrou déjà détenu, la transaction attend ou le SGBD choisit de l’annuler selon sa politique. Les verrous peuvent porter sur une ligne, une page, une table ou un autre objet ; une granularité fine augmente la concurrence mais demande davantage de ressources.
+::h Verrouillage à deux phases (2PL)
+::p
+Le protocole de **verrouillage à deux phases** (2PL) sépare la transaction en deux phases. Pendant la phase de croissance, elle peut acquérir des verrous mais ne les libère pas. Dès qu’elle libère un verrou, elle entre dans la phase de décroissance : elle peut libérer d’autres verrous, mais ne peut plus en acquérir de nouveaux. Cette règle garantit la sérialisabilité par conflits.
+::diagram Les deux phases du protocole 2PL
+flowchart LR
+  A["Début de transaction"] --> G["Croissance<br/>acquérir S ou X"]
+  G --> P["Point de verrouillage"]
+  P --> D["Décroissance<br/>libérer les verrous"]
+  D --> F["COMMIT ou ROLLBACK"]
+::p
+Deux variantes sont importantes. Le **2PL strict** conserve les verrous exclusifs jusqu’au COMMIT ou ROLLBACK ; il évite qu’une autre transaction lise des écritures non validées et simplifie la reprise. Le **2PL conservatif** demande tous les verrous nécessaires avant de commencer ; s’ils ne sont pas tous disponibles, la transaction attend sans en détenir, ce qui évite les interblocages mais réduit la concurrence.
+::note
+Le 2PL classique garantit la sérialisabilité par conflits, mais n’élimine pas à lui seul tous les interblocages. Le 2PL strict est fréquent dans les moteurs relationnels, avec des variations propres à chaque SGBD.
+::h Interblocages : détection et prévention
+::p
+Un **interblocage** (deadlock) apparaît lorsque des transactions s’attendent mutuellement. T1 détient A et attend B ; T2 détient B et attend A. Aucune ne peut continuer. Le graphe d’attente utilise un sommet par transaction et une arête Ti → Tj lorsque Ti attend un verrou détenu par Tj. Un cycle signale un interblocage.
+::def Interblocage
+Situation dans laquelle un ensemble de transactions attend indéfiniment des ressources détenues par les autres transactions du même ensemble.
+::diagram Graphe d’attente avec un cycle
+flowchart LR
+  T1["T1 détient A<br/>attend B"] --> T2["T2 détient B<br/>attend A"]
+  T2 --> T1
+::p
+Le SGBD peut détecter les cycles périodiquement ou lorsqu’une attente se prolonge. Il choisit une transaction victime, l’annule, libère ses verrous et permet aux autres de continuer. La victime est souvent choisie selon le coût de l’annulation, le travail déjà réalisé ou une priorité.
+::list
+- **Prévention** : imposer un ordre global d’acquisition des ressources, ou utiliser une politique fondée sur l’âge des transactions.
+- **Détection** : construire le graphe d’attente et rechercher un cycle.
+- **Résolution** : choisir une victime, effectuer ROLLBACK et éventuellement relancer la transaction.
+- **Réduction du risque** : transactions courtes, ordre de verrouillage cohérent, index adaptés et gestion des erreurs de deadlock.
+::example Éviter un interblocage par ordre d’accès
+::p
+Deux opérations doivent modifier les comptes A et B. T1 doit transférer de A vers B ; T2 doit transférer de B vers A. Si chaque transaction verrouille d’abord son compte source, elles peuvent chacune détenir un verrou et attendre l’autre. Une règle commune — verrouiller toujours le compte dont l’identifiant est le plus petit, puis le plus grand — impose le même ordre et réduit ce risque.
+::p
+Cette règle doit être appliquée par toutes les opérations qui touchent les mêmes comptes. Elle ne remplace pas la détection d’interblocage, car d’autres tables ou ressources peuvent encore créer un cycle.
+::end
+::h Niveaux d’isolation SQL
+::p
+Le niveau d’isolation définit les anomalies qu’une transaction peut observer. Les quatre niveaux SQL courants sont READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ et SERIALIZABLE. Les garanties exactes et les mécanismes internes varient selon le moteur ; le tableau donne le comportement général du standard SQL.
+::list
+- **READ UNCOMMITTED** : peut autoriser les lectures sales, les lectures non répétables et les lectures fantômes.
+- **READ COMMITTED** : empêche les lectures sales ; une même ligne peut changer entre deux lectures et de nouveaux résultats peuvent apparaître.
+- **REPEATABLE READ** : empêche les lectures sales et non répétables ; le traitement des lectures fantômes dépend du standard et de l’implémentation.
+- **SERIALIZABLE** : vise un résultat équivalent à une exécution série ; le SGBD peut bloquer ou annuler une transaction pour préserver cette garantie.
+::p
+Une lecture répétable ne garantit pas automatiquement l’absence de mise à jour perdue dans toutes les applications. Pour un stock ou un solde, combinez le niveau d’isolation avec une écriture conditionnelle, SELECT ... FOR UPDATE ou un contrôle de version. Le choix le plus élevé n’est pas toujours le meilleur : il peut réduire le débit et augmenter les annulations.
+::code text | Résumé indicatif des anomalies
+Niveau             Lecture sale   Non répétable   Fantôme
+READ UNCOMMITTED   Possible       Possible        Possible
+READ COMMITTED     Non            Possible        Possible
+REPEATABLE READ    Non            Non             Selon moteur
+SERIALIZABLE       Non            Non             Non
+::note
+MySQL/InnoDB, PostgreSQL et Oracle ne mettent pas en œuvre tous les niveaux de la même façon. PostgreSQL traite READ UNCOMMITTED comme READ COMMITTED ; InnoDB utilise notamment des lectures cohérentes et des verrous next-key selon le type de requête. Vérifiez la documentation du moteur avant de déduire un comportement précis.
+::h Estampillage, MVCC et contrôle optimiste
+::p
+Le **contrôle par estampillage** attribue un horodatage logique à chaque transaction. Le SGBD vérifie que les lectures et écritures respectent cet ordre ; une opération qui violerait l’ordre est refusée et la transaction peut être relancée. Cette méthode évite certains blocages, mais peut provoquer des annulations répétées.
+::p
+Le **contrôle multiversion** (MVCC) conserve plusieurs versions d’une ligne. Une lecture peut consulter une version cohérente avec son instantané sans attendre certaines écritures concurrentes. Les écritures concurrentes restent contrôlées ; MVCC ne signifie pas que les conflits ont disparu.
+::def MVCC
+Mécanisme de contrôle de concurrence qui conserve plusieurs versions des données afin que les lectures puissent consulter une version cohérente sans bloquer systématiquement les écritures.
+::p
+Le **contrôle optimiste** suppose que les conflits sont relativement rares. Une transaction lit les données et leur numéro de version, calcule son résultat, puis vérifie au moment de l’écriture que la version n’a pas changé. Si elle a changé, l’écriture est refusée et le traitement doit être recommencé.
+::code sql | Mise à jour optimiste avec une colonne version
+UPDATE Product
+   SET quantity = 7,
+       version = version + 1
+ WHERE product_id = 42
+   AND version = 5;
+
+-- Si aucune ligne n’est modifiée, une autre transaction a changé la version.
+::p
+Cette méthode est adaptée aux modifications courtes et peu conflictuelles, notamment dans les applications web. Les verrous pessimistes conviennent mieux lorsque le conflit est probable ou que le coût d’un recalcul est élevé.
+::exercise 1
+Deux transactions lisent un solde égal à 100. T1 ajoute 10 et T2 ajoute 20. T1 écrit 110 puis T2 écrit 120. Quelle anomalie se produit et quel aurait dû être le solde final si les deux opérations étaient appliquées ?
+::hint
+Comparez le résultat des deux augmentations à partir de la valeur initiale.
+::solution
+::p
+Il s’agit d’une mise à jour perdue. Le solde correct est 100 + 10 + 20 = 130. La dernière écriture de T2 a écrasé le résultat de T1 et la base affiche 120.
+::end
+::exercise 2
+T1 lit une ligne, T2 modifie cette ligne et valide, puis T1 relit la même ligne et obtient une nouvelle valeur. Nommez l’anomalie et indiquez le niveau d’isolation minimal qui l’empêche généralement.
+::hint
+La ligne existe toujours, mais sa valeur a changé entre les deux lectures.
+::solution
+::p
+C’est une lecture non répétable. READ COMMITTED peut l’autoriser. REPEATABLE READ empêche généralement cette anomalie en garantissant une lecture stable de la ligne pendant la transaction ; SERIALIZABLE la prévient également.
+::end
+::exercise 2
+Une transaction détient un verrou S sur A et une autre transaction demande un verrou X sur A. La demande peut-elle être accordée immédiatement ? Justifiez à l’aide de la matrice de compatibilité.
+::hint
+Un verrou X est exclusif, y compris vis-à-vis d’un verrou S.
+::solution
+::p
+Non. S et X sont incompatibles. La seconde transaction doit attendre la libération du verrou S ou être annulée selon la politique du SGBD. Elle ne peut pas modifier A pendant qu’une autre transaction le détient en lecture partagée.
+::end
+::exercise 3
+T1 détient un verrou sur A et attend B. T2 détient un verrou sur B et attend A. Construisez le graphe d’attente et expliquez la résolution.
+::hint
+Une arête part de la transaction qui attend vers celle qui détient le verrou demandé.
+::solution
+::p
+Le graphe contient T1 → T2 car T1 attend B détenu par T2, et T2 → T1 car T2 attend A détenu par T1. Le cycle T1 → T2 → T1 révèle un interblocage. Le SGBD choisit une victime, effectue son ROLLBACK et libère ses verrous ; l’autre transaction peut alors continuer.
+::end
+::exercise 3
+Une application mobile modifie rarement le même produit simultanément. Proposez un mécanisme de contrôle optimiste et décrivez ce qui se passe si deux utilisateurs modifient la même version.
+::hint
+Ajoutez un numéro de version et vérifiez-le dans la clause WHERE.
+::solution
+::p
+Ajoutez une colonne version. Chaque lecture récupère la version courante. L’UPDATE inclut WHERE product_id = ... AND version = version_lue et incrémente version. Si deux utilisateurs ont lu la version 5, le premier UPDATE fait passer la version à 6 ; le second UPDATE ne trouve plus de ligne à la version 5. L’application détecte zéro ligne modifiée, informe l’utilisateur du conflit et recharge ou recommence le calcul.
+::end
+::recap
+- Le contrôle de concurrence coordonne les transactions simultanées sans interdire toute exécution parallèle.
+- Les anomalies principales sont la mise à jour perdue, la lecture sale, la lecture non répétable et la lecture fantôme.
+- Un ordonnancement sérialisable par conflits est équivalent à un ordre série ; son graphe de précédence est acyclique.
+- S autorise les lectures partagées ; X est incompatible avec S et X.
+- Le 2PL sépare croissance et décroissance des verrous ; le 2PL strict conserve les verrous d’écriture jusqu’à la fin.
+- Un cycle dans le graphe d’attente révèle un interblocage ; le SGBD peut annuler une transaction victime.
+- Les niveaux d’isolation offrent des garanties différentes et varient selon le moteur.
+- L’estampillage, MVCC et le contrôle optimiste sont des techniques complémentaires aux verrous.
+
+@en
+::objectives
+- Explain why concurrent transactions can improve throughput while creating anomalies
+- Recognize dirty reads, non-repeatable reads, phantom reads and lost updates
+- Analyse a schedule and test its serializability with a precedence graph
+- Use shared and exclusive locks and explain the 2PL protocol
+- Detect a deadlock using a wait-for graph and propose a resolution
+- Compare isolation levels, timestamp ordering, MVCC and optimistic control
+
+::h Why control concurrency?
+::p
+A DBMS must serve several users at the same time. If every transaction had to wait until all others finished, the database would be easy to reason about but response times would be high. Concurrent execution overlaps I/O operations and increases throughput. It becomes dangerous when two transactions read or modify the same data without coordination.
+::def Concurrency control
+A set of mechanisms that coordinate simultaneous transactions in order to preserve isolation and consistent results.
+::p
+The goal is not to forbid all simultaneous activity. It is to allow compatible operations and delay, abort or restart operations whose interleaving could produce an incorrect result.
+::h Concurrent-access anomalies
+::p
+Anomalies occur when the order of reads and writes changes the expected result. The course material identifies lost updates, dirty reads and non-repeatable reads. Phantom reads complete this list at the level of row sets.
+::list
+- **Lost update**: two transactions read the same value, each computes a new value, and the last write overwrites the other result.
+- **Dirty read**: a transaction reads a value written by another transaction that has not committed; if the writer rolls back, the first transaction has read data that was never committed.
+- **Non-repeatable read**: a transaction reads a row again and obtains a different value because another transaction changed and committed it between the reads.
+- **Phantom read**: the same search query returns a different set of rows because another transaction inserted or deleted rows that satisfy the predicate.
+::diagram Interleaving that causes a lost update
+sequenceDiagram
+  participant T1 as Transaction T1
+  participant DB as Database
+  participant T2 as Transaction T2
+  T1->>DB: Read balance = 100
+  T2->>DB: Read balance = 100
+  T1->>DB: Write balance = 110
+  T2->>DB: Write balance = 120
+  Note over DB: The value 110 is overwritten
+::example Two simultaneous purchases from the same stock
+::p
+A shop has 10 units of a product. T1 prepares a sale of 3 units and T2 a sale of 4 units. Both transactions read 10 before writing. T1 computes 7 and T2 computes 6. If T1 writes 7 and then T2 writes 6, the database reports 6 units remaining even though 7 units were sold: one update has been lost.
+::p
+An exclusive row lock, an atomic update such as quantity = quantity - 3 with a stock check, or optimistic version validation can prevent this result. The strategy must also ensure that stock never becomes negative.
+::end
+::h Schedules and serializability
+::p
+A **schedule** describes the order in which operations from several transactions are executed. A serial schedule executes each transaction completely before starting the next one. An interleaved schedule alternates their operations. It is correct if it is equivalent to an admissible serial schedule.
+::def Conflict serializability
+A property of a schedule that can be transformed into an equivalent serial schedule by swapping only non-conflicting operations.
+::p
+Two operations from different transactions conflict if they access the same object and at least one is a write. Read-read creates no conflict; read-write, write-read and write-write do. A precedence graph represents these conflicts: one vertex per transaction and an edge Ti → Tj when an operation of Ti must precede a conflicting operation of Tj.
+::list
+- Create one vertex for each transaction.
+- For every pair of conflicting operations on the same object, add an edge from the transaction of the first operation to that of the second.
+- If the graph is acyclic, the schedule is conflict-serializable.
+- If the graph contains a cycle, it is not conflict-serializable.
+::note
+Conflict serializability is an analysis method. It does not mean that the DBMS physically runs transactions one at a time; it guarantees a result equivalent to a serial order.
+::h Shared and exclusive locks
+::p
+A **lock** restricts the operations allowed on an object for a period of time. A shared lock S allows reading and may be held by several transactions. An exclusive lock X allows writing and must be exclusive: a transaction holding X prevents other transactions from obtaining S or X on the same object.
+::def Shared lock (S)
+A read lock that allows several transactions to consult the same object at the same time, as long as no exclusive lock blocks it.
+::def Exclusive lock (X)
+A lock that reserves an object for modification by one transaction and prevents other transactions from reading or modifying it under a lock.
+::code text | Lock compatibility matrix
+Request / Held lock       S           X
+S                         Yes         No
+X                         No          No
+
+S with S: compatible
+S with X: incompatible
+X with X: incompatible
+::p
+Before reading, a transaction generally requests an S lock; before writing, it requests an X lock. If the requested lock is incompatible with a lock already held, the transaction waits or the DBMS chooses to abort it according to its policy. Locks may apply to a row, page, table or another object; fine granularity increases concurrency but requires more resources.
+::h Two-phase locking (2PL)
+::p
+The **two-phase locking** (2PL) protocol separates a transaction into two phases. During the growing phase, it may acquire locks but does not release them. Once it releases a lock, it enters the shrinking phase: it may release more locks but cannot acquire new ones. This rule guarantees conflict serializability.
+::diagram The two phases of 2PL
+flowchart LR
+  A["Transaction begins"] --> G["Growing<br/>acquire S or X"]
+  G --> P["Lock point"]
+  P --> D["Shrinking<br/>release locks"]
+  D --> F["COMMIT or ROLLBACK"]
+::p
+Two variants are important. **Strict 2PL** keeps exclusive locks until COMMIT or ROLLBACK; it prevents another transaction from reading uncommitted writes and simplifies recovery. **Conservative 2PL** requests all required locks before starting; if they are not all available, the transaction waits without holding any, which avoids deadlocks but reduces concurrency.
+::note
+Classic 2PL guarantees conflict serializability, but it does not by itself eliminate all deadlocks. Strict 2PL is common in relational engines, with DBMS-specific variations.
+::h Deadlocks: detection and prevention
+::p
+A **deadlock** occurs when transactions wait for one another. T1 holds A and waits for B; T2 holds B and waits for A. Neither can continue. A wait-for graph uses one vertex per transaction and an edge Ti → Tj when Ti waits for a lock held by Tj. A cycle indicates a deadlock.
+::def Deadlock
+A situation in which a set of transactions waits indefinitely for resources held by other transactions in the same set.
+::diagram Wait-for graph with a cycle
+flowchart LR
+  T1["T1 holds A<br/>waits for B"] --> T2["T2 holds B<br/>waits for A"]
+  T2 --> T1
+::p
+The DBMS can detect cycles periodically or when a wait lasts too long. It chooses a victim transaction, rolls it back, releases its locks and allows the others to continue. The victim may be selected according to rollback cost, work already completed or priority.
+::list
+- **Prevention**: impose a global order for acquiring resources, or use a policy based on transaction age.
+- **Detection**: build the wait-for graph and search for a cycle.
+- **Resolution**: choose a victim, issue ROLLBACK and optionally restart the transaction.
+- **Risk reduction**: short transactions, consistent lock order, suitable indexes and deadlock-error handling.
+::example Avoiding a deadlock with a consistent access order
+::p
+Two operations must modify accounts A and B. T1 transfers from A to B; T2 transfers from B to A. If each transaction locks its source account first, they may each hold one lock and wait for the other. A common rule — always lock the account with the smaller identifier first, then the larger one — imposes the same order and reduces this risk.
+::p
+This rule must be followed by every operation that touches the same accounts. It does not replace deadlock detection, because other tables or resources may still create a cycle.
+::end
+::h SQL isolation levels
+::p
+The isolation level defines which anomalies a transaction may observe. The four common SQL levels are READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ and SERIALIZABLE. Exact guarantees and internal mechanisms vary by engine; the table gives the general behaviour of the SQL standard.
+::list
+- **READ UNCOMMITTED**: may allow dirty reads, non-repeatable reads and phantom reads.
+- **READ COMMITTED**: prevents dirty reads; the same row may change between reads and new matching rows may appear.
+- **REPEATABLE READ**: prevents dirty and non-repeatable reads; phantom handling depends on the standard and implementation.
+- **SERIALIZABLE**: aims for a result equivalent to serial execution; the DBMS may block or abort a transaction to preserve this guarantee.
+::p
+A repeatable read does not automatically prevent lost updates in every application. For stock or balance changes, combine the isolation level with a conditional write, SELECT ... FOR UPDATE or version checking. The highest level is not always best: it may reduce throughput and increase rollbacks.
+::code text | Indicative anomaly summary
+Level              Dirty read    Non-repeatable   Phantom
+READ UNCOMMITTED   Possible      Possible         Possible
+READ COMMITTED     No            Possible         Possible
+REPEATABLE READ    No            No               Engine-dependent
+SERIALIZABLE       No            No               No
+::note
+MySQL/InnoDB, PostgreSQL and Oracle do not implement every level in exactly the same way. PostgreSQL treats READ UNCOMMITTED as READ COMMITTED; InnoDB uses consistent reads and next-key locks in some cases. Check the engine documentation before relying on a specific behaviour.
+::h Timestamp ordering, MVCC and optimistic control
+::p
+**Timestamp ordering** assigns a logical timestamp to each transaction. The DBMS checks that reads and writes respect that order; an operation that would violate it is rejected and the transaction may be restarted. This approach avoids some blocking but can cause repeated rollbacks.
+::p
+**Multiversion concurrency control** (MVCC) keeps several versions of a row. A read can access a version consistent with its snapshot without waiting for some concurrent writes. Concurrent writes are still controlled; MVCC does not mean that conflicts have disappeared.
+::def MVCC
+A concurrency-control mechanism that keeps several data versions so that reads can access a consistent version without systematically blocking writes.
+::p
+**Optimistic control** assumes that conflicts are relatively rare. A transaction reads data and its version number, computes its result, then checks at write time that the version has not changed. If it has changed, the write is rejected and the process must be restarted.
+::code sql | Optimistic update with a version column
+=
+::p
+This approach suits short, low-conflict changes, especially in web applications. Pessimistic locks are more suitable when conflicts are likely or recalculation is expensive.
+::exercise 1
+Two transactions read a balance of 100. T1 adds 10 and T2 adds 20. T1 writes 110 and then T2 writes 120. Which anomaly occurs, and what should the final balance be if both operations were applied?
+::hint
+Compare the result of both increases starting from the initial value.
+::solution
+::p
+This is a lost update. The correct balance is 100 + 10 + 20 = 130. T2’s last write overwrote T1’s result and the database displays 120.
+::end
+::exercise 2
+T1 reads a row, T2 updates that row and commits, then T1 reads the same row again and obtains a new value. Name the anomaly and state the minimum isolation level that generally prevents it.
+::hint
+The row still exists, but its value changed between the two reads.
+::solution
+::p
+This is a non-repeatable read. READ COMMITTED may allow it. REPEATABLE READ generally prevents it by guaranteeing a stable read of the row during the transaction; SERIALIZABLE also prevents it.
+::end
+::exercise 2
+A transaction holds an S lock on A and another transaction requests an X lock on A. Can the request be granted immediately? Justify using the compatibility matrix.
+::hint
+An X lock is exclusive, including with respect to an S lock.
+::solution
+::p
+No. S and X are incompatible. The second transaction must wait for the S lock to be released or be aborted according to the DBMS policy. It cannot modify A while another transaction holds a shared read lock.
+::end
+::exercise 3
+T1 holds a lock on A and waits for B. T2 holds a lock on B and waits for A. Build the wait-for graph and explain the resolution.
+::hint
+An edge goes from the transaction that is waiting to the transaction holding the requested lock.
+::solution
+::p
+The graph contains T1 → T2 because T1 waits for B held by T2, and T2 → T1 because T2 waits for A held by T1. The cycle T1 → T2 → T1 reveals a deadlock. The DBMS chooses a victim, rolls it back and releases its locks; the other transaction can then continue.
+::end
+::exercise 3
+A mobile application rarely modifies the same product simultaneously. Propose an optimistic-control mechanism and describe what happens if two users modify the same version.
+::hint
+Add a version number and check it in the WHERE clause.
+::solution
+::p
+Add a version column. Each read retrieves the current version. The UPDATE includes WHERE product_id = ... AND version = version_read and increments version. If two users read version 5, the first UPDATE changes it to 6; the second UPDATE no longer finds a row at version 5. The application detects zero rows changed, informs the user about the conflict and reloads or recomputes the change.
+::end
+::recap
+- Concurrency control coordinates simultaneous transactions without forbidding all parallel execution.
+- Main anomalies are lost updates, dirty reads, non-repeatable reads and phantom reads.
+- A conflict-serializable schedule is equivalent to a serial order; its precedence graph is acyclic.
+- S allows shared reads; X is incompatible with S and X.
+- 2PL separates growing and shrinking phases; strict 2PL holds write locks until the end.
+- A cycle in a wait-for graph reveals a deadlock; the DBMS may roll back a victim transaction.
+- Isolation levels provide different guarantees and vary by engine.
+- Timestamp ordering, MVCC and optimistic control complement locking.
