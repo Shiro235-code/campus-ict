@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Transformer un MCD en schéma relationnel.",
+      "en": "Transform an ER model into a relational schema."
+    },
+    {
+      "fr": "Choisir des clés primaires et étrangères.",
+      "en": "Choose primary and foreign keys."
+    },
+    {
+      "fr": "Traduire les associations en tables.",
+      "en": "Map relationships into tables."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Notions du modèle relationnel",
+        "en": "Relational model concepts"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une **relation** correspond à une table ; un **tuple** à une ligne ; un **attribut** à une colonne ; un **domaine** à l’ensemble des valeurs autorisées. Le **degré** est le nombre de colonnes et la **cardinalité** le nombre de lignes. Chaque cellule contient une valeur atomique et chaque table représente une entité ou une association clairement définie.",
+        "en": "A **relation** is a table; a **tuple** is a row; an **attribute** is a column; a **domain** is the set of allowed values. **Degree** is the number of columns and **cardinality** is the number of rows. Each cell contains an atomic value and each table represents a clearly defined entity or relationship."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Clés et intégrité",
+        "en": "Keys and integrity"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une **clé candidate** identifie chaque ligne de manière unique et minimale. La **clé primaire** est la clé candidate retenue. Une **clé étrangère** référence une clé primaire ou candidate d’une autre table. L’intégrité d’entité impose une clé primaire unique et non nulle ; l’intégrité référentielle impose qu’une référence pointe vers une ligne existante, sauf si la règle autorise NULL.",
+        "en": "A **candidate key** uniquely and minimally identifies each row. The **primary key** is the selected candidate key. A **foreign key** references a primary or candidate key in another table. Entity integrity requires a unique, non-null primary key; referential integrity requires a reference to point to an existing row unless NULL is allowed."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Règles de transformation",
+        "en": "Transformation rules"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Chaque entité devient une table ; son identifiant devient la clé primaire et ses propriétés deviennent les colonnes. Pour une association **1,N**, la clé du côté 1 est ajoutée comme clé étrangère du côté N. Pour une association **N,N**, créer une table de liaison dont la clé primaire est souvent composée des deux clés étrangères ; les propriétés de l’association sont ajoutées dans cette table. Une association 1,1 exige une contrainte d’unicité et un choix cohérent avec les cardinalités minimales.",
+        "en": "Each entity becomes a table; its identifier becomes the primary key and its properties become columns. For a **1-to-many** relationship, add the key from the one side as a foreign key on the many side. For a **many-to-many** relationship, create a junction table whose primary key is often composed of both foreign keys; add relationship attributes to this table. A 1-to-1 relationship requires a uniqueness constraint and a choice consistent with minimum cardinalities."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Un département propose plusieurs cours ; chaque cours appartient à un seul département. Où placer la clé étrangère ?",
+        "en": "A department offers many courses; each course belongs to one department. Where should the foreign key go?"
+      },
+      "hints": [
+        {
+          "fr": "Pour une relation 1,N, la clé du côté 1 va du côté N.",
+          "en": "For a 1-to-many relationship, the key from the one side goes on the many side."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Placer department_id comme clé étrangère dans COURSE : plusieurs cours peuvent référencer le même département, tandis que chaque cours appartient à un seul département.",
+            "en": "Place department_id as a foreign key in COURSE: many courses can reference the same department, while each course belongs to one department."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Une entité devient une table et son identifiant une clé primaire.",
+          "en": "An entity becomes a table and its identifier becomes a primary key."
+        },
+        {
+          "fr": "Une clé étrangère matérialise une référence entre tables.",
+          "en": "A foreign key represents a reference between tables."
+        },
+        {
+          "fr": "Une association N,N devient généralement une table de liaison.",
+          "en": "A many-to-many relationship usually becomes a junction table."
+        }
+      ]
+    }
+  ]
+}
