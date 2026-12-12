@@ -226,7 +226,15 @@ END;
 /
 ::p
 Les sous-programmes centralisent une règle et évitent de recopier le même traitement dans plusieurs applications. Ils doivent avoir un nom explicite, des paramètres cohérents et une gestion d’erreurs documentée. Une procédure ne devrait pas effectuer un COMMIT caché si l’appelant doit garder le contrôle de la transaction.
-::h Paquetages et déclencheurs
+::example Appeler une procédure avec un paramètre de sortie
+::p
+Dans SQL*Plus ou SQL Developer, une variable hôte peut recevoir le paramètre OUT d’une procédure. La commande PRINT affiche ensuite la valeur retournée.
+::code sql
+VARIABLE v_name VARCHAR2(100);
+EXEC get_student_name(101, :v_name);
+PRINT v_name;
+::end
+::h Paquetages
 ::p
 Un **paquetage** (package) regroupe des procédures, fonctions, types, variables et exceptions liés à un même domaine. Sa spécification expose les éléments accessibles depuis l’extérieur ; son corps contient leur implémentation. Cette séparation forme une interface stable et facilite la maintenance.
 ::code sql | Spécification et corps d’un paquetage
@@ -257,6 +265,8 @@ CREATE OR REPLACE PACKAGE BODY student_api AS
     END;
 END student_api;
 /
+::p
+::h Déclencheurs
 ::p
 Un **déclencheur** (trigger) s’exécute automatiquement à l’occasion d’un événement défini. BEFORE intervient avant l’opération ; AFTER intervient après. FOR EACH ROW crée un déclencheur par ligne affectée ; sans cette clause, le déclencheur est déclenché une fois par instruction. Les déclencheurs ligne peuvent accéder aux anciennes et nouvelles valeurs avec :OLD et :NEW.
 ::diagram Chronologie d’un déclencheur
@@ -461,11 +471,21 @@ IN passes a value for reading; OUT returns a value to the calling program; IN OU
 =
 ::p
 Subprograms centralize a rule and avoid copying the same processing into several applications. They should have a clear name, consistent parameters and documented error handling. A procedure should not perform a hidden COMMIT if the caller must retain control of the transaction.
-::h Packages and triggers
+::example Calling a procedure with an output parameter
+::p
+In SQL*Plus or SQL Developer, a host variable can receive a procedure’s OUT parameter. The PRINT command then displays the returned value.
+::code sql
+VARIABLE v_name VARCHAR2(100);
+EXEC get_student_name(101, :v_name);
+PRINT v_name;
+::end
+::h Packages
 ::p
 A **package** groups related procedures, functions, types, variables and exceptions. Its specification exposes the elements available from outside; its body contains their implementation. This separation provides a stable interface and makes maintenance easier.
 ::code sql | Package specification and body
 =
+::p
+::h Triggers
 ::p
 A **trigger** runs automatically when a defined event occurs. BEFORE runs before the operation; AFTER runs after it. FOR EACH ROW creates a trigger for every affected row; without this clause, the trigger runs once per statement. Row-level triggers can access old and new values using :OLD and :NEW.
 ::diagram Trigger timeline
