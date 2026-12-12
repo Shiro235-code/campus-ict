@@ -1,0 +1,691 @@
+{
+ "objectives": [
+  {
+   "fr": "Structurer un projet Python avec src/, tests/, README.md, LICENSE et pyproject.toml ou requirements.txt",
+   "en": "Structure a Python project with src/, tests/, README.md, LICENSE and pyproject.toml or requirements.txt"
+  },
+  {
+   "fr": "Utiliser Git, les branches, .gitignore et un dépôt distant GitHub",
+   "en": "Use Git, branches, .gitignore and a remote GitHub repository"
+  },
+  {
+   "fr": "Reproduire un environnement avec des dépendances et versions maîtrisées",
+   "en": "Reproduce an environment with controlled dependencies and versions"
+  },
+  {
+   "fr": "Séparer configuration et secrets, puis créer un point d'entrée avec argparse ou un framework web",
+   "en": "Separate configuration from secrets, then create an entry point with argparse or a web framework"
+  },
+  {
+   "fr": "Construire une distribution wheel ou sdist, puis déployer avec Docker et une intégration continue",
+   "en": "Build a wheel or sdist distribution, then deploy with Docker and continuous integration"
+  },
+  {
+   "fr": "Maintenir un projet avec journalisation, documentation et versionnage sémantique",
+   "en": "Maintain a project with logging, documentation and semantic versioning"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Organiser un projet maintenable",
+    "en": "Organising a maintainable project"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un script unique convient à un exercice court. Dès qu'un programme comporte plusieurs fonctionnalités, des tests et des dépendances, séparez les responsabilités. Une structure courante pour un petit paquet Python est :",
+    "en": "A single script is suitable for a short exercise. As soon as a program includes several features, tests and dependencies, separate responsibilities. A common layout for a small Python package is:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "gestion_stock/\n├── pyproject.toml\n├── README.md\n├── LICENSE\n├── .gitignore\n├── src/\n│   └── gestion_stock/\n│       ├── __init__.py\n│       └── stock.py\n└── tests/\n    └── test_stock.py",
+   "caption": {
+    "fr": "Arborescence minimale",
+    "en": "Minimal project tree"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le dossier src/ contient le code installable ; le sous-dossier portant le nom du paquet évite de mélanger plusieurs projets. tests/ contient les tests automatisés. README.md explique le but, l'installation, l'utilisation et les commandes de test. LICENSE précise les conditions de réutilisation : vérifiez les droits des dépendances et des contributions.",
+    "en": "The src/ directory contains installable code; the package subdirectory keeps it separate from other projects. tests/ contains automated tests. README.md explains the purpose, installation, usage and test commands. LICENSE states the terms for reuse: check the rights of dependencies and contributions."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Dépendance",
+    "en": "Dependency"
+   },
+   "text": {
+    "fr": "Bibliothèque externe dont le projet a besoin pour fonctionner ou pour être développé et testé.",
+    "en": "An external library that a project needs to run, or that is needed during development and testing."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "requirements.txt énumère souvent les dépendances à installer. pyproject.toml est le fichier de configuration moderne : il peut déclarer les métadonnées, les dépendances et le système de construction. Ces fichiers ne remplacent pas le code ; ils rendent le projet compréhensible et installable.",
+    "en": "requirements.txt often lists the dependencies to install. pyproject.toml is the modern project configuration file: it can declare metadata, dependencies and the build system. These files do not replace the code; they make the project understandable and installable."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Versionner le travail avec Git",
+    "en": "Tracking work with Git"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Git conserve l'historique des modifications. Un dépôt local est créé avec git init. Vous sélectionnez les changements avec git add, puis créez un instantané nommé par git commit. Une branche permet de développer une fonctionnalité sans perturber la branche principale. Un dépôt distant, par exemple sur GitHub, conserve une copie accessible à l'équipe.",
+    "en": "Git stores the history of changes. A local repository is created with git init. You select changes with git add, then create a named snapshot with git commit. A branch lets you develop a feature without disturbing the main branch. A remote repository, for example on GitHub, keeps a copy that the team can access."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "git init\ngit add .\ngit commit -m \"chore: initialiser le projet\"\ngit switch -c feature/import-csv\n# modifier les fichiers et lancer les tests\ngit add src tests\ngit commit -m \"feat: importer les stocks depuis CSV\"\ngit switch main\ngit merge feature/import-csv\ngit remote add origin https://github.com/organisation/gestion-stock.git\ngit push -u origin main",
+   "code_en": "git init\ngit add .\ngit commit -m \"chore: initialise project\"\ngit switch -c feature/import-csv\n# edit files and run tests\ngit add src tests\ngit commit -m \"feat: import stock from CSV\"\ngit switch main\ngit merge feature/import-csv\ngit remote add origin https://github.com/organisation/gestion-stock.git\ngit push -u origin main",
+   "caption": {
+    "fr": "Cycle de travail courant",
+    "en": "A common workflow"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le fichier .gitignore empêche l'ajout de fichiers générés ou locaux. Pour Python, ignorez notamment __pycache__/, *.py[cod], .venv/, venv/, les fichiers .env et les caches de tests. Vérifiez git status avant un commit. Un commit doit représenter un changement cohérent et avoir un message explicite.",
+    "en": "The .gitignore file prevents generated or local files from being added. For Python, ignore at least __pycache__/, *.py[cod], .venv/, venv/, .env files and test caches. Always check git status before committing. A commit should represent a coherent change and have a clear message."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  W[\"Répertoire de travail\"] -->|\"git add\"| I[\"Zone de préparation\"]\n  I -->|\"git commit\"| L[\"Historique local\"]\n  L -->|\"git push\"| R[\"Dépôt distant GitHub\"]\n  R -->|\"git pull\"| L",
+    "en": "flowchart LR\n  W[\"Working directory\"] -->|\"git add\"| I[\"Staging area\"]\n  I -->|\"git commit\"| L[\"Local history\"]\n  L -->|\"git push\"| R[\"Remote GitHub repository\"]\n  R -->|\"git pull\"| L"
+   },
+   "caption": {
+    "fr": "Du poste local au dépôt distant",
+    "en": "From the local machine to the remote repository"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Rendre les dépendances reproductibles",
+    "en": "Making dependencies reproducible"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un environnement virtuel isole les bibliothèques d'un projet de celles du système ou des autres projets. À la racine du projet, créez-le puis activez-le :",
+    "en": "A virtual environment isolates a project's libraries from the system and from other projects. At the project root, create and activate it:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "python -m venv .venv\nsource .venv/bin/activate\npython -m pip install --upgrade pip",
+   "caption": {
+    "fr": "Créer et activer un environnement sous Linux",
+    "en": "Create and activate an environment on Linux"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Sous Windows, l'activation se fait généralement avec .venv\\Scripts\\activate. Installez ensuite les bibliothèques nécessaires. Pour figer un environnement de travail simple, python -m pip freeze > requirements.txt enregistre les versions installées ; une autre machine peut les réinstaller avec python -m pip install -r requirements.txt. Examinez le fichier avant de le partager : pip freeze peut inclure des outils qui ne sont pas des dépendances directes. Pour un paquet distribué, déclarez les dépendances utiles dans pyproject.toml et choisissez des contraintes de versions compatibles.",
+    "en": "On Windows, activation is usually performed with .venv\\Scripts\\activate. Then install the required libraries. To pin a simple working environment, python -m pip freeze > requirements.txt records the installed versions; another machine can reinstall them with python -m pip install -r requirements.txt. Review the file before sharing it: pip freeze may include tools that are not direct dependencies. For a distributed package, declare required dependencies in pyproject.toml and choose compatible version constraints."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un environnement virtuel n'est pas un dossier à envoyer sur GitHub. Il est propre à une machine et doit être recréé à partir des déclarations de dépendances.",
+    "en": "A virtual environment is not a directory to upload to GitHub. It belongs to one machine and should be recreated from the dependency declarations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Protéger la configuration et les secrets",
+    "en": "Protecting configuration and secrets"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une configuration regroupe les valeurs qui changent selon l'environnement : adresse d'une base de données, port, mode de journalisation ou URL d'un service. Un secret est une valeur confidentielle, par exemple un mot de passe ou un jeton d'accès. Ne placez jamais un secret dans le code, un fichier suivi par Git, une capture d'écran ou un message de commit.",
+    "en": "Configuration groups values that change between environments: a database address, port, logging mode or service URL. A secret is confidential information, such as a password or access token. Never put a secret in source code, a Git-tracked file, a screenshot or a commit message."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Variable d'environnement",
+    "en": "Environment variable"
+   },
+   "text": {
+    "fr": "Valeur nommée fournie au processus par le système ou la plateforme d'exécution, consultable en Python avec os.environ ou os.getenv.",
+    "en": "A named value supplied to a process by the operating system or hosting platform, readable in Python with os.environ or os.getenv."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import os\n\nmode = os.getenv(\"APP_MODE\", \"development\")\napi_token = os.getenv(\"API_TOKEN\")\n\nif not api_token:\n    raise RuntimeError(\"La variable API_TOKEN est absente\")\n\nprint(\"Mode :\", mode)",
+   "code_en": "import os\n\nmode = os.getenv(\"APP_MODE\", \"development\")\napi_token = os.getenv(\"API_TOKEN\")\n\nif not api_token:\n    raise RuntimeError(\"API_TOKEN is missing\")\n\nprint(\"Mode:\", mode)",
+   "caption": {
+    "fr": "Lire une configuration sans coder le secret",
+    "en": "Read configuration without hard-coding the secret"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "En local, un fichier .env peut faciliter le développement avec une bibliothèque adaptée, mais il doit être ignoré par Git. En production, utilisez le gestionnaire de secrets de la plateforme. Si un secret est publié par erreur, le supprimer du dernier commit ne suffit pas : révoquez ou renouvelez immédiatement le secret, puis traitez l'historique exposé.",
+    "en": "Locally, a .env file can simplify development when used with a suitable library, but it must be ignored by Git. In production, use the platform's secret manager. If a secret is published by mistake, deleting it from the latest commit is not enough: revoke or rotate it immediately, then deal with the exposed history."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Créer un point d'entrée utilisable",
+    "en": "Creating a usable entry point"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un point d'entrée est la manière officielle de lancer le programme. Pour un outil en ligne de commande, argparse analyse les arguments, vérifie leur forme et génère automatiquement une aide. Séparez le traitement métier de l'analyse des arguments afin de pouvoir tester les fonctions indépendamment.",
+    "en": "An entry point is the official way to start a program. For a command-line tool, argparse parses arguments, checks their form and automatically generates help. Keep business logic separate from argument parsing so that functions can be tested independently."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import argparse\n\ndef compter(montant, prix):\n    if prix <= 0:\n        raise ValueError(\"Le prix doit être positif\")\n    return montant // prix\n\ndef main():\n    parser = argparse.ArgumentParser(\n        description=\"Calcule le nombre d'articles achetables\"\n    )\n    parser.add_argument(\"budget\", type=int)\n    parser.add_argument(\"--prix\", type=int, default=500)\n    args = parser.parse_args()\n    print(compter(args.budget, args.prix))\n\nif __name__ == \"__main__\":\n    main()",
+   "code_en": "import argparse\n\ndef compter(montant, prix):\n    if prix <= 0:\n        raise ValueError(\"Price must be positive\")\n    return montant // prix\n\ndef main():\n    parser = argparse.ArgumentParser(\n        description=\"Calculate how many items can be purchased\"\n    )\n    parser.add_argument(\"budget\", type=int)\n    parser.add_argument(\"--prix\", type=int, default=500)\n    args = parser.parse_args()\n    print(compter(args.budget, args.prix))\n\nif __name__ == \"__main__\":\n    main()",
+   "caption": {
+    "fr": "Script compter.py",
+    "en": "The compter.py script"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'appel python compter.py 5000 --prix 750 affiche 6. Le bloc if __name__ == \"__main__\": évite de lancer automatiquement l'interface lorsque le fichier est importé par un test. Pour une application web, un framework comme Flask ou FastAPI expose des routes HTTP ; prévoyez aussi validation des entrées, gestion des erreurs, authentification si nécessaire et serveur d'exécution adapté.",
+    "en": "The command python compter.py 5000 --prix 750 prints 6. The if __name__ == \"__main__\": block prevents the interface from running automatically when the file is imported by a test. For a web application, a framework such as Flask or FastAPI exposes HTTP routes; also plan input validation, error handling, authentication when needed and a suitable application server."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Une petite application pour une coopérative",
+    "en": "A small application for a cooperative"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une coopérative de Yaoundé veut calculer combien de sacs de riz elle peut acheter avec un budget de 125 000 FCFA, lorsque le sac coûte 25 000 FCFA. Le traitement est indépendant de l'interface :",
+      "en": "A cooperative in Yaoundé wants to calculate how many bags of rice it can buy with a budget of 125,000 XAF when each bag costs 25,000 XAF. The business logic is independent of the interface:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def nombre_de_sacs(budget: int, prix_sac: int) -> int:\n    if budget < 0 or prix_sac <= 0:\n        raise ValueError(\"Budget ou prix invalide\")\n    return budget // prix_sac\n\nprint(nombre_de_sacs(125000, 25000))  # 5",
+     "code_en": "def nombre_de_sacs(budget: int, prix_sac: int) -> int:\n    if budget < 0 or prix_sac <= 0:\n        raise ValueError(\"Invalid budget or price\")\n    return budget // prix_sac\n\nprint(nombre_de_sacs(125000, 25000))  # 5"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La fonction peut être appelée depuis une interface graphique, une commande ou une application web. Le résultat est 5 sacs entiers ; le reste du budget est 0 FCFA. Le point important est de ne pas mélanger le calcul avec l'affichage ou la lecture des arguments.",
+      "en": "The function can be called from a graphical interface, a command or a web application. The result is 5 whole bags; the remaining budget is 0 XAF. The key point is not to mix the calculation with output or argument parsing."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Construire une distribution Python",
+    "en": "Building a Python distribution"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'empaquetage transforme le code en fichiers distribuables. Les deux formats habituels sont la wheel (.whl), installable directement, et la sdist (archive source), qui contient les éléments nécessaires à la construction. Un projet simple utilisant setuptools peut déclarer ses métadonnées dans pyproject.toml :",
+    "en": "Packaging turns code into distributable files. The two usual formats are the wheel (.whl), which can be installed directly, and the sdist (source archive), which contains the files needed to build the package. A simple project using setuptools can declare its metadata in pyproject.toml:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "toml",
+   "code": "[build-system]\nrequires = [\"setuptools>=61\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"gestion-stock-ict\"\nversion = \"1.0.0\"\ndescription = \"Outil pédagogique de gestion de stock\"\nrequires-python = \">=3.10\"\n\n[tool.setuptools.packages.find]\nwhere = [\"src\"]",
+   "code_en": "[build-system]\nrequires = [\"setuptools>=61\"]\nbuild-backend = \"setuptools.build_meta\"\n\n[project]\nname = \"gestion-stock-ict\"\nversion = \"1.0.0\"\ndescription = \"Educational stock management tool\"\nrequires-python = \">=3.10\"\n\n[tool.setuptools.packages.find]\nwhere = [\"src\"]",
+   "caption": {
+    "fr": "Exemple de pyproject.toml",
+    "en": "Example pyproject.toml"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Installez l'outil de construction puis lancez python -m build. Le dossier dist/ reçoit normalement une wheel et une archive source. Testez l'installation dans un environnement propre avant toute publication. TestPyPI est un espace d'essai distinct de PyPI : il permet de vérifier le processus sans publier immédiatement le paquet réel. Avec python -m pip install build twine, construisez le paquet, puis utilisez python -m twine upload --repository testpypi dist/*. L'authentification doit utiliser un jeton conservé hors du dépôt ; ne l'écrivez jamais dans la commande ou le fichier source.",
+    "en": "Install the build tool and run python -m build. The dist/ directory normally receives a wheel and a source archive. Test installation in a clean environment before publishing. TestPyPI is a separate testing service from PyPI: it lets you verify the process without immediately publishing the real package. With python -m pip install build twine, build the package, then use python -m twine upload --repository testpypi dist/*. Authentication must use a token stored outside the repository; never write it in a command or source file."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Distribution",
+    "en": "Distribution"
+   },
+   "text": {
+    "fr": "Ensemble de fichiers préparés pour installer ou reconstruire un paquet Python sur une autre machine.",
+    "en": "A set of files prepared to install or rebuild a Python package on another machine."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Déployer et automatiser les vérifications",
+    "en": "Deploying and automating checks"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le déploiement rend l'application accessible dans son environnement d'utilisation : serveur de l'établissement, machine virtuelle ou plateforme cloud. Avant le déploiement, définissez les variables de configuration, les commandes de démarrage, les ports et les données persistantes. Une application web ne doit pas être lancée en production avec le serveur de développement du framework.",
+    "en": "Deployment makes an application available in its intended environment: an institution's server, a virtual machine or a cloud platform. Before deployment, define configuration variables, startup commands, ports and persistent data. A web application should not be run in production with the framework's development server."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Docker permet de construire une image, modèle contenant l'application et son environnement d'exécution, puis de lancer un conteneur, instance isolée de cette image. Le conteneur facilite la reproductibilité, mais ne garantit pas à lui seul la sécurité, la disponibilité ni la sauvegarde des données.",
+    "en": "Docker can build an image, a template containing the application and its runtime environment, and then start a container, an isolated instance of that image. A container improves reproducibility, but by itself does not guarantee security, availability or data backups."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  S[\"Code et dépendances\"] -->|\"docker build\"| I[\"Image Docker\"]\n  I -->|\"docker run\"| C[\"Conteneur actif\"]\n  C --> P[\"Port publié\"]\n  P --> U[\"Utilisateur ou client HTTP\"]",
+    "en": "flowchart LR\n  S[\"Code and dependencies\"] -->|\"docker build\"| I[\"Docker image\"]\n  I -->|\"docker run\"| C[\"Running container\"]\n  C --> P[\"Published port\"]\n  P --> U[\"User or HTTP client\"]"
+   },
+   "caption": {
+    "fr": "De l'image au conteneur",
+    "en": "From image to container"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "dockerfile",
+   "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY src/ ./src/\nCMD [\"python\", \"-m\", \"src.gestion_stock\"]",
+   "caption": {
+    "fr": "Dockerfile pédagogique",
+    "en": "Educational Dockerfile"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Adaptez la commande CMD à l'organisation réelle du paquet ; cet exemple suppose que le module est exécutable de cette manière. Pour une image de production, installez le paquet correctement, utilisez un utilisateur non privilégié, réduisez les fichiers copiés et ne placez aucun secret dans l'image.",
+    "en": "Adapt the CMD instruction to the actual package layout; this example assumes the module can be executed this way. For a production image, install the package correctly, use a non-privileged user, reduce copied files and never put secrets in the image."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'intégration continue (CI) automatise des contrôles à chaque modification envoyée au dépôt : installation, tests, vérification du style et parfois construction du paquet. GitHub Actions exécute ces étapes à partir d'un fichier YAML dans .github/workflows/. Exemple minimal :",
+    "en": "Continuous integration (CI) automates checks every time changes are pushed to the repository: installation, tests, style checks and sometimes package building. GitHub Actions runs these steps from a YAML file in .github/workflows/. A minimal example is:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "yaml",
+   "code": "name: Tests Python\non: [push, pull_request]\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: python -m pip install -r requirements.txt\n      - run: python -m unittest discover -s tests",
+   "code_en": "name: Python tests\non: [push, pull_request]\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: python -m pip install -r requirements.txt\n      - run: python -m unittest discover -s tests",
+   "caption": {
+    "fr": ".github/workflows/tests.yml",
+    "en": ".github/workflows/tests.yml"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Cette configuration suppose que requirements.txt existe et que les tests utilisent unittest. Une CI verte signifie que les contrôles configurés ont réussi, pas que le logiciel est exempt de tout défaut.",
+    "en": "This configuration assumes that requirements.txt exists and that tests use unittest. A green CI run means that the configured checks passed, not that the software is free of every defect."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Modification du code\"] -->|\"push ou pull request\"| G[\"Dépôt Git\"]\n  G -->|\"déclenche\"| T[\"Installation et tests\"]\n  T -->|\"succès\"| B[\"Construction du paquet\"]\n  B -->|\"validation\"| D[\"Déploiement\"]\n  T -->|\"échec\"| F[\"Rapport à corriger\"]",
+    "en": "flowchart LR\n  A[\"Code change\"] -->|\"push or pull request\"| G[\"Git repository\"]\n  G -->|\"triggers\"| T[\"Install and test\"]\n  T -->|\"success\"| B[\"Build package\"]\n  B -->|\"validation\"| D[\"Deployment\"]\n  T -->|\"failure\"| F[\"Report to fix\"]"
+   },
+   "caption": {
+    "fr": "Chaîne automatisée de livraison",
+    "en": "Automated delivery pipeline"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Maintenir et faire évoluer le projet",
+    "en": "Maintaining and evolving the project"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La maintenance continue après la mise en ligne. La journalisation enregistre des événements utiles : démarrage, opération réalisée, avertissement ou erreur. Le module standard logging permet de choisir un niveau (DEBUG, INFO, WARNING, ERROR, CRITICAL) et de diriger les messages vers la console ou un fichier. Évitez d'y écrire des mots de passe, jetons ou données personnelles inutiles.",
+    "en": "Maintenance continues after launch. Logging records useful events: startup, completed operations, warnings or errors. The standard logging module lets you choose a level (DEBUG, INFO, WARNING, ERROR, CRITICAL) and send messages to the console or a file. Do not log passwords, tokens or unnecessary personal data."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import logging\n\nlogging.basicConfig(level=logging.INFO,\n                    format=\"%(levelname)s: %(message)s\")\nlogging.info(\"Application démarrée\")\nlogging.warning(\"Stock faible pour le produit RIZ-01\")",
+   "code_en": "import logging\n\nlogging.basicConfig(level=logging.INFO,\n                    format=\"%(levelname)s: %(message)s\")\nlogging.info(\"Application started\")\nlogging.warning(\"Low stock for product RIZ-01\")",
+   "caption": {
+    "fr": "Journalisation simple",
+    "en": "Simple logging"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La documentation doit expliquer comment installer, configurer, lancer, tester et contribuer. Le versionnage sémantique utilise trois nombres MAJEUR.MINEUR.CORRECTIF : une version majeure signale une incompatibilité, une version mineure ajoute des fonctionnalités compatibles, et une version corrective répare des défauts sans changer l'interface prévue. Par exemple, 2.3.1 peut devenir 2.3.2 pour une correction, 2.4.0 pour une fonction compatible ou 3.0.0 pour une rupture de compatibilité.",
+    "en": "Documentation should explain how to install, configure, run, test and contribute. Semantic versioning uses three numbers MAJOR.MINOR.PATCH: a major version signals an incompatibility, a minor version adds compatible features, and a patch version fixes defects without changing the intended interface. For example, 2.3.1 can become 2.3.2 for a fix, 2.4.0 for a compatible feature or 3.0.0 for a breaking change."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Avant une livraison, vérifiez le dépôt, les tests, les dépendances, les secrets, la documentation, la sauvegarde des données et la procédure de retour à la version précédente.",
+    "en": "Before a release, check the repository, tests, dependencies, secrets, documentation, data backups and the procedure for rolling back to the previous version."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Préparer une première livraison",
+    "en": "Preparing a first release"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Vous développez un outil de suivi des inscriptions. Avant de remettre la version 1.0.0, procédez dans cet ordre :",
+      "en": "You are developing an enrolment tracking tool. Before delivering version 1.0.0, follow these steps:"
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Placez le code dans src/inscriptions/ et les tests dans tests/.",
+       "en": "Put the code in src/enrolments/ and tests in tests/."
+      },
+      {
+       "fr": "Rédigez le README avec les prérequis, l'installation, un exemple d'utilisation et la commande de test.",
+       "en": "Write a README with prerequisites, installation, a usage example and the test command."
+      },
+      {
+       "fr": "Créez un environnement virtuel et installez les dépendances déclarées.",
+       "en": "Create a virtual environment and install the declared dependencies."
+      },
+      {
+       "fr": "Lancez les tests localement, puis vérifiez que la CI les exécute aussi après un push.",
+       "en": "Run tests locally, then check that CI also runs them after a push."
+      },
+      {
+       "fr": "Construisez la wheel et la sdist, puis testez l'installation dans un environnement propre.",
+       "en": "Build the wheel and sdist, then test installation in a clean environment."
+      },
+      {
+       "fr": "Déployez une version candidate, vérifiez les journaux et les fonctions principales, puis publiez la version.",
+       "en": "Deploy a candidate version, check logs and key features, then release the version."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Si une correction compatible est nécessaire après livraison, passez par exemple à 1.0.1. Si vous ajoutez une fonction sans casser l'interface, passez à 1.1.0. Documentez chaque changement afin que l'équipe sache ce qui a évolué.",
+      "en": "If a compatible fix is needed after release, move for example to 1.0.1. If you add a feature without breaking the interface, move to 1.1.0. Document each change so the team knows what has evolved."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Vous créez un projet nommé annuaire qui contient un module Python et des tests. Proposez une arborescence minimale de quatre éléments et indiquez le rôle de chacun.",
+    "en": "You are creating a project named directory containing a Python module and tests. Propose a minimal tree with four elements and state the role of each."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez le code applicatif, les tests et les fichiers de description du projet.",
+     "en": "Distinguish application code, tests and project description files."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une réponse possible est :",
+      "en": "One possible answer is:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "annuaire/\n├── src/annuaire/     # paquet et code Python\n├── tests/            # tests automatisés\n├── README.md         # installation et utilisation\n└── pyproject.toml    # métadonnées et construction",
+     "code_en": "directory/\n├── src/directory/    # package and Python code\n├── tests/            # automated tests\n├── README.md         # installation and usage\n└── pyproject.toml    # metadata and build configuration"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "On peut ajouter LICENSE et .gitignore. Le code n'a pas sa place dans tests/, et les fichiers générés ne doivent pas être versionnés.",
+      "en": "You can also add LICENSE and .gitignore. Application code does not belong in tests/, and generated files should not be versioned."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un projet doit installer exactement les dépendances consignées dans requirements.txt. Écrivez les commandes pour créer et activer un environnement virtuel sous Linux, puis installer ces dépendances.",
+    "en": "A project must install exactly the dependencies listed in requirements.txt. Write the commands to create and activate a virtual environment on Linux, then install those dependencies."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez python -m venv, source et python -m pip.",
+     "en": "Use python -m venv, source and python -m pip."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "python -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L'installation s'effectue dans l'environnement activé, sans modifier les bibliothèques Python globales du système.",
+      "en": "Installation takes place in the active environment, without changing the system's global Python libraries."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un script bilan.py doit accepter un argument obligatoire fichier et une option entière --seuil dont la valeur par défaut est 10. Écrivez le code qui analyse les arguments et affiche les deux valeurs.",
+    "en": "A script named report.py must accept a required file argument and an integer --threshold option whose default is 10. Write the code that parses the arguments and prints both values."
+   },
+   "hints": [
+    {
+     "fr": "Créez un objet ArgumentParser, puis utilisez add_argument pour chaque valeur.",
+     "en": "Create an ArgumentParser, then use add_argument for each value."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"fichier\")\nparser.add_argument(\"--seuil\", type=int, default=10)\nargs = parser.parse_args()\nprint(args.fichier, args.seuil)",
+     "code_en": "import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"file\")\nparser.add_argument(\"--threshold\", type=int, default=10)\nargs = parser.parse_args()\nprint(args.file, args.threshold)"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La commande python bilan.py ventes.csv --seuil 20 donne ventes.csv 20. Sans option, le seuil vaut 10.",
+      "en": "The command python report.py sales.csv --threshold 20 prints sales.csv 20. Without the option, the threshold is 10."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une équipe découvre qu'un jeton d'accès a été ajouté par erreur dans un dépôt Git public. Donnez les actions prioritaires et expliquez pourquoi supprimer la ligne du fichier ne suffit pas.",
+    "en": "A team discovers that an access token was accidentally added to a public Git repository. Give the priority actions and explain why deleting the line from the file is not enough."
+   },
+   "hints": [
+    {
+     "fr": "Pensez à la validité du jeton, à l'historique Git et aux copies déjà récupérées.",
+     "en": "Think about token validity, Git history and copies that may already have been retrieved."
+    }
+   ],
+   "solution": [
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Révoquez immédiatement le jeton exposé et générez-en un nouveau.",
+       "en": "Revoke the exposed token immediately and generate a new one."
+      },
+      {
+       "fr": "Remplacez-le par une variable d'environnement ou un gestionnaire de secrets.",
+       "en": "Replace it with an environment variable or a secrets manager."
+      },
+      {
+       "fr": "Retirez-le du code et ajoutez le fichier local de configuration à .gitignore.",
+       "en": "Remove it from the code and add the local configuration file to .gitignore."
+      },
+      {
+       "fr": "Traitez l'historique Git si nécessaire et informez les personnes responsables.",
+       "en": "Deal with Git history if necessary and inform the responsible people."
+      },
+      {
+       "fr": "Contrôlez les journaux d'accès pour repérer une utilisation suspecte.",
+       "en": "Check access logs for suspicious use."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un commit ancien conserve la valeur même si le fichier courant est corrigé. Des clones, caches ou forks peuvent également en garder une copie. La révocation rend donc le secret publié inutilisable ; le nettoyage de l'historique réduit ensuite sa visibilité.",
+      "en": "An older commit retains the value even after the current file is fixed. Clones, caches or forks may also keep a copy. Revocation therefore makes the published secret unusable; history cleanup then reduces its visibility."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Vous préparez la version 2.4.1 d'une application. Classez les changements suivants et donnez la version suivante : (a) correction d'un calcul sans changement d'interface ; (b) ajout d'une fonction compatible ; (c) suppression d'une fonction publique utilisée par les clients.",
+    "en": "You are preparing version 2.4.1 of an application. Classify the following changes and give the next version: (a) a calculation fix with no interface change; (b) adding a compatible feature; (c) removing a public function used by clients."
+   },
+   "hints": [
+    {
+     "fr": "Appliquez MAJEUR.MINEUR.CORRECTIF et identifiez une rupture de compatibilité.",
+     "en": "Apply MAJOR.MINOR.PATCH and identify a breaking change."
+    }
+   ],
+   "solution": [
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "(a) Correctif : 2.4.2.",
+       "en": "(a) Patch: 2.4.2."
+      },
+      {
+       "fr": "(b) Mineur : 2.5.0.",
+       "en": "(b) Minor: 2.5.0."
+      },
+      {
+       "fr": "(c) Majeur : 3.0.0.",
+       "en": "(c) Major: 3.0.0."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le numéro correctif est remis à zéro après une augmentation mineure ou majeure ; le numéro mineur est remis à zéro après une augmentation majeure. Cette règle aide les utilisateurs à anticiper l'impact d'une mise à jour.",
+      "en": "The patch number resets after a minor or major increase; the minor number resets after a major increase. This rule helps users anticipate the impact of an update."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Un projet lisible sépare le code dans src/, les tests dans tests/ et documente son usage dans README.md.",
+     "en": "A readable project separates code in src/, tests in tests/ and explains usage in README.md."
+    },
+    {
+     "fr": "Git conserve les changements ; .gitignore exclut environnements virtuels, caches et secrets locaux.",
+     "en": "Git stores changes; .gitignore excludes virtual environments, caches and local secrets."
+    },
+    {
+     "fr": "Un environnement virtuel et des dépendances déclarées rendent l'installation plus reproductible.",
+     "en": "A virtual environment and declared dependencies make installation more reproducible."
+    },
+    {
+     "fr": "Les secrets sont fournis à l'exécution par variables d'environnement ou gestionnaire dédié, jamais stockés dans Git.",
+     "en": "Secrets are provided at runtime through environment variables or a dedicated manager, never stored in Git."
+    },
+    {
+     "fr": "argparse crée une interface en ligne de commande ; un framework web expose des routes HTTP.",
+     "en": "argparse creates a command-line interface; a web framework exposes HTTP routes."
+    },
+    {
+     "fr": "pyproject.toml décrit le paquet ; wheel et sdist sont construits et testés avant publication.",
+     "en": "pyproject.toml describes the package; wheel and sdist are built and tested before publication."
+    },
+    {
+     "fr": "Docker, CI, journalisation, documentation et versionnage sémantique facilitent le déploiement et la maintenance.",
+     "en": "Docker, CI, logging, documentation and semantic versioning support deployment and maintenance."
+    }
+   ]
+  }
+ ]
+}
