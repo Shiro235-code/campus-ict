@@ -271,11 +271,20 @@ Discovery and scanning tools must be used in an authorized environment. Nmap is 
 ::p
 Qualitative estimation uses simple scales. The following example uses four levels; the organization may adapt the labels and thresholds to its context.
 ::code text | Likelihood and severity scales
-=
+Level  Likelihood                    Impact severity
+1      Rare: exceptional             Negligible: no meaningful disruption
+2      Unlikely: could occur          Minor: limited and quickly reversible
+3      Likely: has occurred before    Major: service interruption or data loss
+4      Very likely: expected often    Critical: major mission or legal impact
 ::p
 A simple matrix calculates a score by multiplying likelihood by severity. The thresholds below are illustrative and must be approved by the organization.
 ::code text | Illustrative likelihood × severity matrix
-=
+Impact \\ Likelihood | 1 Rare | 2 Unlikely | 3 Likely | 4 Very likely
+1 Negligible          | 1      | 2         | 3       | 4
+2 Minor               | 2      | 4         | 6       | 8
+3 Major               | 3      | 6         | 9       | 12
+4 Critical            | 4      | 8         | 12      | 16
+Priority guide: 1–4 low; 5–8 moderate; 9–12 high; 13–16 critical.
 ::diagram Interpreting the matrix zones
 flowchart LR
   S["Likelihood × severity score"] --> V["Green<br/>Normal monitoring"]
