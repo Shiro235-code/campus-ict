@@ -236,11 +236,11 @@ Three rules make addresses easier to write:
 ::p
 The following full address contains several zero groups:
 ::code text
-=
+2001:0db8:0000:0000:0000:ff00:0042:8329
 ::p
 Leading zeros are removed from each group, then the longest sequence of zero groups is replaced with the double-colon symbol:
 ::code text
-=
+2001:db8::ff00:42:8329
 ::p
 The compressed address still represents eight 16-bit groups. A notation containing the double-colon symbol twice is invalid.
 ::end
@@ -270,7 +270,11 @@ IPv6 does not have general broadcast. Broadcast functions are replaced by multic
 ::def Link-local address
 An IPv6 address valid only on a local link, not routed beyond that link and used in particular for NDP exchanges and router advertisements.
 ::code text | Address category examples
-=
+2001:db8:10:20::10/64   Documentation global-unicast example
+fe80::1                Link-local
+fd12:3456:789a::1      Unique-local
+::1                    Loopback
+ff02::1                All nodes on the local link
 ::h Interface identifier and EUI-64
 ::p
 The interface identifier can be generated in several ways. The EUI-64 method converts a 48-bit MAC address into a 64-bit identifier. It inserts the bytes ff:fe in the middle of the MAC address and flips the Universal/Local (U/L) bit in the first byte. This method is historical; modern systems may use random or stable identifiers to improve privacy.
@@ -350,11 +354,23 @@ Dual stack is often the simplest method when devices and applications support it
 ::p
 On a Cisco router, ipv6 unicast-routing enables IPv6 routing. An interface then receives an address and prefix. The link-local address may be generated automatically or set explicitly according to policy.
 ::code bash | Cisco IOS IPv6 configuration example
-=
+configure terminal
+ipv6 unicast-routing
+interface gigabitEthernet 0/0
+ description LAN IPv6 gateway
+ ipv6 address 2001:db8:10:20::1/64
+ no shutdown
+end
+show ipv6 interface brief
+show ipv6 route
 ::p
 For troubleshooting, first check the workstation address and prefix, its link-local address, the default route, RA messages and the neighbour table. Use ping -6, traceroute6 or platform equivalents. A failed ping may also be caused by ICMPv6 filtering.
 ::code bash | Linux verification commands
-=
+ip -6 address show
+ip -6 route show
+ip -6 neigh show
+ping -6 2001:db8:10:20::1
+traceroute6 2001:db8:10:20::1
 ::exercise 1
 Compress the address 2001:0db8:0000:0000:0000:ff00:0042:8329, then classify these addresses: 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 and ff02::1.
 ::hint
