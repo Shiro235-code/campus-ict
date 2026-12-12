@@ -1,0 +1,596 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer pourquoi le trafic entre VLAN nécessite un équipement de couche 3",
+   "en": "Explain why traffic between VLANs requires a Layer 3 device"
+  },
+  {
+   "fr": "Configurer le routage inter-VLAN avec un routeur sur un bras ou des SVI sur un commutateur de couche 3",
+   "en": "Configure inter-VLAN routing with router-on-a-stick or SVIs on a Layer 3 switch"
+  },
+  {
+   "fr": "Comparer routeur sur un bras et commutateur de couche 3",
+   "en": "Compare router-on-a-stick with a Layer 3 switch"
+  },
+  {
+   "fr": "Définir la passerelle par défaut et interpréter les routes directement connectées",
+   "en": "Define the default gateway and interpret directly connected routes"
+  },
+  {
+   "fr": "Expliquer la redondance de passerelle avec HSRP et VRRP",
+   "en": "Explain gateway redundancy with HSRP and VRRP"
+  },
+  {
+   "fr": "Diagnostiquer un problème de routage inter-VLAN avec les commandes show, ping et traceroute",
+   "en": "Troubleshoot inter-VLAN routing with show commands, ping and traceroute"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Pourquoi faut-il router entre les VLAN ?",
+    "en": "Why is routing required between VLANs?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Chaque VLAN constitue un domaine de diffusion de couche 2 indépendant. Un commutateur de couche 2 ne transmet pas spontanément une trame d’un VLAN vers un autre. Pour communiquer, un hôte envoie les paquets destinés à un autre réseau à sa **passerelle par défaut**, qui est une interface de couche 3 capable de router vers le réseau de destination.",
+    "en": "Each VLAN is an independent Layer 2 broadcast domain. A Layer 2 switch does not automatically forward a frame from one VLAN to another. To communicate, a host sends packets destined for another network to its **default gateway**, which is a Layer 3 interface capable of routing to the destination network."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Routage inter-VLAN",
+    "en": "Inter-VLAN routing"
+   },
+   "text": {
+    "fr": "Acheminement de paquets IP entre des sous-réseaux associés à des VLAN différents, au moyen d’un routeur ou d’un commutateur de couche 3.",
+    "en": "The forwarding of IP packets between subnets associated with different VLANs by means of a router or a Layer 3 switch."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les hôtes de VLAN différents doivent généralement utiliser des sous-réseaux IP distincts. Le routeur ou le commutateur de couche 3 possède une adresse dans chaque sous-réseau ; cette adresse sert de passerelle aux hôtes du VLAN correspondant.",
+    "en": "Hosts in different VLANs generally use different IP subnets. The router or Layer 3 switch has an address in each subnet; that address serves as the gateway for hosts in the corresponding VLAN."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  PC1[\"PC-A<br/>VLAN 10<br/>192.168.10.10\"] --> SW[\"Commutateur L2\"]\n  PC2[\"PC-B<br/>VLAN 20<br/>192.168.20.10\"] --> SW\n  SW -->|\"Trunk 802.1Q\"| R[\"Routeur<br/>G0/0.10 et G0/0.20\"]\n  R --> N[\"Réseaux IP<br/>10 et 20\"]",
+    "en": "flowchart LR\n  PC1[\"PC-A<br/>VLAN 10<br/>192.168.10.10\"] --> SW[\"Layer 2 switch\"]\n  PC2[\"PC-B<br/>VLAN 20<br/>192.168.20.10\"] --> SW\n  SW -->|\"802.1Q trunk\"| R[\"Router<br/>G0/0.10 and G0/0.20\"]\n  R --> N[\"IP networks<br/>10 and 20\"]"
+   },
+   "caption": {
+    "fr": "Routeur sur un bras avec deux VLAN",
+    "en": "Router-on-a-stick with two VLANs"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Routeur sur un bras (router-on-a-stick)",
+    "en": "Router-on-a-stick"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La méthode **router-on-a-stick** utilise une seule interface physique du routeur reliée à un trunk du commutateur. Cette interface est divisée en sous-interfaces logiques, chacune associée à un VLAN par une encapsulation 802.1Q. Chaque sous-interface reçoit l’adresse IP qui sert de passerelle au VLAN.",
+    "en": "The **router-on-a-stick** method uses one physical router interface connected to a switch trunk. The interface is divided into logical subinterfaces, each associated with a VLAN through 802.1Q encapsulation. Each subinterface receives the IP address that serves as the VLAN gateway."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\ninterface gigabitethernet 0/0\n no ip address\n no shutdown\n\ninterface gigabitethernet 0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\n\ninterface gigabitethernet 0/0.20\n encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0\nend",
+   "caption": {
+    "fr": "Configurer les sous-interfaces du routeur",
+    "en": "Configure router subinterfaces"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Sur le commutateur, le port relié au routeur doit être un trunk et autoriser les VLAN utilisés. Les ports des postes restent en mode access. L’interface physique du routeur doit être active ; les sous-interfaces dépendent de son état.",
+    "en": "On the switch, the port connected to the router must be a trunk and allow the VLANs in use. Workstation ports remain in access mode. The router’s physical interface must be up; its subinterfaces depend on its state."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\ninterface gigabitethernet 0/1\n switchport mode trunk\n switchport trunk allowed vlan 10,20\nend\n\nshow interfaces trunk",
+   "caption": {
+    "fr": "Configurer le trunk vers le routeur",
+    "en": "Configure the trunk to the router"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les sous-interfaces apparaissent dans la table de routage comme des réseaux directement connectés lorsque leur interface physique et leur configuration sont opérationnelles. Le routeur peut alors transférer les paquets d’un sous-réseau à l’autre, sous réserve des règles de routage et de filtrage.",
+    "en": "The subinterfaces appear in the routing table as directly connected networks when the physical interface and configuration are operational. The router can then forward packets between the subnets, subject to routing and filtering rules."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Commutateur de couche 3 et interfaces SVI",
+    "en": "Layer 3 switch and SVI interfaces"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un commutateur de couche 3 combine la commutation Ethernet et le routage IP. Une **SVI** (Switched Virtual Interface) est une interface logique associée à un VLAN. Elle reçoit l’adresse de passerelle du sous-réseau et permet au commutateur de router entre plusieurs VLAN sans passer par un routeur externe.",
+    "en": "A Layer 3 switch combines Ethernet switching and IP routing. An **SVI** (Switched Virtual Interface) is a logical interface associated with a VLAN. It receives the gateway address for the subnet and allows the switch to route between several VLANs without an external router."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "SVI",
+    "en": "SVI"
+   },
+   "text": {
+    "fr": "Interface virtuelle de commutateur associée à un VLAN, utilisée notamment pour fournir une adresse IP de passerelle et effectuer le routage de couche 3.",
+    "en": "A virtual switch interface associated with a VLAN, used in particular to provide an IP gateway address and perform Layer 3 routing."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  PC1[\"Postes VLAN 10\"] --> SW[\"Commutateur de couche 3\"]\n  PC2[\"Postes VLAN 20\"] --> SW\n  SW --> S10[\"SVI VLAN 10<br/>192.168.10.1\"]\n  SW --> S20[\"SVI VLAN 20<br/>192.168.20.1\"]\n  S10 --> R[\"Table de routage IP\"]\n  S20 --> R",
+    "en": "flowchart TB\n  PC1[\"VLAN 10 workstations\"] --> SW[\"Layer 3 switch\"]\n  PC2[\"VLAN 20 workstations\"] --> SW\n  SW --> S10[\"VLAN 10 SVI<br/>192.168.10.1\"]\n  SW --> S20[\"VLAN 20 SVI<br/>192.168.20.1\"]\n  S10 --> R[\"IP routing table\"]\n  S20 --> R"
+   },
+   "caption": {
+    "fr": "Commutateur de couche 3 avec une SVI par VLAN",
+    "en": "Layer 3 switch with one SVI per VLAN"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\nip routing\n\ninterface vlan 10\n ip address 192.168.10.1 255.255.255.0\n no shutdown\n\ninterface vlan 20\n ip address 192.168.20.1 255.255.255.0\n no shutdown\nend\n\nshow ip interface brief\nshow ip route",
+   "caption": {
+    "fr": "Configurer des SVI et activer le routage",
+    "en": "Configure SVIs and enable routing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour qu’une SVI soit opérationnelle, le VLAN doit exister et le commutateur doit disposer d’un port actif associé à ce VLAN ou d’un trunk actif qui le transporte, selon la plateforme. La commande ip routing active le routage IPv4 sur les modèles qui exigent cette activation. Les capacités et la syntaxe dépendent du modèle de commutateur.",
+    "en": "For an SVI to become operational, the VLAN must exist and the switch must have an active port assigned to that VLAN or an active trunk carrying it, depending on the platform. The ip routing command enables IPv4 routing on models that require it. Capabilities and syntax depend on the switch model."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comparer les deux architectures",
+    "en": "Comparing the two architectures"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les deux méthodes assurent le routage inter-VLAN, mais elles n’ont pas les mêmes caractéristiques :",
+    "en": "Both methods provide inter-VLAN routing, but they have different characteristics:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Routeur sur un bras** : matériel de routeur séparé, configuration simple pour un petit réseau, mais le trafic inter-VLAN partage une seule liaison physique et peut devenir un goulot d’étranglement.",
+     "en": "**Router-on-a-stick**: separate router hardware, simple configuration for a small network, but inter-VLAN traffic shares one physical link and may become a bottleneck."
+    },
+    {
+     "fr": "**Commutateur de couche 3** : routage intégré et généralement accéléré matériellement, meilleure capacité pour plusieurs VLAN, mais équipement et configuration peuvent coûter davantage.",
+     "en": "**Layer 3 switch**: integrated and usually hardware-accelerated routing, higher capacity for several VLANs, but equipment and configuration may cost more."
+    },
+    {
+     "fr": "**Évolutivité** : les SVI conviennent souvent mieux à un campus avec plusieurs VLAN et un trafic important ; le routeur sur un bras reste utile pour un laboratoire ou un petit réseau.",
+     "en": "**Scalability**: SVIs are often better suited to a campus with many VLANs and heavy traffic; router-on-a-stick remains useful for a lab or small network."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le choix dépend du nombre de VLAN, du débit attendu, du matériel disponible, des fonctions de sécurité et du budget. Dans les deux cas, il faut documenter les sous-réseaux, les passerelles et les routes.",
+    "en": "The choice depends on the number of VLANs, expected throughput, available hardware, security features and budget. In both cases, subnets, gateways and routes must be documented."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Passerelle par défaut et table de routage",
+    "en": "Default gateway and routing table"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **passerelle par défaut** est l’adresse IP locale à laquelle un hôte transmet les paquets dont la destination n’appartient pas à son sous-réseau. L’hôte compare son adresse et le masque à l’adresse de destination. Si la destination est distante, il résout l’adresse MAC de la passerelle avec ARP en IPv4, puis lui envoie la trame.",
+    "en": "The **default gateway** is the local IP address to which a host sends packets whose destination is not in its own subnet. The host compares its address and subnet mask with the destination address. If the destination is remote, it resolves the gateway’s MAC address with ARP in IPv4, then sends the frame to it."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Passerelle par défaut",
+    "en": "Default gateway"
+   },
+   "text": {
+    "fr": "Adresse IP du routeur ou de l’interface de couche 3 à laquelle un hôte envoie les paquets destinés à des réseaux qui ne sont pas directement connectés à lui.",
+    "en": "The IP address of the router or Layer 3 interface to which a host sends packets destined for networks that are not directly connected to it."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après configuration des interfaces, le routeur installe des routes **directement connectées** dans sa table de routage. Il peut ainsi acheminer les paquets entre les sous-réseaux associés à ses interfaces. Pour atteindre un réseau qui n’est pas directement connecté, il lui faut une route statique, une route par défaut ou un protocole de routage dynamique.",
+    "en": "After interfaces are configured, the router installs **directly connected** routes in its routing table. It can then forward packets between the subnets associated with its interfaces. To reach a network that is not directly connected, it needs a static route, a default route or a dynamic routing protocol."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Destination       Masque              Type\n192.168.10.0      255.255.255.0       Directement connecté\n192.168.20.0      255.255.255.0       Directement connecté\n0.0.0.0           0.0.0.0             Route par défaut",
+   "caption": {
+    "fr": "Exemple de table de routage simplifiée",
+    "en": "Simplified routing table example"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Suivre un paquet de VLAN 10 vers VLAN 20",
+    "en": "Following a packet from VLAN 10 to VLAN 20"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "PC-A (192.168.10.10/24) veut joindre PC-B (192.168.20.10/24). PC-A constate que 192.168.20.10 n’appartient pas à son réseau 192.168.10.0/24. Il envoie donc le paquet à sa passerelle 192.168.10.1.",
+      "en": "PC-A (192.168.10.10/24) wants to reach PC-B (192.168.20.10/24). PC-A determines that 192.168.20.10 does not belong to its 192.168.10.0/24 network. It therefore sends the packet to its gateway 192.168.10.1."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "PC-A résout l’adresse MAC de 192.168.10.1 avec ARP.",
+       "en": "PC-A resolves the MAC address of 192.168.10.1 using ARP."
+      },
+      {
+       "fr": "Le commutateur transmet la trame au routeur sur le trunk VLAN 10.",
+       "en": "The switch forwards the frame to the router over the VLAN 10 trunk."
+      },
+      {
+       "fr": "Le routeur reçoit le paquet sur la sous-interface G0/0.10 et consulte sa table de routage.",
+       "en": "The router receives the packet on subinterface G0/0.10 and checks its routing table."
+      },
+      {
+       "fr": "Le réseau 192.168.20.0/24 est directement connecté à G0/0.20 ; le routeur réencapsule le paquet dans une trame du VLAN 20.",
+       "en": "Network 192.168.20.0/24 is directly connected to G0/0.20; the router re-encapsulates the packet in a VLAN 20 frame."
+      },
+      {
+       "fr": "Le commutateur transmet la trame à PC-B.",
+       "en": "The switch forwards the frame to PC-B."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "diagram",
+     "src": {
+      "fr": "flowchart LR\n  A[\"PC-A<br/>VLAN 10\"] --> G[\"Passerelle<br/>192.168.10.1\"]\n  G --> T[\"Routeur ou switch L3\"]\n  T --> H[\"Passerelle<br/>192.168.20.1\"]\n  H --> B[\"PC-B<br/>VLAN 20\"]",
+      "en": "flowchart LR\n  A[\"PC-A<br/>VLAN 10\"] --> G[\"Gateway<br/>192.168.10.1\"]\n  G --> T[\"Router or Layer 3 switch\"]\n  T --> H[\"Gateway<br/>192.168.20.1\"]\n  H --> B[\"PC-B<br/>VLAN 20\"]"
+     },
+     "caption": {
+      "fr": "Chemin d’un paquet entre VLAN 10 et VLAN 20",
+      "en": "Packet path between VLAN 10 and VLAN 20"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le paquet IP conserve ses adresses source et destination de bout en bout, sauf traduction d’adresse éventuelle. Les adresses MAC de la trame changent à chaque segment de couche 2.",
+      "en": "The IP packet keeps its source and destination addresses end to end, except for any address translation. Ethernet frame MAC addresses change at each Layer 2 segment."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Redondance de passerelle : HSRP et VRRP",
+    "en": "Gateway redundancy: HSRP and VRRP"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Si une seule passerelle tombe en panne, les hôtes du VLAN peuvent perdre l’accès aux autres réseaux. Les protocoles de redondance de premier saut (FHRP) fournissent une **adresse IP virtuelle** utilisée comme passerelle commune, même si plusieurs routeurs ou commutateurs de couche 3 sont présents.",
+    "en": "If a single gateway fails, hosts in the VLAN may lose access to other networks. First-hop redundancy protocols (FHRPs) provide a **virtual IP address** used as a common gateway, even when several routers or Layer 3 switches are present."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**HSRP** (Hot Standby Router Protocol) est un protocole Cisco : un équipement actif transfère le trafic et un équipement en attente peut prendre le relais.",
+     "en": "**HSRP** (Hot Standby Router Protocol) is a Cisco protocol: one device is active and forwards traffic, while a standby device can take over."
+    },
+    {
+     "fr": "**VRRP** (Virtual Router Redundancy Protocol) est un protocole normalisé : un routeur maître répond pour l’adresse virtuelle et un routeur de secours peut devenir maître.",
+     "en": "**VRRP** (Virtual Router Redundancy Protocol) is a standardized protocol: a master router responds for the virtual address and a backup router can become master."
+    },
+    {
+     "fr": "Les hôtes utilisent l’adresse IP virtuelle comme passerelle ; ils n’ont pas besoin de changer leur configuration lorsqu’un équipement prend le relais.",
+     "en": "Hosts use the virtual IP address as their gateway; they do not need to change their configuration when a device takes over."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les équipements échangent des messages de contrôle pour déterminer le rôle actif et détecter une panne. Les priorités et les options de préemption permettent d’influencer le choix de l’équipement actif. HSRP et VRRP ne remplacent pas la redondance des liens, des alimentations ou du routage amont.",
+    "en": "The devices exchange control messages to determine the active role and detect failure. Priorities and preemption options influence which device becomes active. HSRP and VRRP do not replace redundancy for links, power supplies or upstream routing."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Déployer une passerelle HSRP redondante",
+    "en": "Deploy a redundant HSRP gateway"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Deux équipements de couche 3 partagent l’adresse virtuelle 192.168.10.1. Le routeur A possède une priorité plus élevée ; les hôtes du VLAN utilisent l’adresse virtuelle comme passerelle.",
+      "en": "Two Layer 3 devices share the virtual address 192.168.10.1. Router A has a higher priority; hosts in the VLAN use the virtual address as their gateway."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "! Routeur A : priorité plus élevée\ninterface gigabitethernet 0/1\n ip address 192.168.10.2 255.255.255.0\n standby 10 ip 192.168.10.1\n standby 10 priority 110\n standby 10 preempt\n\n! Routeur B : routeur de secours\ninterface gigabitethernet 0/1\n ip address 192.168.10.3 255.255.255.0\n standby 10 ip 192.168.10.1\n standby 10 priority 100\n standby 10 preempt\n\nshow standby brief",
+     "code_en": "! Router A: higher priority\ninterface gigabitethernet 0/1\n ip address 192.168.10.2 255.255.255.0\n standby 10 ip 192.168.10.1\n standby 10 priority 110\n standby 10 preempt\n\n! Router B: standby router\ninterface gigabitethernet 0/1\n ip address 192.168.10.3 255.255.255.0\n standby 10 ip 192.168.10.1\n standby 10 priority 100\n standby 10 preempt\n\nshow standby brief"
+    }
+   ]
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "L’exemple utilise la syntaxe HSRP courante sur Cisco IOS. Les commandes exactes, les versions HSRP et les fonctions de suivi dépendent de la plateforme. Ne configurez pas deux groupes indépendants avec des adresses virtuelles différentes si les hôtes doivent partager la même passerelle.",
+    "en": "The example uses common HSRP syntax on Cisco IOS. Exact commands, HSRP versions and tracking features depend on the platform. Do not configure two separate groups with different virtual addresses if hosts must share the same gateway."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Dépannage du routage inter-VLAN",
+    "en": "Troubleshooting inter-VLAN routing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le dépannage doit suivre le chemin du paquet, du poste source jusqu’à la destination :",
+    "en": "Troubleshooting should follow the packet path from the source host to the destination:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Vérifiez l’adresse IP, le masque et la passerelle configurés sur les deux hôtes.",
+     "en": "Check the IP address, subnet mask and gateway configured on both hosts."
+    },
+    {
+     "fr": "Vérifiez que le VLAN existe et que le port d’accès appartient au bon VLAN.",
+     "en": "Check that the VLAN exists and the access port belongs to the correct VLAN."
+    },
+    {
+     "fr": "Vérifiez que le trunk transporte le VLAN concerné et que le VLAN natif est cohérent.",
+     "en": "Check that the trunk carries the relevant VLAN and that the native VLAN is consistent."
+    },
+    {
+     "fr": "Vérifiez l’état de la sous-interface ou de la SVI et l’adresse de passerelle.",
+     "en": "Check the state of the subinterface or SVI and the gateway address."
+    },
+    {
+     "fr": "Sur un commutateur de couche 3, vérifiez que ip routing est activé.",
+     "en": "On a Layer 3 switch, check that ip routing is enabled."
+    },
+    {
+     "fr": "Examinez show ip route, puis utilisez ping et traceroute pour localiser l’étape où le paquet s’arrête.",
+     "en": "Inspect show ip route, then use ping and traceroute to locate where the packet stops."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "show vlan brief\nshow interfaces trunk\nshow ip interface brief\nshow ip route\nshow standby brief\n\nping 192.168.20.10\ntraceroute 192.168.20.10",
+   "caption": {
+    "fr": "Commandes de vérification",
+    "en": "Verification commands"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un ping vers la passerelle locale teste le premier saut. Un ping vers une passerelle distante teste le routage inter-VLAN. Un ping vers l’hôte final teste aussi son état, son pare-feu et son adresse. Un échec de ping ne prouve pas à lui seul que le routage est absent : ICMP peut être filtré.",
+    "en": "A ping to the local gateway tests the first hop. A ping to a remote gateway tests inter-VLAN routing. A ping to the final host also tests its state, firewall and address. A failed ping alone does not prove that routing is absent: ICMP may be filtered."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Deux postes appartiennent aux VLAN 10 et 20, avec des adresses 192.168.10.10/24 et 192.168.20.10/24. Expliquez pourquoi ils ne communiquent pas directement à travers un commutateur de couche 2.",
+    "en": "Two workstations belong to VLANs 10 and 20, with addresses 192.168.10.10/24 and 192.168.20.10/24. Explain why they cannot communicate directly through a Layer 2 switch."
+   },
+   "hints": [
+    {
+     "fr": "Comparez les sous-réseaux et les domaines de diffusion.",
+     "en": "Compare their subnets and broadcast domains."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les deux postes appartiennent à des sous-réseaux et domaines de diffusion distincts. Un commutateur de couche 2 ne route pas les paquets IP entre ces VLAN. Il faut une passerelle de couche 3 dans chaque sous-réseau et une configuration de routage inter-VLAN.",
+      "en": "The two workstations belong to different subnets and broadcast domains. A Layer 2 switch does not route IP packets between these VLANs. A Layer 3 gateway is required in each subnet, together with an inter-VLAN routing configuration."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Configurez un routeur sur un bras pour VLAN 10 (192.168.10.0/24) et VLAN 20 (192.168.20.0/24). Choisissez les adresses de passerelle et écrivez les commandes des sous-interfaces.",
+    "en": "Configure router-on-a-stick for VLAN 10 (192.168.10.0/24) and VLAN 20 (192.168.20.0/24). Choose gateway addresses and write the subinterface commands."
+   },
+   "hints": [
+    {
+     "fr": "Chaque sous-interface utilise encapsulation dot1Q avec l’identifiant du VLAN correspondant.",
+     "en": "Each subinterface uses encapsulation dot1Q with the corresponding VLAN identifier."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "interface gigabitethernet 0/0\n no ip address\n no shutdown\n\ninterface gigabitethernet 0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\n\ninterface gigabitethernet 0/0.20\n encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les postes du VLAN 10 utilisent 192.168.10.1 comme passerelle ; ceux du VLAN 20 utilisent 192.168.20.1. Le port du commutateur relié au routeur doit être trunk et autoriser les deux VLAN.",
+      "en": "VLAN 10 workstations use 192.168.10.1 as their gateway; VLAN 20 workstations use 192.168.20.1. The switch port connected to the router must be a trunk and allow both VLANs."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un commutateur de couche 3 possède les VLAN 10 et 20, mais les postes ne communiquent pas entre eux. Donnez quatre vérifications prioritaires.",
+    "en": "A Layer 3 switch has VLANs 10 and 20, but the workstations cannot communicate. Give four priority checks."
+   },
+   "hints": [
+    {
+     "fr": "Vérifiez les SVI, les VLAN, le routage IP et les passerelles des hôtes.",
+     "en": "Check the SVIs, VLANs, IP routing and host gateways."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Vérifiez que les VLAN 10 et 20 existent et que les ports d’accès sont affectés correctement. Contrôlez que les interfaces vlan 10 et vlan 20 sont up/up et ont les adresses attendues. Vérifiez que ip routing est activé et que show ip route affiche les deux réseaux comme directement connectés. Enfin, contrôlez les passerelles par défaut et les masques des postes.",
+      "en": "Check that VLANs 10 and 20 exist and that access ports are assigned correctly. Verify that interfaces vlan 10 and vlan 20 are up/up and have the expected addresses. Check that ip routing is enabled and that show ip route lists both networks as directly connected. Finally, check the hosts’ default gateways and subnet masks."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Deux routeurs partagent une passerelle virtuelle HSRP 192.168.10.1. Le routeur A a la priorité 110 et le routeur B la priorité 100, avec préemption activée. Quel routeur est normalement actif ? Que se passe-t-il si A tombe en panne ?",
+    "en": "Two routers share an HSRP virtual gateway 192.168.10.1. Router A has priority 110 and router B has priority 100, with preemption enabled. Which router is normally active? What happens if A fails?"
+   },
+   "hints": [
+    {
+     "fr": "La priorité la plus élevée est préférée ; le routeur de secours surveille l’état du groupe.",
+     "en": "The higher priority is preferred; the standby router monitors the group."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "A est normalement actif car sa priorité 110 est supérieure à 100. Si A tombe en panne, B prend le rôle actif et répond pour l’adresse virtuelle 192.168.10.1. Les hôtes conservent la même passerelle par défaut ; ils n’ont pas besoin de changer leur configuration IP.",
+      "en": "A is normally active because its priority 110 is higher than 100. If A fails, B takes the active role and responds for the virtual address 192.168.10.1. Hosts keep the same default gateway; they do not need to change their IP configuration."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un poste du VLAN 10 peut joindre sa passerelle 192.168.10.1 mais ne peut pas joindre 192.168.20.10. Proposez une démarche de diagnostic ordonnée.",
+    "en": "A VLAN 10 workstation can reach its gateway 192.168.10.1 but cannot reach 192.168.20.10. Propose an ordered troubleshooting process."
+   },
+   "hints": [
+    {
+     "fr": "Le premier saut fonctionne ; examinez ensuite la configuration de routage et le VLAN de destination.",
+     "en": "The first hop works; next inspect routing and the destination VLAN."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Vérifiez d’abord que la passerelle possède une route vers 192.168.20.0/24, par exemple une interface directement connectée ou une route appropriée. Vérifiez ensuite que le VLAN 20 est présent et transporté sur le trunk, que la SVI ou sous-interface VLAN 20 est active et que le poste distant utilise le bon masque et la bonne passerelle. Utilisez traceroute pour localiser l’arrêt et pingez la passerelle du VLAN 20. Contrôlez enfin les ACL et les pare-feu qui peuvent filtrer ICMP ou le trafic applicatif.",
+      "en": "First check that the gateway has a route to 192.168.20.0/24, such as a directly connected interface or an appropriate route. Then check that VLAN 20 exists and is carried on the trunk, that the VLAN 20 SVI or subinterface is active, and that the remote workstation uses the correct mask and gateway. Use traceroute to locate the stopping point and ping the VLAN 20 gateway. Finally, check ACLs and firewalls that may filter ICMP or application traffic."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Les VLAN sont des domaines de couche 2 distincts ; leur communication nécessite le routage de couche 3.",
+     "en": "VLANs are separate Layer 2 domains; communication between them requires Layer 3 routing."
+    },
+    {
+     "fr": "Router-on-a-stick utilise une interface physique, plusieurs sous-interfaces et un trunk 802.1Q.",
+     "en": "Router-on-a-stick uses one physical interface, several subinterfaces and an 802.1Q trunk."
+    },
+    {
+     "fr": "Un commutateur de couche 3 route entre VLAN avec des SVI et l’activation de ip routing lorsque nécessaire.",
+     "en": "A Layer 3 switch routes between VLANs using SVIs and ip routing when required."
+    },
+    {
+     "fr": "Les deux architectures diffèrent par le coût, les performances et l’évolutivité.",
+     "en": "The two architectures differ in cost, performance and scalability."
+    },
+    {
+     "fr": "Chaque hôte utilise la passerelle de son propre sous-réseau ; les routes directement connectées apparaissent dans la table du routeur.",
+     "en": "Each host uses the gateway in its own subnet; directly connected routes appear in the router’s routing table."
+    },
+    {
+     "fr": "HSRP et VRRP fournissent une adresse de passerelle virtuelle et un mécanisme de bascule.",
+     "en": "HSRP and VRRP provide a virtual gateway address and a failover mechanism."
+    },
+    {
+     "fr": "Le dépannage suit le chemin du paquet : hôte, VLAN, trunk, passerelle, table de routage et destination.",
+     "en": "Troubleshooting follows the packet path: host, VLAN, trunk, gateway, routing table and destination."
+    },
+    {
+     "fr": "ping, traceroute et les commandes show permettent de localiser une erreur sans modifier la configuration au hasard.",
+     "en": "ping, traceroute and show commands help locate errors without random configuration changes."
+    }
+   ]
+  }
+ ]
+}
