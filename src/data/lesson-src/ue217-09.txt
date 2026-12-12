@@ -1,0 +1,273 @@
+@fr
+::objectives
+- Définir intégration continue, livraison continue et déploiement continu.
+- Décrire les étapes d'un pipeline automatisé.
+- Lire un workflow YAML avec GitHub Actions.
+- Expliquer images, conteneurs et registres Docker.
+- Distinguer les environnements de développement et de production.
+- Relier DevOps, supervision, alertes et stratégies de déploiement.
+
+::h CI/CD : principes et distinctions
+::p
+L'**intégration continue** (CI) consiste à intégrer fréquemment de petits changements dans un dépôt partagé et à exécuter automatiquement compilation, contrôles et tests. Elle réduit la taille des changements à diagnostiquer et détecte tôt les régressions. Elle suppose un dépôt commun, des tests reproductibles et une équipe qui corrige rapidement les échecs.
+::def Livraison continue
+Pratique qui maintient le logiciel dans un état déployable ; une validation ou décision humaine peut précéder la mise en production.
+::def Déploiement continu
+Pratique qui déploie automatiquement en production chaque changement ayant passé les contrôles définis.
+::p
+CI, livraison continue et déploiement continu sont liés mais distincts. Une équipe peut intégrer et tester à chaque commit sans déployer automatiquement. La livraison continue prépare un artefact prêt à publier ; le déploiement continu automatise également la mise en production. Les exigences de sécurité, de conformité et de validation métier déterminent les contrôles nécessaires.
+::h Pipeline et étapes automatisées
+::p
+Un pipeline décrit une suite d'étapes reproductibles déclenchées par un événement, par exemple un push ou une pull request. Il peut installer les dépendances, compiler, lancer les tests, effectuer une analyse statique, produire un artefact, le publier puis déployer vers un environnement. Chaque étape doit échouer clairement si un contrôle essentiel échoue.
+::diagram Pipeline CI/CD
+flowchart LR
+ A["Commit"] --> B["Build"]
+ B --> C["Tests"]
+ C --> D["Analyse"]
+ D --> E["Artefact"]
+ E --> F["Déploiement"]
+ F --> G["Supervision"]
+::p
+Les artefacts doivent être identifiables et idéalement immuables : le même artefact testé est promu vers les environnements suivants. Évitez de reconstruire différemment le logiciel entre test et production. Les secrets sont injectés depuis un gestionnaire sécurisé et ne sont jamais écrits en clair dans le dépôt ou les journaux.
+::code yaml | Exemple de workflow GitHub Actions
+name: validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build
+::p
+Le workflow ci-dessus est illustratif : les scripts doivent exister dans le projet. Le fichier YAML définit un événement, un job, une machine d'exécution et des étapes. Dans un projet réel, fixez les versions, mettez en cache les dépendances si utile, limitez les permissions du jeton et séparez les secrets des variables ordinaires.
+
+::h Conteneurs et Docker
+::p
+Un **conteneur** isole un processus et ses dépendances en partageant le noyau du système hôte. Une image est un modèle immuable à partir duquel on crée des conteneurs. Un registre stocke et distribue les images. Contrairement à une machine virtuelle complète, un conteneur n'embarque généralement pas son propre noyau ; il est plus léger, mais dépend du noyau hôte.
+::def Image Docker
+Modèle en couches contenant le système de fichiers, les métadonnées et la configuration nécessaires au lancement d'un conteneur.
+::p
+Un Dockerfile décrit la construction de l'image : image de base, copie des fichiers, installation, configuration et commande de démarrage. Épinglez les versions, réduisez les dépendances inutiles, utilisez un utilisateur non privilégié et ne copiez pas de secrets. Un conteneur n'est pas une garantie automatique de sécurité.
+::diagram Image, registre et conteneur
+flowchart LR
+ D["Dockerfile"] --> I["Image construite"]
+ I --> R["Registre"]
+ R --> P["Téléchargement"]
+ P --> C["Conteneur en exécution"]
+
+::h Environnements et déploiement
+::p
+Les environnements de développement, test, préproduction et production ont des objectifs distincts. Le développement facilite le travail local ; le test vérifie les changements ; la préproduction reproduit autant que possible la production ; la production sert les utilisateurs réels. Les configurations et données doivent être séparées. N'utilisez pas des données personnelles de production dans un environnement de test sans base légale et protections appropriées.
+::p
+Le déploiement bleu-vert maintient deux environnements : l'un reçoit la version active, l'autre la nouvelle version ; le trafic bascule après validation et peut revenir en arrière. Le déploiement canari expose progressivement la nouvelle version à une petite fraction du trafic, puis augmente si les indicateurs restent bons. Ces stratégies réduisent le risque mais demandent une supervision et une procédure de retour arrière.
+::h Culture DevOps et boucle de rétroaction
+::p
+DevOps rapproche développement et exploitation autour de la responsabilité du service sur tout son cycle de vie. Il ne s'agit pas seulement d'installer un outil. La collaboration, l'automatisation, l'infrastructure as code, les petits changements et le retour d'expérience permettent d'améliorer fiabilité et rapidité. Les équipes définissent des objectifs de service et partagent les responsabilités d'incident.
+::diagram Boucle DevOps
+flowchart LR
+ A["Planifier"] --> B["Coder"]
+ B --> C["Construire"]
+ C --> D["Tester"]
+ D --> E["Publier"]
+ E --> F["Déployer"]
+ F --> G["Exploiter"]
+ G --> H["Superviser"]
+ H --> A
+::p
+La supervision collecte métriques, journaux et traces. Une métrique est une mesure dans le temps ; un journal décrit un événement ; une trace suit une requête entre services. Une alerte doit être actionnable et reliée à une procédure. Le rollback restaure une version précédente ou redirige le trafic ; il faut également gérer migrations de base, données déjà modifiées et compatibilité descendante.
+::example Déployer un portail universitaire
+::p
+Une pull request déclenche tests et compilation. Après fusion, le pipeline construit une image identifiée par le commit, la publie au registre et déploie en préproduction. Une vérification de santé teste connexion, accès à la base et parcours critique. Une validation autorisée promeut le même artefact en production. Si le taux d'erreur dépasse le seuil, l'équipe stoppe le déploiement et revient à la version stable.
+::list
+- Conserver le commit et l'identifiant d'image dans les journaux.
+- Vérifier les migrations avant la bascule.
+- Observer erreurs, latence et disponibilité.
+- Documenter la décision de poursuivre ou de revenir en arrière.
+
+::h Exercices corrigés
+::exercise 1
+Distinguez livraison continue et déploiement continu.
+::hint
+Demandez-vous si la mise en production nécessite encore une décision humaine.
+::solution
+::p
+La livraison continue maintient un artefact prêt à déployer, mais une approbation peut être requise. Le déploiement continu publie automatiquement en production chaque changement ayant passé les contrôles.
+
+::exercise 1
+Quelle différence entre image et conteneur Docker ?
+::hint
+L'une est un modèle ; l'autre est une instance en exécution.
+::solution
+::p
+L'image est le modèle construit et stocké dans un registre. Le conteneur est un processus isolé créé à partir de cette image, avec son état d'exécution.
+
+::exercise 2
+Un pipeline exécute les tests après le déploiement en production. Identifiez le risque et proposez un ordre plus sûr.
+::hint
+Les défauts devraient être détectés avant que les utilisateurs reçoivent la version.
+::solution
+::p
+Le risque est de publier une version non validée. Exécutez compilation, tests unitaires et intégration, analyse, création de l'artefact, tests en préproduction et contrôles de santé avant promotion. Certains tests de production peuvent compléter, mais ne remplacent pas les contrôles préalables.
+
+::exercise 3
+Après un déploiement canari, la latence augmente et les erreurs HTTP 5xx doublent. Que faire ?
+::hint
+Ne généralisez pas le trafic tant que les indicateurs se dégradent.
+::solution
+::p
+Arrêtez l'augmentation du trafic, comparez les métriques à la référence, examinez journaux et traces, puis désactivez ou annulez la version canari selon la procédure. Vérifiez l'état des données et migrations. Après correction, reproduisez le problème en préproduction et relancez les contrôles.
+
+::recap
+- CI intègre fréquemment et automatise les contrôles.
+- Livraison continue prépare un logiciel déployable ; déploiement continu publie automatiquement.
+- Un pipeline enchaîne build, tests, analyse, artefact et déploiement.
+- YAML décrit les workflows ; les secrets doivent rester protégés.
+- Images, conteneurs et registres rendent les environnements reproductibles.
+- Les environnements doivent être séparés et contrôlés.
+- DevOps associe collaboration, automatisation et responsabilité du service.
+- Supervision, rollback et stratégies progressives limitent les risques.
+
+@en
+::objectives
+- Define continuous integration, continuous delivery and continuous deployment.
+- Describe automated pipeline stages.
+- Read a YAML workflow with GitHub Actions.
+- Explain Docker images, containers and registries.
+- Distinguish development and production environments.
+- Connect DevOps, monitoring, alerts and deployment strategies.
+
+::h CI/CD principles and distinctions
+::p
+**Continuous integration** (CI) means frequently integrating small changes into a shared repository and automatically running builds, checks and tests. It reduces the size of changes to diagnose and detects regressions early. It requires a shared repository, reproducible tests and a team that fixes failures quickly.
+::def Continuous delivery
+A practice that keeps software in a deployable state; a human approval or decision may precede production release.
+::def Continuous deployment
+A practice that automatically deploys every change that passes defined checks to production.
+::p
+CI, continuous delivery and continuous deployment are related but distinct. A team can integrate and test every commit without automatic release. Continuous delivery prepares a release-ready artefact; continuous deployment also automates production release. Security, compliance and business approval requirements determine necessary controls.
+::h Pipeline and automated stages
+::p
+A pipeline describes a reproducible sequence of stages triggered by an event such as a push or pull request. It may install dependencies, build, run tests, perform static analysis, create an artefact, publish it and deploy to an environment. Each stage should fail clearly when an essential check fails.
+::diagram CI/CD pipeline
+flowchart LR
+ A["Commit"] --> B["Build"]
+ B --> C["Tests"]
+ C --> D["Analysis"]
+ D --> E["Artefact"]
+ E --> F["Deployment"]
+ F --> G["Monitoring"]
+::p
+Artefacts should be identifiable and ideally immutable: the same tested artefact is promoted to later environments. Avoid rebuilding the software differently between test and production. Secrets are injected from a secure manager and are never written in clear text to the repository or logs.
+::code yaml | GitHub Actions workflow example
+name: validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build
+::p
+The workflow above is illustrative: the scripts must exist in the project. The YAML file defines an event, a job, a runner and steps. In a real project, pin versions, cache dependencies when useful, limit token permissions and separate secrets from ordinary variables.
+
+::h Containers and Docker
+::p
+A **container** isolates a process and its dependencies while sharing the host operating system kernel. An image is an immutable template from which containers are created. A registry stores and distributes images. Unlike a full virtual machine, a container generally does not include its own kernel; it is lighter but depends on the host kernel.
+::def Docker image
+A layered template containing the filesystem, metadata and configuration needed to start a container.
+::p
+A Dockerfile describes image construction: base image, file copying, installation, configuration and startup command. Pin versions, reduce unnecessary dependencies, use a non-privileged user and do not copy secrets. A container is not an automatic security guarantee.
+::diagram Image, registry and container
+flowchart LR
+ D["Dockerfile"] --> I["Built image"]
+ I --> R["Registry"]
+ R --> P["Pull"]
+ P --> C["Running container"]
+
+::h Environments and deployment
+::p
+Development, testing, staging and production environments have distinct goals. Development supports local work; testing checks changes; staging reproduces production as closely as possible; production serves real users. Configurations and data must be separated. Do not use production personal data in testing without an appropriate legal basis and safeguards.
+::p
+Blue-green deployment maintains two environments: one receives live traffic, the other the new version; traffic switches after validation and can switch back. Canary deployment gradually exposes the new version to a small fraction of traffic, then increases it if indicators remain healthy. These strategies reduce risk but require monitoring and a rollback procedure.
+::h DevOps culture and feedback loop
+::p
+DevOps brings development and operations together around responsibility for the service throughout its life cycle. It is not just installing a tool. Collaboration, automation, infrastructure as code, small changes and feedback improve reliability and speed. Teams define service objectives and share incident responsibilities.
+::diagram DevOps loop
+flowchart LR
+ A["Plan"] --> B["Code"]
+ B --> C["Build"]
+ C --> D["Test"]
+ D --> E["Release"]
+ E --> F["Deploy"]
+ F --> G["Operate"]
+ G --> H["Monitor"]
+ H --> A
+::p
+Monitoring collects metrics, logs and traces. A metric is a measurement over time; a log describes an event; a trace follows a request across services. An alert should be actionable and linked to a procedure. Rollback restores an earlier version or redirects traffic; database migrations, already changed data and backward compatibility must also be handled.
+::example Deploying a university portal
+::p
+A pull request triggers tests and a build. After merge, the pipeline builds an image identified by the commit, publishes it to the registry and deploys it to staging. A health check tests connectivity, database access and a critical journey. An authorized approval promotes the same artefact to production. If the error rate exceeds its threshold, the team stops deployment and returns to the stable version.
+::list
+- Keep the commit and image identifier in logs.
+- Check migrations before switching traffic.
+- Observe errors, latency and availability.
+- Document the decision to proceed or roll back.
+
+::h Worked exercises
+::exercise 1
+Distinguish continuous delivery from continuous deployment.
+::hint
+Ask whether production release still requires a human decision.
+::solution
+::p
+Continuous delivery keeps a deployable artefact ready, but approval may be required. Continuous deployment automatically releases every change that passes checks to production.
+
+::exercise 1
+What is the difference between a Docker image and a container?
+::hint
+One is a template; the other is a running instance.
+::solution
+::p
+The image is the built template stored in a registry. The container is an isolated process created from that image, with its runtime state.
+
+::exercise 2
+A pipeline runs tests after production deployment. Identify the risk and suggest a safer order.
+::hint
+Defects should be detected before users receive the release.
+::solution
+::p
+The risk is releasing an unvalidated version. Run build, unit and integration tests, analysis, artefact creation, staging tests and health checks before promotion. Some production tests may complement these checks but cannot replace pre-release validation.
+
+::exercise 3
+After a canary deployment, latency rises and HTTP 5xx errors double. What should the team do?
+::hint
+Do not increase traffic while indicators are deteriorating.
+::solution
+::p
+Stop increasing traffic, compare metrics with baseline, inspect logs and traces, then disable or roll back the canary according to procedure. Check data and migration state. After fixing the issue, reproduce it in staging and rerun checks.
+
+::recap
+- CI integrates frequently and automates checks.
+- Continuous delivery prepares deployable software; continuous deployment releases automatically.
+- A pipeline chains build, tests, analysis, artefact and deployment.
+- YAML describes workflows; secrets must remain protected.
+- Images, containers and registries make environments reproducible.
+- Environments must be separated and controlled.
+- DevOps combines collaboration, automation and service ownership.
+- Monitoring, rollback and progressive strategies reduce risk.
