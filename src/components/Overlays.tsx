@@ -35,7 +35,7 @@ export function Toasts() {
 
 export function AuthModal() {
   const { tr } = useI18n()
-  const { authOpen, setAuthOpen, demo, signIn, signUp, demoStart } = useStore()
+  const { authOpen, setAuthOpen, demo, signIn, signUp } = useStore()
   const [mode, setMode] = useState<'in' | 'up'>('in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,9 +48,21 @@ export function AuthModal() {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
-    if (demo) demoStart(name, section, false)
-    else setMsg(mode === 'in' ? await signIn(email, password) : await signUp({ email, password, name, section }))
-    setBusy(false)
+    try {
+      if (demo) {
+        setMsg(tr(
+          'La création de compte est momentanément indisponible : la connexion au serveur doit être configurée.',
+          'Account creation is temporarily unavailable: server connection must be configured.',
+        ))
+        return
+      }
+      const error = mode === 'in'
+        ? await signIn(email.trim(), password)
+        : await signUp({ email: email.trim(), password, name: name.trim(), section })
+      setMsg(error)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const sectionField = (
@@ -79,55 +91,38 @@ export function AuthModal() {
             <button type="button" className="icon-btn close" onClick={() => setAuthOpen(false)} aria-label={tr('Fermer', 'Close')}>
               <X size={18} />
             </button>
-            {demo ? (
-              <>
-                <h3>{tr('Essayer sans compte', 'Try without an account')}</h3>
-                <p className="muted">
-                  {tr(
-                    'Mode démonstration : rien n’est envoyé, ta progression reste sur cet appareil.',
-                    'Demo mode: nothing is sent, your progress stays on this device.',
-                  )}
-                </p>
-                <label className="field">
-                  <span>{tr('Ton prénom', 'Your first name')}</span>
-                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Shiro" autoFocus />
-                </label>
-                {sectionField}
-              </>
-            ) : (
-              <>
-                <div className="seg wide">
-                  <button type="button" className={mode === 'in' ? 'on' : ''} onClick={() => setMode('in')}>{tr('Connexion', 'Sign in')}</button>
-                  <button type="button" className={mode === 'up' ? 'on' : ''} onClick={() => setMode('up')}>{tr('Inscription', 'Sign up')}</button>
-                </div>
-                {mode === 'up' && (
-                  <label className="field">
-                    <span>{tr('Nom complet', 'Full name')}</span>
-                    <input value={name} onChange={(e) => setName(e.target.value)} required />
-                  </label>
-                )}
-                <label className="field">
-                  <span>Email</span>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-                </label>
-                <label className="field">
-                  <span>{tr('Mot de passe', 'Password')}</span>
-                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} />
-                </label>
-                {mode === 'up' && sectionField}
-                {mode === 'up' && (
-                  <p className="muted small">
-                    {tr(
-                      'Un compte neuf voit les chapitres ouverts à tous. Le super admin ouvre le reste selon tes besoins.',
-                      'A new account sees the chapters open to everyone. The super admin opens the rest as you need it.',
-                    )}
-                  </p>
-                )}
-              </>
+            <div className="seg wide">
+              <button type="button" className={mode === 'in' ? 'on' : ''} onClick={() => { setMode('in'); setMsg(null) }}>{tr('Connexion', 'Sign in')}</button>
+              <button type="button" className={mode === 'up' ? 'on' : ''} onClick={() => { setMode('up'); setMsg(null) }}>{tr('Inscription', 'Sign up')}</button>
+            </div>
+            {mode === 'up' && (
+              <label className="field">
+                <span>{tr('Nom complet', 'Full name')}</span>
+                <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoComplete="name" />
+              </label>
             )}
+            <label className="field">
+              <span>Email</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            </label>
+            <label className="field">
+              <span>{tr('Mot de passe', 'Password')}</span>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} />
+              {mode === 'up' && <small className="muted">{tr('8 caractères minimum.', 'At least 8 characters.')}</small>}
+            </label>
+            {mode === 'up' && sectionField}
+            {mode === 'up' && (
+              <p className="muted small">
+                {tr(
+                  'Après inscription, confirme ton adresse e-mail depuis le message reçu pour activer ton compte.',
+                  'After signing up, confirm your email address using the message we send you to activate your account.',
+                )}
+              </p>
+            )}
+            {demo && <p className="form-msg">{tr('Serveur d’authentification non configuré. Réessaie après le déploiement de la configuration.', 'Authentication server is not configured. Try again after the configuration is deployed.')}</p>}
             {msg && <p className="form-msg">{msg}</p>}
-            <button className="btn btn-primary" disabled={busy}>
-              {demo ? tr('Commencer', 'Start') : mode === 'in' ? tr('Se connecter', 'Sign in') : tr('Créer mon compte', 'Create my account')}
+            <button className="btn btn-primary" disabled={busy || demo}>
+              {busy ? tr('Patiente…', 'Please wait…') : mode === 'in' ? tr('Se connecter', 'Sign in') : tr('Créer mon compte', 'Create my account')}
             </button>
           </motion.form>
         </motion.div>
