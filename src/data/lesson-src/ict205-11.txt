@@ -1,0 +1,679 @@
+@fr
+::objectives
+- Définir un module Python et utiliser import, from ... import et import ... as
+- Expliquer le rôle de __name__, de __main__ et de sys.path
+- Organiser un programme en packages avec __init__.py et imports absolus ou relatifs
+- Utiliser la bibliothèque standard et consulter la documentation
+- Créer un environnement virtuel et gérer les dépendances avec venv et pip
+- Installer des bibliothèques tierces et diagnostiquer les erreurs d’importation
+
+::h Modules : organiser le code en fichiers réutilisables
+::p
+Un **module Python** est généralement un fichier portant l’extension .py. Il regroupe des fonctions, des classes et des variables liées à une même responsabilité. Au lieu de recopier une fonction dans plusieurs programmes, vous pouvez la placer dans un module puis l’importer là où elle est nécessaire. Cette organisation facilite la réutilisation, la maintenance et les tests.
+::def Module
+Fichier Python contenant des instructions, des définitions de fonctions, de classes ou de variables, que Python peut charger et utiliser depuis un autre module.
+::p
+L’instruction import module charge un module et permet d’accéder à ses membres avec la notation module.nom. from module import nom importe directement un membre précis. import module as alias attribue un nom court au module. Préférez généralement import module lorsque cela rend l’origine d’une fonction plus claire ; évitez les imports globaux avec * qui rendent difficile l’identification de la provenance des noms.
+::code python | Trois formes d'importation
+import math
+from pathlib import Path
+import statistics as stats
+
+print(math.sqrt(81))
+print(Path("cours") / "python")
+print(stats.mean([12, 14, 16]))
+::p
+Un import n’est pas une simple copie de texte : Python recherche le module, l’exécute lors de son premier chargement dans le processus, puis conserve généralement l’objet module dans sys.modules. Les imports suivants réutilisent ce module déjà chargé. Les instructions exécutées au niveau supérieur d’un module sont donc exécutées lors de son import initial ; il faut éviter d’y placer des opérations coûteuses ou des actions qui ne devraient se produire qu’au lancement d’un programme.
+::diagram Chargement et réutilisation d'un module
+flowchart TB
+  A["Programme principal"] --> B["import calculs"]
+  B --> C["Recherche du module"]
+  C --> D{"Déjà dans sys.modules ?"}
+  D -->|"non"| E["Charger et exécuter le module"]
+  D -->|"oui"| F["Réutiliser le module chargé"]
+  E --> G["Rendre le module disponible"]
+  F --> G
+
+::h Exécution directe et protection avec __main__
+::p
+Chaque module possède une variable spéciale __name__. Lorsque le fichier est exécuté directement comme programme principal, sa valeur est "__main__". Lorsqu’il est importé depuis un autre module, __name__ prend normalement le nom du module. Le test if __name__ == "__main__": permet donc de séparer le code réutilisable des instructions qui ne doivent s’exécuter qu’au lancement direct.
+::code python | Un module utilisable et exécutable
+# fichier calculs.py
+def aire_rectangle(longueur, largeur):
+    return longueur * largeur
+
+if __name__ == "__main__":
+    print(aire_rectangle(5, 3))
+
+# fichier application.py
+import calculs
+
+print(calculs.aire_rectangle(8, 4))
+::p
+Si vous lancez python calculs.py, le bloc protégé affiche 15. Si vous lancez python application.py, le fichier calculs.py est importé : sa fonction devient disponible, mais son bloc principal n’est pas exécuté. Cette séparation rend les modules plus faciles à réutiliser et à tester.
+::note
+Le nom "__main__" est une chaîne de caractères. Écrivez exactement deux caractères de soulignement de chaque côté de name et main : __name__ et __main__.
+
+::h Chemin de recherche : comprendre sys.path
+::p
+Pour résoudre un import, Python consulte une liste de chemins accessible par sys.path. Elle comprend notamment le chemin associé au script lancé, les chemins configurés par l’environnement et les emplacements des bibliothèques installées. L’ordre de recherche compte : un fichier local nommé random.py ou statistics.py peut masquer le module standard du même nom et provoquer des erreurs difficiles à comprendre.
+::code python | Examiner le chemin de recherche
+import sys
+
+for chemin in sys.path:
+    print(chemin)
+
+::p
+Le répertoire courant du terminal et le répertoire du script ne sont pas toujours identiques. Le comportement précis dépend de la manière dont Python est lancé et de la configuration de l’environnement. Pour diagnostiquer un import, vérifiez le nom du fichier, le dossier du projet, l’interpréteur utilisé et les chemins de sys.path avant de modifier ce dernier. Évitez d’ajouter arbitrairement des chemins dans le code : une structure de projet correcte est préférable.
+::diagram Résolution simplifiée d'un import
+flowchart TB
+  A["import mon_module"] --> B["Chemins de sys.path"]
+  B --> C["Répertoire du script ou du lancement"]
+  C --> D["Bibliothèque standard"]
+  D --> E["Site-packages et chemins configurés"]
+  E --> F{"Module trouvé ?"}
+  F -->|"oui"| G["Charger le module"]
+  F -->|"non"| H["ModuleNotFoundError"]
+
+::h Packages et organisation d'un projet
+::p
+Un **package** organise plusieurs modules dans un répertoire. Un fichier __init__.py peut y définir l’initialisation du package et les éléments que celui-ci expose. Dans les packages Python classiques, ce fichier marque le répertoire comme package ; Python accepte aussi les namespace packages sans __init__.py dans certaines organisations. Pour un projet pédagogique, utiliser explicitement __init__.py rend souvent la structure plus lisible.
+::def Package
+Répertoire qui regroupe des modules Python et permet de les organiser sous un espace de noms commun.
+::code text | Exemple d'arborescence
+campus_app/
+    __init__.py
+    main.py
+    gestion/
+        __init__.py
+        etudiants.py
+        cours.py
+    outils/
+        __init__.py
+        validation.py
+::p
+Dans main.py, un import absolu tel que from campus_app.gestion.etudiants import Etudiant indique le chemin complet depuis le package racine. Un import relatif tel que from .cours import Cours utilise le package du module courant comme point de départ. Les imports relatifs sont utiles à l’intérieur d’un package, mais ne fonctionnent pas si vous exécutez directement un fichier isolé qui n’est pas reconnu comme membre d’un package. Lancez plutôt le programme depuis la racine avec python -m campus_app.main lorsque la structure s’y prête.
+::code python | Imports dans un package
+# campus_app/gestion/etudiants.py
+class Etudiant:
+    def __init__(self, nom):
+        self.nom = nom
+
+# campus_app/main.py
+from campus_app.gestion.etudiants import Etudiant
+
+etudiant = Etudiant("Amina")
+print(etudiant.nom)
+::p
+L’instruction from .cours import Cours serait adaptée dans un autre module situé dans le même package gestion. Évitez les dépendances circulaires : si module_a importe module_b et module_b importe module_a au niveau supérieur, l’un des modules peut être utilisé avant que toutes ses définitions soient disponibles. Déplacez les éléments communs dans un troisième module ou réorganisez les responsabilités.
+::diagram Package Python et ses sous-modules
+flowchart TB
+  A["campus_app"] --> B["__init__.py"]
+  A --> C["main.py"]
+  A --> D["gestion"]
+  D --> E["__init__.py"]
+  D --> F["etudiants.py"]
+  D --> G["cours.py"]
+  A --> H["outils"]
+  H --> I["validation.py"]
+
+::h Bibliothèque standard : des outils fournis avec Python
+::p
+La **bibliothèque standard** regroupe des modules distribués avec Python. Elle évite de réinventer des fonctionnalités courantes. math fournit des fonctions mathématiques ; random génère des valeurs pseudo-aléatoires ; datetime manipule les dates et heures ; os et pathlib travaillent avec le système de fichiers ; sys donne accès à des informations sur l’interpréteur ; collections propose des structures spécialisées ; itertools fournit des outils d’itération ; argparse facilite la création d’interfaces en ligne de commande.
+::code python | Quelques modules standards
+import math
+import random
+from datetime import date
+from pathlib import Path
+from collections import Counter
+
+print(math.ceil(4.2))
+print(date.today())
+print(Path("donnees") / "notes.csv")
+print(Counter(["Python", "SQL", "Python"]))
+print(random.randint(1, 6))
+::p
+La valeur produite par random.randint(1, 6) est comprise entre 1 et 6 inclus. Pour des simulations reproductibles, random.seed(valeur) fixe le point de départ du générateur pseudo-aléatoire. Ne l’utilisez pas pour produire des secrets ou des jetons de sécurité : le module secrets est conçu pour ce besoin.
+::p
+pathlib.Path fournit une interface orientée objet pour construire et manipuler des chemins sans concaténer manuellement des séparateurs propres à un système. datetime permet de représenter une date avec date, une heure avec time et un instant avec datetime. Pour les traitements de données, Counter compte les occurrences et itertools propose notamment product, combinations et groupby.
+::code python | Compter les choix d'une enquête
+from collections import Counter
+
+reponses = ["mobile", "ordinateur", "mobile", "tablette", "mobile"]
+frequences = Counter(reponses)
+
+for choix, nombre in frequences.most_common():
+    print(choix, nombre)
+::p
+Pour un programme en ligne de commande, argparse permet de déclarer les options attendues, leurs types et leurs descriptions. Il génère aussi un message d’aide. Utilisez la documentation officielle du module plutôt que de mémoriser toutes les options.
+::code python | Lire un argument en ligne de commande
+import argparse
+
+parser = argparse.ArgumentParser(description="Compter des étudiants")
+parser.add_argument("--effectif", type=int, required=True)
+args = parser.parse_args()
+print(f"Effectif : {args.effectif}")
+::note
+Un module de la bibliothèque standard n’a normalement pas besoin d’être installé avec pip. Avant d’installer un paquet, vérifiez s’il existe déjà une solution standard adaptée.
+
+::h Environnements virtuels : isoler les dépendances
+::p
+Un projet peut dépendre de versions particulières de bibliothèques. Installer tous les paquets dans l’environnement global de Python risque de créer des conflits entre projets. Un **environnement virtuel** est un espace isolé contenant un interpréteur et ses paquets installés. Le module venv permet d’en créer un sans installer d’outil tiers.
+::def Dépendance
+Bibliothèque ou composant externe dont un programme a besoin pour fonctionner.
+::code bash | Créer et activer un environnement virtuel
+python -m venv .venv
+
+# Linux et macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# Vérifier l'interpréteur utilisé
+python --version
+python -m pip --version
+::p
+Après activation, les commandes python et pip pointent vers l’environnement virtuel dans le terminal concerné. Pour quitter cet environnement, utilisez deactivate. Le dossier .venv est généralement exclu du dépôt Git : chaque développeur le recrée localement à partir de la liste des dépendances du projet. Ne copiez pas un environnement virtuel d’un système à un autre.
+::diagram Isolation d'un environnement virtuel
+flowchart TB
+  A["Projet campus_app"] --> B[".venv"]
+  B --> C["Interpréteur Python du projet"]
+  B --> D["Paquets installés avec pip"]
+  A --> E["requirements.txt"]
+  E --> F["Recréation de l'environnement"]
+  G["Autre projet"] --> H["Son propre environnement"]
+  H --> I["Versions indépendantes"]
+
+::h pip, PyPI et fichier requirements.txt
+::p
+pip est l’outil usuel d’installation et de gestion des paquets Python. PyPI, le Python Package Index, est un dépôt public où sont distribués de nombreux projets. Utilisez python -m pip plutôt que pip seul : cette forme associe explicitement pip à l’interpréteur Python choisi. Les commandes courantes sont install, uninstall, freeze, show et list.
+::code bash | Gérer les paquets d'un projet
+python -m pip install requests
+python -m pip show requests
+python -m pip list
+python -m pip freeze > requirements.txt
+python -m pip uninstall requests
+
+# Réinstaller les dépendances déclarées
+python -m pip install -r requirements.txt
+::p
+requirements.txt conserve les versions installées par freeze, ce qui facilite la reproduction d’un environnement. Pour un projet partagé, vérifiez le contenu du fichier avant de le publier : il doit décrire les dépendances utiles au projet et ne pas contenir de chemins locaux ou d’informations confidentielles. Une installation peut échouer à cause du réseau, d’une version incompatible, d’un compilateur absent ou d’une version de Python non prise en charge.
+::p
+Les bibliothèques tierces répondent à des besoins spécialisés. requests simplifie les requêtes HTTP ; NumPy fournit des tableaux et calculs numériques ; pandas facilite la manipulation de tableaux de données ; matplotlib produit des graphiques. Elles ne font pas partie de la bibliothèque standard et doivent être installées dans l’environnement du projet lorsqu’elles sont utilisées.
+::code python | Exemple de requête HTTP avec requests
+import requests
+
+reponse = requests.get(
+    "https://example.com",
+    timeout=10
+)
+print(reponse.status_code)
+::p
+Une requête réseau peut échouer ou prendre du temps : définissez un délai d’attente et traitez les exceptions adaptées dans une application réelle. L’adresse example.com est un domaine de démonstration ; cet exemple illustre l’API, il ne garantit pas la disponibilité d’un service métier.
+::h Lire la documentation et diagnostiquer les erreurs
+::p
+La fonction help(objet) affiche l’aide disponible dans l’interpréteur ; dir(objet) liste les noms accessibles sur un objet. Ces outils sont pratiques pour explorer une bibliothèque, mais la documentation officielle reste la référence pour connaître les paramètres, les comportements, les versions et les exemples recommandés.
+::code python | Explorer un module
+import pathlib
+
+print(dir(pathlib.Path))
+help(pathlib.Path.exists)
+::p
+ModuleNotFoundError signifie généralement que Python ne trouve pas le module demandé dans ses chemins de recherche. Vérifiez son nom, l’environnement activé, l’interpréteur utilisé et l’installation éventuelle avec python -m pip show nom_du_paquet. Une erreur ImportError peut plutôt signaler qu’un nom demandé n’existe pas dans le module ou qu’un import a échoué pendant son initialisation.
+::p
+Une importation circulaire se produit lorsque deux modules dépendent l’un de l’autre. Elle peut laisser un module partiellement initialisé. Pour la corriger, placez les fonctions communes dans un module indépendant, retardez un import à l’intérieur d’une fonction uniquement si cela est justifié, ou repensez les dépendances. Renommer un fichier local qui masque un module standard est souvent la solution à un import inexplicable.
+::example Construire un petit package de calcul
+::p
+Vous devez créer un package nommé calculatrice qui sépare les opérations de leur point d’entrée. La fonction additionner est placée dans un module, puis importée dans main.py. Le programme est lancé depuis le dossier parent du package.
+::code text | Arborescence
+projet/
+    calculatrice/
+        __init__.py
+        operations.py
+        main.py
+::code python | Fichier calculatrice/operations.py
+def additionner(a, b):
+    return a + b
+::code python | Fichier calculatrice/main.py
+from calculatrice.operations import additionner
+
+def main():
+    print(additionner(12, 8))
+
+if __name__ == "__main__":
+    main()
+::p
+Depuis le dossier projet, exécutez python -m calculatrice.main. Le résultat est 20. Le module operations.py contient la logique réutilisable ; main.py coordonne le lancement. Si un autre programme importe additionner, le bloc protégé de main.py ne déclenche pas automatiquement l’exécution de main().
+::end
+
+::example Préparer l'environnement d'un projet étudiant
+::p
+Une équipe développe un outil d’analyse de notes et utilise pandas. Elle crée un environnement virtuel, installe la bibliothèque, puis enregistre les versions installées afin que les autres membres puissent reconstruire un environnement cohérent.
+::code bash
+mkdir analyse_notes
+cd analyse_notes
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas
+python -m pip freeze > requirements.txt
+::p
+Sur Windows PowerShell, la commande d’activation est .venv\Scripts\Activate.ps1. Les autres membres récupèrent le projet, créent leur propre environnement virtuel puis exécutent python -m pip install -r requirements.txt. Le dossier .venv reste local et n’est pas envoyé dans le dépôt.
+::end
+
+::exercise 1
+Créez un module outils.py contenant une fonction convertir_minutes(minutes) qui renvoie le nombre de secondes. Dans un fichier principal.py, importez cette fonction avec from ... import et affichez le résultat pour 7 minutes.
+::hint
+Une minute contient 60 secondes. Le fichier principal.py et outils.py doivent être dans le même dossier pour cet exemple simple.
+::solution
+::p
+La fonction multiplie le nombre de minutes par 60. L’import direct rend la fonction disponible sous son nom.
+::code python
+# outils.py
+def convertir_minutes(minutes):
+    return minutes * 60
+
+# principal.py
+from outils import convertir_minutes
+print(convertir_minutes(7))  # 420
+::end
+
+::exercise 2
+Écrivez un fichier statistiques.py avec une fonction moyenne(valeurs). Ajoutez un bloc protégé par if __name__ == "__main__" qui affiche la moyenne de [10, 12, 14]. Créez ensuite un autre fichier qui importe moyenne et l’utilise sans déclencher l’affichage du bloc principal.
+::hint
+Placez uniquement le test de démonstration sous la condition __name__ == "__main__". Le calcul doit rester dans la fonction.
+::solution
+::p
+Lorsqu’on exécute statistiques.py directement, __name__ vaut "__main__" et la démonstration s’exécute. Lorsqu’un autre fichier importe statistiques, la fonction est définie mais le bloc protégé est ignoré.
+::code python
+# statistiques.py
+def moyenne(valeurs):
+    return sum(valeurs) / len(valeurs)
+
+if __name__ == "__main__":
+    print(moyenne([10, 12, 14]))
+
+# application.py
+from statistiques import moyenne
+print(moyenne([8, 10]))  # 9.0
+::end
+
+::exercise 2
+Un projet utilise les bibliothèques requests et pandas. Donnez les commandes pour créer un environnement virtuel sous Linux, l’activer, installer les deux bibliothèques et enregistrer les dépendances dans requirements.txt. Expliquez pourquoi le dossier .venv ne doit généralement pas être partagé dans Git.
+::hint
+Utilisez python -m venv, source, python -m pip install et python -m pip freeze.
+::solution
+::p
+L’environnement isole les paquets du projet. Le fichier requirements.txt décrit les dépendances à réinstaller ; chaque membre crée son propre environnement compatible avec son système et sa version de Python.
+::code bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install requests pandas
+python -m pip freeze > requirements.txt
+::p
+Ajoutez .venv/ à .gitignore. Le dossier contient un interpréteur et des fichiers dépendant de la machine ; le partager serait volumineux et peu portable. Le fichier requirements.txt est le moyen pratique de reconstruire l’environnement.
+::end
+
+::exercise 3
+Vous avez créé un fichier random.py dans votre projet. Votre programme contient import random puis échoue lorsque vous appelez random.randint(1, 6). Expliquez la cause probable, proposez une correction et décrivez les vérifications à effectuer.
+::hint
+Pensez à la priorité des chemins de recherche et au fait que le fichier local peut masquer le module random de la bibliothèque standard.
+::solution
+::p
+Le fichier local random.py peut être importé à la place du module standard. Il ne possède probablement pas la fonction randint. Renommez-le, par exemple en tirage_des.py, supprimez si nécessaire les fichiers __pycache__ associés, puis relancez Python depuis le dossier du projet.
+::code python
+import random
+
+print(random.randint(1, 6))
+::p
+Vérifiez le module réellement chargé avec print(random.__file__). Le chemin doit pointer vers la bibliothèque standard et non vers le fichier du projet. Vérifiez également que le nom random.pyc ou un ancien cache ne maintient pas la confusion.
+::end
+
+::recap
+- Un module est un fichier Python réutilisable ; import, from et as définissent différentes formes d’accès.
+- __name__ vaut "__main__" lors de l’exécution directe et permet de protéger le point d’entrée.
+- sys.path détermine les emplacements examinés pendant la résolution d’un import.
+- Les packages organisent les modules ; les imports absolus et relatifs structurent les dépendances.
+- La bibliothèque standard fournit des outils courants sans installation supplémentaire.
+- venv isole les dépendances ; pip installe et gère les paquets, tandis que requirements.txt aide à reproduire l’environnement.
+- La documentation officielle, help() et dir() aident à explorer les bibliothèques et à diagnostiquer les erreurs.
+
+@en
+::objectives
+- Define a Python module and use import, from ... import and import ... as
+- Explain the roles of __name__, __main__ and sys.path
+- Organise a program into packages with __init__.py and absolute or relative imports
+- Use the standard library and consult documentation
+- Create a virtual environment and manage dependencies with venv and pip
+- Install third-party libraries and diagnose import errors
+
+::h Modules: organising code into reusable files
+::p
+A **Python module** is usually a file with a .py extension. It groups functions, classes and variables that share a responsibility. Instead of copying a function into several programs, you can place it in a module and import it wherever needed. This organisation improves reuse, maintenance and testing.
+::def Module
+A Python file containing statements, function definitions, classes or variables that Python can load and use from another module.
+::p
+The import module statement loads a module and lets you access its members with module.name. from module import name imports a specific member directly. import module as alias assigns a shorter name to the module. In general, prefer import module when it makes a function's origin clearer; avoid wildcard imports with * because they make it difficult to identify where names come from.
+::code python | Three import forms
+import math
+from pathlib import Path
+import statistics as stats
+
+print(math.sqrt(81))
+print(Path("courses") / "python")
+print(stats.mean([12, 14, 16]))
+::p
+An import is not simply a text copy: Python searches for the module, executes it on its first load in the process, and generally keeps the module object in sys.modules. Later imports reuse the already loaded module. Statements at a module's top level therefore run during its initial import; avoid placing expensive operations or actions there if they should only happen when a program is launched.
+::diagram Loading and reusing a module
+flowchart TB
+  A["Main program"] --> B["import calculations"]
+  B --> C["Search for module"]
+  C --> D{"Already in sys.modules?"}
+  D -->|"no"| E["Load and execute module"]
+  D -->|"yes"| F["Reuse loaded module"]
+  E --> G["Make module available"]
+  F --> G
+
+::h Direct execution and the __main__ guard
+::p
+Every module has a special variable named __name__. When the file is run directly as the main program, its value is "__main__". When it is imported by another module, __name__ normally contains the module's name. The if __name__ == "__main__": test therefore separates reusable code from statements that should only run when the file is launched directly.
+::code python | A module that can be imported and executed
+# file calculations.py
+def rectangle_area(length, width):
+    return length * width
+
+if __name__ == "__main__":
+    print(rectangle_area(5, 3))
+
+# file application.py
+import calculations
+
+print(calculations.rectangle_area(8, 4))
+::p
+If you run python calculations.py, the guarded block prints 15. If you run python application.py, calculations.py is imported: its function becomes available, but its main block is not executed. This separation makes modules easier to reuse and test.
+::note
+"__main__" is a string. Write exactly two underscores on each side of name and main: __name__ and __main__.
+
+::h Search path: understanding sys.path
+::p
+To resolve an import, Python consults a list of paths available through sys.path. It includes, among other locations, the path associated with the launched script, paths configured by the environment and locations for installed libraries. Search order matters: a local file named random.py or statistics.py can shadow the standard module with the same name and cause confusing errors.
+::code python | Inspecting the search path
+import sys
+
+for path in sys.path:
+    print(path)
+
+::p
+The terminal's current directory and the script's directory are not always the same. Exact behaviour depends on how Python is launched and on the environment configuration. To diagnose an import, check the file name, project folder, interpreter in use and sys.path before changing it. Avoid adding paths arbitrarily in code: a correct project structure is preferable.
+::diagram Simplified import resolution
+flowchart TB
+  A["import my_module"] --> B["sys.path entries"]
+  B --> C["Script or launch directory"]
+  C --> D["Standard library"]
+  D --> E["site-packages and configured paths"]
+  E --> F{"Module found?"}
+  F -->|"yes"| G["Load the module"]
+  F -->|"no"| H["ModuleNotFoundError"]
+
+::h Packages and project organisation
+::p
+A **package** organises several modules in a directory. An __init__.py file can define package initialisation and the elements it exposes. In traditional Python packages, this file marks the directory as a package; Python also supports namespace packages without __init__.py in some layouts. For a teaching project, explicitly using __init__.py often makes the structure easier to understand.
+::def Package
+A directory that groups Python modules and lets you organise them under a common namespace.
+::code text | Example folder structure
+campus_app/
+    __init__.py
+    main.py
+    management/
+        __init__.py
+        students.py
+        courses.py
+    tools/
+        __init__.py
+        validation.py
+::p
+In main.py, an absolute import such as from campus_app.management.students import Student gives the full path from the root package. A relative import such as from .courses import Course uses the current module's package as its starting point. Relative imports are useful inside a package, but do not work when you directly run an isolated file that is not recognised as part of a package. Instead, launch the program from the root with python -m campus_app.main when the structure supports it.
+::code python | Imports inside a package
+# campus_app/management/students.py
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+# campus_app/main.py
+from campus_app.management.students import Student
+
+student = Student("Amina")
+print(student.name)
+::p
+The statement from .courses import Course would be appropriate in another module located in the same management package. Avoid circular dependencies: if module_a imports module_b and module_b imports module_a at top level, one module may be used before all its definitions are available. Move shared elements into a third module or reorganise responsibilities.
+::diagram Python package and its submodules
+flowchart TB
+  A["campus_app"] --> B["__init__.py"]
+  A --> C["main.py"]
+  A --> D["management"]
+  D --> E["__init__.py"]
+  D --> F["students.py"]
+  D --> G["courses.py"]
+  A --> H["tools"]
+  H --> I["validation.py"]
+
+::h Standard library: tools included with Python
+::p
+The **standard library** groups modules distributed with Python. It avoids reinventing common functionality. math provides mathematical functions; random generates pseudo-random values; datetime handles dates and times; os and pathlib work with the file system; sys provides access to interpreter information; collections offers specialised data structures; itertools provides iteration tools; argparse helps create command-line interfaces.
+::code python | A few standard modules
+import math
+import random
+from datetime import date
+from pathlib import Path
+from collections import Counter
+
+print(math.ceil(4.2))
+print(date.today())
+print(Path("data") / "grades.csv")
+print(Counter(["Python", "SQL", "Python"]))
+print(random.randint(1, 6))
+::p
+The value returned by random.randint(1, 6) is between 1 and 6 inclusive. For reproducible simulations, random.seed(value) fixes the starting point of the pseudo-random generator. Do not use it to generate secrets or security tokens: the secrets module is designed for that purpose.
+::p
+pathlib.Path provides an object-oriented interface for building and manipulating paths without manually concatenating system-specific separators. datetime represents a date with date, a time with time and a point in time with datetime. For data processing, Counter counts occurrences and itertools offers tools such as product, combinations and groupby.
+::code python | Counting survey choices
+from collections import Counter
+
+answers = ["mobile", "computer", "mobile", "tablet", "mobile"]
+frequencies = Counter(answers)
+
+for choice, count in frequencies.most_common():
+    print(choice, count)
+::p
+For a command-line program, argparse lets you declare expected options, their types and descriptions. It also generates a help message. Use the module's official documentation rather than memorising every option.
+::code python | Reading a command-line argument
+import argparse
+
+parser = argparse.ArgumentParser(description="Count students")
+parser.add_argument("--count", type=int, required=True)
+args = parser.parse_args()
+print(f"Student count: {args.count}")
+::note
+A standard-library module normally does not need to be installed with pip. Before installing a package, check whether a suitable standard solution already exists.
+
+::h Virtual environments: isolating dependencies
+::p
+A project may depend on particular library versions. Installing every package into the global Python environment can create conflicts between projects. A **virtual environment** is an isolated space containing an interpreter and its installed packages. The venv module creates one without requiring a third-party tool.
+::def Dependency
+An external library or component that a program needs in order to work.
+::code bash | Creating and activating a virtual environment
+python -m venv .venv
+
+# Linux and macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# Check the interpreter in use
+python --version
+python -m pip --version
+::p
+After activation, the python and pip commands point to the virtual environment in that terminal session. To leave the environment, use deactivate. The .venv directory is usually excluded from Git: each developer recreates it locally from the project's dependency list. Do not copy a virtual environment from one system to another.
+::diagram Virtual environment isolation
+flowchart TB
+  A["campus_app project"] --> B[".venv"]
+  B --> C["Project Python interpreter"]
+  B --> D["Packages installed with pip"]
+  A --> E["requirements.txt"]
+  E --> F["Recreate the environment"]
+  G["Another project"] --> H["Its own environment"]
+  H --> I["Independent versions"]
+
+::h pip, PyPI and the requirements.txt file
+::p
+pip is the usual tool for installing and managing Python packages. PyPI, the Python Package Index, is a public repository where many projects are distributed. Use python -m pip rather than pip alone: this form explicitly associates pip with the selected Python interpreter. Common commands include install, uninstall, freeze, show and list.
+::code bash | Managing project packages
+python -m pip install requests
+python -m pip show requests
+python -m pip list
+python -m pip freeze > requirements.txt
+python -m pip uninstall requests
+
+# Reinstall declared dependencies
+python -m pip install -r requirements.txt
+::p
+requirements.txt records the installed versions produced by freeze, making it easier to reproduce an environment. For a shared project, review the file before publishing it: it should describe dependencies needed by the project and must not contain local paths or confidential information. An installation may fail because of network access, an incompatible version, a missing compiler or an unsupported Python version.
+::p
+Third-party libraries address specialised needs. requests simplifies HTTP requests; NumPy provides arrays and numerical operations; pandas makes tabular data easier to manipulate; matplotlib creates charts. They are not part of the standard library and must be installed in the project environment when used.
+::code python | An HTTP request with requests
+import requests
+
+response = requests.get(
+    "https://example.com",
+    timeout=10
+)
+print(response.status_code)
+::p
+A network request can fail or take time: set a timeout and handle appropriate exceptions in a real application. example.com is a demonstration domain; this example illustrates the API and does not guarantee the availability of a business service.
+::h Reading documentation and diagnosing errors
+::p
+The help(object) function displays available help in the interpreter; dir(object) lists names accessible on an object. These tools are useful for exploring a library, but official documentation remains the reference for parameters, behaviour, versions and recommended examples.
+::code python | Exploring a module
+import pathlib
+
+print(dir(pathlib.Path))
+help(pathlib.Path.exists)
+::p
+ModuleNotFoundError usually means Python cannot find the requested module in its search paths. Check its name, the active environment, the interpreter in use and whether it is installed with python -m pip show package_name. An ImportError may instead mean that a requested name does not exist in the module or that an import failed while the module was being initialised.
+::p
+A circular import occurs when two modules depend on each other. It can leave a module partially initialised. To fix it, move shared functions into an independent module, delay an import inside a function only when justified, or rethink the dependencies. Renaming a local file that shadows a standard module is often the solution to an unexplained import failure.
+::example Building a small calculation package
+::p
+You need to create a package named calculator that separates operations from its entry point. The add function is placed in one module and then imported into main.py. The program is launched from the parent directory of the package.
+::code text | Folder structure
+project/
+    calculator/
+        __init__.py
+        operations.py
+        main.py
+::code python | File calculator/operations.py
+def add(a, b):
+    return a + b
+::code python | File calculator/main.py
+from calculator.operations import add
+
+def main():
+    print(add(12, 8))
+
+if __name__ == "__main__":
+    main()
+::p
+From the project directory, run python -m calculator.main. The result is 20. The operations.py module contains reusable logic; main.py coordinates the launch. If another program imports add, the guarded block in main.py does not automatically run main().
+::end
+
+::example Preparing a student's project environment
+::p
+A team is developing a grade-analysis tool and uses pandas. It creates a virtual environment, installs the library, then records the installed versions so that other team members can rebuild a consistent environment.
+::code bash
+mkdir grade_analysis
+cd grade_analysis
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas
+python -m pip freeze > requirements.txt
+::p
+On Windows PowerShell, the activation command is .venv\Scripts\Activate.ps1. Other team members retrieve the project, create their own virtual environment and then run python -m pip install -r requirements.txt. The .venv directory stays local and is not committed to the repository.
+::end
+
+::exercise 1
+Create an outils.py module containing a convertir_minutes(minutes) function that returns the number of seconds. In a principal.py file, import this function with from ... import and display the result for 7 minutes.
+::hint
+One minute contains 60 seconds. For this simple example, principal.py and outils.py must be in the same directory.
+::solution
+::p
+The function multiplies the number of minutes by 60. The direct import makes the function available under its own name.
+::code python
+# outils.py
+def convertir_minutes(minutes):
+    return minutes * 60
+
+# principal.py
+from outils import convertir_minutes
+print(convertir_minutes(7))  # 420
+::end
+
+::exercise 2
+Write a statistiques.py file with a moyenne(values) function. Add a block protected by if __name__ == "__main__" that displays the average of [10, 12, 14]. Then create another file that imports moyenne and uses it without triggering the main block's display.
+::hint
+Place only the demonstration test under the __name__ == "__main__" condition. Keep the calculation inside the function.
+::solution
+::p
+When statistiques.py is run directly, __name__ is "__main__" and the demonstration runs. When another file imports statistiques, the function is defined but the guarded block is skipped.
+::code python
+# statistiques.py
+def moyenne(values):
+    return sum(values) / len(values)
+
+if __name__ == "__main__":
+    print(moyenne([10, 12, 14]))
+
+# application.py
+from statistiques import moyenne
+print(moyenne([8, 10]))  # 9.0
+::end
+
+::exercise 2
+A project uses the requests and pandas libraries. Give the commands to create a virtual environment on Linux, activate it, install both libraries and record the dependencies in requirements.txt. Explain why the .venv directory should generally not be shared through Git.
+::hint
+Use python -m venv, source, python -m pip install and python -m pip freeze.
+::solution
+::p
+The environment isolates the project's packages. The requirements.txt file describes the dependencies to reinstall; each team member creates their own environment compatible with their system and Python version.
+::code bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install requests pandas
+python -m pip freeze > requirements.txt
+::p
+Add .venv/ to .gitignore. The directory contains an interpreter and files that depend on the machine; sharing it would be large and not portable. requirements.txt is the practical way to rebuild the environment.
+::end
+
+::exercise 3
+You created a file named random.py in your project. Your program contains import random and then fails when you call random.randint(1, 6). Explain the likely cause, propose a fix and describe the checks to perform.
+::hint
+Think about the priority of search paths and the fact that the local file may shadow the standard-library random module.
+::solution
+::p
+The local random.py file may be imported instead of the standard module. It probably does not provide randint. Rename it, for example to dice_roll.py, remove associated __pycache__ files if necessary, and restart Python from the project directory.
+::code python
+import random
+
+print(random.randint(1, 6))
+::p
+Check which module was actually loaded with print(random.__file__). The path should point to the standard library rather than the project file. Also check that a random.pyc file or an old cache is not maintaining the conflict.
+::end
+
+::recap
+- A module is a reusable Python file; import, from and as provide different ways to access it.
+- __name__ is "__main__" during direct execution and can protect the entry point.
+- sys.path determines the locations examined while resolving an import.
+- Packages organise modules; absolute and relative imports structure dependencies.
+- The standard library provides common tools without additional installation.
+- venv isolates dependencies; pip installs and manages packages, while requirements.txt helps reproduce the environment.
+- Official documentation, help() and dir() help explore libraries and diagnose errors.
