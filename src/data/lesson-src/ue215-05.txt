@@ -16,7 +16,7 @@ Système distribué et hiérarchique qui stocke et fournit des informations asso
 L’espace de noms est organisé en arbre. À son sommet se trouve la racine, représentée par un point. Sous la racine se trouvent les domaines de premier niveau (TLD), comme .com, .org ou les domaines nationaux. Les domaines de second niveau et leurs sous-domaines sont délégués à des serveurs faisant autorité.
 ::diagram Arbre hiérarchique de noms DNS
 flowchart TB
-  R["Racine · ."] --> T["TLD · .com"]
+  R["Racine · ."] --> T["TLD · .example"]
   R --> C["TLD national · .cm"]
   T --> D["campus.example"]
   D --> S["Sous-domaine · services"]
@@ -130,14 +130,14 @@ L’organisation doit prévoir la redondance des résolveurs, la sauvegarde des 
 ::p
 nslookup et dig interrogent un serveur DNS et affichent les réponses. Ils permettent de vérifier un type d’enregistrement, de choisir un serveur, d’examiner le TTL et de distinguer une erreur de résolution d’un problème de connectivité.
 ::code bash | Exemples avec dig
-dig www.campus.example A
-dig www.campus.example AAAA
-dig campus.example MX
+dig www.example.com A
+dig www.example.com AAAA
+dig example.com MX
 dig @192.168.100.53 campus.example SOA
-dig +trace www.campus.example
+dig +trace www.example.com
 
-nslookup www.campus.example
-nslookup -type=MX campus.example 192.168.100.53
+nslookup www.example.com
+nslookup -type=MX example.com 192.168.100.53
 ::p
 Dans une réponse dig, examinez notamment :
 ::list
@@ -229,7 +229,7 @@ A distributed and hierarchical system that stores and provides information assoc
 The namespace is organized as a tree. At its top is the root, represented by a dot. Below the root are top-level domains (TLDs), such as .com, .org and country-code domains. Second-level domains and their subdomains are delegated to authoritative servers.
 ::diagram Hierarchical DNS name tree
 flowchart TB
-  R["Root · ."] --> T["TLD · .com"]
+  R["Root · ."] --> T["TLD · .example"]
   R --> C["Country TLD · .cm"]
   T --> D["campus.example"]
   D --> S["Subdomain · services"]
