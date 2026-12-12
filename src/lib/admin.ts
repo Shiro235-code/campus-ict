@@ -75,15 +75,11 @@ export async function revokeAccess(g: Grant): Promise<string | null> {
 }
 
 export async function setRole(userId: string, role: Role): Promise<string | null> {
-  if (!supabase) {
-    const db = loadDemo()
-    db.users = db.users.map((u) => (u.id === userId ? { ...u, role } : u))
-    saveDemo(db)
-  } else {
-    const { error } = await supabase.rpc('admin_set_role', { target: userId, new_role: role })
-    if (error) return error.message
-  }
-  await log('role', `${userId}:${role}`)
+  if (role !== 'student') return 'Le rôle Super Admin est réservé au processus de vérification du compte propriétaire.'
+  if (!supabase) return 'La gestion des rôles est indisponible en mode démonstration.'
+  const { error } = await supabase.rpc('admin_set_role', { target: userId, new_role: 'student' })
+  if (error) return error.message
+  await log('role', `${userId}:student`)
   return null
 }
 
