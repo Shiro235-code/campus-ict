@@ -1,0 +1,621 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer l’intégrité d’une base de données et distinguer ses principales catégories",
+   "en": "Explain database integrity and distinguish its main categories"
+  },
+  {
+   "fr": "Définir des contraintes de domaine, d’entité et de référence avec SQL",
+   "en": "Define domain, entity and referential constraints in SQL"
+  },
+  {
+   "fr": "Choisir entre CASCADE, SET NULL et RESTRICT selon les règles métier",
+   "en": "Choose between CASCADE, SET NULL and RESTRICT according to business rules"
+  },
+  {
+   "fr": "Nommer, ajouter et supprimer une contrainte sans dégrader les données",
+   "en": "Name, add and drop a constraint without damaging existing data"
+  },
+  {
+   "fr": "Expliquer l’ordre d’insertion et le fonctionnement des contraintes différées",
+   "en": "Explain insertion order and deferred constraints"
+  },
+  {
+   "fr": "Utiliser un déclencheur lorsque les contraintes déclaratives ne suffisent pas",
+   "en": "Use a trigger when declarative constraints are not sufficient"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Pourquoi l’intégrité est-elle indispensable ?",
+    "en": "Why is integrity essential?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une base de données est correcte lorsque ses valeurs représentent un état possible du monde réel. Une bibliothèque ne doit pas enregistrer un emprunt sans étudiant ni livre ; une note ne peut pas être négative si le règlement impose une valeur comprise entre 0 et 20 ; deux étudiants ne doivent pas partager le même matricule. Ces règles constituent les **contraintes d’intégrité**.",
+    "en": "A database is correct when its stored values represent a possible state of the real world. A library must not record a loan without a student or a book; a grade must not be negative if academic rules require a value between 0 and 20; two students must not share the same student number. These rules are **integrity constraints**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Intégrité des données",
+    "en": "Data integrity"
+   },
+   "text": {
+    "fr": "Propriété d’une base selon laquelle chaque état enregistré respecte les règles de validité, d’unicité et de cohérence définies pour l’application.",
+    "en": "The property of a database whereby every stored state complies with the validity, uniqueness and consistency rules defined for the application."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’intégrité n’est pas seulement une vérification de formulaire. Une application peut contenir un bug, plusieurs applications peuvent accéder à la même base et un administrateur peut exécuter une requête directement. Les règles essentielles doivent donc être protégées par le SGBD, au plus près des données.",
+    "en": "Integrity is not merely a form validation task. An application may contain a bug, several applications may access the same database, and an administrator may run a query directly. Essential rules should therefore be enforced by the DBMS, as close to the data as possible."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Intégrité de domaine** : chaque valeur appartient à l’ensemble autorisé.",
+     "en": "**Domain integrity**: every value belongs to the permitted set."
+    },
+    {
+     "fr": "**Intégrité d’entité** : chaque ligne possède une identité non nulle et unique.",
+     "en": "**Entity integrity**: every row has a non-null, unique identity."
+    },
+    {
+     "fr": "**Intégrité référentielle** : une référence désigne une ligne existante, ou reste nulle lorsque la règle l’autorise.",
+     "en": "**Referential integrity**: a reference identifies an existing row, or remains null when the rule permits it."
+    },
+    {
+     "fr": "**Règles métier** : conditions plus complexes, parfois contrôlées par un déclencheur ou une transaction.",
+     "en": "**Business rules**: more complex conditions, sometimes enforced by a trigger or a transaction."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Contraintes de domaine : contrôler chaque valeur",
+    "en": "Domain constraints: validate every value"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le type limite déjà les valeurs possibles : INTEGER pour un nombre entier, DATE pour une date, VARCHAR(80) pour un texte limité. Les contraintes complètent le type. NOT NULL interdit l’absence de valeur ; DEFAULT fournit une valeur si la colonne est omise ; CHECK impose une expression vraie pour chaque ligne.",
+    "en": "A data type already limits possible values: INTEGER for an integer, DATE for a date, and VARCHAR(80) for text with a maximum length. Constraints add further rules. NOT NULL forbids missing values; DEFAULT supplies a value when a column is omitted; CHECK requires an expression to be true for each row."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Contrainte CHECK",
+    "en": "CHECK constraint"
+   },
+   "text": {
+    "fr": "Règle déclarative attachée à une colonne ou à une table. Lors d’une insertion ou d’une modification, le SGBD refuse une ligne si la condition est fausse. Une expression CHECK qui donne UNKNOWN à cause de NULL n’est généralement pas rejetée ; combinez-la avec NOT NULL si l’absence est interdite.",
+    "en": "A declarative rule attached to a column or table. During an insert or update, the DBMS rejects a row when the condition is false. A CHECK expression that evaluates to UNKNOWN because of NULL is generally not rejected; combine it with NOT NULL when absence is forbidden."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Etudiant (\n    matricule VARCHAR(12) NOT NULL,\n    nom       VARCHAR(80) NOT NULL,\n    age       INTEGER CHECK (age BETWEEN 16 AND 70),\n    moyenne   DECIMAL(4,2) DEFAULT 0 CHECK (moyenne BETWEEN 0 AND 20),\n    actif     CHAR(1) NOT NULL DEFAULT 'O' CHECK (actif IN ('O', 'N'))\n);",
+   "caption": {
+    "fr": "Contraintes de domaine sur une table",
+    "en": "Domain constraints on a table"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "DEFAULT ne remplace pas NOT NULL. Si une insertion fournit explicitement NULL, la valeur par défaut n’est pas appliquée. De même, CHECK (moyenne >= 0) ne suffit pas à interdire NULL : ajoutez NOT NULL lorsque la valeur est obligatoire.",
+    "en": "DEFAULT does not replace NOT NULL. If an insert explicitly supplies NULL, the default is not applied. Likewise, CHECK (average >= 0) does not by itself forbid NULL: add NOT NULL when the value is mandatory."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une contrainte peut être déclarée au niveau d’une colonne ou de la table. Une règle qui compare plusieurs colonnes, par exemple une date de fin postérieure à une date de début, doit être déclarée au niveau de la table.",
+    "en": "A constraint can be declared at column level or table level. A rule comparing several columns, such as an end date that must be later than a start date, should be declared at table level."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Inscription (\n    date_debut DATE NOT NULL,\n    date_fin   DATE,\n    CHECK (date_fin IS NULL OR date_fin >= date_debut)\n);",
+   "caption": {
+    "fr": "Cohérence entre deux colonnes",
+    "en": "Consistency between two columns"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Intégrité d’entité : PRIMARY KEY et UNIQUE",
+    "en": "Entity integrity: PRIMARY KEY and UNIQUE"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **clé primaire** identifie chaque ligne. Elle est unique et ne peut pas être NULL. Une table possède une seule contrainte PRIMARY KEY, éventuellement composée de plusieurs colonnes. UNIQUE impose également l’absence de doublons, mais une table peut posséder plusieurs contraintes UNIQUE. Le traitement de plusieurs valeurs NULL dans une colonne UNIQUE varie selon le SGBD.",
+    "en": "A **primary key** identifies every row. It is unique and cannot be NULL. A table has one PRIMARY KEY constraint, which may consist of several columns. UNIQUE also prevents duplicates, but a table may have several UNIQUE constraints. The handling of multiple NULL values in a UNIQUE column varies between DBMS products."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Clé primaire",
+    "en": "Primary key"
+   },
+   "text": {
+    "fr": "Contrainte qui désigne l’identifiant principal d’une ligne. Elle garantit l’unicité de la valeur ou du groupe de valeurs et interdit NULL sur les colonnes concernées.",
+    "en": "A constraint that designates the main identifier of a row. It guarantees uniqueness for one column or a group of columns and forbids NULL in the participating columns."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Livre (\n    num_livre INTEGER PRIMARY KEY,\n    titre     VARCHAR(150) NOT NULL,\n    isbn      VARCHAR(20) UNIQUE\n);\n\nCREATE TABLE Emprunt (\n    num_etudiant VARCHAR(12),\n    num_livre    INTEGER,\n    date_emprunt DATE,\n    PRIMARY KEY (num_etudiant, num_livre, date_emprunt)\n);",
+   "caption": {
+    "fr": "Clé simple et clé composée",
+    "en": "Single and composite keys"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La clé composée de Emprunt empêche d’enregistrer deux fois le même emprunt pour le même étudiant, le même livre et la même date. Elle n’interdit pas à un étudiant d’emprunter plusieurs livres : la combinaison complète doit être identique pour provoquer un doublon.",
+    "en": "The composite key of Emprunt prevents the same loan from being recorded twice for the same student, book and date. It does not prevent a student from borrowing several books: the complete combination must be identical to cause a duplicate."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Intégrité référentielle : FOREIGN KEY",
+    "en": "Referential integrity: FOREIGN KEY"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **clé étrangère** relie une table enfant à une clé candidate, le plus souvent la clé primaire, d’une table parent. Chaque valeur non nulle de la clé étrangère doit correspondre à une valeur existante dans la table référencée. Cette règle évite les **tuples orphelins**, c’est-à-dire les lignes qui pointent vers un parent inexistant.",
+    "en": "A **foreign key** links a child table to a candidate key, usually the primary key, in a parent table. Every non-null foreign-key value must match an existing value in the referenced table. This rule prevents **orphan tuples**, meaning rows that point to a non-existent parent."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Clé étrangère",
+    "en": "Foreign key"
+   },
+   "text": {
+    "fr": "Colonne ou groupe de colonnes dont les valeurs doivent correspondre à une clé unique d’une autre table, selon la règle de référence déclarée.",
+    "en": "A column or group of columns whose values must match a unique key in another table, according to the declared reference rule."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "erDiagram\n  ETUDIANT ||--o{ EMPRUNT : \"effectue\"\n  LIVRE ||--o{ EMPRUNT : \"concerne\"\n  ETUDIANT {\n    string matricule PK\n    string nom\n  }\n  LIVRE {\n    int num_livre PK\n    string titre\n  }\n  EMPRUNT {\n    string matricule FK\n    int num_livre FK\n    date date_emprunt\n  }",
+    "en": "erDiagram\n  STUDENT ||--o{ LOAN : \"makes\"\n  BOOK ||--o{ LOAN : \"concerns\"\n  STUDENT {\n    string student_id PK\n    string name\n  }\n  BOOK {\n    int book_id PK\n    string title\n  }\n  LOAN {\n    string student_id FK\n    int book_id FK\n    date loan_date\n  }"
+   },
+   "caption": {
+    "fr": "Référence entre étudiant, livre et emprunt",
+    "en": "Reference between student, book and loan"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Etudiant (\n    matricule VARCHAR(12) PRIMARY KEY,\n    nom VARCHAR(80) NOT NULL\n);\nCREATE TABLE Livre (\n    num_livre INTEGER PRIMARY KEY,\n    titre VARCHAR(150) NOT NULL\n);\nCREATE TABLE Emprunt (\n    id INTEGER PRIMARY KEY,\n    matricule VARCHAR(12) NOT NULL,\n    num_livre INTEGER NOT NULL,\n    FOREIGN KEY (matricule) REFERENCES Etudiant(matricule),\n    FOREIGN KEY (num_livre) REFERENCES Livre(num_livre)\n);",
+   "caption": {
+    "fr": "Déclarer les clés étrangères",
+    "en": "Declare foreign keys"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une clé étrangère ne crée pas automatiquement une ligne parent. Insérez d’abord l’étudiant et le livre, puis l’emprunt, sauf si le SGBD et la contrainte permettent explicitement de différer la vérification jusqu’à la fin de la transaction.",
+    "en": "A foreign key does not automatically create a parent row. Insert the student and book first, then the loan, unless the DBMS and constraint explicitly allow checking to be deferred until the end of the transaction."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Actions référentielles lors d’une suppression ou modification",
+    "en": "Referential actions on deletion or update"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Lorsqu’une ligne parent est référencée, le SGBD doit savoir quoi faire si sa clé est supprimée ou modifiée. Le choix est une décision métier, pas une simple préférence technique.",
+    "en": "When a parent row is referenced, the DBMS must know what to do if its key is deleted or updated. This is a business decision, not merely a technical preference."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "RESTRICT ou NO ACTION : refuser l’opération tant que des enfants existent. Le moment du contrôle dépend du SGBD et du caractère différé de la contrainte.",
+     "en": "RESTRICT or NO ACTION: reject the operation while child rows exist. The checking time depends on the DBMS and on whether the constraint is deferred."
+    },
+    {
+     "fr": "CASCADE : propager la suppression ou la modification de la clé aux lignes enfants.",
+     "en": "CASCADE: propagate the deletion or key update to child rows."
+    },
+    {
+     "fr": "SET NULL : conserver les lignes enfants, mais mettre leur clé étrangère à NULL ; la colonne doit donc accepter NULL.",
+     "en": "SET NULL: keep child rows but set their foreign key to NULL; the column must therefore allow NULL."
+    },
+    {
+     "fr": "SET DEFAULT : affecter la valeur par défaut, si le SGBD le prend en charge et si cette valeur respecte la référence.",
+     "en": "SET DEFAULT: assign the default value, if supported by the DBMS and if that value satisfies the reference."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  P[\"Suppression du parent\"] --> D{\"Des lignes enfants existent ?\"}\n  D -->|\"Non\"| O[\"Suppression autorisée\"]\n  D -->|\"Oui\"| R[\"RESTRICT : refuser\"]\n  D -->|\"Oui\"| C[\"CASCADE : supprimer les enfants\"]\n  D -->|\"Oui\"| N[\"SET NULL : détacher les enfants\"]",
+    "en": "flowchart TB\n  P[\"Delete the parent\"] --> D{\"Do child rows exist?\"}\n  D -->|\"No\"| O[\"Deletion is allowed\"]\n  D -->|\"Yes\"| R[\"RESTRICT: reject\"]\n  D -->|\"Yes\"| C[\"CASCADE: delete children\"]\n  D -->|\"Yes\"| N[\"SET NULL: detach children\"]"
+   },
+   "caption": {
+    "fr": "Choisir l’action référentielle",
+    "en": "Choosing a referential action"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Supprimer un livre emprunté",
+    "en": "Deleting a borrowed book"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La table Emprunt référence Livre(num_livre). Le livre numéro 42 possède trois emprunts. Avec ON DELETE RESTRICT, la suppression du livre est refusée : l’historique reste cohérent. Avec ON DELETE CASCADE, les trois emprunts disparaissent aussi. Pour une bibliothèque qui doit conserver les traces des prêts, RESTRICT est généralement plus adapté ; une suppression logique avec une colonne archive peut être préférable à une suppression physique.",
+      "en": "The Loan table references Book(book_id). Book 42 has three loans. With ON DELETE RESTRICT, deleting the book is rejected and the history remains consistent. With ON DELETE CASCADE, all three loans disappear as well. For a library that must preserve loan records, RESTRICT is generally more appropriate; a soft-delete operation using an archive column may be better than physical deletion."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "CREATE TABLE Emprunt (\n    id INTEGER PRIMARY KEY,\n    num_livre INTEGER NOT NULL,\n    FOREIGN KEY (num_livre)\n      REFERENCES Livre(num_livre)\n      ON DELETE RESTRICT\n      ON UPDATE CASCADE\n);",
+     "caption": {
+      "fr": "Exemple de référence restrictive",
+      "en": "Example of a restrictive reference"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "ON UPDATE CASCADE propage un changement de clé parent. En pratique, une clé primaire stable et non signifiante est rarement modifiée ; cette option est donc moins souvent utilisée que les actions de suppression.",
+      "en": "ON UPDATE CASCADE propagates a change to a parent key. In practice, a stable, non-meaningful primary key is rarely changed, so this option is less commonly used than deletion actions."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Nommer et modifier les contraintes",
+    "en": "Naming and altering constraints"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Nommer les contraintes rend les erreurs plus faciles à comprendre et les migrations plus simples à maintenir. Utilisez CONSTRAINT nom lors de la création. Pour une table existante, ALTER TABLE permet selon le SGBD d’ajouter ou de supprimer une contrainte. La syntaxe exacte varie : vérifiez le dialecte avant d’exécuter une migration en production.",
+    "en": "Naming constraints makes errors easier to understand and migrations easier to maintain. Use CONSTRAINT name when creating a constraint. For an existing table, ALTER TABLE can add or drop a constraint depending on the DBMS. Exact syntax varies: check the dialect before running a production migration."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "ALTER TABLE Etudiant\nADD CONSTRAINT ck_etudiant_age\nCHECK (age BETWEEN 16 AND 70);\n\nALTER TABLE Etudiant\nADD CONSTRAINT uq_etudiant_email UNIQUE (email);\n\n-- Syntaxe courante dans PostgreSQL et plusieurs SGBD\nALTER TABLE Etudiant\nDROP CONSTRAINT ck_etudiant_age;",
+   "caption": {
+    "fr": "Ajouter et supprimer une contrainte nommée",
+    "en": "Add and drop a named constraint"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ajouter une contrainte peut échouer si les anciennes lignes violent déjà la règle. Avant une migration, recherchez et corrigez les données invalides. La suppression d’une contrainte retire une protection : documentez la raison et vérifiez les conséquences applicatives.",
+    "en": "Adding a constraint may fail when existing rows already violate the rule. Before a migration, find and repair invalid data. Dropping a constraint removes a safeguard: document the reason and check the consequences for the application."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Contraintes différées et ordre des opérations",
+    "en": "Deferred constraints and operation order"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une contrainte **immédiate** est contrôlée à la fin de chaque instruction concernée. Une contrainte **différée** peut être contrôlée à la fin de la transaction. Cette possibilité est utile lorsque plusieurs opérations liées doivent être exécutées dans un ordre temporairement incohérent, mais aboutissent à un état final valide.",
+    "en": "An **immediate** constraint is checked at the end of each relevant statement. A **deferred** constraint can be checked at the end of a transaction. This is useful when several related operations must temporarily be performed in an inconsistent order but produce a valid final state."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Contrainte différée",
+    "en": "Deferred constraint"
+   },
+   "text": {
+    "fr": "Contrainte dont la vérification peut être reportée jusqu’au point de contrôle défini, souvent la validation de la transaction COMMIT. Elle doit être déclarée comme différable lorsque le SGBD le permet.",
+    "en": "A constraint whose check can be postponed until a defined checkpoint, often transaction commit. It must be declared as deferrable when the DBMS supports this feature."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Parent (\n    id INTEGER PRIMARY KEY\n);\nCREATE TABLE Enfant (\n    id INTEGER PRIMARY KEY,\n    parent_id INTEGER,\n    CONSTRAINT fk_enfant_parent\n      FOREIGN KEY (parent_id) REFERENCES Parent(id)\n      DEFERRABLE INITIALLY DEFERRED\n);\nBEGIN;\nINSERT INTO Enfant(id, parent_id) VALUES (10, 1);\nINSERT INTO Parent(id) VALUES (1);\nCOMMIT;",
+   "caption": {
+    "fr": "Exemple PostgreSQL avec contrainte différée",
+    "en": "PostgreSQL example with a deferred constraint"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’enfant est inséré avant son parent, mais la référence existe au moment du COMMIT. Cet exemple dépend du SGBD : PostgreSQL prend en charge les contraintes de clé étrangère différables ; MySQL/InnoDB ne propose pas cette fonctionnalité de la même manière. Sans contrainte différée, insérez normalement le parent avant l’enfant ou réorganisez les opérations.",
+    "en": "The child is inserted before its parent, but the reference exists at COMMIT time. This example is DBMS-specific: PostgreSQL supports deferrable foreign-key constraints; MySQL/InnoDB does not offer the same feature. Without a deferred constraint, normally insert the parent before the child or reorder the operations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Déclencheurs : protéger une règle complexe",
+    "en": "Triggers: enforcing complex rules"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **déclencheur** (trigger) est un programme associé à une table ou à une vue et exécuté automatiquement lors d’un événement comme INSERT, UPDATE ou DELETE. Il peut contrôler une règle qui dépend de plusieurs lignes ou écrire une trace d’audit. Il ne doit pas remplacer une contrainte simple que le SGBD sait déjà exprimer.",
+    "en": "A **trigger** is a program associated with a table or view and executed automatically when an event such as INSERT, UPDATE or DELETE occurs. It can enforce a rule involving several rows or write an audit record. It should not replace a simple constraint that the DBMS can already express."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Déclencheur",
+    "en": "Trigger"
+   },
+   "text": {
+    "fr": "Objet de base de données qui exécute automatiquement une action avant ou après un événement défini sur une table ou une vue, selon les possibilités du SGBD.",
+    "en": "A database object that automatically executes an action before or after a defined event on a table or view, depending on the DBMS capabilities."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les déclencheurs sont puissants, mais peuvent rendre les effets d’une requête moins visibles. Documentez leur rôle, évitez les effets en cascade difficiles à suivre et testez les opérations en lot. La syntaxe varie fortement entre PostgreSQL, MySQL et Oracle.",
+    "en": "Triggers are powerful, but they can make the effects of a query less visible. Document their purpose, avoid hard-to-follow cascades, and test bulk operations. Syntax varies significantly between PostgreSQL, MySQL and Oracle."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TRIGGER verifier_note\nBEFORE INSERT ON Evaluation\nFOR EACH ROW\nWHEN NEW.note < 0 OR NEW.note > 20\nBEGIN\n    SELECT RAISE(ABORT, 'La note doit être entre 0 et 20');\nEND;",
+   "caption": {
+    "fr": "Déclencheur SQLite de contrôle d’une note",
+    "en": "SQLite trigger to validate a grade"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Diagnostiquer une insertion refusée",
+    "en": "Diagnosing a rejected insert"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une inscription est tentée avec matricule = 'ICT-009', alors qu’aucun étudiant ne porte ce matricule. La clé étrangère est violée. La bonne correction n’est pas de désactiver la contrainte : il faut vérifier le matricule, créer l’étudiant si son inscription est légitime, puis réessayer l’opération.",
+      "en": "A loan is inserted with student_id = 'ICT-009', but no student has that identifier. The foreign key is violated. The correct fix is not to disable the constraint: verify the identifier, create the student if the registration is legitimate, and then retry the operation."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Identifiez la table enfant et la colonne qui référence le parent.",
+       "en": "Identify the child table and the column that references the parent."
+      },
+      {
+       "fr": "Vérifiez l’existence de la clé parent dans la table référencée.",
+       "en": "Check that the parent key exists in the referenced table."
+      },
+      {
+       "fr": "Contrôlez aussi le type, la longueur et la casse de la valeur.",
+       "en": "Also check the value's type, length and case."
+      },
+      {
+       "fr": "Corrigez la donnée ou la séquence des opérations, puis relancez la transaction.",
+       "en": "Fix the data or operation order, then retry the transaction."
+      }
+     ],
+     "ordered": false
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une table Etudiant contient matricule, nom et age. Le matricule est obligatoire et unique ; l’âge, lorsqu’il est connu, doit être compris entre 16 et 70 ans. Écrivez la définition SQL des contraintes.",
+    "en": "A Student table contains student_id, name and age. The student ID is mandatory and unique; when known, age must be between 16 and 70. Write the SQL constraints."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez PRIMARY KEY, NOT NULL et CHECK.",
+     "en": "Use PRIMARY KEY, NOT NULL and CHECK."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "CREATE TABLE Etudiant (\n    matricule VARCHAR(12) PRIMARY KEY,\n    nom VARCHAR(80) NOT NULL,\n    age INTEGER CHECK (age BETWEEN 16 AND 70)\n);",
+     "code_en": "CREATE TABLE Student (\n    student_id VARCHAR(12) PRIMARY KEY,\n    name VARCHAR(80) NOT NULL,\n    age INTEGER CHECK (age BETWEEN 16 AND 70)\n);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La clé primaire interdit à la fois les doublons et NULL. La contrainte CHECK autorise NULL pour l’âge ; c’est conforme à l’énoncé qui dit « lorsqu’il est connu ».",
+      "en": "The primary key forbids both duplicates and NULL. The CHECK constraint allows NULL for age, which matches the requirement “when known”."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Emprunt(num_etudiant, num_livre) doit référencer Etudiant(matricule) et Livre(num_livre). Expliquez pourquoi une insertion d’emprunt échoue si le livre n’existe pas, même si l’étudiant existe.",
+    "en": "Loan(student_id, book_id) must reference Student(student_id) and Book(book_id). Explain why inserting a loan fails if the book does not exist, even when the student does."
+   },
+   "hints": [
+    {
+     "fr": "Une ligne enfant doit respecter chacune de ses clés étrangères.",
+     "en": "A child row must satisfy each of its foreign keys."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La contrainte sur num_etudiant est satisfaite, mais celle sur num_livre ne l’est pas. Une clé étrangère est contrôlée indépendamment des autres : toutes les références non nulles doivent désigner une clé existante. Il faut vérifier le numéro du livre ou créer d’abord le livre correspondant.",
+      "en": "The student_id constraint is satisfied, but the book_id constraint is not. Each foreign key is checked independently: every non-null reference must identify an existing key. Verify the book identifier or create the corresponding book first."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un livre référencé par cinq emprunts doit être supprimé. Comparez RESTRICT, CASCADE et SET NULL, puis choisissez une action pour préserver l’historique des prêts.",
+    "en": "A book referenced by five loans must be deleted. Compare RESTRICT, CASCADE and SET NULL, then choose an action that preserves loan history."
+   },
+   "hints": [
+    {
+     "fr": "Demandez-vous si les cinq lignes d’emprunt doivent rester consultables.",
+     "en": "Ask whether the five loan rows must remain available for consultation."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "RESTRICT refuse la suppression du livre tant que les emprunts existent. CASCADE supprime aussi les cinq emprunts. SET NULL conserve les emprunts mais efface leur lien avec le livre ; cette option exige une colonne nullable et détruit une information historique importante. Pour préserver l’historique, choisissez RESTRICT et préférez éventuellement archiver le livre plutôt que le supprimer.",
+      "en": "RESTRICT rejects deletion while the loans exist. CASCADE also deletes the five loans. SET NULL keeps the loans but removes their link to the book; this requires a nullable column and destroys important historical information. To preserve history, choose RESTRICT and consider archiving the book instead of deleting it."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une transaction doit créer une ligne enfant qui référence un parent ajouté quelques instructions plus tard. Expliquez deux façons de garantir l’intégrité et indiquez la limite de la contrainte différée.",
+    "en": "A transaction must create a child row that references a parent inserted a few statements later. Explain two ways to preserve integrity and state the limitation of a deferred constraint."
+   },
+   "hints": [
+    {
+     "fr": "Comparez l’ordre parent-enfant et le contrôle au COMMIT.",
+     "en": "Compare parent-before-child insertion with checking at COMMIT."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La solution portable la plus simple consiste à insérer le parent avant l’enfant. Une autre solution, si le SGBD le prend en charge, consiste à déclarer la clé étrangère DEFERRABLE INITIALLY DEFERRED : la référence sera contrôlée à la fin de la transaction. La contrainte différée ne permet pas de valider une transaction si le parent est toujours absent au COMMIT. Tous les SGBD ne prennent pas en charge cette option.",
+      "en": "The simplest portable solution is to insert the parent before the child. Another solution, if supported by the DBMS, is to declare the foreign key DEFERRABLE INITIALLY DEFERRED: the reference is checked at the end of the transaction. A deferred constraint cannot allow the transaction to commit if the parent is still missing at COMMIT. Not every DBMS supports this option."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une règle impose qu’une note soit comprise entre 0 et 20. Un développeur propose un déclencheur BEFORE INSERT mais oublie les mises à jour. Proposez une solution plus simple et expliquez quand un déclencheur devient pertinent.",
+    "en": "A rule requires a grade between 0 and 20. A developer proposes a BEFORE INSERT trigger but forgets updates. Suggest a simpler solution and explain when a trigger becomes relevant."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez une règle de colonne d’une règle impliquant plusieurs lignes ou événements.",
+     "en": "Distinguish a column-level rule from a rule involving several rows or events."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Pour une règle portant uniquement sur une colonne, utilisez CHECK (note BETWEEN 0 AND 20) et NOT NULL si l’absence est interdite. Cette contrainte protège aussi bien les insertions que les mises à jour. Un déclencheur devient pertinent lorsque la règle exige un traitement procédural, une vérification sur plusieurs lignes ou une journalisation automatique que les contraintes déclaratives ne couvrent pas directement.",
+      "en": "For a rule that only concerns one column, use CHECK (grade BETWEEN 0 AND 20) and NOT NULL if absence is forbidden. This constraint protects both inserts and updates. A trigger becomes relevant when the rule requires procedural processing, checks across several rows, or automatic logging that declarative constraints do not directly cover."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "L’intégrité garantit que l’état de la base respecte les règles métier.",
+     "en": "Integrity ensures that the database state complies with business rules."
+    },
+    {
+     "fr": "NOT NULL, DEFAULT et CHECK contrôlent les valeurs d’une colonne ou d’une ligne.",
+     "en": "NOT NULL, DEFAULT and CHECK validate column or row values."
+    },
+    {
+     "fr": "PRIMARY KEY identifie chaque ligne ; UNIQUE interdit les doublons selon les règles du SGBD.",
+     "en": "PRIMARY KEY identifies each row; UNIQUE prevents duplicates according to DBMS rules."
+    },
+    {
+     "fr": "FOREIGN KEY empêche les références orphelines.",
+     "en": "FOREIGN KEY prevents orphan references."
+    },
+    {
+     "fr": "RESTRICT, CASCADE et SET NULL expriment des politiques référentielles différentes.",
+     "en": "RESTRICT, CASCADE and SET NULL express different referential policies."
+    },
+    {
+     "fr": "Les contraintes nommées facilitent les migrations et le diagnostic.",
+     "en": "Named constraints make migrations and troubleshooting easier."
+    },
+    {
+     "fr": "Les contraintes différées décalent le contrôle à la fin de la transaction si le SGBD le permet.",
+     "en": "Deferred constraints postpone checking until transaction end when the DBMS supports them."
+    },
+    {
+     "fr": "Réservez les déclencheurs aux règles qui ne s’expriment pas simplement par des contraintes déclaratives.",
+     "en": "Reserve triggers for rules that cannot be expressed simply with declarative constraints."
+    }
+   ]
+  }
+ ]
+}
