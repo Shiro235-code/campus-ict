@@ -291,7 +291,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const signUp: Store['signUp'] = async ({ email, password, name, section }) => {
     if (!supabase) return tr('Mode démonstration : utilise « Essayer sans compte ».', 'Demo mode: use "Try without an account".')
     const { lang } = { lang: document.documentElement.lang }
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, lang, section } } })
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name, lang, section }, emailRedirectTo: window.location.origin } })
     if (error) return error.message
     if (!data.session) return tr('Compte créé. Vérifie ta boîte mail pour confirmer l’adresse, puis connecte-toi.', 'Account created. Check your inbox to confirm your address, then sign in.')
     setAuthOpen(false)
