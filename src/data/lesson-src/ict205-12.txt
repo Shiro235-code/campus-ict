@@ -1,0 +1,627 @@
+@fr
+::objectives
+- Lire un traceback de bas en haut et identifier le type, le message et la ligne fautive
+- Déboguer avec print, logging, pdb et le débogueur d’un IDE
+- Appliquer une méthode de diagnostic reproductible et utiliser les assertions
+- Écrire des tests unitaires avec unittest et découvrir pytest
+- Choisir des cas nominaux, limites et erronés et expliquer le cycle TDD
+- Appliquer PEP 8, documenter le code et utiliser les annotations de type
+
+::h Lire un traceback
+::p
+Un programme peut échouer à cause d’une syntaxe incorrecte, d’une valeur inattendue ou d’une hypothèse fausse. Python affiche alors un **traceback**, une trace des appels qui ont conduit à l’échec. Lisez-le généralement de bas en haut : la dernière ligne donne le type d’exception et son message ; la ligne précédente indique souvent l’instruction qui a déclenché l’erreur. Les lignes supérieures montrent le chemin des appels.
+::def Exception
+Événement signalant qu’une opération ne peut pas se terminer normalement. Python peut le déclencher et interrompre le programme si aucune partie du code ne le traite.
+::code python | Exemple d'erreur
+def moyenne(notes):
+    return sum(notes) / len(notes)
+
+print(moyenne([]))
+::p
+La liste vide provoque ZeroDivisionError, car len(notes) vaut zéro. Le programme doit définir le comportement attendu pour une liste sans élément : refuser cette entrée avec ValueError, ou renvoyer une valeur particulière si le contrat le prévoit.
+::note
+Ne corrigez pas au hasard la première ligne affichée. Identifiez l’exception finale, puis remontez jusqu’à votre code et construisez un cas qui reproduit le problème.
+
+::h Méthode de débogage
+::p
+Le **débogage** consiste à localiser et corriger la cause d’un comportement incorrect. Reproduisez d’abord le problème avec les mêmes données ; réduisez ensuite le cas jusqu’à obtenir le plus petit exemple qui échoue. Formulez une hypothèse précise, modifiez une seule cause probable, puis relancez le cas initial et les tests existants.
+::diagram Cycle de débogage
+flowchart LR
+  A["Reproduire le problème"] --> B["Isoler le cas minimal"]
+  B --> C["Formuler une hypothèse"]
+  C --> D["Corriger la cause"]
+  D --> E["Vérifier le cas initial"]
+  E --> F{"Défaut corrigé ?"}
+  F -->|"non"| C
+  F -->|"oui"| G["Ajouter un test de non-régression"]
+::p
+print() convient à une inspection rapide. Le module logging est préférable dans une application : il distingue DEBUG, INFO, WARNING, ERROR et CRITICAL, ajoute du contexte et permet de choisir la destination des messages.
+::code python | Journalisation
+import logging
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(levelname)s: %(message)s"
+)
+
+def convertir(montant, taux):
+    logging.debug("montant=%s, taux=%s", montant, taux)
+    if taux <= 0:
+        logging.error("Le taux doit être positif")
+        raise ValueError("taux invalide")
+    return montant * taux
+
+print(convertir(2500, 1.0))
+::p
+Le débogueur pdb permet d’exécuter le programme pas à pas. breakpoint() place un point d’arrêt. Dans l’invite pdb, n passe à la ligne suivante, s entre dans la fonction appelée, c continue jusqu’au prochain point d’arrêt et p expression affiche une valeur. Les IDE proposent les mêmes fonctions avec des points d’arrêt, l’inspection des variables et la pile d’appels.
+::code python | Point d'arrêt
+def total_ttc(prix, quantite, taxe):
+    sous_total = prix * quantite
+    breakpoint()
+    return sous_total * (1 + taxe)
+
+print(total_ttc(1500, 3, 0.1925))
+::note
+Retirez les points d’arrêt interactifs avant une exécution automatisée ou un déploiement : breakpoint() peut bloquer le programme en attendant une saisie.
+
+::h Assertions et invariants
+::p
+Une **assertion** vérifie une condition qui doit être vraie à un endroit précis du programme. Sa forme est assert condition, "message". Si la condition est fausse, Python déclenche AssertionError. Une assertion sert à contrôler un invariant interne ou une hypothèse de développement, pas à valider directement les données d’un utilisateur.
+::def Invariant
+Propriété qui doit rester vraie à un point donné de l’exécution, par exemple un solde qui ne devient jamais négatif dans un système sans découvert.
+::code python | Vérifier un invariant
+def retirer(solde, montant):
+    if montant < 0:
+        raise ValueError("Montant négatif")
+    nouveau_solde = solde - montant
+    assert nouveau_solde >= 0, "Invariant violé : solde négatif"
+    return nouveau_solde
+
+print(retirer(10000, 2500))
+::p
+La validation explicite avec if et raise est nécessaire pour une règle métier ou une entrée non fiable. Les assertions peuvent être désactivées avec l’option -O ; elles ne doivent donc pas protéger une sécurité, un paiement ou une permission d’accès.
+
+::h Tests unitaires avec unittest
+::p
+Un **test unitaire** vérifie automatiquement une petite unité de code, généralement une fonction, dans des conditions contrôlées. Le module standard unittest fournit TestCase, des méthodes d’assertion et la découverte des tests. Une classe hérite de unittest.TestCase ; chaque méthode dont le nom commence par test_ décrit un comportement attendu.
+::def Test unitaire
+Vérification automatisée et reproductible d’un comportement isolé, avec des entrées connues et un résultat attendu.
+::code python | Fonction et tests
+# fichier calculs.py
+def moyenne(notes):
+    if not notes:
+        raise ValueError("Liste vide")
+    return sum(notes) / len(notes)
+
+# fichier test_calculs.py
+import unittest
+from calculs import moyenne
+
+class TestMoyenne(unittest.TestCase):
+    def setUp(self):
+        self.notes = [12, 14, 16]
+
+    def test_moyenne(self):
+        self.assertEqual(moyenne(self.notes), 14)
+
+    def test_liste_vide(self):
+        with self.assertRaises(ValueError):
+            moyenne([])
+
+if __name__ == "__main__":
+    unittest.main()
+::p
+setUp() prépare les données avant chaque test. tearDown() peut libérer des ressources après chaque test, par exemple fermer un fichier temporaire. assertEqual(a, b) compare deux valeurs ; assertRaises(Type) vérifie qu’une exception est déclenchée. Lancez les tests depuis la racine avec python -m unittest, ou un fichier précis avec python -m unittest test_calculs.
+::diagram Structure d'un TestCase
+flowchart TB
+  A["Lancement de unittest"] --> B["setUp : préparer"]
+  B --> C["test_* : vérifier"]
+  C --> D["tearDown : nettoyer"]
+  D --> E{"Autre test ?"}
+  E -->|"oui"| B
+  E -->|"non"| F["Rapport des tests"]
+::p
+Un test doit être indépendant des autres : ne comptez pas sur leur ordre d’exécution ni sur une donnée modifiée par un test précédent. Préférez des données locales ou préparées par setUp(). Un test réussi confirme uniquement les comportements effectivement vérifiés.
+
+::h pytest et stratégie de test
+::p
+pytest est un outil tiers qui permet d’écrire des fonctions test_* et d’utiliser assert. Il découvre automatiquement les tests selon ses conventions. Une **fixture** prépare une ressource ou une donnée réutilisable ; le paramétrage exécute un même test avec plusieurs jeux d’entrées.
+::code python | Tests pytest paramétrés
+import pytest
+from calculs import moyenne
+
+@pytest.mark.parametrize(
+    "notes, attendu",
+    [([10, 12, 14], 12), ([8, 10], 9), ([15], 15)],
+)
+def test_moyenne(notes, attendu):
+    assert moyenne(notes) == attendu
+
+def test_liste_vide():
+    with pytest.raises(ValueError):
+        moyenne([])
+::p
+Installez pytest avec python -m pip install pytest, puis lancez python -m pytest. Une fixture se déclare avec @pytest.fixture et peut être demandée comme paramètre d’un test. unittest est inclus dans Python ; pytest offre une syntaxe concise et un écosystème riche. Les deux approches peuvent coexister.
+::p
+Une stratégie couvre trois familles. Le **cas nominal** vérifie une entrée ordinaire ; le **cas limite** vérifie une frontière (liste vide, zéro, maximum) ; le **cas d’erreur** vérifie le rejet d’une entrée invalide. Pour une conversion, testez un montant courant, zéro et un taux négatif.
+::diagram Cycle TDD
+flowchart LR
+  A["Rouge : test qui échoue"] --> B["Vert : code minimal"]
+  B --> C["Refactoriser"]
+  C --> D["Relancer les tests"]
+  D --> A
+::p
+Le **TDD** (développement piloté par les tests) suit le cycle rouge, vert, refactorisation. Écrivez un test décrivant le comportement attendu et constatez son échec. Ajoutez le minimum de code pour le faire réussir, puis améliorez la structure sans changer le comportement. Relancez les tests après chaque refactorisation.
+
+::h Qualité du code : PEP 8 et documentation
+::p
+PEP 8 est le guide de style de Python. Il recommande quatre espaces par niveau d’indentation, snake_case pour les fonctions et variables, PascalCase pour les classes, des imports regroupés au début du fichier et des lignes généralement limitées à 79 caractères. La cohérence du projet compte davantage que des retouches isolées.
+::list
+- flake8 signale des problèmes de style et certaines erreurs statiques.
+- black reformate automatiquement le code selon un style cohérent.
+- ruff combine de nombreuses vérifications rapides et peut corriger certaines règles.
+::code python | Code documenté
+from statistics import mean
+
+def calculer_moyenne(notes: list[float]) -> float:
+    """Calcule la moyenne d'une liste non vide de notes."""
+    if not notes:
+        raise ValueError("Aucune note fournie")
+    return mean(notes)
+::p
+Une docstring décrit le rôle d’un module, d’une classe ou d’une fonction. Les annotations de type (list[float], -> float) rendent les intentions visibles et aident les éditeurs et analyseurs statiques ; Python ne les impose pas automatiquement à l’exécution. Un commentaire utile explique surtout **pourquoi** une décision inhabituelle existe, et non une instruction déjà évidente.
+::note
+N’écrivez pas « i augmente de 1 » au-dessus de i += 1. Expliquez plutôt la règle métier, la contrainte ou le compromis qui ne se lit pas directement dans le code.
+
+::example Diagnostiquer une moyenne incorrecte
+::p
+Un service universitaire calcule la moyenne d’un étudiant. Une erreur apparaît lorsque le dossier ne contient aucune note. Reproduisez le défaut, lisez l’exception, définissez le comportement attendu et ajoutez un test.
+::code python
+def moyenne(notes):
+    if not notes:
+        raise ValueError("Aucune note disponible")
+    return sum(notes) / len(notes)
+
+::code python
+import unittest
+
+class TestMoyenne(unittest.TestCase):
+    def test_normal(self):
+        self.assertEqual(moyenne([10, 12, 14]), 12)
+
+    def test_aucune_note(self):
+        with self.assertRaises(ValueError):
+            moyenne([])
+::p
+Le premier test couvre le cas nominal ; le second couvre le cas limite et vérifie le rejet explicite. Placez la fonction dans un module importable et les tests dans un fichier test_*.py, puis exécutez python -m unittest.
+::end
+
+::example Tester des frais de transfert
+::p
+Une application facture 1,5 % du montant transféré. La fonction doit refuser les montants négatifs et accepter zéro. Le taux est représenté par 0.015, et non 1.5.
+::code python
+def frais_transfert(montant):
+    if montant < 0:
+        raise ValueError("Montant négatif")
+    return montant * 0.015
+
+print(frais_transfert(20000))  # 300.0
+print(frais_transfert(0))      # 0.0
+::p
+Un transfert de 20 000 FCFA produit 300 FCFA de frais. Le test de zéro distingue une opération gratuite d’une erreur ; le test négatif vérifie la règle de validation.
+::code python
+import unittest
+
+class TestFrais(unittest.TestCase):
+    def test_montant(self):
+        self.assertEqual(frais_transfert(20000), 300)
+
+    def test_zero(self):
+        self.assertEqual(frais_transfert(0), 0)
+
+    def test_negatif(self):
+        with self.assertRaises(ValueError):
+            frais_transfert(-100)
+::end
+
+::exercise 1
+Le traceback se termine par ValueError: invalid literal for int() with base 10: 'douze'. Le programme exécute age = int(input("Âge : ")). Identifiez la cause et écrivez une boucle qui redemande la saisie jusqu’à obtenir un entier positif.
+::hint
+input() renvoie une chaîne ; int() échoue si elle ne représente pas un entier.
+::solution
+::p
+Le mot « douze » n’est pas une représentation entière acceptée. Interceptez ValueError et recommencez. Vérifiez également que l’âge est strictement positif.
+::code python
+while True:
+    try:
+        age = int(input("Âge : "))
+        if age <= 0:
+            print("Saisissez un entier positif.")
+            continue
+        break
+    except ValueError:
+        print("Entrée invalide : utilisez des chiffres.")
+::end
+
+::exercise 2
+Écrivez diviser(a, b), qui refuse un diviseur nul. Ajoutez deux tests unittest : diviser(12, 3) doit donner 4 et diviser(5, 0) doit déclencher ZeroDivisionError.
+::hint
+Utilisez assertEqual pour le résultat et assertRaises comme gestionnaire de contexte.
+::solution
+::p
+La fonction rend le contrat explicite. Python déclenche déjà cette exception pour une division par zéro, mais le test documente le comportement attendu.
+::code python
+def diviser(a, b):
+    if b == 0:
+        raise ZeroDivisionError("Diviseur nul")
+    return a / b
+
+import unittest
+
+class TestDivision(unittest.TestCase):
+    def test_resultat(self):
+        self.assertEqual(diviser(12, 3), 4)
+
+    def test_zero(self):
+        with self.assertRaises(ZeroDivisionError):
+            diviser(5, 0)
+::end
+
+::exercise 2
+Une fonction inscription(nom, age) doit refuser un nom vide et un âge inférieur à 16. Proposez trois tests : nominal, limite et erreur. Supposez que la fonction lève ValueError pour les données invalides.
+::hint
+L’âge exactement égal à 16 constitue un cas limite utile ; 15 est un cas invalide.
+::solution
+::p
+Le cas nominal vérifie une inscription valide, le cas limite confirme que 16 est accepté et le cas d’erreur confirme que 15 est refusé.
+::code python
+import unittest
+
+class TestInscription(unittest.TestCase):
+    def test_nominal(self):
+        self.assertTrue(inscription("Awa", 20))
+
+    def test_limite(self):
+        self.assertTrue(inscription("Awa", 16))
+
+    def test_age_invalide(self):
+        with self.assertRaises(ValueError):
+            inscription("Awa", 15)
+::end
+
+::exercise 3
+Un programme donne un résultat incorrect uniquement lorsque la liste de notes est vide. Décrivez les cinq étapes du débogage et indiquez quand ajouter un test de non-régression.
+::hint
+Distinguez reproduction, isolation, hypothèse, correction et vérification.
+::solution
+::p
+1. Reproduire le défaut avec une liste vide.
+2. Isoler le cas dans un appel minimal.
+3. Formuler l’hypothèse : le calcul divise par len(notes), qui vaut zéro.
+4. Corriger le contrat, par exemple en levant ValueError.
+5. Relancer le cas initial et les tests existants.
+Ajoutez le test dès que le comportement attendu est défini, avant ou avec la correction, et conservez-le dans la suite automatisée.
+::end
+
+::recap
+- Lisez un traceback de bas en haut : exception, message, ligne fautive et chaîne d’appels.
+- Reproduisez et isolez un défaut avant de formuler une hypothèse et de modifier le code.
+- Utilisez print, logging, pdb ou le débogueur d’un IDE selon le besoin.
+- Les assertions vérifient des invariants internes ; elles ne remplacent pas la validation des entrées.
+- unittest et pytest automatisent les cas nominaux, limites et erronés.
+- Le TDD suit le cycle rouge, vert, refactorisation.
+- PEP 8, docstrings, annotations de type et outils de qualité rendent le code maintenable.
+
+@en
+::objectives
+- Read a traceback from the bottom up and identify the error type, message and offending line
+- Debug with print, logging, pdb and an IDE debugger
+- Apply a reproducible diagnostic method and use assertions
+- Write unit tests with unittest and explore pytest
+- Choose normal, edge and error cases and explain the TDD cycle
+- Apply PEP 8, document code and use type annotations
+
+::h Reading a traceback
+::p
+A program may fail because of invalid syntax, an unexpected value or a false assumption. Python then displays a **traceback**, a record of the calls that led to the failure. Usually read it from the bottom up: the last line gives the exception type and message; the line above often identifies the statement that triggered the error. Earlier lines show the call path.
+::def Exception
+An event indicating that an operation cannot complete normally. Python may raise it and stop the program if no part of the code handles it.
+::code python | An error example
+def average(grades):
+    return sum(grades) / len(grades)
+
+print(average([]))
+::p
+An empty list causes ZeroDivisionError because len(grades) is zero. The program must define the expected behaviour for an empty list: reject it with ValueError, or return a special value if that is part of the function contract.
+::note
+Do not randomly edit the first line shown. Identify the final exception, then trace back to your code and build a case that reproduces the problem.
+
+::h A debugging method
+::p
+**Debugging** means locating and fixing the cause of incorrect behaviour. First reproduce the problem with the same data; then reduce the case to the smallest example that still fails. Form a precise hypothesis, change one likely cause, and rerun the original case together with existing tests.
+::diagram Debugging cycle
+flowchart LR
+  A["Reproduce the problem"] --> B["Isolate the minimal case"]
+  B --> C["Form a hypothesis"]
+  C --> D["Fix the cause"]
+  D --> E["Check the original case"]
+  E --> F{"Is the defect fixed?"}
+  F -->|"no"| C
+  F -->|"yes"| G["Add a regression test"]
+::p
+print() is suitable for quick inspection. The logging module is preferable in an application: it distinguishes DEBUG, INFO, WARNING, ERROR and CRITICAL, adds context and lets you choose where messages are sent.
+::code python | Logging
+import logging
+
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(levelname)s: %(message)s"
+)
+
+def convert(amount, rate):
+    logging.debug("amount=%s, rate=%s", amount, rate)
+    if rate <= 0:
+        logging.error("Rate must be positive")
+        raise ValueError("invalid rate")
+    return amount * rate
+
+print(convert(2500, 1.0))
+::p
+The pdb debugger lets you execute a program step by step. breakpoint() sets a breakpoint. At the pdb prompt, n moves to the next line, s steps into a called function, c continues until the next breakpoint and p expression displays a value. IDEs provide equivalent features with breakpoints, variable inspection and a call stack.
+::code python | Breakpoint
+def total_with_tax(price, quantity, tax):
+    subtotal = price * quantity
+    breakpoint()
+    return subtotal * (1 + tax)
+
+print(total_with_tax(1500, 3, 0.1925))
+::note
+Remove interactive breakpoints before automated runs or deployment: breakpoint() can pause the program while waiting for input.
+
+::h Assertions and invariants
+::p
+An **assertion** checks a condition that should be true at a specific point in a program. Its form is assert condition, "message". If the condition is false, Python raises AssertionError. Assertions check an internal invariant or development assumption; they are not intended to validate user input directly.
+::def Invariant
+A property that must remain true at a particular point during execution, such as a balance that must never become negative in a system with no overdraft.
+::code python | Checking an invariant
+def withdraw(balance, amount):
+    if amount < 0:
+        raise ValueError("Negative amount")
+    new_balance = balance - amount
+    assert new_balance >= 0, "Invariant violated: negative balance"
+    return new_balance
+
+print(withdraw(10000, 2500))
+::p
+Explicit validation with if and raise is necessary for business rules and untrusted input. Assertions can be disabled with the -O option; they must not protect security, payments or access permissions.
+
+::h Unit tests with unittest
+::p
+A **unit test** automatically checks a small unit of code, usually a function, under controlled conditions. The standard unittest module provides TestCase, assertion methods and test discovery. A class inherits from unittest.TestCase; each method whose name starts with test_ describes expected behaviour.
+::def Unit test
+An automated and repeatable check of an isolated behaviour, using known inputs and an expected result.
+::code python | Function and tests
+# file calculations.py
+def average(grades):
+    if not grades:
+        raise ValueError("Empty list")
+    return sum(grades) / len(grades)
+
+# file test_calculations.py
+import unittest
+from calculations import average
+
+class TestAverage(unittest.TestCase):
+    def setUp(self):
+        self.grades = [12, 14, 16]
+
+    def test_average(self):
+        self.assertEqual(average(self.grades), 14)
+
+    def test_empty_list(self):
+        with self.assertRaises(ValueError):
+            average([])
+
+if __name__ == "__main__":
+    unittest.main()
+::p
+setUp() prepares data before each test. tearDown() can release resources after each test, such as closing a temporary file. assertEqual(a, b) compares values; assertRaises(Type) checks that an exception is raised. Run tests from the project root with python -m unittest, or run one file with python -m unittest test_calculations.
+::diagram TestCase structure
+flowchart TB
+  A["Start unittest"] --> B["setUp: prepare"]
+  B --> C["test_*: check"]
+  C --> D["tearDown: clean up"]
+  D --> E{"Another test?"}
+  E -->|"yes"| B
+  E -->|"no"| F["Test report"]
+::p
+A test should be independent of other tests: do not rely on execution order or on data changed by a previous test. Prefer local data or values prepared by setUp(). A passing test confirms only the behaviours that were actually checked.
+
+::h pytest and test strategy
+::p
+pytest is a third-party tool that lets you write test_* functions and use assert. It automatically discovers tests according to its conventions. A **fixture** prepares reusable data or a resource; parametrization runs the same test with several sets of inputs.
+::code python | Parametrized pytest tests
+import pytest
+from calculations import average
+
+@pytest.mark.parametrize(
+    "grades, expected",
+    [([10, 12, 14], 12), ([8, 10], 9), ([15], 15)],
+)
+def test_average(grades, expected):
+    assert average(grades) == expected
+
+def test_empty_list():
+    with pytest.raises(ValueError):
+        average([])
+::p
+Install pytest with python -m pip install pytest, then run python -m pytest. A fixture is declared with @pytest.fixture and can be requested as a test parameter. unittest is included with Python; pytest offers concise syntax and a rich ecosystem. Both approaches can coexist.
+::p
+A strategy covers three groups. A **normal case** checks ordinary input; an **edge case** checks a boundary (empty list, zero or maximum); an **error case** checks that invalid input is rejected. For a conversion function, test an ordinary amount, zero and a negative rate.
+::diagram TDD cycle
+flowchart LR
+  A["Red: failing test"] --> B["Green: minimal code"]
+  B --> C["Refactor"]
+  C --> D["Run tests again"]
+  D --> A
+::p
+**TDD** (test-driven development) follows the red, green and refactor cycle. Write a test describing expected behaviour and observe it fail. Add the minimum code needed to pass, then improve the structure without changing behaviour. Rerun tests after each refactoring.
+
+::h Code quality: PEP 8 and documentation
+::p
+PEP 8 is Python's style guide. It recommends four spaces per indentation level, snake_case for functions and variables, PascalCase for classes, imports grouped at the top of a file and lines generally limited to 79 characters. Consistency across the project matters more than isolated style edits.
+::list
+- flake8 reports style issues and some static errors.
+- black automatically reformats code into a consistent style.
+- ruff combines many fast checks and can fix some rules.
+::code python | Documented code
+from statistics import mean
+
+def calculate_average(grades: list[float]) -> float:
+    """Calculate the average of a non-empty list of grades."""
+    if not grades:
+        raise ValueError("No grades supplied")
+    return mean(grades)
+::p
+A docstring describes the purpose of a module, class or function. Type annotations (list[float], -> float) make intentions visible and help editors and static analysers; Python does not enforce them automatically at runtime. A useful comment mainly explains **why** an unusual decision exists, rather than an instruction that is already obvious.
+::note
+Do not write “i increases by 1” above i += 1. Instead, explain the business rule, constraint or trade-off that is not clear from the code.
+
+::example Diagnosing an incorrect average
+::p
+A university service calculates a student's average. An error appears when the record contains no grades. Reproduce the defect, read the exception, define the expected behaviour and add a test.
+::code python
+def average(grades):
+    if not grades:
+        raise ValueError("No grades available")
+    return sum(grades) / len(grades)
+
+::code python
+import unittest
+
+class TestAverage(unittest.TestCase):
+    def test_normal(self):
+        self.assertEqual(average([10, 12, 14]), 12)
+
+    def test_no_grades(self):
+        with self.assertRaises(ValueError):
+            average([])
+::p
+The first test covers the normal case; the second covers the edge case and checks explicit rejection. Put the function in an importable module and the tests in a test_*.py file, then run python -m unittest.
+::end
+
+::example Testing transfer fees
+::p
+An application charges 1.5% of the transferred amount. The function must reject negative amounts and accept zero. The rate is represented as 0.015, not 1.5.
+::code python
+def transfer_fee(amount):
+    if amount < 0:
+        raise ValueError("Negative amount")
+    return amount * 0.015
+
+print(transfer_fee(20000))  # 300.0
+print(transfer_fee(0))      # 0.0
+::p
+A transfer of 20,000 XAF produces a fee of 300 XAF. The zero test distinguishes a free operation from an error; the negative test checks the validation rule.
+::code python
+import unittest
+
+class TestFees(unittest.TestCase):
+    def test_amount(self):
+        self.assertEqual(transfer_fee(20000), 300)
+
+    def test_zero(self):
+        self.assertEqual(transfer_fee(0), 0)
+
+    def test_negative(self):
+        with self.assertRaises(ValueError):
+            transfer_fee(-100)
+::end
+
+::exercise 1
+The traceback ends with ValueError: invalid literal for int() with base 10: 'twelve'. The program runs age = int(input("Age: ")). Identify the cause and write a loop that asks again until a positive integer is entered.
+::hint
+input() returns a string; int() fails if it does not represent an integer.
+::solution
+::p
+The word “twelve” is not a valid integer representation. Catch ValueError and ask again. Also check that the age is strictly positive.
+::code python
+while True:
+    try:
+        age = int(input("Age: "))
+        if age <= 0:
+            print("Enter a positive integer.")
+            continue
+        break
+    except ValueError:
+        print("Invalid input: use digits.")
+::end
+
+::exercise 2
+Write divide(a, b), which rejects a zero divisor. Add two unittest tests: divide(12, 3) must return 4 and divide(5, 0) must raise ZeroDivisionError.
+::hint
+Use assertEqual for the result and assertRaises as a context manager.
+::solution
+::p
+The function makes its contract explicit. Python already raises this exception for division by zero, but the test documents the expected behaviour.
+::code python
+def divide(a, b):
+    if b == 0:
+        raise ZeroDivisionError("Zero divisor")
+    return a / b
+
+import unittest
+
+class TestDivision(unittest.TestCase):
+    def test_result(self):
+        self.assertEqual(divide(12, 3), 4)
+
+    def test_zero(self):
+        with self.assertRaises(ZeroDivisionError):
+            divide(5, 0)
+::end
+
+::exercise 2
+A function register(name, age) must reject an empty name and an age below 16. Propose three tests: normal, edge and error. Assume the function raises ValueError for invalid data.
+::hint
+An age of exactly 16 is a useful edge case; 15 is invalid.
+::solution
+::p
+The normal case checks a valid registration, the edge case confirms that 16 is accepted, and the error case confirms that 15 is rejected.
+::code python
+import unittest
+
+class TestRegistration(unittest.TestCase):
+    def test_normal(self):
+        self.assertTrue(register("Awa", 20))
+
+    def test_boundary(self):
+        self.assertTrue(register("Awa", 16))
+
+    def test_invalid_age(self):
+        with self.assertRaises(ValueError):
+            register("Awa", 15)
+::end
+
+::exercise 3
+A program gives an incorrect result only when the grade list is empty. Describe the five debugging steps and state when to add a regression test.
+::hint
+Distinguish reproduction, isolation, hypothesis, fix and verification.
+::solution
+::p
+1. Reproduce the defect with an empty list.
+2. Isolate the case in a minimal call.
+3. Form the hypothesis: the calculation divides by len(grades), which is zero.
+4. Fix the contract, for example by raising ValueError.
+5. Rerun the original case and existing tests.
+Add the test as soon as expected behaviour is defined, before or alongside the fix, and keep it in the automated suite.
+::end
+
+::recap
+- Read a traceback from the bottom up: exception, message, offending line and call chain.
+- Reproduce and isolate a defect before forming a hypothesis and changing code.
+- Use print, logging, pdb or an IDE debugger as appropriate.
+- Assertions check internal invariants; they do not replace input validation.
+- unittest and pytest automate normal, edge and error cases.
+- TDD follows the red, green and refactor cycle.
+- PEP 8, docstrings, type annotations and quality tools make code maintainable.
