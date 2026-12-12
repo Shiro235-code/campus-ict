@@ -1,0 +1,493 @@
+@fr
+::objectives
+- Définir le génie logiciel et expliquer pourquoi il dépasse la simple programmation
+- Analyser les causes de la crise du logiciel et des échecs de projets
+- Décrire les activités fondamentales d’un processus logiciel
+- Comparer les modèles en cascade, en V, itératif, incrémental, par prototypage et en spirale
+- Expliquer les phases et disciplines du processus unifié RUP
+- Choisir un cycle de vie adapté à la taille, aux risques et à la stabilité des besoins
+
+::h Le génie logiciel : une discipline d’ingénierie
+::p
+Le **génie logiciel** applique des méthodes, des techniques et des outils systématiques à la spécification, à la conception, à la réalisation, à la validation et à l’évolution des logiciels. Son objectif est de produire un système qui répond réellement aux besoins, avec un niveau de qualité maîtrisé, dans un budget et un délai acceptables. Programmer consiste à écrire des instructions ; faire du génie logiciel consiste aussi à comprendre le problème, organiser le travail, vérifier les résultats et préparer la maintenance.
+::def Génie logiciel
+Discipline qui traite le développement et la maintenance de logiciels au moyen de méthodes d’ingénierie afin d’obtenir des produits fiables, utiles, maintenables et économiquement viables.
+::p
+Un logiciel de qualité doit satisfaire plusieurs dimensions : adéquation fonctionnelle (les fonctions attendues sont présentes), fiabilité (le système fonctionne correctement dans les conditions prévues), utilisabilité (les personnes peuvent l’utiliser), performance, sécurité et maintenabilité. Ces qualités peuvent entrer en tension. Par exemple, renforcer les contrôles de sécurité peut ajouter des étapes à l’authentification ; il faut donc arbitrer selon les risques et les utilisateurs.
+::p
+Le génie logiciel s’intéresse à tout le cycle de vie : étude de faisabilité, compréhension des besoins, spécification, conception, implémentation, tests, déploiement, exploitation et évolution. Les activités ne sont pas nécessairement strictement successives : elles peuvent se répéter et se chevaucher selon le processus choisi.
+::def Cycle de vie logiciel
+Ensemble des étapes et activités par lesquelles un logiciel passe depuis l’identification du besoin jusqu’à son retrait, en incluant son exploitation et sa maintenance.
+::diagram Périmètre du génie logiciel
+flowchart LR
+  B["Besoin et objectifs"] --> S["Spécification"]
+  S --> C["Conception"]
+  C --> I["Implémentation"]
+  I --> V["Validation"]
+  V --> D["Déploiement"]
+  D --> E["Évolution et maintenance"]
+  E --> S
+
+::h La crise du logiciel et les causes d’échec
+::p
+L’expression **crise du logiciel** désigne les difficultés rencontrées lorsque les projets deviennent plus grands et plus complexes que les pratiques utilisées pour les conduire. Les retards, dépassements de budget, défauts, systèmes inutilisés et coûts de maintenance excessifs ont montré qu’une bonne maîtrise du langage de programmation ne suffisait pas.
+::p
+Les causes se renforcent souvent mutuellement. Des exigences floues conduisent à développer la mauvaise fonction ; les changements tardifs entraînent une dérive du périmètre ; des estimations optimistes sous-évaluent les tests et l’intégration ; une communication insuffisante laisse les désaccords s’accumuler ; enfin, une architecture fragile rend chaque modification coûteuse.
+::list
+- Exigences ambiguës ou contradictoires : les acteurs ne partagent pas la même compréhension du besoin.
+- Dérive du périmètre : de nouvelles fonctions sont ajoutées sans réviser les délais, le budget ou les priorités.
+- Mauvaises estimations : la complexité, les dépendances et les activités de validation sont sous-évaluées.
+- Faible implication des utilisateurs : les solutions sont validées trop tard ou ne correspondent pas aux pratiques réelles.
+- Absence de gestion des risques : les dépendances critiques et les incertitudes restent invisibles.
+- Tests insuffisants : les défauts sont découverts après le déploiement, lorsque leur correction coûte davantage.
+::def Dérive du périmètre
+Augmentation non maîtrisée des fonctionnalités ou contraintes d’un projet sans ajustement explicite des ressources, du calendrier ou des objectifs.
+::example Analyser un projet de gestion des inscriptions
+::p
+Une équipe doit livrer une application d’inscription universitaire en quatre mois. Le besoin initial prévoit la création des comptes, le choix des unités d’enseignement et la génération d’un reçu. En cours de développement, plusieurs demandes arrivent : paiement mobile, statistiques avancées, application mobile et notifications SMS.
+::olist
+- L’équipe enregistre chaque demande et demande au responsable métier de préciser sa valeur et son urgence.
+- Elle évalue l’effort, les dépendances et les risques, notamment l’intégration avec un prestataire de paiement.
+- Elle distingue les fonctions indispensables à la première livraison des améliorations ultérieures.
+- Le responsable valide un périmètre révisé, un calendrier réaliste et les critères d’acceptation.
+::p
+Le problème n’est pas d’accepter tout changement ou de le refuser systématiquement. Il faut rendre son coût et ses conséquences visibles avant de l’intégrer.
+::end
+
+::h Les activités fondamentales d’un processus logiciel
+::p
+Un **processus logiciel** organise les activités, les rôles, les informations produites et les points de contrôle nécessaires à la réalisation du produit. Les noms et l’ordre des activités varient, mais quatre grandes familles se retrouvent dans la plupart des approches.
+::olist
+- **Spécification** : identifier les parties prenantes, recueillir les besoins, analyser les contraintes et décrire ce que le système doit faire. Le résultat peut être un cahier des charges, des cas d’utilisation ou des récits utilisateur.
+- **Conception** : définir l’architecture, les composants, les données, les interfaces et les choix techniques. Elle décrit comment satisfaire les exigences.
+- **Implémentation** : traduire la conception en code, configurer les environnements, intégrer les composants et réaliser les premières vérifications.
+- **Validation** : vérifier que le logiciel répond aux besoins et aux critères d’acceptation, par des tests, des revues et des essais avec les utilisateurs.
+- **Évolution** : corriger les anomalies, adapter le logiciel à un nouvel environnement et améliorer ses fonctions ou sa qualité.
+::p
+La vérification et la validation sont complémentaires. La vérification demande : « Le produit est-il construit conformément à sa spécification ? » La validation demande : « Le produit construit répond-il au besoin réel ? » Un logiciel peut respecter exactement un cahier des charges incomplet et échouer malgré tout à satisfaire ses utilisateurs.
+::diagram Activités et boucle de retour
+flowchart LR
+  S["Spécification"] --> C["Conception"]
+  C --> I["Implémentation"]
+  I --> V["Validation"]
+  V -->| "écart ou besoin nouveau" | S
+  V --> D["Livraison"]
+  D --> M["Évolution"]
+  M --> S
+
+::h Le modèle en cascade
+::p
+Le **modèle en cascade** organise le projet en phases principalement séquentielles. Une phase est planifiée et documentée avant le passage à la suivante. Une représentation classique comprend l’étude des besoins, l’analyse, la conception, le développement, les tests, le déploiement et la maintenance. Chaque étape produit des livrables qui servent d’entrée à l’étape suivante.
+::def Modèle en cascade
+Modèle de cycle de vie dans lequel les principales phases sont exécutées l’une après l’autre, avec des validations et des livrables à chaque transition.
+::diagram Modèle en cascade
+flowchart TB
+  A["Besoins et faisabilité"] --> B["Analyse et spécification"]
+  B --> C["Conception"]
+  C --> D["Développement"]
+  D --> E["Tests et validation"]
+  E --> F["Déploiement"]
+  F --> G["Maintenance"]
+
+::p
+Cette approche facilite la planification, la contractualisation et la traçabilité lorsque les exigences sont bien connues et relativement stables. Elle peut convenir à un système réglementé ou à un marché dont les livrables doivent être approuvés formellement. En revanche, une erreur de compréhension découverte tardivement peut obliger à reprendre plusieurs documents et composants. Les utilisateurs voient parfois le produit opérationnel trop tard.
+::note
+Le modèle en cascade n’interdit pas toute vérification intermédiaire. Des revues et validations peuvent avoir lieu à chaque phase. Sa limite principale est le coût élevé des retours en arrière lorsque les hypothèses initiales changent.
+::example Quand la cascade est-elle raisonnable ?
+::p
+Un établissement commande un logiciel de calcul de bourses dont les règles sont fixées par un texte officiel, documentées et validées par les services compétents. Les interfaces avec les systèmes existants sont connues et les livrables doivent être audités. Une démarche séquentielle avec spécification approuvée, conception documentée, réalisation puis campagne de tests peut être adaptée. Il reste nécessaire de prévoir une procédure de gestion des changements si les règles évoluent.
+::end
+
+::h Le modèle en V : relier conception et tests
+::p
+Le **modèle en V** rend explicite la correspondance entre les niveaux de définition du système et les niveaux de test. La branche descendante précise progressivement le besoin et la solution ; le bas du V représente l’implémentation ; la branche montante vérifie les éléments réalisés. Les tests doivent être préparés dès les premières phases, et non uniquement à la fin.
+::def Modèle en V
+Modèle de développement qui associe chaque niveau de spécification ou de conception à un niveau de vérification ou de validation correspondant.
+::diagram Modèle en V et niveaux de test
+flowchart LR
+  A["Besoins utilisateur"] --> B["Spécification système"]
+  B --> C["Architecture"] 
+  C --> D["Conception détaillée"]
+  D --> E["Implémentation"]
+  E --> F["Tests unitaires"]
+  F --> G["Tests d'intégration"]
+  G --> H["Tests système"]
+  H --> I["Tests d'acceptation"]
+  A -.-> I
+  B -.-> H
+  C -.-> G
+  D -.-> F
+
+::p
+Les tests unitaires contrôlent les petites unités de code ; les tests d’intégration examinent les interactions entre composants ; les tests système évaluent le système complet ; les tests d’acceptation vérifient qu’il répond aux besoins des utilisateurs et du métier. Les liens en travers du V montrent la correspondance entre les éléments définis et les tests qui les examinent.
+::p
+Le modèle en V convient aux projets où la traçabilité et la préparation des tests sont importantes. Il n’élimine pas les changements et n’impose pas que tous les tests soient exécutés une seule fois. Il devient moins confortable si les besoins évoluent continuellement et si les utilisateurs attendent des livraisons fréquentes.
+::h Approches itératives, incrémentales et prototypage
+::p
+Une approche **itérative** améliore progressivement une solution par cycles successifs : chaque itération analyse, conçoit, réalise et évalue une partie du produit. Une approche **incrémentale** ajoute des fonctionnalités utilisables par livraisons successives. Les deux approches sont souvent combinées : chaque incrément est construit et amélioré à travers plusieurs itérations.
+::def Itération
+Cycle de travail limité dans le temps qui produit une version évaluée et qui permet d’apprendre avant le cycle suivant.
+::def Incrément
+Ajout fonctionnel intégré au produit, qui augmente les capacités disponibles par rapport à la livraison précédente.
+::diagram Cycle itératif et incrémental
+flowchart LR
+  A["Version initiale"] --> B["Itération 1<br/>fonctions essentielles"]
+  B --> C["Incrément 1<br/>version utilisable"]
+  C --> D["Itération 2<br/>retours et corrections"]
+  D --> E["Incrément 2<br/>fonctions ajoutées"]
+  E --> F["Itération 3<br/>amélioration"]
+  F --> G["Produit enrichi"]
+
+::p
+Le **prototypage** consiste à produire rapidement une représentation partielle du système pour explorer une interface, clarifier une exigence ou tester une idée. Un prototype jetable sert à apprendre puis est abandonné ; un prototype évolutif peut devenir la base du produit, à condition d’être conçu et renforcé avec rigueur. Un prototype n’est pas automatiquement un logiciel prêt pour la production : sécurité, performance, architecture et qualité doivent encore être traitées.
+::example Livrer progressivement un portail étudiant
+::p
+Une première livraison permet de consulter le calendrier académique. La deuxième ajoute l’inscription aux unités d’enseignement. La troisième ajoute les relevés de notes. Après chaque livraison, les étudiants et les services administratifs testent les fonctions et remontent les difficultés. L’équipe ajuste la priorité des travaux suivants selon les retours, sans perdre de vue les exigences de sécurité et d’intégrité des données.
+::end
+
+::h Le modèle en spirale et le processus unifié RUP
+::p
+Le **modèle en spirale** organise le développement en cycles guidés par l’analyse des risques. Chaque tour de spirale précise les objectifs et les alternatives, identifie et réduit les risques, développe et vérifie une partie du produit, puis prépare le cycle suivant. Il est particulièrement utile lorsque le projet comporte une forte incertitude technique, financière ou organisationnelle.
+::diagram Les quatre quadrants du modèle en spirale
+flowchart LR
+  A["Définir objectifs et alternatives"] --> B["Identifier et réduire les risques"]
+  B --> C["Développer et vérifier"]
+  C --> D["Planifier le cycle suivant"]
+  D --> A
+
+::p
+La spirale peut intégrer des prototypes, des analyses techniques et des livraisons incrémentales. Elle exige cependant une réelle compétence en gestion des risques et peut être coûteuse pour un petit projet simple. Les cycles ne doivent pas devenir des répétitions sans décision : chaque tour doit réduire une incertitude ou produire une valeur identifiable.
+::p
+Le **Rational Unified Process (RUP)** est un processus itératif et incrémental structuré autour de quatre phases : inception (lancement), elaboration (élaboration), construction et transition. Chaque phase peut contenir plusieurs itérations. RUP distingue également des disciplines telles que les exigences, l’analyse et la conception, l’implémentation, les tests, le déploiement, la gestion de projet et la gestion de configuration. L’effort consacré à chaque discipline varie au fil du projet.
+::list
+- Inception : définir la vision, le périmètre, les parties prenantes, les objectifs et la faisabilité.
+- Elaboration : stabiliser l’architecture de référence, approfondir les exigences importantes et traiter les risques majeurs.
+- Construction : développer et intégrer les fonctionnalités prévues, puis les tester.
+- Transition : déployer, former les utilisateurs, corriger les problèmes de mise en service et transférer le produit à l’exploitation.
+::note
+RUP n’est pas synonyme de modèle en cascade. Ses phases sont des jalons de pilotage ; les activités techniques se répètent à l’intérieur des itérations.
+::h Choisir un cycle de vie adapté
+::p
+Aucun modèle n’est le meilleur dans tous les contextes. Le choix dépend de la stabilité des besoins, de la criticité, de la taille de l’équipe, des contraintes réglementaires, de la disponibilité des utilisateurs, des compétences et du coût d’un défaut. Un projet peut aussi combiner plusieurs approches : planification globale structurée, développement incrémental et validation formelle avant mise en production.
+::list
+- Besoins stables, environnement réglementé et livrables contractuels : cascade ou V avec gestion formelle des changements.
+- Besoins incertains et retours utilisateurs fréquents : itératif, incrémental et prototypage.
+- Risques techniques majeurs ou forte incertitude : spirale ou approche itérative centrée sur les risques.
+- Projet complexe avec architecture et responsabilités à structurer : RUP adapté à la taille de l’équipe.
+- Produit évolutif livré fréquemment : incréments courts, automatisation des tests et retours continus.
+::p
+Avant de choisir, l’équipe doit répondre à quelques questions : que sait-on réellement du besoin ? À quelle fréquence peut-on consulter les utilisateurs ? Quel est le coût d’une défaillance ? Quelles preuves doivent être produites ? Peut-on livrer une partie utile sans compromettre la cohérence du système ? La décision doit être expliquée et révisée si le contexte change.
+::exercise 1
+Une équipe confond programmation et génie logiciel. Donnez une définition du génie logiciel et citez quatre activités qui ne se limitent pas à écrire du code.
+::hint
+Pensez au besoin, à l’organisation du produit, à sa vérification et à son évolution.
+::solution
+::p
+Le génie logiciel est une discipline d’ingénierie qui applique des méthodes et outils au développement et à la maintenance de logiciels de qualité, dans des contraintes de coûts et de délais. Parmi les activités qui dépassent le codage : recueillir et spécifier les exigences, concevoir l’architecture, planifier les risques, tester et valider, déployer, documenter et maintenir le système.
+::end
+
+::exercise 2
+Un projet est estimé à 3 mois. Après six semaines, les utilisateurs demandent trois fonctions supplémentaires sans supprimer ni reporter les fonctions prévues. Identifiez le problème de gestion et proposez trois actions.
+::hint
+Analysez l’effet des nouvelles demandes sur le périmètre, les ressources et le calendrier.
+::solution
+::p
+Il s’agit d’une dérive potentielle du périmètre. L’équipe doit enregistrer les demandes, évaluer leur valeur et leur effort, analyser les dépendances et les risques, puis faire arbitrer les priorités par le responsable métier. Les options sont de conserver la date en réduisant le périmètre, d’augmenter les ressources si cela est réaliste, ou de réviser le calendrier. La décision et ses conséquences doivent être documentées.
+::end
+
+::exercise 2
+Associez les activités suivantes à leur famille : définir les règles de calcul, concevoir le schéma de données, écrire une fonction de calcul, vérifier le résultat avec des cas de test, corriger une anomalie après livraison.
+::hint
+Distinguez ce que le système doit faire, comment il sera construit, sa réalisation, sa vérification et son évolution.
+::solution
+::p
+- Définir les règles de calcul : spécification.
+- Concevoir le schéma de données : conception.
+- Écrire une fonction : implémentation.
+- Vérifier avec des cas de test : validation.
+- Corriger après livraison : évolution et maintenance.
+::end
+
+::exercise 3
+Un système de paiement doit respecter des exigences contractuelles stables et fournir des preuves de tests à un auditeur. Comparez le modèle en cascade et le modèle en V, puis justifiez un choix possible.
+::hint
+Les deux sont séquentiels, mais le modèle en V rend explicite la correspondance entre spécification et tests.
+::solution
+::p
+Le modèle en cascade sépare les phases successives et leurs livrables. Le modèle en V organise également les activités de façon structurée, mais associe chaque niveau de définition à un niveau de test : exigences et acceptation, spécification système et tests système, architecture et intégration, conception détaillée et tests unitaires. Le modèle en V est un choix pertinent si la traçabilité des exigences et la préparation des tests sont centrales. La décision doit toutefois prévoir la gestion des changements et les revues précoces avec les utilisateurs.
+::end
+
+::exercise 3
+Une coopérative veut d’abord tester une interface de gestion de stock, puis livrer les fonctions de réception, de vente et de rapport sur plusieurs versions. Les utilisateurs peuvent participer chaque mois. Proposez une démarche et expliquez la différence entre itération et incrément.
+::hint
+Le prototype peut clarifier l’interface ; les incréments ajoutent des fonctions utilisables et les itérations permettent de les améliorer.
+::solution
+::p
+L’équipe peut créer un prototype pour tester les écrans et les parcours, puis planifier des incréments : réception, vente, puis rapports. Chaque incrément est construit à travers une ou plusieurs itérations comprenant conception, réalisation, tests et retour utilisateur. Une itération est un cycle de travail ; un incrément est une augmentation fonctionnelle du produit. Avant chaque livraison, l’équipe doit vérifier les droits d’accès, la cohérence du stock et la sauvegarde des données.
+::end
+
+::exercise 3
+Un projet de plateforme de télémédecine comporte une forte incertitude sur la connectivité des centres de santé, la confidentialité des données et l’intégration avec les équipements. Expliquez pourquoi le modèle en spirale peut être pertinent et donnez deux risques à traiter dans les premiers cycles.
+::hint
+Le modèle en spirale choisit les travaux d’un cycle en fonction des risques à réduire.
+::solution
+::p
+La spirale permet de définir des objectifs par cycle, d’étudier les alternatives, de réduire les risques prioritaires, de développer et vérifier une solution, puis de préparer le cycle suivant. Les premiers cycles peuvent étudier la confidentialité et le contrôle d’accès aux dossiers, ainsi que le fonctionnement en connectivité faible ou intermittente. Ils peuvent aussi tester l’interopérabilité des équipements. Chaque cycle doit produire une décision documentée ou un résultat vérifiable ; la spirale n’est justifiée que si les risques et l’incertitude compensent son coût de pilotage.
+::end
+
+::recap
+- Le génie logiciel couvre les besoins, la conception, la réalisation, la validation, le déploiement et la maintenance.
+- La crise du logiciel révèle les limites d’une programmation sans maîtrise des exigences, du périmètre, des coûts, des risques et des tests.
+- Les activités fondamentales sont la spécification, la conception, l’implémentation, la validation et l’évolution.
+- La cascade organise les phases séquentiellement ; le modèle en V relie les niveaux de conception aux niveaux de test.
+- Les approches itératives améliorent une solution par cycles et les approches incrémentales ajoutent des fonctions livrables.
+- Le prototypage aide à clarifier les besoins, mais un prototype n’est pas nécessairement prêt pour la production.
+- La spirale pilote les cycles par les risques ; RUP combine quatre phases et des itérations.
+- Le choix du cycle de vie dépend de la stabilité des besoins, des risques, de la taille, des contraintes et des retours disponibles.
+
+@en
+::objectives
+- Define software engineering and explain why it goes beyond programming
+- Analyze the causes of the software crisis and project failures
+- Describe the fundamental activities of a software process
+- Compare waterfall, V-model, iterative, incremental, prototyping and spiral approaches
+- Explain the phases and disciplines of the Unified Process RUP
+- Select a life cycle suited to project size, risks and requirements stability
+
+::h Software engineering as an engineering discipline
+::p
+**Software engineering** applies systematic methods, techniques and tools to software specification, design, implementation, validation and evolution. Its goal is to deliver a system that genuinely meets needs, with controlled quality, within an acceptable budget and schedule. Programming means writing instructions; software engineering also means understanding the problem, organizing the work, checking the results and preparing for maintenance.
+::def Software engineering
+A discipline concerned with developing and maintaining software through engineering methods in order to produce reliable, useful, maintainable and economically viable products.
+::p
+A quality software product must satisfy several dimensions: functional suitability (the expected features are present), reliability (the system works correctly under stated conditions), usability (people can use it), performance, security and maintainability. These qualities may conflict. For example, stronger security controls may add steps to authentication, so trade-offs must reflect risks and users.
+::p
+Software engineering covers the entire life cycle: feasibility, understanding needs, specification, design, implementation, testing, deployment, operation and evolution. These activities do not always occur in a strict sequence; they may repeat and overlap depending on the selected process.
+::def Software life cycle
+The set of stages and activities a software product goes through from the identification of a need to its retirement, including operation and maintenance.
+::diagram Scope of software engineering
+flowchart LR
+  B["Needs and goals"] --> S["Specification"]
+  S --> C["Design"]
+  C --> I["Implementation"]
+  I --> V["Validation"]
+  V --> D["Deployment"]
+  D --> E["Evolution and maintenance"]
+  E --> S
+
+::h The software crisis and causes of failure
+::p
+The term **software crisis** describes the difficulties that arise when projects become larger and more complex than the practices used to manage them. Delays, budget overruns, defects, unused systems and excessive maintenance costs showed that knowing a programming language was not enough.
+::p
+Causes often reinforce one another. Vague requirements lead to the wrong features being developed; late changes cause scope creep; optimistic estimates overlook testing and integration; poor communication allows disagreements to accumulate; and a fragile architecture makes every change expensive.
+::list
+- Ambiguous or conflicting requirements: stakeholders do not share the same understanding of the need.
+- Scope creep: new features are added without revising deadlines, budget or priorities.
+- Poor estimates: complexity, dependencies and validation work are underestimated.
+- Limited user involvement: solutions are reviewed too late or do not match real practices.
+- Lack of risk management: critical dependencies and uncertainties remain hidden.
+- Insufficient testing: defects are discovered after deployment, when fixing them costs more.
+::def Scope creep
+Uncontrolled growth in a project's features or constraints without an explicit adjustment to resources, schedule or objectives.
+::example Analyzing a student registration project
+::p
+A team must deliver a university registration application in four months. The initial scope includes account creation, course selection and receipt generation. During development, several requests arrive: mobile payment, advanced statistics, a mobile app and SMS notifications.
+::olist
+- The team records each request and asks the business owner to clarify its value and urgency.
+- It estimates effort, dependencies and risks, especially integration with a payment provider.
+- It separates features essential for the first release from later improvements.
+- The owner approves a revised scope, a realistic schedule and acceptance criteria.
+::p
+The answer is not to accept every change or reject every change automatically. Its cost and consequences must be visible before it is included.
+::end
+
+::h Fundamental activities of a software process
+::p
+A **software process** organizes the activities, roles, information products and checkpoints needed to build a product. Names and ordering vary, but most approaches include four broad activity groups.
+::olist
+- **Specification**: identify stakeholders, gather needs, analyze constraints and describe what the system must do. Outputs may include a requirements specification, use cases or user stories.
+- **Design**: define the architecture, components, data, interfaces and technical choices. It describes how requirements will be met.
+- **Implementation**: translate the design into code, configure environments, integrate components and perform initial checks.
+- **Validation**: check that the software meets needs and acceptance criteria through tests, reviews and user trials.
+- **Evolution**: fix defects, adapt the software to a new environment and improve its features or quality.
+::p
+Verification and validation are complementary. Verification asks: “Are we building the product according to its specification?” Validation asks: “Does the product we built meet the real need?” Software may exactly follow an incomplete specification and still fail its users.
+::diagram Activities and feedback loop
+flowchart LR
+  S["Specification"] --> C["Design"]
+  C --> I["Implementation"]
+  I --> V["Validation"]
+  V -->|"gap or new need"| S
+  V --> D["Delivery"]
+  D --> M["Evolution"]
+  M --> S
+
+::h The waterfall model
+::p
+The **waterfall model** organizes a project into mainly sequential phases. One phase is planned and documented before moving to the next. A common representation includes requirements study, analysis, design, development, testing, deployment and maintenance. Each stage produces deliverables used by the following stage.
+::def Waterfall model
+A life-cycle model in which the main phases are carried out one after another, with deliverables and reviews at each transition.
+::diagram Waterfall model
+flowchart TB
+  A["Requirements and feasibility"] --> B["Analysis and specification"]
+  B --> C["Design"]
+  C --> D["Development"]
+  D --> E["Testing and validation"]
+  E --> F["Deployment"]
+  F --> G["Maintenance"]
+
+::p
+This approach supports planning, contracting and traceability when requirements are well understood and relatively stable. It may suit a regulated system or a contract whose deliverables require formal approval. However, a misunderstanding discovered late may force several documents and components to be reworked. Users may not see an operational product until late in the project.
+::note
+The waterfall model does not prohibit intermediate reviews. Reviews and approvals can take place at each stage. Its main limitation is the high cost of going back when initial assumptions change.
+::example When is waterfall a reasonable choice?
+::p
+An institution commissions a scholarship calculation system whose rules are established by an official text, documented and approved by the relevant departments. Interfaces with existing systems are known, and deliverables must be audited. A sequential approach with an approved specification, documented design, implementation and a planned test campaign may be appropriate. A change-control procedure is still needed if the rules evolve.
+::end
+
+::h The V-model: connecting design and testing
+::p
+The **V-model** makes the relationship between system definition levels and test levels explicit. The descending branch progressively defines the need and solution; the bottom of the V represents implementation; the ascending branch checks the elements that were built. Tests should be prepared from the early stages, not only at the end.
+::def V-model
+A development model that associates each specification or design level with a corresponding verification or validation level.
+::diagram V-model and test levels
+flowchart LR
+  A["User requirements"] --> B["System specification"]
+  B --> C["Architecture"]
+  C --> D["Detailed design"]
+  D --> E["Implementation"]
+  E --> F["Unit tests"]
+  F --> G["Integration tests"]
+  G --> H["System tests"]
+  H --> I["Acceptance tests"]
+  A -.-> I
+  B -.-> H
+  C -.-> G
+  D -.-> F
+
+::p
+Unit tests check small code units; integration tests examine interactions between components; system tests evaluate the complete system; acceptance tests check whether it meets user and business needs. The cross-links in the V show the relationship between defined elements and the tests that examine them.
+::p
+The V-model is useful when traceability and test preparation are important. It does not eliminate change and does not require every test to be run only once. It becomes less comfortable when requirements change continuously and users expect frequent releases.
+::h Iterative and incremental approaches and prototyping
+::p
+An **iterative** approach improves a solution through successive cycles: each iteration analyzes, designs, implements and evaluates part of the product. An **incremental** approach adds usable features through successive releases. The two are often combined: each increment is built and improved through several iterations.
+::def Iteration
+A time-bounded work cycle that produces an evaluated version and enables learning before the next cycle.
+::def Increment
+An integrated functional addition that increases the capabilities available compared with the previous release.
+::diagram Iterative and incremental cycle
+flowchart LR
+  A["Initial version"] --> B["Iteration 1<br/>core features"]
+  B --> C["Increment 1<br/>usable release"]
+  C --> D["Iteration 2<br/>feedback and fixes"]
+  D --> E["Increment 2<br/>added features"]
+  E --> F["Iteration 3<br/>improvement"]
+  F --> G["Enhanced product"]
+
+::p
+**Prototyping** means quickly producing a partial representation of the system to explore an interface, clarify a requirement or test an idea. A throwaway prototype is used for learning and then discarded; an evolutionary prototype may become the basis of the product, provided it is engineered and strengthened carefully. A prototype is not automatically production-ready software: security, performance, architecture and quality still need attention.
+::example Releasing a student portal in stages
+::p
+The first release allows students to view the academic calendar. The second adds course registration. The third adds transcripts. After each release, students and administrative staff test the features and report difficulties. The team adjusts the priority of later work based on feedback while preserving security and data-integrity requirements.
+::end
+
+::h The spiral model and the RUP Unified Process
+::p
+The **spiral model** organizes development into cycles guided by risk analysis. Each turn of the spiral defines objectives and alternatives, identifies and reduces risks, develops and verifies part of the product, and then prepares the next cycle. It is particularly useful when a project involves significant technical, financial or organizational uncertainty.
+::diagram The four quadrants of the spiral model
+flowchart LR
+  A["Set objectives and alternatives"] --> B["Identify and reduce risks"]
+  B --> C["Develop and verify"]
+  C --> D["Plan the next cycle"]
+  D --> A
+
+::p
+The spiral can include prototypes, technical studies and incremental releases. However, it requires genuine risk-management skills and may be expensive for a small, simple project. Cycles must not become repetition without decisions: each turn should reduce uncertainty or deliver identifiable value.
+::p
+The **Rational Unified Process (RUP)** is an iterative and incremental process organized into four phases: inception, elaboration, construction and transition. Each phase may contain several iterations. RUP also distinguishes disciplines such as requirements, analysis and design, implementation, testing, deployment, project management and configuration management. The effort devoted to each discipline changes throughout the project.
+::list
+- Inception: define the vision, scope, stakeholders, objectives and feasibility.
+- Elaboration: stabilize the reference architecture, refine key requirements and address major risks.
+- Construction: develop and integrate planned features, then test them.
+- Transition: deploy, train users, fix go-live issues and hand the product over to operations.
+::note
+RUP is not the same as the waterfall model. Its phases are management milestones; technical activities repeat within iterations.
+::h Selecting an appropriate life cycle
+::p
+No model is best in every context. The choice depends on requirements stability, criticality, team size, regulatory constraints, user availability, skills and the cost of failure. A project may also combine approaches: structured overall planning, incremental development and formal validation before production release.
+::list
+- Stable requirements, regulated environment and contractual deliverables: waterfall or V-model with formal change control.
+- Uncertain needs and frequent user feedback: iterative, incremental and prototyping approaches.
+- Major technical risks or high uncertainty: spiral or risk-focused iterative development.
+- Complex project requiring architectural and responsibility structures: RUP tailored to team size.
+- Product requiring frequent releases: short increments, automated tests and continuous feedback.
+::p
+Before choosing, the team should ask: what is genuinely known about the need? How often can users be consulted? What is the cost of failure? What evidence must be produced? Can a useful part be delivered without compromising system consistency? The decision should be explained and revisited if the context changes.
+::exercise 1
+A team confuses programming with software engineering. Define software engineering and name four activities that go beyond writing code.
+::hint
+Think about the need, product organization, checking and evolution.
+::solution
+::p
+Software engineering is an engineering discipline that applies methods and tools to the development and maintenance of quality software under cost and schedule constraints. Activities beyond coding include gathering and specifying requirements, designing the architecture, planning risks, testing and validating, deploying, documenting and maintaining the system.
+::end
+
+::exercise 2
+A project is estimated to take three months. After six weeks, users request three additional features without removing or postponing any planned features. Identify the management problem and suggest three actions.
+::hint
+Analyze the effect of the new requests on scope, resources and schedule.
+::solution
+::p
+This is potential scope creep. The team should record the requests, assess their value and effort, analyze dependencies and risks, then ask the business owner to prioritize them. Options include keeping the date by reducing scope, increasing resources if realistic, or revising the schedule. The decision and its consequences must be documented.
+::end
+
+::exercise 2
+Match each activity to its group: defining calculation rules, designing the data schema, writing a calculation function, checking results with test cases, fixing a defect after release.
+::hint
+Distinguish what the system must do, how it will be built, its implementation, its checking and its evolution.
+::solution
+::p
+- Defining calculation rules: specification.
+- Designing the data schema: design.
+- Writing a function: implementation.
+- Checking with test cases: validation.
+- Fixing a defect after release: evolution and maintenance.
+::end
+
+::exercise 3
+A payment system must comply with stable contractual requirements and provide test evidence to an auditor. Compare the waterfall model and the V-model, then justify a possible choice.
+::hint
+Both are structured, but the V-model makes the relationship between specification and testing explicit.
+::solution
+::p
+The waterfall model separates successive phases and their deliverables. The V-model also structures activities, but links each definition level to a test level: requirements to acceptance, system specification to system testing, architecture to integration, and detailed design to unit testing. The V-model is a suitable choice when requirements traceability and test preparation are central. The project must still plan change management and early user reviews.
+::end
+
+::exercise 3
+A cooperative wants to test a stock-management interface first, then release receiving, sales and reporting features in several versions. Users can participate every month. Propose an approach and explain the difference between an iteration and an increment.
+::hint
+A prototype can clarify the interface; increments add usable features and iterations help improve them.
+::solution
+::p
+The team can build a prototype to test screens and user journeys, then plan increments: receiving, sales and finally reports. Each increment is developed through one or more iterations involving design, implementation, testing and user feedback. An iteration is a work cycle; an increment is a functional increase in the product. Before each release, the team should check access rights, stock consistency and data backups.
+::end
+
+::exercise 3
+A telemedicine platform project involves major uncertainty about connectivity at health centres, data confidentiality and equipment integration. Explain why the spiral model may be suitable and identify two risks to address in early cycles.
+::hint
+The spiral model selects each cycle's work according to the risks that need to be reduced.
+::solution
+::p
+The spiral model allows the team to set objectives for each cycle, study alternatives, reduce priority risks, develop and verify a solution, and prepare the next cycle. Early cycles could investigate confidentiality and access control for patient records, as well as operation under weak or intermittent connectivity. They could also test equipment interoperability. Each cycle should produce a documented decision or verifiable result; the spiral is justified only when its risk and uncertainty benefits outweigh its management cost.
+::end
+
+::recap
+- Software engineering covers requirements, design, implementation, validation, deployment and maintenance.
+- The software crisis exposes the limits of programming without control of requirements, scope, cost, risks and testing.
+- Fundamental activities are specification, design, implementation, validation and evolution.
+- Waterfall sequences phases; the V-model links design levels to corresponding test levels.
+- Iterative approaches improve a solution through cycles, while incremental approaches add releasable features.
+- Prototyping helps clarify needs, but a prototype is not necessarily production-ready.
+- The spiral model guides cycles through risk analysis; RUP combines four phases with iterations.
+- Life-cycle selection depends on requirements stability, risks, size, constraints and available feedback.
