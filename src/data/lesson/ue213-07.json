@@ -1,0 +1,671 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer les responsabilités du conseil d’administration, de la direction et du RSSI en matière de sécurité",
+   "en": "Explain the responsibilities of the board, management and CISO for information security"
+  },
+  {
+   "fr": "Distinguer politique, norme, procédure et enregistrement de sécurité",
+   "en": "Distinguish a security policy, standard, procedure and record"
+  },
+  {
+   "fr": "Situer ISO/IEC 27001, COBIT, ITIL et le NIST Cybersecurity Framework dans la gouvernance",
+   "en": "Position ISO/IEC 27001, COBIT, ITIL and the NIST Cybersecurity Framework in governance"
+  },
+  {
+   "fr": "Identifier les obligations de conformité pertinentes, notamment en matière de données personnelles et de cybersécurité",
+   "en": "Identify relevant compliance obligations, particularly for personal data and cybersecurity"
+  },
+  {
+   "fr": "Décrire les étapes d’une certification ISO/IEC 27001 et les rôles de l’audit",
+   "en": "Describe the stages of ISO/IEC 27001 certification and the roles of audits"
+  },
+  {
+   "fr": "Construire des indicateurs, développer la sensibilisation et appliquer l’amélioration continue",
+   "en": "Build metrics, develop awareness and apply continual improvement"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Gouvernance de la sécurité de l’information",
+    "en": "Information security governance"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **gouvernance de la sécurité de l’information** désigne la manière dont une organisation dirige, contrôle et améliore la protection de ses informations et de ses services numériques. Elle relie la sécurité aux objectifs de l’établissement : continuité des cours, protection des dossiers étudiants, fiabilité des paiements, confidentialité des recherches et disponibilité des plateformes. Elle ne se limite donc pas aux outils techniques.",
+    "en": "**Information security governance** is the way an organization directs, controls and improves the protection of its information and digital services. It connects security to institutional objectives: keeping teaching services available, protecting student records, ensuring payment reliability, preserving research confidentiality and maintaining digital platforms. It is therefore broader than technical tools."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Gouvernance de la sécurité",
+    "en": "Security governance"
+   },
+   "text": {
+    "fr": "Ensemble des responsabilités, décisions, règles et mécanismes de contrôle qui orientent la sécurité de l’information et vérifient que les résultats attendus sont atteints.",
+    "en": "The set of responsibilities, decisions, rules and oversight mechanisms that guide information security and check whether expected outcomes are achieved."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le conseil d’administration ou l’organe de gouvernance fixe l’orientation générale, approuve les grandes politiques et surveille les risques majeurs. La direction générale traduit cette orientation en objectifs, budgets et responsabilités. Le **responsable de la sécurité des systèmes d’information (RSSI)** conseille la direction, coordonne le programme de sécurité, suit les risques et rend compte des résultats. Il ne doit pas être considéré comme l’unique propriétaire de tous les risques : les responsables métier restent responsables des risques liés à leurs activités.",
+    "en": "The board or governing body sets the overall direction, approves high-level policies and oversees major risks. Executive management translates this direction into objectives, budgets and responsibilities. The **chief information security officer (CISO)** advises management, coordinates the security programme, monitors risks and reports results. The CISO should not be treated as the sole owner of every risk: business managers remain accountable for risks arising from their activities."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Conseil d’administration : fixe l’orientation, valide les priorités et exerce la surveillance.",
+     "en": "Board or governing body: sets direction, approves priorities and provides oversight."
+    },
+    {
+     "fr": "Direction : attribue les moyens, arbitre les risques et demande des comptes.",
+     "en": "Executive management: allocates resources, makes risk decisions and demands accountability."
+    },
+    {
+     "fr": "RSSI : propose les règles, coordonne les actions, conseille et mesure la sécurité.",
+     "en": "CISO: proposes rules, coordinates activities, advises and measures security."
+    },
+    {
+     "fr": "Responsables métier : définissent les besoins, classent les informations et acceptent les risques relevant de leur domaine.",
+     "en": "Business owners: define needs, classify information and accept risks within their areas."
+    },
+    {
+     "fr": "Équipes informatiques et utilisateurs : appliquent les contrôles et signalent les incidents.",
+     "en": "IT teams and users: apply controls and report incidents."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  C[\"Conseil d'administration<br/>orientation et surveillance\"] --> D[\"Direction générale<br/>objectifs et ressources\"]\n  D --> R[\"RSSI<br/>coordination et conseil\"]\n  R --> M[\"Responsables métier<br/>propriété des risques\"]\n  R --> I[\"Équipes IT et utilisateurs<br/>mise en œuvre\"]\n  M --> S[\"Suivi et compte rendu\"]\n  I --> S\n  S --> D",
+    "en": "flowchart TB\n  C[\"Board<br/>direction and oversight\"] --> D[\"Executive management<br/>objectives and resources\"]\n  D --> R[\"CISO<br/>coordination and advice\"]\n  R --> M[\"Business owners<br/>risk ownership\"]\n  R --> I[\"IT teams and users<br/>implementation\"]\n  M --> S[\"Monitoring and reporting\"]\n  I --> S\n  S --> D"
+   },
+   "caption": {
+    "fr": "Répartition des responsabilités de gouvernance",
+    "en": "Information security governance responsibilities"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Politique et hiérarchie documentaire",
+    "en": "Policy and document hierarchy"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **politique de sécurité de l’information** exprime les engagements et les règles de haut niveau : protéger les informations, limiter les accès, signaler les incidents et respecter les obligations applicables. Elle est approuvée par la direction, communiquée aux personnes concernées et revue lorsque le contexte change. Une politique utile est compréhensible, applicable et associée à des responsabilités.",
+    "en": "An **information security policy** states the organization's high-level commitments and rules: protect information, restrict access, report incidents and meet applicable obligations. It is approved by management, communicated to relevant people and reviewed when the context changes. A useful policy is understandable, applicable and linked to responsibilities."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Politique de sécurité",
+    "en": "Security policy"
+   },
+   "text": {
+    "fr": "Document approuvé par la direction qui énonce les principes, objectifs et responsabilités généraux de protection de l’information.",
+    "en": "A management-approved document that states the general principles, objectives and responsibilities for protecting information."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La politique est déclinée en documents plus précis. Une norme interne fixe une exigence mesurable, une procédure décrit les étapes à suivre et un enregistrement prouve qu’une action a été réalisée. Ces documents doivent être cohérents et maîtrisés : propriétaire identifié, version, date d’approbation, diffusion contrôlée et archivage.",
+    "en": "The policy is translated into more specific documents. An internal standard sets a measurable requirement, a procedure describes the steps to follow and a record proves that an action took place. Documents must be controlled and consistent: each needs an owner, version, approval date, controlled distribution and retention arrangements."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  P[\"Politique<br/>principes et engagements\"] --> N[\"Normes internes<br/>exigences obligatoires\"]\n  N --> PR[\"Procédures<br/>étapes à suivre\"]\n  PR --> WI[\"Instructions<br/>consignes détaillées\"]\n  WI --> E[\"Enregistrements<br/>preuves et résultats\"]",
+    "en": "flowchart TB\n  P[\"Policy<br/>principles and commitments\"] --> N[\"Internal standards<br/>mandatory requirements\"]\n  N --> PR[\"Procedures<br/>steps to follow\"]\n  PR --> WI[\"Instructions<br/>detailed guidance\"]\n  WI --> E[\"Records<br/>evidence and results\"]"
+   },
+   "caption": {
+    "fr": "Hiérarchie des documents de sécurité",
+    "en": "Security document hierarchy"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Décliner une règle de contrôle d’accès",
+    "en": "Turning an access-control rule into practice"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une université veut éviter qu’un compte étudiant accède aux dossiers administratifs confidentiels. La déclinaison documentaire peut être la suivante :",
+      "en": "A university wants to prevent student accounts from accessing confidential administrative records. The document hierarchy could be:"
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Politique : chaque utilisateur n’accède qu’aux informations nécessaires à sa mission.",
+       "en": "Policy: each user may access only the information needed for their role."
+      },
+      {
+       "fr": "Norme : les comptes administratifs utilisent une authentification multifacteur et des droits nominatifs.",
+       "en": "Standard: administrative accounts use multifactor authentication and named user permissions."
+      },
+      {
+       "fr": "Procédure : le responsable valide la demande, l’administrateur attribue le rôle et un second agent vérifie l’opération.",
+       "en": "Procedure: a manager approves the request, an administrator assigns the role and a second staff member checks the operation."
+      },
+      {
+       "fr": "Enregistrement : demande approuvée, identité du valideur, date d’attribution et date de révision.",
+       "en": "Record: approved request, approver identity, assignment date and review date."
+      }
+     ],
+     "ordered": false
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La règle devient ainsi vérifiable : un auditeur peut examiner les droits, les validations et les traces, plutôt que de se contenter d’une déclaration générale.",
+      "en": "The rule is now auditable: an auditor can inspect permissions, approvals and logs instead of relying on a general statement."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Référentiels de gouvernance et de sécurité",
+    "en": "Governance and security frameworks"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les référentiels aident à structurer les pratiques, mais ils n’ont pas tous le même objectif. Il faut choisir selon le besoin et éviter de les présenter comme des solutions interchangeables.",
+    "en": "Frameworks help organize practices, but they do not all serve the same purpose. They should be selected according to the need rather than treated as interchangeable solutions."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**ISO/IEC 27001** définit les exigences d’un système de management de la sécurité de l’information (SMSI), fondé sur les risques et l’amélioration continue. Une organisation peut être certifiée par un organisme compétent.",
+     "en": "**ISO/IEC 27001** specifies requirements for an information security management system (ISMS), based on risk and continual improvement. An organization may be certified by a competent certification body."
+    },
+    {
+     "fr": "**ISO/IEC 27002** fournit des recommandations de mesures de sécurité. Elle aide à choisir et mettre en œuvre des contrôles.",
+     "en": "**ISO/IEC 27002** provides guidance on security controls. It helps organizations select and implement controls."
+    },
+    {
+     "fr": "**COBIT** aide à gouverner et gérer les technologies de l’information, à relier les objectifs informatiques aux objectifs de l’organisation et à clarifier les responsabilités.",
+     "en": "**COBIT** supports the governance and management of enterprise information and technology, linking IT objectives to organizational goals and clarifying responsibilities."
+    },
+    {
+     "fr": "**ITIL** propose des pratiques de gestion des services informatiques, par exemple la gestion des incidents, des changements et des niveaux de service.",
+     "en": "**ITIL** provides practices for IT service management, including incident, change and service-level management."
+    },
+    {
+     "fr": "**NIST Cybersecurity Framework (CSF)** organise les résultats de cybersécurité autour de fonctions telles que Govern, Identify, Protect, Detect, Respond et Recover.",
+     "en": "**NIST Cybersecurity Framework (CSF)** organizes cybersecurity outcomes around functions such as Govern, Identify, Protect, Detect, Respond and Recover."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un référentiel n’est pas une certification automatique. L’adoption de bonnes pratiques COBIT, ITIL ou NIST ne signifie pas qu’une organisation est certifiée ISO/IEC 27001.",
+    "en": "A framework is not an automatic certification. Adopting COBIT, ITIL or NIST good practices does not mean that an organization is ISO/IEC 27001 certified."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les référentiels peuvent être combinés. Par exemple, une université peut utiliser COBIT pour clarifier la gouvernance, ITIL pour organiser le support et les changements, ISO/IEC 27001 pour son SMSI, et le NIST CSF pour structurer son profil de cybersécurité.",
+    "en": "Frameworks can be combined. For example, a university may use COBIT to clarify governance, ITIL to organize support and changes, ISO/IEC 27001 for its ISMS, and the NIST CSF to structure its cybersecurity profile."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Système de management de la sécurité de l’information (SMSI)",
+    "en": "Information security management system (ISMS)"
+   },
+   "text": {
+    "fr": "Partie du système de management de l’organisation qui établit, met en œuvre, maintient et améliore la sécurité de l’information selon un périmètre défini.",
+    "en": "The part of an organization's management system that establishes, implements, maintains and continually improves information security within a defined scope."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Choisir un référentiel pour un besoin concret",
+    "en": "Selecting frameworks for a practical need"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un établissement constate que les incidents de support sont mal suivis et que les accès aux applications ne sont pas revus. Il peut :",
+      "en": "An institution finds that support incidents are poorly tracked and application access rights are not reviewed. It could:"
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "utiliser ITIL pour améliorer l’enregistrement, la priorisation et la résolution des incidents ;",
+       "en": "use ITIL to improve incident recording, prioritization and resolution;"
+      },
+      {
+       "fr": "s’appuyer sur ISO/IEC 27001 pour établir le périmètre du SMSI, apprécier les risques et organiser les contrôles ;",
+       "en": "rely on ISO/IEC 27001 to define the ISMS scope, assess risks and organize controls;"
+      },
+      {
+       "fr": "utiliser COBIT pour définir qui décide, qui exécute et comment la direction suit les résultats.",
+       "en": "use COBIT to define who decides, who performs the work and how management monitors results."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le choix répond à trois questions : quel résultat cherche-t-on, quel périmètre est concerné et quelles compétences ou ressources sont disponibles ?",
+      "en": "The choice should answer three questions: what outcome is needed, what scope is involved and what skills or resources are available?"
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Conformité réglementaire et contractuelle",
+    "en": "Legal, regulatory and contractual compliance"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La conformité consiste à identifier les obligations applicables et à démontrer que l’organisation les respecte. Les sources possibles comprennent les lois, règlements, décisions des autorités, contrats, conventions avec les partenaires et engagements internes. La liste dépend du pays, du secteur, du type de données et des services fournis.",
+    "en": "Compliance means identifying applicable obligations and demonstrating that the organization meets them. Possible sources include laws, regulations, decisions by authorities, contracts, partner agreements and internal commitments. The applicable set depends on the country, sector, type of data and services provided."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **RGPD** concerne les traitements de données personnelles relevant de son champ d’application, notamment certains traitements liés à des personnes dans l’Union européenne. Il ne s’applique pas automatiquement à toute organisation camerounaise : il faut analyser les critères territoriaux et les activités concernées. Au Cameroun, la loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité constitue notamment un texte de référence. L’organisation doit vérifier les textes en vigueur, leurs éventuelles modifications et les exigences sectorielles auprès de sources officielles ou d’un conseil compétent.",
+    "en": "The **GDPR** applies to personal-data processing within its scope, including certain processing activities involving people in the European Union. It does not automatically apply to every Cameroonian organization: territorial criteria and relevant activities must be assessed. In Cameroon, Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime is one important reference. Organizations should check current texts, any amendments and sector-specific requirements against official sources or with qualified legal counsel."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Conformité",
+    "en": "Compliance"
+   },
+   "text": {
+    "fr": "État dans lequel les activités et les contrôles respectent les exigences légales, réglementaires, contractuelles et internes qui leur sont applicables.",
+    "en": "The state in which activities and controls meet the legal, regulatory, contractual and internal requirements that apply to them."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un registre de conformité peut contenir : l’exigence, sa source, le processus concerné, le responsable, le contrôle associé, la preuve attendue, la fréquence de vérification et l’état de conformité. Une exigence non satisfaite doit être évaluée, affectée à un responsable et suivie jusqu’à sa résolution.",
+    "en": "A compliance register may include the requirement, its source, the affected process, the owner, the related control, expected evidence, review frequency and compliance status. An unmet requirement should be assessed, assigned to an owner and tracked until it is resolved. Record the date and source of the applicability decision so that it can be reviewed when the organization, its services or the legal context changes."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne confondez pas conformité et sécurité absolue. Une organisation peut respecter une obligation et rester exposée à un risque ; inversement, une mesure techniquement utile ne remplace pas une obligation légale.",
+    "en": "Do not confuse compliance with absolute security. An organization may meet an obligation and still face risk; conversely, a technically useful measure does not replace a legal obligation."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  L[\"Loi ou contrat\"] --> A[\"Analyse d'applicabilité\"]\n  A --> C[\"Contrôle et responsable\"]\n  C --> P[\"Preuve documentée\"]\n  P --> V[\"Vérification périodique\"]\n  V --> X[\"Correction des écarts\"]",
+    "en": "flowchart LR\n  L[\"Law or contract\"] --> A[\"Applicability analysis\"]\n  A --> C[\"Control and owner\"]\n  C --> P[\"Documented evidence\"]\n  P --> V[\"Periodic review\"]\n  V --> X[\"Remediation of gaps\"]"
+   },
+   "caption": {
+    "fr": "De l'obligation à la preuve de conformité",
+    "en": "From obligation to compliance evidence"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Certification ISO/IEC 27001 et audit",
+    "en": "ISO/IEC 27001 certification and auditing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La certification ISO/IEC 27001 est une attestation délivrée par un organisme de certification après évaluation du SMSI dans un périmètre défini. Elle ne signifie pas que tout risque a disparu ni que tous les produits de l’organisation sont sécurisés. Le périmètre, les activités, les sites et les interfaces inclus doivent être clairement décrits.",
+    "en": "ISO/IEC 27001 certification is an attestation issued by a certification body after assessing an ISMS within a defined scope. It does not mean that every risk has disappeared or that every product of the organization is secure. The scope, activities, sites and included interfaces must be clearly described."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Obtenir l’engagement de la direction et définir le périmètre du SMSI.",
+     "en": "Obtain management commitment and define the ISMS scope."
+    },
+    {
+     "fr": "Comprendre le contexte, les parties intéressées et les exigences applicables.",
+     "en": "Understand the context, interested parties and applicable requirements."
+    },
+    {
+     "fr": "Définir les critères de risque, apprécier les risques et établir le plan de traitement.",
+     "en": "Set risk criteria, assess risks and establish a treatment plan."
+    },
+    {
+     "fr": "Déterminer les contrôles retenus et préparer la déclaration d’applicabilité (SoA).",
+     "en": "Determine selected controls and prepare the statement of applicability (SoA)."
+    },
+    {
+     "fr": "Mettre en œuvre les processus, former les personnes et conserver les preuves.",
+     "en": "Implement processes, train people and retain evidence."
+    },
+    {
+     "fr": "Réaliser des audits internes et une revue de direction, puis traiter les non-conformités.",
+     "en": "Conduct internal audits and management reviews, then address nonconformities."
+    },
+    {
+     "fr": "Faire évaluer le SMSI par l’organisme de certification et maintenir le système après l’audit.",
+     "en": "Have the ISMS assessed by the certification body and maintain it after the audit."
+    }
+   ],
+   "ordered": true
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’audit interne aide l’organisation à vérifier son propre système. L’audit de certification est réalisé par un organisme externe indépendant. Les audits de surveillance et de renouvellement suivent ensuite les règles du programme de certification. Une non-conformité doit être décrite par des preuves, analysée pour en rechercher la cause et corrigée avec une action dont l’efficacité sera vérifiée.",
+    "en": "An internal audit helps the organization assess its own system. A certification audit is performed by an independent external body. Surveillance and recertification audits then follow the certification programme's rules. A nonconformity should be described using evidence, analyzed to find its cause and addressed with corrective action whose effectiveness is checked."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Audit",
+    "en": "Audit"
+   },
+   "text": {
+    "fr": "Processus systématique, indépendant et documenté qui recueille des preuves et les évalue objectivement pour déterminer dans quelle mesure des critères définis sont respectés.",
+    "en": "A systematic, independent and documented process for obtaining evidence and evaluating it objectively to determine the extent to which defined criteria are met."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le modèle des **trois lignes** aide à clarifier les responsabilités : les équipes opérationnelles portent et gèrent les risques au quotidien ; les fonctions de risque, conformité ou sécurité apportent expertise, méthodes et surveillance ; l’audit interne fournit une assurance indépendante sur la gouvernance et les contrôles. Les appellations et l’organisation exacte varient selon la taille de l’établissement.",
+    "en": "The **Three Lines Model** helps clarify responsibilities: operational teams own and manage risks day to day; risk, compliance or security functions provide expertise, methods and oversight; internal audit provides independent assurance on governance and controls. The exact labels and organizational arrangements vary with the institution's size."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  G[\"Organe de gouvernance<br/>surveillance\"] --> L1[\"Première ligne<br/>opérations et contrôles\"]\n  G --> L2[\"Deuxième ligne<br/>risque, conformité, sécurité\"]\n  G --> L3[\"Troisième ligne<br/>audit interne indépendant\"]\n  L1 --> R[\"Rapports et assurance\"]\n  L2 --> R\n  L3 --> R\n  R --> G",
+    "en": "flowchart TB\n  G[\"Governing body<br/>oversight\"] --> L1[\"First line<br/>operations and controls\"]\n  G --> L2[\"Second line<br/>risk, compliance, security\"]\n  G --> L3[\"Third line<br/>independent internal audit\"]\n  L1 --> R[\"Reporting and assurance\"]\n  L2 --> R\n  L3 --> R\n  R --> G"
+   },
+   "caption": {
+    "fr": "Modèle simplifié des trois lignes",
+    "en": "Simplified Three Lines Model"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Indicateurs et tableaux de bord",
+    "en": "Metrics and dashboards"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un indicateur de sécurité transforme un objectif en mesure suivie dans le temps. Un bon indicateur possède une définition stable, une source de données, une fréquence, un responsable, une cible et un seuil d’alerte. Il doit aider à décider, pas seulement produire un chiffre.",
+    "en": "A security metric turns an objective into a measure tracked over time. A useful metric has a stable definition, a data source, a frequency, an owner, a target and an alert threshold. It should support decisions, not merely produce a number."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Pourcentage de comptes privilégiés protégés par authentification multifacteur.",
+     "en": "Percentage of privileged accounts protected by multifactor authentication."
+    },
+    {
+     "fr": "Pourcentage de correctifs critiques installés dans le délai défini.",
+     "en": "Percentage of critical patches installed within the defined deadline."
+    },
+    {
+     "fr": "Délai médian de détection et de traitement des incidents.",
+     "en": "Median time to detect and handle incidents."
+    },
+    {
+     "fr": "Pourcentage de sauvegardes ayant réussi un test de restauration.",
+     "en": "Percentage of backups that passed a restoration test."
+    },
+    {
+     "fr": "Pourcentage de revues d’accès réalisées à la date prévue.",
+     "en": "Percentage of access reviews completed on schedule."
+    },
+    {
+     "fr": "Nombre de risques élevés sans plan de traitement approuvé.",
+     "en": "Number of high risks without an approved treatment plan."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Exemple : sur 80 comptes privilégiés, 72 utilisent l’authentification multifacteur. Le taux de couverture est 72 ÷ 80 × 100 = 90 %. Si la cible est 100 %, le tableau de bord doit montrer l’écart, le responsable et la date prévue de correction. Il faut aussi vérifier que les 80 comptes inventoriés sont bien tous les comptes privilégiés existants.",
+    "en": "Example: out of 80 privileged accounts, 72 use multifactor authentication. Coverage is 72 ÷ 80 × 100 = 90%. If the target is 100%, the dashboard should show the gap, the owner and the planned remediation date. The organization should also check that the inventory contains all existing privileged accounts."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un indicateur isolé peut être trompeur. Un faible nombre d’incidents déclarés peut signifier une bonne maîtrise, mais aussi une culture de signalement insuffisante. Croisez les mesures quantitatives avec des entretiens, des tests et des observations.",
+    "en": "A single metric can be misleading. A low number of reported incidents may indicate good control, but it may also indicate a weak reporting culture. Combine quantitative measures with interviews, tests and observations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Sensibilisation, culture du risque et amélioration continue",
+    "en": "Awareness, risk culture and continual improvement"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La sensibilisation vise à faire comprendre les risques et les comportements attendus. Elle doit être adaptée aux rôles : étudiants, enseignants, administrateurs, prestataires et dirigeants n’utilisent pas les mêmes services. Les thèmes peuvent inclure l’hameçonnage, les mots de passe, le partage de fichiers, la protection des appareils, les données personnelles et le signalement rapide d’un incident.",
+    "en": "Awareness helps people understand risks and expected behaviours. It should be tailored to roles: students, lecturers, administrators, suppliers and executives do not use the same services. Topics may include phishing, passwords, file sharing, device protection, personal data and prompt incident reporting."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une formation ponctuelle ne suffit pas. Il faut prévoir des rappels, des exercices, des consignes accessibles, des simulations proportionnées et un retour d’expérience non punitif lorsque les incidents sont signalés de bonne foi. L’efficacité se mesure par des comportements observables : signalements plus rapides, réduction des clics sur des messages frauduleux simulés, meilleure qualité des demandes d’accès.",
+    "en": "One-off training is not enough. Plan reminders, exercises, accessible guidance, proportionate simulations and a non-punitive lessons-learned process when incidents are reported in good faith. Effectiveness can be measured through observable behaviour: faster reporting, fewer clicks on simulated fraudulent messages and better-quality access requests."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Cycle PDCA",
+    "en": "PDCA cycle"
+   },
+   "text": {
+    "fr": "Méthode d’amélioration continue en quatre phases : Planifier (Plan), Faire (Do), Vérifier (Check) et Agir (Act).",
+    "en": "A continual-improvement method with four phases: Plan, Do, Check and Act."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le cycle PDCA permet de faire évoluer le SMSI. Planifier consiste à fixer les objectifs, les risques et les moyens ; Faire met en œuvre les mesures ; Vérifier évalue les résultats et les écarts ; Agir corrige les causes et améliore le système. Le cycle recommence après les changements, incidents, audits et revues.",
+    "en": "The PDCA cycle helps evolve the ISMS. Plan sets objectives, risks and resources; Do implements controls; Check evaluates results and gaps; Act addresses causes and improves the system. The cycle starts again after changes, incidents, audits and reviews."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  P[\"Planifier<br/>objectifs et risques\"] --> D[\"Faire<br/>contrôles et formation\"]\n  D --> C[\"Vérifier<br/>mesures et audits\"]\n  C --> A[\"Agir<br/>corriger et améliorer\"]\n  A --> P",
+    "en": "flowchart LR\n  P[\"Plan<br/>objectives and risks\"] --> D[\"Do<br/>controls and training\"]\n  D --> C[\"Check<br/>metrics and audits\"]\n  C --> A[\"Act<br/>correct and improve\"]\n  A --> P"
+   },
+   "caption": {
+    "fr": "Cycle PDCA appliqué au SMSI",
+    "en": "PDCA cycle applied to an ISMS"
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une université adopte une politique indiquant que seuls les agents autorisés peuvent consulter les dossiers de paiement. Classez les éléments suivants : politique, procédure d’autorisation des accès, journal d’attribution d’un rôle, exigence imposant une revue des droits tous les six mois.",
+    "en": "A university adopts a policy stating that only authorized staff may view payment records. Classify these items: access-authorization procedure, log recording a role assignment, and requirement to review permissions every six months."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez le principe général, les étapes, la preuve et l’exigence mesurable.",
+     "en": "Distinguish the general principle, the steps, the evidence and the measurable requirement."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "- Politique : seuls les agents autorisés consultent les dossiers de paiement. - Procédure : étapes de demande, validation, attribution et retrait d’un accès. - Enregistrement : journal qui prouve quel rôle a été attribué, à qui et quand. - Norme interne : revue des droits tous les six mois.",
+      "en": "- Policy: only authorized staff may view payment records. - Procedure: steps for requesting, approving, assigning and removing access. - Record: log proving which role was assigned, to whom and when. - Internal standard: permissions must be reviewed every six months."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un tableau indique que 45 correctifs critiques sur 50 ont été installés dans le délai prévu. Calculez le taux de conformité à l’objectif. Si la cible est 100 %, indiquez l’écart en points de pourcentage.",
+    "en": "A dashboard shows that 45 out of 50 critical patches were installed within the required deadline. Calculate the compliance rate and, if the target is 100%, state the gap in percentage points."
+   },
+   "hints": [
+    {
+     "fr": "Divisez le nombre de correctifs installés à temps par le nombre total, puis multipliez par 100.",
+     "en": "Divide the number of patches installed on time by the total number, then multiply by 100."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Taux = 45 ÷ 50 × 100 = 90 %. Écart à la cible = 100 % − 90 % = 10 points de pourcentage. Il faut identifier les cinq correctifs en retard, leurs systèmes concernés, les raisons du retard et les responsables du plan de correction.",
+      "en": "Rate = 45 ÷ 50 × 100 = 90%. Gap to target = 100% − 90% = 10 percentage points. Identify the five overdue patches, their affected systems, the reasons for delay and the owners of the remediation plan."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une petite structure souhaite mieux gérer ses incidents, clarifier ses responsabilités informatiques et mettre en place un SMSI. Proposez un usage complémentaire d’ITIL, COBIT et ISO/IEC 27001.",
+    "en": "A small organization wants to improve incident handling, clarify IT responsibilities and establish an ISMS. Suggest complementary uses for ITIL, COBIT and ISO/IEC 27001."
+   },
+   "hints": [
+    {
+     "fr": "Associez chaque référentiel à son objectif principal plutôt que de les traiter comme concurrents.",
+     "en": "Match each framework to its main purpose rather than treating them as competitors."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "ITIL peut structurer le traitement des incidents et des changements ; COBIT peut clarifier la gouvernance, les responsabilités et le suivi des objectifs informatiques ; ISO/IEC 27001 peut structurer le SMSI, l’appréciation des risques, les contrôles et l’amélioration continue. Le périmètre et les moyens doivent rester proportionnés à la taille de la structure.",
+      "en": "ITIL can structure incident and change management; COBIT can clarify governance, responsibilities and monitoring of IT objectives; ISO/IEC 27001 can structure the ISMS, risk assessment, controls and continual improvement. The scope and resources should remain proportionate to the organization's size."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un auditeur constate que les comptes d’anciens prestataires sont toujours actifs. Décrivez une réponse immédiate et une action corrective durable, puis indiquez une preuve qui permettrait de vérifier l’efficacité.",
+    "en": "An auditor finds that former suppliers' accounts are still active. Describe an immediate response and a sustainable corrective action, then identify evidence that could verify effectiveness."
+   },
+   "hints": [
+    {
+     "fr": "Séparez la réduction immédiate de l’exposition, l’analyse de la cause et la vérification après correction.",
+     "en": "Separate immediate exposure reduction from root-cause analysis and post-remediation verification."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Réponse immédiate : suspendre les comptes concernés après validation du responsable métier, préserver les journaux utiles et vérifier les accès récents. Action durable : intégrer le retrait des accès au processus de fin de contrat, avec notification automatique, responsable désigné et délai cible. Preuve d’efficacité : échantillon de contrats terminés comparé aux comptes actifs, accompagné des validations et horodatages de retrait.",
+      "en": "Immediate response: suspend the accounts after approval from the business owner, preserve relevant logs and check recent access. Sustainable action: integrate access removal into the contract-termination process, with automatic notification, a named owner and a target deadline. Evidence of effectiveness: compare a sample of terminated contracts with active accounts, including approvals and timestamps for account removal."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "La gouvernance répartit les décisions, les responsabilités, les moyens et la surveillance de la sécurité.",
+     "en": "Governance allocates security decisions, responsibilities, resources and oversight."
+    },
+    {
+     "fr": "Le conseil fixe l’orientation, la direction arbitre les ressources, le RSSI coordonne et les métiers restent propriétaires de leurs risques.",
+     "en": "The board sets direction, management allocates resources, the CISO coordinates and business owners retain ownership of their risks."
+    },
+    {
+     "fr": "La politique exprime les principes ; normes, procédures et enregistrements les rendent applicables et vérifiables.",
+     "en": "A policy states principles; standards, procedures and records make them actionable and verifiable."
+    },
+    {
+     "fr": "ISO/IEC 27001 structure un SMSI ; ISO/IEC 27002 aide à choisir les contrôles ; COBIT, ITIL et NIST CSF répondent à des besoins complémentaires.",
+     "en": "ISO/IEC 27001 structures an ISMS; ISO/IEC 27002 guides control selection; COBIT, ITIL and NIST CSF address complementary needs."
+    },
+    {
+     "fr": "La conformité exige d’identifier les obligations réellement applicables et de conserver des preuves.",
+     "en": "Compliance requires identifying obligations that actually apply and retaining evidence."
+    },
+    {
+     "fr": "La certification ISO/IEC 27001 porte sur un périmètre de SMSI et repose sur une évaluation indépendante.",
+     "en": "ISO/IEC 27001 certification concerns an ISMS scope and relies on independent assessment."
+    },
+    {
+     "fr": "Les indicateurs doivent être définis, sourcés, suivis et reliés à des décisions.",
+     "en": "Metrics should be defined, sourced, monitored and linked to decisions."
+    },
+    {
+     "fr": "La sensibilisation et le cycle PDCA entretiennent une amélioration continue.",
+     "en": "Awareness and the PDCA cycle support continual improvement."
+    }
+   ]
+  }
+ ]
+}
