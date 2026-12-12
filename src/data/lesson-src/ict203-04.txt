@@ -1,0 +1,435 @@
+@fr
+::objectives
+- Expliquer l’intégrité d’une base de données et distinguer ses principales catégories
+- Définir des contraintes de domaine, d’entité et de référence avec SQL
+- Choisir entre CASCADE, SET NULL et RESTRICT selon les règles métier
+- Nommer, ajouter et supprimer une contrainte sans dégrader les données
+- Expliquer l’ordre d’insertion et le fonctionnement des contraintes différées
+- Utiliser un déclencheur lorsque les contraintes déclaratives ne suffisent pas
+
+::h Pourquoi l’intégrité est-elle indispensable ?
+::p
+Une base de données est correcte lorsque ses valeurs représentent un état possible du monde réel. Une bibliothèque ne doit pas enregistrer un emprunt sans étudiant ni livre ; une note ne peut pas être négative si le règlement impose une valeur comprise entre 0 et 20 ; deux étudiants ne doivent pas partager le même matricule. Ces règles constituent les **contraintes d’intégrité**.
+::def Intégrité des données
+Propriété d’une base selon laquelle chaque état enregistré respecte les règles de validité, d’unicité et de cohérence définies pour l’application.
+::p
+L’intégrité n’est pas seulement une vérification de formulaire. Une application peut contenir un bug, plusieurs applications peuvent accéder à la même base et un administrateur peut exécuter une requête directement. Les règles essentielles doivent donc être protégées par le SGBD, au plus près des données.
+::list
+- **Intégrité de domaine** : chaque valeur appartient à l’ensemble autorisé.
+- **Intégrité d’entité** : chaque ligne possède une identité non nulle et unique.
+- **Intégrité référentielle** : une référence désigne une ligne existante, ou reste nulle lorsque la règle l’autorise.
+- **Règles métier** : conditions plus complexes, parfois contrôlées par un déclencheur ou une transaction.
+
+::h Contraintes de domaine : contrôler chaque valeur
+::p
+Le type limite déjà les valeurs possibles : INTEGER pour un nombre entier, DATE pour une date, VARCHAR(80) pour un texte limité. Les contraintes complètent le type. NOT NULL interdit l’absence de valeur ; DEFAULT fournit une valeur si la colonne est omise ; CHECK impose une expression vraie pour chaque ligne.
+::def Contrainte CHECK
+Règle déclarative attachée à une colonne ou à une table. Lors d’une insertion ou d’une modification, le SGBD refuse une ligne si la condition est fausse. Une expression CHECK qui donne UNKNOWN à cause de NULL n’est généralement pas rejetée ; combinez-la avec NOT NULL si l’absence est interdite.
+::code sql | Contraintes de domaine sur une table
+CREATE TABLE Etudiant (
+    matricule VARCHAR(12) NOT NULL,
+    nom       VARCHAR(80) NOT NULL,
+    age       INTEGER CHECK (age BETWEEN 16 AND 70),
+    moyenne   DECIMAL(4,2) DEFAULT 0 CHECK (moyenne BETWEEN 0 AND 20),
+    actif     CHAR(1) NOT NULL DEFAULT 'O' CHECK (actif IN ('O', 'N'))
+);
+::note
+DEFAULT ne remplace pas NOT NULL. Si une insertion fournit explicitement NULL, la valeur par défaut n’est pas appliquée. De même, CHECK (moyenne >= 0) ne suffit pas à interdire NULL : ajoutez NOT NULL lorsque la valeur est obligatoire.
+::p
+Une contrainte peut être déclarée au niveau d’une colonne ou de la table. Une règle qui compare plusieurs colonnes, par exemple une date de fin postérieure à une date de début, doit être déclarée au niveau de la table.
+::code sql | Cohérence entre deux colonnes
+CREATE TABLE Inscription (
+    date_debut DATE NOT NULL,
+    date_fin   DATE,
+    CHECK (date_fin IS NULL OR date_fin >= date_debut)
+);
+::h Intégrité d’entité : PRIMARY KEY et UNIQUE
+::p
+Une **clé primaire** identifie chaque ligne. Elle est unique et ne peut pas être NULL. Une table possède une seule contrainte PRIMARY KEY, éventuellement composée de plusieurs colonnes. UNIQUE impose également l’absence de doublons, mais une table peut posséder plusieurs contraintes UNIQUE. Le traitement de plusieurs valeurs NULL dans une colonne UNIQUE varie selon le SGBD.
+::def Clé primaire
+Contrainte qui désigne l’identifiant principal d’une ligne. Elle garantit l’unicité de la valeur ou du groupe de valeurs et interdit NULL sur les colonnes concernées.
+::code sql | Clé simple et clé composée
+CREATE TABLE Livre (
+    num_livre INTEGER PRIMARY KEY,
+    titre     VARCHAR(150) NOT NULL,
+    isbn      VARCHAR(20) UNIQUE
+);
+
+CREATE TABLE Emprunt (
+    num_etudiant VARCHAR(12),
+    num_livre    INTEGER,
+    date_emprunt DATE,
+    PRIMARY KEY (num_etudiant, num_livre, date_emprunt)
+);
+::p
+La clé composée de Emprunt empêche d’enregistrer deux fois le même emprunt pour le même étudiant, le même livre et la même date. Elle n’interdit pas à un étudiant d’emprunter plusieurs livres : la combinaison complète doit être identique pour provoquer un doublon.
+::h Intégrité référentielle : FOREIGN KEY
+::p
+Une **clé étrangère** relie une table enfant à une clé candidate, le plus souvent la clé primaire, d’une table parent. Chaque valeur non nulle de la clé étrangère doit correspondre à une valeur existante dans la table référencée. Cette règle évite les **tuples orphelins**, c’est-à-dire les lignes qui pointent vers un parent inexistant.
+::def Clé étrangère
+Colonne ou groupe de colonnes dont les valeurs doivent correspondre à une clé unique d’une autre table, selon la règle de référence déclarée.
+::diagram Référence entre étudiant, livre et emprunt
+erDiagram
+  ETUDIANT ||--o{ EMPRUNT : "effectue"
+  LIVRE ||--o{ EMPRUNT : "concerne"
+  ETUDIANT {
+    string matricule PK
+    string nom
+  }
+  LIVRE {
+    int num_livre PK
+    string titre
+  }
+  EMPRUNT {
+    string matricule FK
+    int num_livre FK
+    date date_emprunt
+  }
+::code sql | Déclarer les clés étrangères
+CREATE TABLE Etudiant (
+    matricule VARCHAR(12) PRIMARY KEY,
+    nom VARCHAR(80) NOT NULL
+);
+CREATE TABLE Livre (
+    num_livre INTEGER PRIMARY KEY,
+    titre VARCHAR(150) NOT NULL
+);
+CREATE TABLE Emprunt (
+    id INTEGER PRIMARY KEY,
+    matricule VARCHAR(12) NOT NULL,
+    num_livre INTEGER NOT NULL,
+    FOREIGN KEY (matricule) REFERENCES Etudiant(matricule),
+    FOREIGN KEY (num_livre) REFERENCES Livre(num_livre)
+);
+::note
+Une clé étrangère ne crée pas automatiquement une ligne parent. Insérez d’abord l’étudiant et le livre, puis l’emprunt, sauf si le SGBD et la contrainte permettent explicitement de différer la vérification jusqu’à la fin de la transaction.
+::h Actions référentielles lors d’une suppression ou modification
+::p
+Lorsqu’une ligne parent est référencée, le SGBD doit savoir quoi faire si sa clé est supprimée ou modifiée. Le choix est une décision métier, pas une simple préférence technique.
+::list
+- RESTRICT ou NO ACTION : refuser l’opération tant que des enfants existent. Le moment du contrôle dépend du SGBD et du caractère différé de la contrainte.
+- CASCADE : propager la suppression ou la modification de la clé aux lignes enfants.
+- SET NULL : conserver les lignes enfants, mais mettre leur clé étrangère à NULL ; la colonne doit donc accepter NULL.
+- SET DEFAULT : affecter la valeur par défaut, si le SGBD le prend en charge et si cette valeur respecte la référence.
+::diagram Choisir l’action référentielle
+flowchart TB
+  P["Suppression du parent"] --> D{"Des lignes enfants existent ?"}
+  D -->|"Non"| O["Suppression autorisée"]
+  D -->|"Oui"| R["RESTRICT : refuser"]
+  D -->|"Oui"| C["CASCADE : supprimer les enfants"]
+  D -->|"Oui"| N["SET NULL : détacher les enfants"]
+::example Supprimer un livre emprunté
+::p
+La table Emprunt référence Livre(num_livre). Le livre numéro 42 possède trois emprunts. Avec ON DELETE RESTRICT, la suppression du livre est refusée : l’historique reste cohérent. Avec ON DELETE CASCADE, les trois emprunts disparaissent aussi. Pour une bibliothèque qui doit conserver les traces des prêts, RESTRICT est généralement plus adapté ; une suppression logique avec une colonne archive peut être préférable à une suppression physique.
+::code sql | Exemple de référence restrictive
+CREATE TABLE Emprunt (
+    id INTEGER PRIMARY KEY,
+    num_livre INTEGER NOT NULL,
+    FOREIGN KEY (num_livre)
+      REFERENCES Livre(num_livre)
+      ON DELETE RESTRICT
+      ON UPDATE CASCADE
+);
+::p
+ON UPDATE CASCADE propage un changement de clé parent. En pratique, une clé primaire stable et non signifiante est rarement modifiée ; cette option est donc moins souvent utilisée que les actions de suppression.
+::end
+::h Nommer et modifier les contraintes
+::p
+Nommer les contraintes rend les erreurs plus faciles à comprendre et les migrations plus simples à maintenir. Utilisez CONSTRAINT nom lors de la création. Pour une table existante, ALTER TABLE permet selon le SGBD d’ajouter ou de supprimer une contrainte. La syntaxe exacte varie : vérifiez le dialecte avant d’exécuter une migration en production.
+::code sql | Ajouter et supprimer une contrainte nommée
+ALTER TABLE Etudiant
+ADD CONSTRAINT ck_etudiant_age
+CHECK (age BETWEEN 16 AND 70);
+
+ALTER TABLE Etudiant
+ADD CONSTRAINT uq_etudiant_email UNIQUE (email);
+
+-- Syntaxe courante dans PostgreSQL et plusieurs SGBD
+ALTER TABLE Etudiant
+DROP CONSTRAINT ck_etudiant_age;
+::note
+Ajouter une contrainte peut échouer si les anciennes lignes violent déjà la règle. Avant une migration, recherchez et corrigez les données invalides. La suppression d’une contrainte retire une protection : documentez la raison et vérifiez les conséquences applicatives.
+::h Contraintes différées et ordre des opérations
+::p
+Une contrainte **immédiate** est contrôlée à la fin de chaque instruction concernée. Une contrainte **différée** peut être contrôlée à la fin de la transaction. Cette possibilité est utile lorsque plusieurs opérations liées doivent être exécutées dans un ordre temporairement incohérent, mais aboutissent à un état final valide.
+::def Contrainte différée
+Contrainte dont la vérification peut être reportée jusqu’au point de contrôle défini, souvent la validation de la transaction COMMIT. Elle doit être déclarée comme différable lorsque le SGBD le permet.
+::code sql | Exemple PostgreSQL avec contrainte différée
+CREATE TABLE Parent (
+    id INTEGER PRIMARY KEY
+);
+CREATE TABLE Enfant (
+    id INTEGER PRIMARY KEY,
+    parent_id INTEGER,
+    CONSTRAINT fk_enfant_parent
+      FOREIGN KEY (parent_id) REFERENCES Parent(id)
+      DEFERRABLE INITIALLY DEFERRED
+);
+BEGIN;
+INSERT INTO Enfant(id, parent_id) VALUES (10, 1);
+INSERT INTO Parent(id) VALUES (1);
+COMMIT;
+::p
+L’enfant est inséré avant son parent, mais la référence existe au moment du COMMIT. Cet exemple dépend du SGBD : PostgreSQL prend en charge les contraintes de clé étrangère différables ; MySQL/InnoDB ne propose pas cette fonctionnalité de la même manière. Sans contrainte différée, insérez normalement le parent avant l’enfant ou réorganisez les opérations.
+::h Déclencheurs : protéger une règle complexe
+::p
+Un **déclencheur** (trigger) est un programme associé à une table ou à une vue et exécuté automatiquement lors d’un événement comme INSERT, UPDATE ou DELETE. Il peut contrôler une règle qui dépend de plusieurs lignes ou écrire une trace d’audit. Il ne doit pas remplacer une contrainte simple que le SGBD sait déjà exprimer.
+::def Déclencheur
+Objet de base de données qui exécute automatiquement une action avant ou après un événement défini sur une table ou une vue, selon les possibilités du SGBD.
+::p
+Les déclencheurs sont puissants, mais peuvent rendre les effets d’une requête moins visibles. Documentez leur rôle, évitez les effets en cascade difficiles à suivre et testez les opérations en lot. La syntaxe varie fortement entre PostgreSQL, MySQL et Oracle.
+::code sql | Déclencheur SQLite de contrôle d’une note
+CREATE TRIGGER verifier_note
+BEFORE INSERT ON Evaluation
+FOR EACH ROW
+WHEN NEW.note < 0 OR NEW.note > 20
+BEGIN
+    SELECT RAISE(ABORT, 'La note doit être entre 0 et 20');
+END;
+::example Diagnostiquer une insertion refusée
+::p
+Une inscription est tentée avec matricule = 'ICT-009', alors qu’aucun étudiant ne porte ce matricule. La clé étrangère est violée. La bonne correction n’est pas de désactiver la contrainte : il faut vérifier le matricule, créer l’étudiant si son inscription est légitime, puis réessayer l’opération.
+::list
+- Identifiez la table enfant et la colonne qui référence le parent.
+- Vérifiez l’existence de la clé parent dans la table référencée.
+- Contrôlez aussi le type, la longueur et la casse de la valeur.
+- Corrigez la donnée ou la séquence des opérations, puis relancez la transaction.
+::end
+::exercise 1
+Une table Etudiant contient matricule, nom et age. Le matricule est obligatoire et unique ; l’âge, lorsqu’il est connu, doit être compris entre 16 et 70 ans. Écrivez la définition SQL des contraintes.
+::hint
+Utilisez PRIMARY KEY, NOT NULL et CHECK.
+::solution
+::code sql
+CREATE TABLE Etudiant (
+    matricule VARCHAR(12) PRIMARY KEY,
+    nom VARCHAR(80) NOT NULL,
+    age INTEGER CHECK (age BETWEEN 16 AND 70)
+);
+::p
+La clé primaire interdit à la fois les doublons et NULL. La contrainte CHECK autorise NULL pour l’âge ; c’est conforme à l’énoncé qui dit « lorsqu’il est connu ».
+::end
+::exercise 2
+Emprunt(num_etudiant, num_livre) doit référencer Etudiant(matricule) et Livre(num_livre). Expliquez pourquoi une insertion d’emprunt échoue si le livre n’existe pas, même si l’étudiant existe.
+::hint
+Une ligne enfant doit respecter chacune de ses clés étrangères.
+::solution
+::p
+La contrainte sur num_etudiant est satisfaite, mais celle sur num_livre ne l’est pas. Une clé étrangère est contrôlée indépendamment des autres : toutes les références non nulles doivent désigner une clé existante. Il faut vérifier le numéro du livre ou créer d’abord le livre correspondant.
+::end
+::exercise 2
+Un livre référencé par cinq emprunts doit être supprimé. Comparez RESTRICT, CASCADE et SET NULL, puis choisissez une action pour préserver l’historique des prêts.
+::hint
+Demandez-vous si les cinq lignes d’emprunt doivent rester consultables.
+::solution
+::p
+RESTRICT refuse la suppression du livre tant que les emprunts existent. CASCADE supprime aussi les cinq emprunts. SET NULL conserve les emprunts mais efface leur lien avec le livre ; cette option exige une colonne nullable et détruit une information historique importante. Pour préserver l’historique, choisissez RESTRICT et préférez éventuellement archiver le livre plutôt que le supprimer.
+::end
+::exercise 3
+Une transaction doit créer une ligne enfant qui référence un parent ajouté quelques instructions plus tard. Expliquez deux façons de garantir l’intégrité et indiquez la limite de la contrainte différée.
+::hint
+Comparez l’ordre parent-enfant et le contrôle au COMMIT.
+::solution
+::p
+La solution portable la plus simple consiste à insérer le parent avant l’enfant. Une autre solution, si le SGBD le prend en charge, consiste à déclarer la clé étrangère DEFERRABLE INITIALLY DEFERRED : la référence sera contrôlée à la fin de la transaction. La contrainte différée ne permet pas de valider une transaction si le parent est toujours absent au COMMIT. Tous les SGBD ne prennent pas en charge cette option.
+::end
+::exercise 3
+Une règle impose qu’une note soit comprise entre 0 et 20. Un développeur propose un déclencheur BEFORE INSERT mais oublie les mises à jour. Proposez une solution plus simple et expliquez quand un déclencheur devient pertinent.
+::hint
+Distinguez une règle de colonne d’une règle impliquant plusieurs lignes ou événements.
+::solution
+::p
+Pour une règle portant uniquement sur une colonne, utilisez CHECK (note BETWEEN 0 AND 20) et NOT NULL si l’absence est interdite. Cette contrainte protège aussi bien les insertions que les mises à jour. Un déclencheur devient pertinent lorsque la règle exige un traitement procédural, une vérification sur plusieurs lignes ou une journalisation automatique que les contraintes déclaratives ne couvrent pas directement.
+::end
+::recap
+- L’intégrité garantit que l’état de la base respecte les règles métier.
+- NOT NULL, DEFAULT et CHECK contrôlent les valeurs d’une colonne ou d’une ligne.
+- PRIMARY KEY identifie chaque ligne ; UNIQUE interdit les doublons selon les règles du SGBD.
+- FOREIGN KEY empêche les références orphelines.
+- RESTRICT, CASCADE et SET NULL expriment des politiques référentielles différentes.
+- Les contraintes nommées facilitent les migrations et le diagnostic.
+- Les contraintes différées décalent le contrôle à la fin de la transaction si le SGBD le permet.
+- Réservez les déclencheurs aux règles qui ne s’expriment pas simplement par des contraintes déclaratives.
+
+@en
+::objectives
+- Explain database integrity and distinguish its main categories
+- Define domain, entity and referential constraints in SQL
+- Choose between CASCADE, SET NULL and RESTRICT according to business rules
+- Name, add and drop a constraint without damaging existing data
+- Explain insertion order and deferred constraints
+- Use a trigger when declarative constraints are not sufficient
+
+::h Why is integrity essential?
+::p
+A database is correct when its stored values represent a possible state of the real world. A library must not record a loan without a student or a book; a grade must not be negative if academic rules require a value between 0 and 20; two students must not share the same student number. These rules are **integrity constraints**.
+::def Data integrity
+The property of a database whereby every stored state complies with the validity, uniqueness and consistency rules defined for the application.
+::p
+Integrity is not merely a form validation task. An application may contain a bug, several applications may access the same database, and an administrator may run a query directly. Essential rules should therefore be enforced by the DBMS, as close to the data as possible.
+::list
+- **Domain integrity**: every value belongs to the permitted set.
+- **Entity integrity**: every row has a non-null, unique identity.
+- **Referential integrity**: a reference identifies an existing row, or remains null when the rule permits it.
+- **Business rules**: more complex conditions, sometimes enforced by a trigger or a transaction.
+
+::h Domain constraints: validate every value
+::p
+A data type already limits possible values: INTEGER for an integer, DATE for a date, and VARCHAR(80) for text with a maximum length. Constraints add further rules. NOT NULL forbids missing values; DEFAULT supplies a value when a column is omitted; CHECK requires an expression to be true for each row.
+::def CHECK constraint
+A declarative rule attached to a column or table. During an insert or update, the DBMS rejects a row when the condition is false. A CHECK expression that evaluates to UNKNOWN because of NULL is generally not rejected; combine it with NOT NULL when absence is forbidden.
+::code sql | Domain constraints on a table
+=
+::note
+DEFAULT does not replace NOT NULL. If an insert explicitly supplies NULL, the default is not applied. Likewise, CHECK (average >= 0) does not by itself forbid NULL: add NOT NULL when the value is mandatory.
+::p
+A constraint can be declared at column level or table level. A rule comparing several columns, such as an end date that must be later than a start date, should be declared at table level.
+::code sql | Consistency between two columns
+=
+::h Entity integrity: PRIMARY KEY and UNIQUE
+::p
+A **primary key** identifies every row. It is unique and cannot be NULL. A table has one PRIMARY KEY constraint, which may consist of several columns. UNIQUE also prevents duplicates, but a table may have several UNIQUE constraints. The handling of multiple NULL values in a UNIQUE column varies between DBMS products.
+::def Primary key
+A constraint that designates the main identifier of a row. It guarantees uniqueness for one column or a group of columns and forbids NULL in the participating columns.
+::code sql | Single and composite keys
+=
+::p
+The composite key of Emprunt prevents the same loan from being recorded twice for the same student, book and date. It does not prevent a student from borrowing several books: the complete combination must be identical to cause a duplicate.
+::h Referential integrity: FOREIGN KEY
+::p
+A **foreign key** links a child table to a candidate key, usually the primary key, in a parent table. Every non-null foreign-key value must match an existing value in the referenced table. This rule prevents **orphan tuples**, meaning rows that point to a non-existent parent.
+::def Foreign key
+A column or group of columns whose values must match a unique key in another table, according to the declared reference rule.
+::diagram Reference between student, book and loan
+erDiagram
+  STUDENT ||--o{ LOAN : "makes"
+  BOOK ||--o{ LOAN : "concerns"
+  STUDENT {
+    string student_id PK
+    string name
+  }
+  BOOK {
+    int book_id PK
+    string title
+  }
+  LOAN {
+    string student_id FK
+    int book_id FK
+    date loan_date
+  }
+::code sql | Declare foreign keys
+=
+::note
+A foreign key does not automatically create a parent row. Insert the student and book first, then the loan, unless the DBMS and constraint explicitly allow checking to be deferred until the end of the transaction.
+::h Referential actions on deletion or update
+::p
+When a parent row is referenced, the DBMS must know what to do if its key is deleted or updated. This is a business decision, not merely a technical preference.
+::list
+- RESTRICT or NO ACTION: reject the operation while child rows exist. The checking time depends on the DBMS and on whether the constraint is deferred.
+- CASCADE: propagate the deletion or key update to child rows.
+- SET NULL: keep child rows but set their foreign key to NULL; the column must therefore allow NULL.
+- SET DEFAULT: assign the default value, if supported by the DBMS and if that value satisfies the reference.
+::diagram Choosing a referential action
+flowchart TB
+  P["Delete the parent"] --> D{"Do child rows exist?"}
+  D -->|"No"| O["Deletion is allowed"]
+  D -->|"Yes"| R["RESTRICT: reject"]
+  D -->|"Yes"| C["CASCADE: delete children"]
+  D -->|"Yes"| N["SET NULL: detach children"]
+::example Deleting a borrowed book
+::p
+The Loan table references Book(book_id). Book 42 has three loans. With ON DELETE RESTRICT, deleting the book is rejected and the history remains consistent. With ON DELETE CASCADE, all three loans disappear as well. For a library that must preserve loan records, RESTRICT is generally more appropriate; a soft-delete operation using an archive column may be better than physical deletion.
+::code sql | Example of a restrictive reference
+=
+::p
+ON UPDATE CASCADE propagates a change to a parent key. In practice, a stable, non-meaningful primary key is rarely changed, so this option is less commonly used than deletion actions.
+::end
+::h Naming and altering constraints
+::p
+Naming constraints makes errors easier to understand and migrations easier to maintain. Use CONSTRAINT name when creating a constraint. For an existing table, ALTER TABLE can add or drop a constraint depending on the DBMS. Exact syntax varies: check the dialect before running a production migration.
+::code sql | Add and drop a named constraint
+=
+::note
+Adding a constraint may fail when existing rows already violate the rule. Before a migration, find and repair invalid data. Dropping a constraint removes a safeguard: document the reason and check the consequences for the application.
+::h Deferred constraints and operation order
+::p
+An **immediate** constraint is checked at the end of each relevant statement. A **deferred** constraint can be checked at the end of a transaction. This is useful when several related operations must temporarily be performed in an inconsistent order but produce a valid final state.
+::def Deferred constraint
+A constraint whose check can be postponed until a defined checkpoint, often transaction commit. It must be declared as deferrable when the DBMS supports this feature.
+::code sql | PostgreSQL example with a deferred constraint
+=
+::p
+The child is inserted before its parent, but the reference exists at COMMIT time. This example is DBMS-specific: PostgreSQL supports deferrable foreign-key constraints; MySQL/InnoDB does not offer the same feature. Without a deferred constraint, normally insert the parent before the child or reorder the operations.
+::h Triggers: enforcing complex rules
+::p
+A **trigger** is a program associated with a table or view and executed automatically when an event such as INSERT, UPDATE or DELETE occurs. It can enforce a rule involving several rows or write an audit record. It should not replace a simple constraint that the DBMS can already express.
+::def Trigger
+A database object that automatically executes an action before or after a defined event on a table or view, depending on the DBMS capabilities.
+::p
+Triggers are powerful, but they can make the effects of a query less visible. Document their purpose, avoid hard-to-follow cascades, and test bulk operations. Syntax varies significantly between PostgreSQL, MySQL and Oracle.
+::code sql | SQLite trigger to validate a grade
+=
+::example Diagnosing a rejected insert
+::p
+A loan is inserted with student_id = 'ICT-009', but no student has that identifier. The foreign key is violated. The correct fix is not to disable the constraint: verify the identifier, create the student if the registration is legitimate, and then retry the operation.
+::list
+- Identify the child table and the column that references the parent.
+- Check that the parent key exists in the referenced table.
+- Also check the value's type, length and case.
+- Fix the data or operation order, then retry the transaction.
+::end
+::exercise 1
+A Student table contains student_id, name and age. The student ID is mandatory and unique; when known, age must be between 16 and 70. Write the SQL constraints.
+::hint
+Use PRIMARY KEY, NOT NULL and CHECK.
+::solution
+::code sql
+CREATE TABLE Student (
+    student_id VARCHAR(12) PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    age INTEGER CHECK (age BETWEEN 16 AND 70)
+);
+::p
+The primary key forbids both duplicates and NULL. The CHECK constraint allows NULL for age, which matches the requirement “when known”.
+::end
+::exercise 2
+Loan(student_id, book_id) must reference Student(student_id) and Book(book_id). Explain why inserting a loan fails if the book does not exist, even when the student does.
+::hint
+A child row must satisfy each of its foreign keys.
+::solution
+::p
+The student_id constraint is satisfied, but the book_id constraint is not. Each foreign key is checked independently: every non-null reference must identify an existing key. Verify the book identifier or create the corresponding book first.
+::end
+::exercise 2
+A book referenced by five loans must be deleted. Compare RESTRICT, CASCADE and SET NULL, then choose an action that preserves loan history.
+::hint
+Ask whether the five loan rows must remain available for consultation.
+::solution
+::p
+RESTRICT rejects deletion while the loans exist. CASCADE also deletes the five loans. SET NULL keeps the loans but removes their link to the book; this requires a nullable column and destroys important historical information. To preserve history, choose RESTRICT and consider archiving the book instead of deleting it.
+::end
+::exercise 3
+A transaction must create a child row that references a parent inserted a few statements later. Explain two ways to preserve integrity and state the limitation of a deferred constraint.
+::hint
+Compare parent-before-child insertion with checking at COMMIT.
+::solution
+::p
+The simplest portable solution is to insert the parent before the child. Another solution, if supported by the DBMS, is to declare the foreign key DEFERRABLE INITIALLY DEFERRED: the reference is checked at the end of the transaction. A deferred constraint cannot allow the transaction to commit if the parent is still missing at COMMIT. Not every DBMS supports this option.
+::end
+::exercise 3
+A rule requires a grade between 0 and 20. A developer proposes a BEFORE INSERT trigger but forgets updates. Suggest a simpler solution and explain when a trigger becomes relevant.
+::hint
+Distinguish a column-level rule from a rule involving several rows or events.
+::solution
+::p
+For a rule that only concerns one column, use CHECK (grade BETWEEN 0 AND 20) and NOT NULL if absence is forbidden. This constraint protects both inserts and updates. A trigger becomes relevant when the rule requires procedural processing, checks across several rows, or automatic logging that declarative constraints do not directly cover.
+::end
+::recap
+- Integrity ensures that the database state complies with business rules.
+- NOT NULL, DEFAULT and CHECK validate column or row values.
+- PRIMARY KEY identifies each row; UNIQUE prevents duplicates according to DBMS rules.
+- FOREIGN KEY prevents orphan references.
+- RESTRICT, CASCADE and SET NULL express different referential policies.
+- Named constraints make migrations and troubleshooting easier.
+- Deferred constraints postpone checking until transaction end when the DBMS supports them.
+- Reserve triggers for rules that cannot be expressed simply with declarative constraints.
