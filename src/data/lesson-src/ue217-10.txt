@@ -1,0 +1,297 @@
+@fr
+::objectives
+- Identifier les documents essentiels d'un logiciel et leur public.
+- Expliquer la documentation as code et la génération automatique.
+- Distinguer maintenance corrective, adaptative, perfective et préventive.
+- Décrire dette technique et rétro-ingénierie.
+- Planifier un projet avec périmètre, coûts, délais, WBS et Gantt.
+- Estimer efforts, analyser risques et organiser clôture et transfert.
+
+::h Documentation logicielle et documentation as code
+::p
+La documentation rend un logiciel compréhensible, utilisable et maintenable. Elle répond à des publics différents : développeurs, administrateurs, utilisateurs, testeurs et décideurs. Les documents courants comprennent exigences, conception, commentaires ciblés dans le code, documentation d'API, guide d'installation, guide utilisateur, procédures d'exploitation et README. Une documentation utile est exacte, à jour, trouvable et adaptée à son lecteur.
+::list
+- README : objectif, prérequis, installation, configuration, lancement, tests et contribution.
+- Documentation d'API : routes, paramètres, authentification, réponses et erreurs.
+- Guide utilisateur : tâches et procédures avec exemples.
+- Documentation d'exploitation : sauvegarde, supervision, restauration et incidents.
+- Architecture : composants, interfaces, déploiement et décisions.
+::p
+La **documentation as code** conserve les documents en texte versionné avec le code. Elle permet revue, historique et génération automatique. Javadoc documente des API Java ; Sphinx génère de la documentation depuis des sources adaptées, notamment Python ; OpenAPI décrit des API HTTP et permet de générer documentation et clients. Les commentaires doivent expliquer les raisons et contraintes, pas répéter ligne par ligne le code.
+::def Documentation as code
+Pratique consistant à écrire, versionner, relire et publier la documentation au moyen des mêmes outils et processus que le code.
+::h Maintenance et dette technique
+::p
+La maintenance commence après la livraison et accompagne l'évolution du système. La maintenance corrective corrige des défauts ; l'adaptative répond à un changement d'environnement, de réglementation ou de dépendance ; la perfective améliore fonctions ou performances ; la préventive réduit le risque de défaillance future.
+::list
+- Corrective : corriger un calcul erroné de frais.
+- Adaptative : rendre l'application compatible avec une nouvelle version de système.
+- Perfective : simplifier la recherche de cours.
+- Préventive : mettre à jour une bibliothèque vulnérable avant incident.
+::p
+La **dette technique** représente le coût futur créé par des choix rapides ou des compromis : duplication, dépendances obsolètes, tests absents ou architecture rigide. Comme une dette financière, elle peut être assumée temporairement mais doit être visible et remboursée selon le risque. La rétro-ingénierie analyse un système existant pour retrouver sa structure, ses règles ou ses interfaces, notamment lorsque la documentation est incomplète.
+::def Rétro-ingénierie
+Analyse d'un produit existant pour en déduire des informations de conception, de fonctionnement ou de structure.
+::example Prioriser une dette technique
+::p
+Un portail utilise une bibliothèque d'authentification non maintenue, possède des tests incomplets et répète une fonction de calcul dans trois modules. La bibliothèque vulnérable est prioritaire en raison du risque de sécurité ; les tests du calcul sont ajoutés avant la consolidation ; la duplication est ensuite supprimée en vérifiant les résultats. L'équipe documente le coût, le risque et le responsable de chaque action.
+::h Gestion de projet et contraintes
+::p
+La gestion de projet coordonne périmètre, délais, coûts, qualité, ressources et risques. Le triangle classique met en évidence les compromis entre périmètre, temps et coût ; la qualité doit rester une exigence explicite. Ajouter des fonctions sans augmenter délai ou ressources peut réduire la qualité ou accroître le risque. Toute modification importante doit être évaluée et approuvée.
+::diagram Triangle de projet
+flowchart TB
+ A["Périmètre"] --> Q["Qualité"]
+ B["Délais"] --> Q
+ C["Coûts et ressources"] --> Q
+ A --- B
+ B --- C
+ C --- A
+
+::h Planification : WBS, Gantt et chemin critique
+::p
+La WBS (Work Breakdown Structure) décompose le livrable en éléments plus petits et vérifiables. Chaque lot reçoit un responsable, une estimation et un résultat attendu. Le diagramme de Gantt place tâches et jalons sur une échelle de temps. Le chemin critique est la suite de tâches dépendantes qui détermine la durée minimale du projet ; un retard sur une tâche critique retarde la date finale si aucune action compensatoire n'est prise.
+::diagram WBS simplifiée
+flowchart TB
+ P["Portail universitaire"] --> A["Analyse"]
+ P --> D["Développement"]
+ P --> T["Tests"]
+ P --> L["Livraison"]
+ D --> D1["Inscription"]
+ D --> D2["Consultation notes"]
+
+::p
+Construisez les dépendances avant de fixer les dates. Une tâche ne doit pas être estimée uniquement à partir de l'espoir de l'équipe. Prévoyez marges, validations, disponibilité des utilisateurs et risques externes. Un jalon est un événement de contrôle, par exemple validation des exigences ou mise en production, pas une tâche de durée arbitraire.
+::diagram Exemple de planning
+gantt
+ title Projet de portail universitaire
+ dateFormat YYYY-MM-DD
+ axisFormat %d/%m
+ section Préparation
+ Analyse :a1, 2026-01-05, 5d
+ section Réalisation
+ Développement :a2, after a1, 10d
+ section Vérification
+ Tests :a3, after a2, 5d
+ Livraison :milestone, after a3, 0d
+
+::h Estimation des efforts et gestion des risques
+::p
+L'effort se mesure souvent en jours-personnes ou heures-personnes ; la durée calendaire dépend aussi des dépendances, de la disponibilité et de la coordination. Les points d'histoire expriment une estimation relative de complexité, incertitude et effort dans une équipe agile ; ils ne sont pas convertibles universellement en heures. Le poker de planification permet de comparer les estimations et de discuter les écarts.
+::p
+COCOMO est un modèle d'estimation paramétrique fondé notamment sur la taille du logiciel et des facteurs de coût ; ses résultats dépendent des hypothèses et du calibrage. Les points de fonction estiment la taille fonctionnelle à partir des entrées, sorties, requêtes, fichiers et interfaces. Aucune méthode ne remplace les données historiques et la révision des estimations.
+::def Risque de projet
+Événement incertain qui, s'il survient, affecte les objectifs du projet en coût, délai, périmètre ou qualité.
+::p
+Évaluez probabilité et impact, définissez un responsable et une réponse : éviter, réduire, transférer ou accepter. Une matrice probabilité-impact aide à prioriser, mais les risques majeurs doivent être décrits précisément avec déclencheurs et plans de contingence.
+::diagram Matrice des risques
+flowchart TB
+ L["Probabilité faible"] --> M["Surveiller"]
+ M --> H["Impact élevé : planifier réponse"]
+ P["Probabilité élevée"] --> C["Priorité forte"]
+ C --> H
+
+::h Communication, clôture et transfert
+::p
+Une équipe projet définit les rôles, les canaux de communication, les règles de décision et la fréquence de suivi. Un tableau d'avancement doit montrer tâches terminées, travail restant, blocages, risques et décisions attendues. La communication doit être adaptée : synthèse pour décideurs, détails techniques pour développeurs, démonstrations et procédures pour utilisateurs.
+::p
+La clôture confirme les critères d'acceptation, remet le code, les données et documents convenus, forme les utilisateurs, transfère les accès et responsabilités d'exploitation et clôt les contrats. Un retour d'expérience identifie ce qui a bien fonctionné, les difficultés et les actions d'amélioration. La maintenance doit recevoir les procédures de sauvegarde, restauration, supervision, incidents et contacts.
+::example Clôturer le portail
+::p
+Avant la remise, l'équipe vérifie que les tests d'acceptation sont signés, que le dépôt contient le code et les instructions de déploiement, que les comptes d'administration sont transférés de façon sécurisée et que les utilisateurs clés ont suivi une formation. Une sauvegarde est restaurée en environnement contrôlé. Le procès-verbal liste les réserves et leurs responsables.
+::list
+- Livrables acceptés et version identifiée.
+- Documentation et procédures remises.
+- Formation et transfert de responsabilités effectués.
+- Réserves, risques résiduels et support documentés.
+
+::h Exercices corrigés
+::exercise 1
+Classez : correction d'un bug, adaptation à une nouvelle version d'OS, ajout d'un filtre de recherche, mise à jour préventive d'une dépendance vulnérable.
+::hint
+Identifiez la raison du changement.
+::solution
+::p
+Bug : corrective. Nouvelle version d'OS : adaptative. Filtre : perfective. Mise à jour anticipée de sécurité : préventive.
+
+::exercise 1
+Pourquoi un README ne remplace-t-il pas toute la documentation ?
+::hint
+Les lecteurs et les usages sont différents.
+::solution
+::p
+Le README donne une vue d'entrée et des instructions essentielles. Il ne remplace pas la référence d'API, le guide utilisateur, les procédures d'exploitation, les décisions d'architecture ou le dossier de conception lorsque ces documents sont nécessaires.
+
+::exercise 2
+Un projet comporte analyse 4 jours, développement 8 jours après analyse, tests 3 jours après développement. Quelle est la durée minimale sans chevauchement ?
+::hint
+Additionnez les tâches dépendantes.
+::solution
+::p
+4 + 8 + 3 = 15 jours ouvrés, sans compter jours non travaillés, marges ou retards. Les trois tâches forment le chemin critique si aucune autre dépendance ou tâche parallèle ne détermine une durée supérieure.
+
+::exercise 3
+Un client demande une nouvelle fonction à deux semaines de la livraison sans budget supplémentaire. Comment gérer la demande ?
+::hint
+Évaluez impact, valeur, risques et options avant de promettre.
+::solution
+::p
+Enregistrez la demande, clarifiez le besoin et estimez l'effort. Analysez les impacts sur tests, sécurité, documentation et date. Proposez de remplacer une fonction de priorité moindre, de reporter la demande à une version ultérieure ou d'ajuster ressources et délai. Faites approuver la décision et mettez à jour périmètre, planning et risques.
+
+::recap
+- La documentation doit être exacte, à jour et adaptée à son public.
+- Documentation as code facilite historique, revue et génération.
+- Les maintenances corrective, adaptative, perfective et préventive ont des objectifs différents.
+- La dette technique doit être visible, priorisée et traitée.
+- WBS, Gantt et chemin critique structurent la planification.
+- Les estimations restent incertaines et doivent être révisées.
+- Les risques se gèrent par probabilité, impact et réponse.
+- La clôture comprend acceptation, formation et transfert à la maintenance.
+
+@en
+::objectives
+- Identify essential software documents and their audiences.
+- Explain documentation as code and automatic generation.
+- Distinguish corrective, adaptive, perfective and preventive maintenance.
+- Describe technical debt and reverse engineering.
+- Plan a project using scope, cost, schedule, WBS and Gantt.
+- Estimate effort, analyse risks and organize closure and handover.
+
+::h Software documentation and documentation as code
+::p
+Documentation makes software understandable, usable and maintainable. It serves different audiences: developers, administrators, users, testers and decision-makers. Common documents include requirements, design, focused code comments, API documentation, installation guide, user guide, operations procedures and README. Useful documentation is accurate, up to date, discoverable and suited to its reader.
+::list
+- README: purpose, prerequisites, installation, configuration, running, tests and contribution.
+- API documentation: routes, parameters, authentication, responses and errors.
+- User guide: tasks and procedures with examples.
+- Operations documentation: backup, monitoring, recovery and incidents.
+- Architecture: components, interfaces, deployment and decisions.
+::p
+**Documentation as code** keeps documents as versioned text alongside code. It enables review, history and automatic generation. Javadoc documents Java APIs; Sphinx generates documentation from suitable sources, including Python; OpenAPI describes HTTP APIs and can generate documentation and clients. Comments should explain reasons and constraints, not repeat the code line by line.
+::def Documentation as code
+A practice of writing, versioning, reviewing and publishing documentation using the same tools and processes as code.
+::h Maintenance and technical debt
+::p
+Maintenance begins after delivery and accompanies system evolution. Corrective maintenance fixes defects; adaptive maintenance responds to changes in environment, regulation or dependencies; perfective maintenance improves features or performance; preventive maintenance reduces the risk of future failure.
+::list
+- Corrective: fix an incorrect fee calculation.
+- Adaptive: make the application compatible with a new operating system version.
+- Perfective: simplify course search.
+- Preventive: update a vulnerable library before an incident.
+::p
+**Technical debt** represents future cost created by quick choices or compromises: duplication, obsolete dependencies, missing tests or rigid architecture. Like financial debt, it may be accepted temporarily but must remain visible and be repaid according to risk. Reverse engineering analyses an existing system to recover its structure, rules or interfaces, especially when documentation is incomplete.
+::def Reverse engineering
+Analysis of an existing product to infer design, behaviour or structural information.
+::example Prioritizing technical debt
+::p
+A portal uses an unmaintained authentication library, has incomplete tests and duplicates a calculation across three modules. The vulnerable library is highest priority because of security risk; calculation tests are added before consolidation; duplication is then removed while checking results. The team documents cost, risk and owner for each action.
+::h Project management and constraints
+::p
+Project management coordinates scope, schedule, cost, quality, resources and risks. The classic triangle highlights trade-offs between scope, time and cost; quality must remain an explicit requirement. Adding features without increasing time or resources may reduce quality or increase risk. Every significant change should be assessed and approved.
+::diagram Project triangle
+flowchart TB
+ A["Scope"] --> Q["Quality"]
+ B["Schedule"] --> Q
+ C["Cost and resources"] --> Q
+ A --- B
+ B --- C
+ C --- A
+
+::h Planning: WBS, Gantt and critical path
+::p
+A WBS (Work Breakdown Structure) decomposes a deliverable into smaller, verifiable items. Each work package receives an owner, estimate and expected result. A Gantt chart places tasks and milestones on a timeline. The critical path is the sequence of dependent tasks that determines the minimum project duration; a delay on a critical task delays the final date unless corrective action is taken.
+::diagram Simplified WBS
+flowchart TB
+ P["University portal"] --> A["Analysis"]
+ P --> D["Development"]
+ P --> T["Testing"]
+ P --> L["Delivery"]
+ D --> D1["Registration"]
+ D --> D2["Grade viewing"]
+
+::p
+Build dependencies before fixing dates. A task should not be estimated only from the team's hopes. Include buffers, reviews, user availability and external risks. A milestone is a control event, such as requirements approval or production release, not a task with an arbitrary duration.
+::diagram Sample schedule
+gantt
+ title University portal project
+ dateFormat YYYY-MM-DD
+ axisFormat %d/%m
+ section Preparation
+ Analysis :a1, 2026-01-05, 5d
+ section Delivery
+ Development :a2, after a1, 10d
+ section Verification
+ Testing :a3, after a2, 5d
+ Delivery :milestone, after a3, 0d
+
+::h Effort estimation and risk management
+::p
+Effort is often measured in person-days or person-hours; calendar duration also depends on dependencies, availability and coordination. Story points express relative complexity, uncertainty and effort in an agile team; they cannot be universally converted into hours. Planning poker helps compare estimates and discuss differences.
+::p
+COCOMO is a parametric estimation model based partly on software size and cost factors; results depend on assumptions and calibration. Function points estimate functional size from inputs, outputs, queries, files and interfaces. No method replaces historical data and estimate revision.
+::def Project risk
+An uncertain event that, if it occurs, affects project objectives in cost, schedule, scope or quality.
+::p
+Assess probability and impact, assign an owner and choose a response: avoid, reduce, transfer or accept. A probability-impact matrix helps prioritize, but major risks need precise descriptions, triggers and contingency plans.
+::diagram Risk matrix
+flowchart TB
+ L["Low probability"] --> M["Monitor"]
+ M --> H["High impact: plan response"]
+ P["High probability"] --> C["High priority"]
+ C --> H
+
+::h Communication, closure and handover
+::p
+A project team defines roles, communication channels, decision rules and review frequency. A progress board should show completed tasks, remaining work, blockers, risks and decisions needed. Communication must fit the audience: summaries for decision-makers, technical details for developers, demonstrations and procedures for users.
+::p
+Closure confirms acceptance criteria, hands over agreed code, data and documents, trains users, transfers access and operational responsibilities and closes contracts. A retrospective identifies what worked, difficulties and improvement actions. Maintenance must receive backup, recovery, monitoring, incident and contact procedures.
+::example Closing the portal project
+::p
+Before handover, the team checks that acceptance tests are signed, the repository contains code and deployment instructions, administrator accounts are securely transferred and key users have been trained. A backup is restored in a controlled environment. The handover record lists outstanding issues and their owners.
+::list
+- Accepted deliverables and identified version.
+- Documentation and procedures handed over.
+- Training and responsibility transfer completed.
+- Outstanding issues, residual risks and support documented.
+
+::h Worked exercises
+::exercise 1
+Classify: fixing a bug, adapting to a new OS version, adding a search filter, proactively updating a vulnerable dependency.
+::hint
+Identify the reason for the change.
+::solution
+::p
+Bug: corrective. New OS version: adaptive. Filter: perfective. Proactive security update: preventive.
+
+::exercise 1
+Why does a README not replace all documentation?
+::hint
+Readers and use cases differ.
+::solution
+::p
+The README provides an entry point and essential instructions. It does not replace API reference, user guide, operations procedures, architecture decisions or design documentation when those are needed.
+
+::exercise 2
+A project has analysis for 4 days, development for 8 days after analysis and testing for 3 days after development. What is the minimum duration without overlap?
+::hint
+Add the dependent tasks.
+::solution
+::p
+4 + 8 + 3 = 15 working days, excluding non-working days, buffers or delays. The three tasks form the critical path if no other dependency or parallel task determines a longer duration.
+
+::exercise 3
+A client requests a new feature two weeks before delivery with no extra budget. How should the request be managed?
+::hint
+Assess impact, value, risks and options before committing.
+::solution
+::p
+Record the request, clarify the need and estimate effort. Analyse effects on testing, security, documentation and date. Offer to replace a lower-priority feature, postpone the request to a later release or adjust resources and schedule. Get approval and update scope, plan and risks.
+
+::recap
+- Documentation must be accurate, current and suited to its audience.
+- Documentation as code supports history, review and generation.
+- Corrective, adaptive, perfective and preventive maintenance have different goals.
+- Technical debt must be visible, prioritized and addressed.
+- WBS, Gantt and critical path structure planning.
+- Estimates remain uncertain and must be revised.
+- Risks are managed through probability, impact and response.
+- Closure includes acceptance, training and maintenance handover.
