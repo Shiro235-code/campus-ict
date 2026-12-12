@@ -1,0 +1,597 @@
+@fr
+::objectives
+- Construire une décision avec if, if-else et une chaîne if-else if
+- Combiner des conditions avec &&, || et ! en tenant compte de leur évaluation
+- Simplifier une affectation conditionnelle avec l’opérateur ternaire
+- Utiliser switch classique avec break et default, puis une expression switch moderne
+- Comparer correctement des objets String avec equals et gérer les valeurs null
+- Repérer les erreurs d’affectation, d’accolades et de else pendant
+
+::h Décider selon une condition
+::p
+Un programme ne suit pas toujours une suite d’instructions identique. Il doit parfois choisir une action selon une situation : autoriser un étudiant à composer, appliquer une réduction ou afficher un message selon une note. Une **condition** est une expression booléenne dont le résultat est true ou false. Une **structure conditionnelle** exécute un bloc seulement lorsque la condition attendue est satisfaite.
+::def Condition
+Expression évaluée en une valeur booléenne : true (vrai) ou false (faux). En Java, une condition de if doit être de type boolean ; un entier ne peut pas être utilisé directement comme en C.
+::p
+Les opérateurs de comparaison vus au chapitre précédent produisent un booléen : <, >, <=, >=, == et !=. Les blocs sont délimités par des accolades. Même lorsqu’un bloc ne contient qu’une instruction, conserver les accolades rend le code plus lisible et évite des erreurs lors d’une modification.
+::code java | Une décision simple
+int age = 19;
+if (age >= 18) {
+    System.out.println("Accès autorisé");
+}
+
+::h if, if-else et choix multiples
+::p
+La forme if exécute son bloc si la condition est vraie. La forme if-else prévoit une autre branche lorsque la condition est fausse. Pour plusieurs possibilités exclusives, enchaînez if, else if puis éventuellement else. Java teste les conditions dans l’ordre et exécute uniquement le premier bloc dont la condition est vraie ; les suivantes sont ignorées.
+::code java | Trois branches selon une note
+int note = 14;
+if (note >= 16) {
+    System.out.println("Très bien");
+} else if (note >= 14) {
+    System.out.println("Bien");
+} else if (note >= 10) {
+    System.out.println("Admis");
+} else {
+    System.out.println("À reprendre");
+}
+::diagram Décision en chaîne if-else if
+flowchart TD
+  A["Lire la note"] --> B{"Note >= 16 ?"}
+  B -->|"Oui"| C["Très bien"]
+  B -->|"Non"| D{"Note >= 14 ?"}
+  D -->|"Oui"| E["Bien"]
+  D -->|"Non"| F{"Note >= 10 ?"}
+  F -->|"Oui"| G["Admis"]
+  F -->|"Non"| H["À reprendre"]
+::p
+L’ordre des tests est important. Si vous testez note >= 10 avant note >= 16, une note de 18 sera déjà classée « Admis » et les branches suivantes ne seront jamais atteintes. Placez généralement les conditions les plus spécifiques ou les seuils les plus élevés en premier.
+::note
+Un else appartient au if non encore associé le plus proche. Indentez soigneusement et utilisez des accolades pour rendre l’association explicite : l’indentation seule ne définit pas la structure du programme Java.
+
+::h Conditions composées : &&, || et !
+::p
+Une **condition composée** combine plusieurs expressions booléennes. L’opérateur && (ET logique) est vrai seulement si ses deux opérandes sont vrais. L’opérateur || (OU logique) est vrai si au moins un opérande est vrai. L’opérateur ! (NON logique) inverse la valeur booléenne.
+::def Évaluation à court-circuit
+Avec &&, Java n’évalue pas le second opérande si le premier est false. Avec ||, Java ne l’évalue pas si le premier est true. Cette évaluation à court-circuit évite parfois un calcul inutile et protège contre certains accès invalides.
+::code java | Conditions combinées
+int age = 22;
+boolean inscrit = true;
+if (age >= 18 && inscrit) {
+    System.out.println("Étudiant autorisé");
+}
+if (age < 18 || !inscrit) {
+    System.out.println("Accès refusé");
+}
+String nom = null;
+if (nom != null && nom.equals("Amina")) {
+    System.out.println("Bienvenue");
+}
+::p
+Dans le dernier test, && garantit que nom.equals(...) ne sera appelé que si nom n’est pas null. Sans cette protection, l’appel d’une méthode sur null déclencherait une NullPointerException. Utilisez des parenthèses lorsque plusieurs opérateurs sont combinés pour rendre votre intention évidente.
+::def Table de vérité
+Table indiquant le résultat d’un opérateur logique pour toutes les combinaisons de valeurs booléennes. Pour A et B : A && B n’est vrai que pour vrai/vrai ; A || B est faux uniquement pour faux/faux.
+
+::h L’opérateur ternaire
+::p
+L’opérateur **ternaire** est une expression compacte qui choisit entre deux valeurs. Sa syntaxe est condition ? valeurSiVrai : valeurSiFaux. Il possède trois opérandes et produit une valeur ; il peut donc être utilisé dans une affectation ou dans un appel de méthode. Préférez if-else lorsque les branches contiennent plusieurs instructions ou deviennent difficiles à lire.
+::code java | Choisir une valeur
+int note = 12;
+String resultat = (note >= 10) ? "Admis" : "Échec";
+System.out.println(resultat);
+int minimum = (a < b) ? a : b;
+::note
+Le ternaire ne remplace pas toutes les structures conditionnelles. Évitez d’imbriquer plusieurs ternaires : une chaîne if-else if est souvent plus claire.
+
+::h L’instruction switch classique
+::p
+switch sélectionne une branche selon la valeur d’une expression compatible avec les types autorisés, notamment byte, short, char, int, leurs wrappers, enum et String. Chaque case désigne une valeur possible. Le bloc default est facultatif et joue le rôle du cas de repli lorsqu’aucune valeur ne correspond.
+::def Chute de cas (fall-through)
+Dans un switch classique, si une branche se termine sans break, l’exécution continue dans les instructions des cases suivants, même si leur valeur ne correspond pas. Ce comportement est appelé fall-through. Il peut être volontaire, mais il est souvent une source de bugs.
+::code java | Switch classique avec break
+int jour = 2;
+switch (jour) {
+    case 1:
+        System.out.println("Lundi");
+        break;
+    case 2:
+        System.out.println("Mardi");
+        break;
+    case 3:
+        System.out.println("Mercredi");
+        break;
+    default:
+        System.out.println("Jour inconnu");
+}
+::diagram Parcours d’un switch classique
+flowchart TD
+  A["Évaluer jour"] --> B{"Un case correspond ?"}
+  B -->|"case 1"| C["Exécuter le bloc 1"]
+  B -->|"case 2"| D["Exécuter le bloc 2"]
+  B -->|"Aucun"| E["Exécuter default"]
+  C --> F["break : sortir du switch"]
+  D --> F
+  E --> G["Fin du switch"]
+  F --> G
+::p
+Le break termine le switch et passe à l’instruction qui suit. Sans break, le programme peut traverser les cases suivantes. Plusieurs étiquettes case peuvent partager le même bloc, par exemple case 6, case 7, case 8 pour regrouper des jours ouvrables.
+
+::h Expression switch moderne
+::p
+Depuis Java 14, une expression switch peut renvoyer directement une valeur. La forme avec flèche -> n’entraîne pas de fall-through : une branche sélectionnée ne continue pas dans la suivante. Une expression doit couvrir les possibilités ; default permet de traiter les valeurs restantes. Cette syntaxe réduit les oublis de break et rend les affectations plus lisibles.
+::code java | Expression switch (Java 14 ou plus récent)
+int code = 2;
+String statut = switch (code) {
+    case 1 -> "En attente";
+    case 2 -> "Validé";
+    case 3 -> "Refusé";
+    default -> "Code inconnu";
+};
+System.out.println(statut);
+::p
+Pour une branche composée de plusieurs instructions, utilisez un bloc entre accolades et yield pour fournir la valeur de l’expression. Ne confondez pas yield, qui renvoie une valeur depuis une branche d’expression switch, avec break du switch classique.
+::code java | Branche avec plusieurs instructions
+int code = 2;
+String statut = switch (code) {
+    case 1 -> "En attente";
+    case 2 -> {
+        System.out.println("Vérification terminée");
+        yield "Validé";
+    }
+    default -> "Inconnu";
+};
+
+::h Comparer les chaînes et éviter les erreurs
+::p
+String est un type référence. L’opérateur == compare les références, c’est-à-dire si deux variables désignent le même objet. La méthode equals compare le contenu textuel. Pour comparer deux mots saisis ou deux valeurs de texte, utilisez donc equals, et non ==. Si la casse ne doit pas compter, utilisez equalsIgnoreCase.
+::code java | Comparaison correcte
+String section = new String("ICT");
+System.out.println(section == "ICT");       // false dans ce cas
+System.out.println(section.equals("ICT"));  // true
+System.out.println(section.equalsIgnoreCase("ict")); // true
+::note
+Si la variable peut être null, appelez equals sur une chaîne connue non nulle : "ICT".equals(section). Vous pouvez aussi tester section != null avant l’appel. N’utilisez pas section.equals(...) sans vérifier si section peut être null.
+::p
+Les erreurs fréquentes sont faciles à prévenir :
+::list
+- Écrire = au lieu de == dans une comparaison : = affecte une valeur, == compare deux valeurs primitives ou deux références.
+- Oublier les accolades et rattacher un else au mauvais if.
+- Omettre break dans un switch classique et provoquer un fall-through involontaire.
+- Tester les branches dans un mauvais ordre, par exemple un seuil général avant un seuil plus élevé.
+- Comparer des chaînes avec == au lieu de equals.
+- Appeler une méthode sur une référence null.
+::example Calculer une moyenne et une mention
+::p
+Une unité d’enseignement combine une note de contrôle continu et une note d’examen. Le contrôle continu vaut 40 % et l’examen 60 %. Une note finale d’au moins 10 sur 20 valide l’unité ; les mentions sont attribuées selon des seuils croissants.
+::code java
+double cc = 14.0;
+double examen = 16.0;
+double moyenne = cc * 0.4 + examen * 0.6;
+String mention;
+if (moyenne >= 16) {
+    mention = "Très bien";
+} else if (moyenne >= 14) {
+    mention = "Bien";
+} else if (moyenne >= 12) {
+    mention = "Assez bien";
+} else if (moyenne >= 10) {
+    mention = "Passable";
+} else {
+    mention = "Non validé";
+}
+System.out.printf("Moyenne : %.2f/20 - %s%n", moyenne, mention);
+::p
+Calcul : 14 × 0,40 + 16 × 0,60 = 5,6 + 9,6 = 15,2. Le programme affiche une moyenne de 15,20/20 et la mention Bien. Le calcul est séparé du choix de la mention : chaque partie a une responsabilité claire.
+::end
+::example Vérifier une année bissextile
+::p
+Une année est bissextile si elle est divisible par 400, ou si elle est divisible par 4 sans être divisible par 100. L’opérateur modulo % permet de tester le reste d’une division : un reste nul signifie que l’année est divisible.
+::code java
+int annee = 2024;
+boolean bissextile = (annee % 400 == 0)
+        || (annee % 4 == 0 && annee % 100 != 0);
+if (bissextile) {
+    System.out.println("Année bissextile");
+} else {
+    System.out.println("Année ordinaire");
+}
+::p
+Pour 2024, la deuxième partie est vraie : 2024 est divisible par 4 et non par 100. Pour 1900, elle est fausse et 1900 n’est pas divisible par 400 : l’année n’est pas bissextile. Pour 2000, le premier test est vrai : l’année est bissextile.
+::end
+
+::h Exercices corrigés
+::exercise 1
+Écrivez un programme qui lit ou définit un âge et affiche « Mineur » si l’âge est inférieur à 18, sinon « Majeur ». Testez avec 16 puis 20.
+::hint
+Utilisez une condition if-else avec l’opérateur de comparaison <.
+::solution
+::p
+Une seule condition sépare les deux cas :
+::code java
+int age = 16;
+if (age < 18) {
+    System.out.println("Mineur");
+} else {
+    System.out.println("Majeur");
+}
+::p
+Avec age = 16, le programme affiche Mineur. En remplaçant la valeur par 20, il affiche Majeur.
+::end
+::exercise 1
+Un étudiant est autorisé à s’inscrire à un atelier si son âge est au moins 18 ans et s’il possède une carte valide. Écrivez la condition et affichez le résultat pour age = 21 et carteValide = false.
+::hint
+Les deux exigences doivent être vraies simultanément : utilisez &&.
+::solution
+::code java
+int age = 21;
+boolean carteValide = false;
+if (age >= 18 && carteValide) {
+    System.out.println("Inscription autorisée");
+} else {
+    System.out.println("Inscription refusée");
+}
+::p
+La condition vaut false, car carteValide est false. Le résultat est Inscription refusée, même si l’âge est suffisant.
+::end
+::exercise 2
+Écrivez une expression switch moderne qui transforme le code de service 1 en « Réseau », 2 en « Développement », 3 en « Base de données » et toute autre valeur en « Inconnu ». Affichez le résultat pour le code 3.
+::hint
+Affectez le résultat de switch à une variable String et prévoyez default.
+::solution
+::code java
+int codeService = 3;
+String service = switch (codeService) {
+    case 1 -> "Réseau";
+    case 2 -> "Développement";
+    case 3 -> "Base de données";
+    default -> "Inconnu";
+};
+System.out.println(service);
+::p
+Le code 3 sélectionne la troisième branche. Le programme affiche Base de données. Cette forme nécessite Java 14 ou une version ultérieure.
+::end
+::exercise 2
+Deux chaînes contiennent le même texte « ICT4D », mais ont été créées avec new String. Expliquez pourquoi == peut renvoyer false, puis écrivez le test qui compare leur contenu sans provoquer d’erreur si la première référence vaut null.
+::hint
+Comparez les références avec == et le contenu avec equals. Placez la chaîne constante à gauche de l’appel.
+::solution
+::code java
+String a = new String("ICT4D");
+String b = new String("ICT4D");
+System.out.println(a == b);           // false
+System.out.println("ICT4D".equals(a)); // true
+System.out.println("ICT4D".equals(b)); // true
+::p
+new String crée ici deux objets distincts : == compare leurs références, donc false. equals compare le texte, donc true. L’appel "ICT4D".equals(a) est sûr même si a vaut null : il renvoie false au lieu de déclencher NullPointerException.
+::end
+::exercise 3
+Analysez le code suivant. Pour un âge de 17 ans, il affiche « Accès autorisé », ce qui est incorrect. Identifiez le problème et réécrivez le code avec des accolades pour rendre la logique non ambiguë.
+::code java
+int age = 17;
+if (age >= 18)
+    if (age >= 21)
+        System.out.println("Accès autorisé");
+else
+    System.out.println("Accès refusé");
+::hint
+Le else est associé au if non apparié le plus proche, et non au premier if.
+::solution
+::p
+Le else appartient au if (age >= 21). Pour age = 17, le premier if est faux : aucun bloc ne s’exécute. Il faut délimiter explicitement les deux branches et supprimer le test inutile de 21 ans si la règle est simplement la majorité :
+::code java
+int age = 17;
+if (age >= 18) {
+    System.out.println("Accès autorisé");
+} else {
+    System.out.println("Accès refusé");
+}
+::p
+Avec 17, la condition est fausse et le programme affiche Accès refusé. Les accolades rendent l’association des branches explicite.
+::end
+
+::recap
+- Une condition Java produit true ou false ; if, if-else et else if contrôlent les branches exécutées.
+- &&, || et ! combinent ou inversent des booléens ; le court-circuit protège notamment les accès après un test null.
+- Le ternaire condition ? a : b est une expression qui renvoie l’une de deux valeurs.
+- Dans un switch classique, break évite de poursuivre dans les cases suivantes ; default traite les valeurs non prévues.
+- L’expression switch avec -> renvoie une valeur et est disponible depuis Java 14.
+- == compare les références des objets ; equals compare le contenu des chaînes.
+- Utilisez des accolades, ordonnez les conditions avec soin et évitez les appels de méthode sur null.
+
+@en
+::objectives
+- Build decisions with if, if-else and chained if-else if statements
+- Combine conditions with &&, || and ! while understanding their evaluation
+- Simplify a conditional assignment with the ternary operator
+- Use the classic switch statement with break and default, then a modern switch expression
+- Compare String objects correctly with equals and handle null values
+- Identify assignment, brace and dangling-else mistakes
+
+::h Making decisions with a condition
+::p
+A program does not always execute the same sequence of instructions. It sometimes has to choose an action according to a situation: allow a student to sit an exam, apply a discount or display a message based on a mark. A **condition** is a Boolean expression whose result is true or false. A **conditional statement** executes a block only when the expected condition is satisfied.
+::def Condition
+An expression evaluated to a Boolean value: true or false. In Java, an if condition must have type boolean; an integer cannot be used directly as it can in C.
+::p
+The comparison operators introduced in the previous chapter produce Boolean values: <, >, <=, >=, == and !=. Blocks are delimited by braces. Even when a block contains only one statement, keeping the braces makes the code clearer and prevents mistakes when the program is later modified.
+::code java | A simple decision
+int age = 19;
+if (age >= 18) {
+    System.out.println("Access granted");
+}
+
+::h if, if-else and multiple choices
+::p
+The if form executes its block when the condition is true. The if-else form provides an alternative branch when the condition is false. For several exclusive possibilities, chain if, else if and optionally else. Java tests conditions in order and executes only the first block whose condition is true; the remaining conditions are skipped.
+::code java | Three branches based on a mark
+int mark = 14;
+if (mark >= 16) {
+    System.out.println("Excellent");
+} else if (mark >= 14) {
+    System.out.println("Good");
+} else if (mark >= 10) {
+    System.out.println("Pass");
+} else {
+    System.out.println("Resit required");
+}
+::diagram Chained if-else if decision
+flowchart TD
+  A["Read the mark"] --> B{"Mark >= 16 ?"}
+  B -->|"Yes"| C["Excellent"]
+  B -->|"No"| D{"Mark >= 14 ?"}
+  D -->|"Yes"| E["Good"]
+  D -->|"No"| F{"Mark >= 10 ?"}
+  F -->|"Yes"| G["Pass"]
+  F -->|"No"| H["Resit required"]
+::p
+The order of tests matters. If you test mark >= 10 before mark >= 16, a mark of 18 will already be classified as Pass and the later branches will never be reached. Usually place the most specific conditions or the highest thresholds first.
+::note
+An else belongs to the closest if that has not already been paired with an else. Indent carefully and use braces to make the association explicit: indentation alone does not define Java program structure.
+
+::h Compound conditions: &&, || and !
+::p
+A **compound condition** combines several Boolean expressions. The && (logical AND) operator is true only when both operands are true. The || (logical OR) operator is true when at least one operand is true. The ! (logical NOT) operator reverses a Boolean value.
+::def Short-circuit evaluation
+With &&, Java does not evaluate the second operand if the first is false. With ||, it does not evaluate the second operand if the first is true. This short-circuit evaluation can avoid unnecessary computation and protect against some invalid accesses.
+::code java | Combined conditions
+int age = 22;
+boolean enrolled = true;
+if (age >= 18 && enrolled) {
+    System.out.println("Student allowed");
+}
+if (age < 18 || !enrolled) {
+    System.out.println("Access denied");
+}
+String name = null;
+if (name != null && name.equals("Amina")) {
+    System.out.println("Welcome");
+}
+::p
+In the last test, && guarantees that name.equals(...) is called only if name is not null. Without this protection, calling a method on null would trigger a NullPointerException. Use parentheses when combining several operators to make your intention clear.
+::def Truth table
+A table showing the result of an operator for every combination of Boolean values. For A and B: A && B is true only for true/true; A || B is false only for false/false.
+
+::h The ternary operator
+::p
+The **ternary operator** is a compact expression that chooses between two values. Its syntax is condition ? valueIfTrue : valueIfFalse. It has three operands and produces a value; it can therefore be used in an assignment or a method call. Prefer if-else when branches contain several statements or become difficult to read.
+::code java | Choosing a value
+int mark = 12;
+String result = (mark >= 10) ? "Pass" : "Fail";
+System.out.println(result);
+int minimum = (a < b) ? a : b;
+::note
+The ternary operator does not replace every conditional statement. Avoid nesting several ternary expressions: an if-else if chain is often clearer.
+
+::h The classic switch statement
+::p
+switch selects a branch based on the value of an expression compatible with the permitted types, including byte, short, char, int, their wrappers, enum and String. Each case identifies a possible value. The default block is optional and acts as a fallback when no value matches.
+::def Fall-through
+In a classic switch, if a branch ends without break, execution continues into the statements of following cases, even if their values do not match. This behaviour is called fall-through. It can be intentional, but it is often a source of bugs.
+::code java | Classic switch with break
+int day = 2;
+switch (day) {
+    case 1:
+        System.out.println("Monday");
+        break;
+    case 2:
+        System.out.println("Tuesday");
+        break;
+    case 3:
+        System.out.println("Wednesday");
+        break;
+    default:
+        System.out.println("Unknown day");
+}
+::diagram Traversing a classic switch
+flowchart TD
+  A["Evaluate day"] --> B{"Does a case match?"}
+  B -->|"case 1"| C["Execute block 1"]
+  B -->|"case 2"| D["Execute block 2"]
+  B -->|"No match"| E["Execute default"]
+  C --> F["break: leave the switch"]
+  D --> F
+  E --> G["End of switch"]
+  F --> G
+::p
+break terminates the switch and moves to the following statement. Without break, the program may continue through subsequent cases. Several case labels can share the same block, for example case 6, case 7 and case 8 to group working days.
+
+::h Modern switch expression
+::p
+Since Java 14, a switch expression can directly return a value. The arrow form -> does not cause fall-through: a selected branch does not continue into the next one. An expression must cover the possibilities; default handles the remaining values. This syntax reduces missing-break mistakes and makes assignments easier to read.
+::code java | Switch expression (Java 14 or later)
+int code = 2;
+String status = switch (code) {
+    case 1 -> "Pending";
+    case 2 -> "Approved";
+    case 3 -> "Rejected";
+    default -> "Unknown code";
+};
+System.out.println(status);
+::p
+For a branch containing several statements, use a block in braces and yield to provide the expression value. Do not confuse yield, which returns a value from a switch-expression branch, with break in a classic switch statement.
+::code java | A branch with several statements
+int code = 2;
+String status = switch (code) {
+    case 1 -> "Pending";
+    case 2 -> {
+        System.out.println("Verification complete");
+        yield "Approved";
+    }
+    default -> "Unknown";
+};
+
+::h Comparing strings and avoiding mistakes
+::p
+String is a reference type. The == operator compares references, that is, whether two variables refer to the same object. The equals method compares textual content. To compare two entered words or text values, use equals rather than ==. If letter case should not matter, use equalsIgnoreCase.
+::code java | Correct comparison
+String section = new String("ICT");
+System.out.println(section == "ICT");       // false in this case
+System.out.println(section.equals("ICT"));  // true
+System.out.println(section.equalsIgnoreCase("ict")); // true
+::note
+If the variable may be null, call equals on a known non-null string: "ICT".equals(section). You can also test section != null before the call. Do not call section.equals(...) without checking whether section may be null.
+::p
+Common mistakes are easy to prevent:
+::list
+- Writing = instead of == in a comparison: = assigns a value, while == compares two primitive values or two references.
+- Omitting braces and associating else with the wrong if.
+- Omitting break in a classic switch and causing unintended fall-through.
+- Testing branches in the wrong order, such as a general threshold before a higher threshold.
+- Comparing strings with == instead of equals.
+- Calling a method on a null reference.
+::example Computing an average and a grade
+::p
+A course unit combines a continuous-assessment mark and an exam mark. Continuous assessment is worth 40%, and the exam is worth 60%. A final mark of at least 10 out of 20 passes the unit; grade labels are assigned using increasing thresholds.
+::code java
+double coursework = 14.0;
+double exam = 16.0;
+double average = coursework * 0.4 + exam * 0.6;
+String grade;
+if (average >= 16) {
+    grade = "Excellent";
+} else if (average >= 14) {
+    grade = "Good";
+} else if (average >= 12) {
+    grade = "Fairly good";
+} else if (average >= 10) {
+    grade = "Pass";
+} else {
+    grade = "Not passed";
+}
+System.out.printf("Average: %.2f/20 - %s%n", average, grade);
+::p
+Calculation: 14 × 0.40 + 16 × 0.60 = 5.6 + 9.6 = 15.2. The program displays an average of 15.20/20 and the grade Good. The calculation is separated from grade selection: each part has a clear responsibility.
+::end
+::example Checking a leap year
+::p
+A year is a leap year if it is divisible by 400, or if it is divisible by 4 but not by 100. The modulo operator % tests the remainder of a division: a zero remainder means the year is divisible.
+::code java
+int year = 2024;
+boolean leapYear = (year % 400 == 0)
+        || (year % 4 == 0 && year % 100 != 0);
+if (leapYear) {
+    System.out.println("Leap year");
+} else {
+    System.out.println("Common year");
+}
+::p
+For 2024, the second part is true: 2024 is divisible by 4 and not by 100. For 1900, it is false and 1900 is not divisible by 400: the year is not a leap year. For 2000, the first test is true: the year is a leap year.
+::end
+
+::h Worked exercises
+::exercise 1
+Write a program that reads or defines an age and displays "Minor" if the age is below 18, otherwise "Adult". Test it with 16 and then 20.
+::hint
+Use an if-else statement with the comparison operator <.
+::solution
+::p
+A single condition separates the two cases:
+::code java
+int age = 16;
+if (age < 18) {
+    System.out.println("Minor");
+} else {
+    System.out.println("Adult");
+}
+::p
+With age = 16, the program displays Minor. Changing the value to 20 makes it display Adult.
+::end
+::exercise 1
+A student may register for a workshop if they are at least 18 and have a valid card. Write the condition and display the result for age = 21 and cardValid = false.
+::hint
+Both requirements must be true at the same time: use &&.
+::solution
+::code java
+int age = 21;
+boolean cardValid = false;
+if (age >= 18 && cardValid) {
+    System.out.println("Registration allowed");
+} else {
+    System.out.println("Registration denied");
+}
+::p
+The condition is false because cardValid is false. The result is Registration denied, even though the age requirement is satisfied.
+::end
+::exercise 2
+Write a modern switch expression that converts service code 1 to "Network", 2 to "Development", 3 to "Database" and any other value to "Unknown". Display the result for code 3.
+::hint
+Assign the switch result to a String variable and include default.
+::solution
+::code java
+int serviceCode = 3;
+String service = switch (serviceCode) {
+    case 1 -> "Network";
+    case 2 -> "Development";
+    case 3 -> "Database";
+    default -> "Unknown";
+};
+System.out.println(service);
+::p
+Code 3 selects the third branch. The program displays Database. This form requires Java 14 or later.
+::end
+::exercise 2
+Two strings contain the same text "ICT4D", but were created with new String. Explain why == may return false, then write a test that compares their content without throwing an error if the first reference is null.
+::hint
+Compare references with == and content with equals. Put the constant string on the left of the call.
+::solution
+::code java
+String a = new String("ICT4D");
+String b = new String("ICT4D");
+System.out.println(a == b);             // false
+System.out.println("ICT4D".equals(a));  // true
+System.out.println("ICT4D".equals(b));  // true
+::p
+new String creates two distinct objects here: == compares their references, so it returns false. equals compares the text, so it returns true. The call "ICT4D".equals(a) is safe even if a is null: it returns false instead of throwing NullPointerException.
+::end
+::exercise 3
+Analyse the following code. For an age of 17, it displays "Access granted", which is incorrect. Identify the problem and rewrite the code with braces to make the logic unambiguous.
+::code java
+int age = 17;
+if (age >= 18)
+    if (age >= 21)
+        System.out.println("Access granted");
+else
+    System.out.println("Access denied");
+::hint
+The else is associated with the closest unmatched if, not the first if.
+::solution
+::p
+The else belongs to if (age >= 21). For age = 17, the first if is false, so neither block runs. Explicitly delimit both branches and remove the unnecessary 21-year test if the rule is simply legal adulthood:
+::code java
+int age = 17;
+if (age >= 18) {
+    System.out.println("Access granted");
+} else {
+    System.out.println("Access denied");
+}
+::p
+With 17, the condition is false and the program displays Access denied. Braces make the branch association explicit.
+::end
+
+::recap
+- A Java condition produces true or false; if, if-else and else if control which branches execute.
+- &&, || and ! combine or reverse Boolean values; short-circuit evaluation can protect accesses after a null check.
+- The ternary condition ? a : b is an expression that returns one of two values.
+- In a classic switch, break prevents execution from continuing into later cases; default handles unmatched values.
+- The switch expression with -> returns a value and has been available since Java 14.
+- == compares object references; equals compares string content.
+- Use braces, order conditions carefully and avoid calling methods on null.
