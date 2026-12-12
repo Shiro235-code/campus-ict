@@ -39,6 +39,9 @@ flowchart LR
   G["Préfixe global<br/>48 bits"] --> S["Identifiant de sous-réseau<br/>16 bits"]
   S --> I["Identifiant d’interface<br/>64 bits"]
 ::p
+::def Préfixe IPv6
+Partie initiale d’une adresse IPv6, indiquée par une longueur en bits, qui identifie le réseau ou le sous-réseau auquel l’interface appartient.
+::p
 Pour l’exemple 2001:db8:1234:0010::/64, les 64 premiers bits forment le préfixe du sous-réseau. Le bloc 2001:db8:1234::/48 peut représenter l’allocation globale de l’organisation ; le groupe 0010 identifie un sous-réseau parmi les 16 bits disponibles à cet emplacement.
 ::h Types et portées des adresses IPv6
 ::p
@@ -52,22 +55,24 @@ Les principales catégories sont :
 - **Multicast (ff00::/8)** : adresse de groupe à laquelle plusieurs interfaces peuvent s’abonner.
 ::p
 IPv6 ne possède pas de diffusion générale (broadcast). Les fonctions de diffusion sont remplacées par des groupes multicast. ff02::1 désigne tous les nœuds du lien local et ff02::2 tous les routeurs du lien local. Une adresse anycast peut aussi être attribuée à plusieurs interfaces ; le routage dirige le paquet vers l’instance jugée la plus proche.
+::def Adresse link-local
+Adresse IPv6 valable uniquement sur un lien local, non routée au-delà de ce lien et utilisée notamment pour les échanges NDP et les annonces de routeur.
 ::code text | Exemples de catégories
 2001:db8:10:20::10/64     Global unicast de documentation
 fe80::1                  Link-local
 fd12:3456:789a:1::10     Unique local
-::1                      Loopback
-::                       Unspecified
+Loopback : ::1
+Non spécifiée : ::
 ff02::1                  Tous les nœuds du lien
 ff02::2                  Tous les routeurs du lien
 ::h Identifiant d’interface et EUI-64
 ::p
 L’identifiant d’interface peut être généré de plusieurs façons. La méthode EUI-64 transforme une adresse MAC de 48 bits en identifiant de 64 bits. Elle insère les octets ff:fe au milieu de l’adresse MAC et inverse le bit U/L (Universal/Local) du premier octet. Cette méthode est historique ; les systèmes récents peuvent utiliser des identifiants aléatoires ou stables pour améliorer la confidentialité.
-::diagram Construction d’un identifiant EUI-64
-flowchart TB
-  M["MAC 48 bits<br/>00:1A:2B:3C:4D:5E"] --> I["Insertion ff:fe<br/>00:1A:2B:FF:FE:3C:4D:5E"]
-  I --> U["Inversion du bit U/L<br/>02:1A:2B:FF:FE:3C:4D:5E"]
-  U --> H["IID 64 bits<br/>021a:2bff:fe3c:4d5e"]
+::code text | Étapes de construction EUI-64
+MAC 48 bits :             00:1A:2B:3C:4D:5E
+Après insertion ff:fe :  00:1A:2B:FF:FE:3C:4D:5E
+Après inversion U/L :    02:1A:2B:FF:FE:3C:4D:5E
+Identifiant 64 bits :    021a:2bff:fe3c:4d5e
 ::p
 Pour le premier octet 00 en hexadécimal, l’inversion du bit U/L revient à effectuer 00 XOR 02, ce qui donne 02. L’identifiant obtenu est ensuite combiné au préfixe /64 pour former l’adresse complète.
 ::example Former une adresse à partir d’une MAC
@@ -158,20 +163,12 @@ ip -6 route
 ip -6 neigh
 ping -6 2001:db8:10:20::1
 ::exercise 1
-Compressez l’adresse 2001:0db8:0000:0000:0000:ff00:0042:8329 en appliquant les règles IPv6.
+Compressez l’adresse 2001:0db8:0000:0000:0000:ff00:0042:8329 puis classez les adresses suivantes : 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 et ff02::1.
 ::hint
-Supprimez les zéros initiaux puis remplacez la plus longue suite de groupes nuls par le symbole double deux-points.
+Appliquez la compression IPv6 puis repérez les préfixes global unicast, link-local, unique local, loopback et multicast.
 ::solution
 ::p
-L’adresse compressée est 2001:db8::ff00:42:8329. Les zéros initiaux de chaque groupe sont supprimés et la suite contiguë de groupes nuls est remplacée par le symbole double deux-points, utilisé une seule fois.
-::end
-::exercise 2
-Classez les adresses suivantes : 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 et ff02::1.
-::hint
-Repérez les préfixes global unicast, link-local, unique local, loopback et multicast.
-::solution
-::p
-2001:db8:10::1 est une adresse unicast de documentation appartenant à l’espace global unicast. fe80::1 est link-local. fd12:3456:789a::1 est unique local. ::1 est loopback. ff02::1 est multicast à tous les nœuds du lien local.
+L’adresse compressée est 2001:db8::ff00:42:8329. 2001:db8:10::1 est une adresse unicast de documentation appartenant à l’espace global unicast. fe80::1 est link-local. fd12:3456:789a::1 est unique local. ::1 est loopback. ff02::1 est multicast à tous les nœuds du lien local.
 ::end
 ::exercise 2
 Une entreprise reçoit le préfixe 2001:db8:1234::/48 et souhaite créer un sous-réseau /64 pour le VLAN 20. Proposez un préfixe /64 et identifiez la partie utilisée comme identifiant de sous-réseau.
@@ -251,6 +248,8 @@ The compressed address still represents eight 16-bit groups. A notation containi
 ::h Address structure and prefixes
 ::p
 An IPv6 address contains 128 bits, or eight 16-bit groups. The prefix identifies the network part and its length is written after a slash. An enterprise allocation may receive a /48 and create several /64 subnets, for example one /64 per VLAN.
+::def IPv6 prefix
+The initial part of an IPv6 address, indicated by a bit length, that identifies the network or subnet to which the interface belongs.
 ::diagram Common IPv6 prefix breakdown
 flowchart LR
   G["Global prefix<br/>48 bits"] --> S["Subnet identifier<br/>16 bits"]
@@ -269,16 +268,18 @@ The main categories are:
 - **Multicast (ff00::/8)**: group address to which several interfaces may subscribe.
 ::p
 IPv6 does not have general broadcast. Broadcast functions are replaced by multicast groups. ff02::1 identifies all nodes on the local link and ff02::2 all routers on the local link. An anycast address may also be assigned to several interfaces; routing sends the packet to the instance considered nearest.
+::def Link-local address
+An IPv6 address valid only on a local link, not routed beyond that link and used in particular for NDP exchanges and router advertisements.
 ::code text | Address category examples
 =
 ::h Interface identifier and EUI-64
 ::p
 The interface identifier can be generated in several ways. The EUI-64 method converts a 48-bit MAC address into a 64-bit identifier. It inserts the bytes ff:fe in the middle of the MAC address and flips the Universal/Local (U/L) bit in the first byte. This method is historical; modern systems may use random or stable identifiers to improve privacy.
-::diagram Building an EUI-64 identifier
-flowchart TB
-  M["48-bit MAC<br/>00:1A:2B:3C:4D:5E"] --> I["Insert ff:fe<br/>00:1A:2B:FF:FE:3C:4D:5E"]
-  I --> U["Flip U/L bit<br/>02:1A:2B:FF:FE:3C:4D:5E"]
-  U --> H["64-bit IID<br/>021a:2bff:fe3c:4d5e"]
+::code text | EUI-64 construction steps
+48-bit MAC :             00:1A:2B:3C:4D:5E
+After inserting ff:fe :  00:1A:2B:FF:FE:3C:4D:5E
+After flipping U/L :     02:1A:2B:FF:FE:3C:4D:5E
+64-bit identifier :      021a:2bff:fe3c:4d5e
 ::p
 For the first octet 00 in hexadecimal, flipping the U/L bit is equivalent to 00 XOR 02, which produces 02. The resulting identifier is then combined with the /64 prefix to form the full address.
 ::example Building an address from a MAC address
@@ -356,20 +357,12 @@ For troubleshooting, first check the workstation address and prefix, its link-lo
 ::code bash | Linux verification commands
 =
 ::exercise 1
-Compress the address 2001:0db8:0000:0000:0000:ff00:0042:8329 using IPv6 rules.
+Compress the address 2001:0db8:0000:0000:0000:ff00:0042:8329, then classify these addresses: 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 and ff02::1.
 ::hint
-Remove leading zeros, then replace the longest sequence of zero groups with the double-colon symbol.
+Apply IPv6 compression, then identify the global unicast, link-local, unique local, loopback and multicast prefixes.
 ::solution
 ::p
-The compressed address is 2001:db8::ff00:42:8329. Leading zeros are removed from each group and the contiguous sequence of zero groups is replaced with the double-colon symbol, used only once.
-::end
-::exercise 2
-Classify the following addresses: 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 and ff02::1.
-::hint
-Identify the global unicast, link-local, unique local, loopback and multicast prefixes.
-::solution
-::p
-2001:db8:10::1 is a documentation unicast address in the global unicast space. fe80::1 is link-local. fd12:3456:789a::1 is unique local. ::1 is loopback. ff02::1 is multicast to all nodes on the local link.
+The compressed address is 2001:db8::ff00:42:8329. 2001:db8:10::1 is a documentation unicast address in the global unicast space. fe80::1 is link-local. fd12:3456:789a::1 is unique local. ::1 is loopback. ff02::1 is multicast to all nodes on the local link.
 ::end
 ::exercise 2
 An organization receives the prefix 2001:db8:1234::/48 and wants to create a /64 subnet for VLAN 20. Propose a /64 prefix and identify the part used as the subnet identifier.
