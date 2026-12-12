@@ -219,7 +219,7 @@ function ChaptersTab() {
   const toggle = async (ids: string[], on: boolean) => { await setChapterOpen(ids, on); refreshAccess() }
   return (
     <div className="stack">
-      <p className="muted">{tr('Un chapitre « ouvert à tous » est lisible par tout compte, même sans accès accordé. Tout le reste demande ton accord.', 'A chapter “open to everyone” can be read by any account, even without granted access. Everything else needs your approval.')}</p>
+      <p className="muted">{tr('Par défaut, tous les chapitres sont ouverts à chaque utilisateur inscrit. Tu peux fermer ici les chapitres dont tu souhaites réserver l’accès, puis les rouvrir quand tu le décides.', 'By default, every chapter is available to every registered user. You can close chapters here to restrict access, then reopen them whenever you choose.')}</p>
       {ALL.map((ue) => {
         const ids = ue.chapters.map((_, i) => chapterId(ue.slug, i))
         const n = ids.filter((i) => open.has(i)).length
