@@ -1,0 +1,257 @@
+@fr
+::objectives
+- Décrire les dimensions de la qualité logicielle et le modèle ISO/IEC 25010.
+- Distinguer vérification et validation.
+- Organiser les niveaux de tests et leurs objectifs.
+- Concevoir des tests boîte noire et boîte blanche.
+- Expliquer tests unitaires, mocks, couverture et TDD.
+- Utiliser tests de régression, revues et métriques pour maîtriser les défauts.
+
+::h Qualité logicielle et vérification-validation
+::p
+La **qualité logicielle** mesure dans quelle mesure un produit satisfait les besoins explicites et implicites de ses utilisateurs. Le modèle ISO/IEC 25010 organise les caractéristiques de qualité, notamment adéquation fonctionnelle, efficacité des performances, compatibilité, utilisabilité, fiabilité, sécurité, maintenabilité et portabilité. La qualité ne se réduit pas à l'absence de bogues : un logiciel correct mais inutilisable ou trop lent peut échouer.
+::def Vérification
+Évaluation visant à déterminer si un produit ou un artefact respecte les spécifications et a été construit correctement.
+::def Validation
+Évaluation visant à déterminer si le produit répond réellement au besoin et convient à l'usage prévu.
+::p
+La formule classique aide à distinguer les questions : vérification, « construisons-nous correctement le produit ? » ; validation, « construisons-nous le bon produit ? ». Les revues de spécification et les tests de conformité participent à la vérification ; les essais avec utilisateurs et la validation des scénarios métier contribuent à la validation. Les deux sont complémentaires et continues.
+::list
+- Fiabilité : fonctionnement stable et récupération après panne.
+- Sécurité : protection des données et contrôle des accès.
+- Utilisabilité : efficacité et satisfaction des utilisateurs.
+- Maintenabilité : facilité d'analyse, modification et test.
+- Performance : temps de réponse et consommation de ressources.
+
+::h Niveaux de test
+::p
+Les tests unitaires vérifient une fonction ou une classe isolée. Les tests d'intégration vérifient les échanges entre composants, par exemple service et base de données. Les tests système évaluent le produit complet dans un environnement représentatif. Les tests d'acceptation vérifient les critères métier avec le client ou les utilisateurs. Plus un défaut est détecté tôt, moins sa correction coûte généralement.
+::diagram Pyramide des tests
+flowchart TB
+ A["Tests unitaires<br/>nombreux et rapides"] --> B["Tests intégration<br/>moins nombreux"]
+ B --> C["Tests bout en bout<br/>peu nombreux et plus lents"]
+::p
+La pyramide conseille une base large de tests unitaires, une couche intermédiaire d'intégration et peu de tests bout en bout. Ce n'est pas une règle mécanique : le bon équilibre dépend du système. Les tests bout en bout sont précieux pour les parcours critiques mais fragiles et coûteux à maintenir.
+::h Boîte noire, boîte blanche et conception des cas
+::p
+Un test **boîte noire** vérifie les entrées et sorties sans examiner l'implémentation. Le partitionnement en classes d'équivalence regroupe les valeurs supposées produire un comportement similaire. L'analyse des valeurs limites teste les frontières, où les erreurs sont fréquentes. Un test **boîte blanche** utilise la structure interne : branches, conditions, chemins et exceptions.
+::example Tester une limite d'inscription
+::p
+Une inscription accepte de 1 à 30 crédits. Les classes d'équivalence sont : moins de 1 (invalide), de 1 à 30 (valide), plus de 30 (invalide). Les valeurs limites à tester sont 0, 1, 30 et 31. Ajoutez une valeur typique, par exemple 18, et vérifiez le message retourné pour chaque cas.
+::list
+- Entrée 0 : rejet.
+- Entrée 1 : acceptation si les autres règles sont respectées.
+- Entrée 30 : acceptation si les autres règles sont respectées.
+- Entrée 31 : rejet.
+::p
+Un test boîte blanche complète l'analyse en vérifiant chaque branche : étudiant authentifié, prérequis satisfaits, période ouverte et capacité disponible. Une couverture de branches de 100 % ne garantit pas que toutes les combinaisons métier ont été testées.
+::h Tests unitaires, doublures et couverture
+::p
+Un test unitaire doit être rapide, déterministe, indépendant et ciblé. Il suit souvent Arrange-Act-Assert : préparer les données, exécuter l'action, vérifier le résultat. Les mocks (simulacres) remplacent une dépendance pour contrôler les réponses et vérifier les interactions ; les stubs fournissent des réponses prédéfinies. Les doublures ne doivent pas simuler toute l'application, sinon les tests ne vérifient plus le comportement réel.
+::code python | Exemple de test unitaire avec pytest
+def total(prix, quantite):
+    if prix < 0 or quantite < 0:
+        raise ValueError("valeurs negatives")
+    return prix * quantite
+
+def test_total():
+    assert total(2500, 3) == 7500
+
+::p
+La couverture de lignes ou de branches mesure quelle partie du code a été exécutée par les tests. Une couverture élevée n'assure pas la qualité des assertions : un test peut exécuter une ligne sans vérifier son résultat. Priorisez les règles critiques, les cas limites et les scénarios d'échec.
+::h TDD et tests de non-régression
+::p
+Le développement piloté par les tests (TDD) suit un cycle court : **rouge**, écrire un test qui échoue ; **vert**, écrire le minimum de code pour le faire réussir ; **refactoriser**, améliorer la structure tout en gardant les tests verts. Le test exprime d'abord le comportement attendu et guide la conception. Il ne remplace ni l'analyse des besoins ni les tests d'acceptation.
+::diagram Cycle TDD
+flowchart LR
+ R["Rouge<br/>test échoue"] --> V["Vert<br/>code minimal"]
+ V --> F["Refactoriser"]
+ F --> R
+::p
+Un test de non-régression vérifie qu'une modification n'a pas cassé une fonction déjà correcte. Les tests de performance mesurent temps de réponse, débit et comportement sous charge. Les tests de sécurité cherchent notamment contrôles d'accès défaillants, injections et exposition de données. Ils doivent être autorisés et exécutés dans un environnement maîtrisé.
+::example TDD sur une règle de frais
+::p
+Le besoin indique qu'une livraison gratuite s'applique à partir de 50 000 FCFA. Écrivez d'abord les tests pour 49 999, 50 000 et 50 001. Le test à 50 000 échoue si le code utilise une comparaison stricte supérieure. Corrigez la condition, puis refactorisez sans changer les résultats attendus. Ajoutez un test pour un montant négatif si cette entrée doit être rejetée.
+
+::h Revues, analyse statique et métriques
+::p
+La revue de code examine lisibilité, logique, sécurité, tests et cohérence avec l'architecture. L'analyse statique détecte certains problèmes sans exécuter le programme : variables inutilisées, types incorrects, complexité excessive ou motifs dangereux. Une anomalie doit être décrite avec étapes de reproduction, résultat attendu, résultat observé, environnement et gravité.
+::list
+- Densité de défauts : nombre de défauts rapporté à une taille définie du logiciel.
+- Couverture : part des éléments de code exécutés par les tests.
+- Taux de réussite : tests réussis rapportés aux tests exécutés.
+- Temps de correction : durée entre signalement et résolution.
+::p
+Les métriques servent à observer une tendance, pas à classer les développeurs. Définissez leur mode de calcul, leur période et leurs limites. Une hausse des défauts peut provenir d'une meilleure détection plutôt que d'une baisse de qualité. Reliez toujours les chiffres aux risques et aux retours des utilisateurs.
+
+::h Exercices corrigés
+::exercise 1
+Distinguez vérification et validation pour un portail de notes.
+::hint
+L'une porte sur la conformité aux spécifications, l'autre sur l'adéquation au besoin.
+::solution
+::p
+Vérification : contrôler que l'accès exige une authentification et que les notes sont calculées selon les règles spécifiées. Validation : vérifier avec enseignants et étudiants que le parcours et les informations répondent à leur besoin réel.
+
+::exercise 1
+Pour une valeur autorisée de 1 à 10, donnez les valeurs limites à tester.
+::hint
+Testez juste en dessous, aux deux bornes et juste au-dessus.
+::solution
+::p
+Les valeurs sont 0, 1, 10 et 11. Ajoutez une valeur intérieure, par exemple 5. Les résultats attendus sont rejet, acceptation, acceptation, rejet, acceptation.
+
+::exercise 2
+Un test passe mais ne contient aucune assertion. Pourquoi est-il insuffisant ?
+::hint
+L'exécution seule ne compare pas le résultat au comportement attendu.
+::solution
+::p
+Le test peut exécuter le code sans détecter une sortie erronée. Ajoutez une assertion sur la valeur, l'état ou l'exception attendue. Un test doit échouer si le comportement vérifié devient incorrect.
+
+::exercise 3
+Après une correction du calcul de frais, un ancien parcours de paiement échoue. Quelle démarche adopter ?
+::hint
+Pensez à reproduire, isoler la cause et vérifier les fonctions déjà livrées.
+::solution
+::p
+Reproduisez le défaut, identifiez si la correction a modifié un contrat, ajoutez un test de régression, corrigez la cause et exécutez tests unitaires, intégration et parcours de paiement. Documentez le défaut et vérifiez qu'aucune autre règle de frais n'est affectée.
+
+::recap
+- La qualité comprend fiabilité, sécurité, utilisabilité et maintenabilité.
+- Vérification et validation répondent à deux questions différentes.
+- Les tests unitaires, intégration, système et acceptation ont des portées distinctes.
+- Boîte noire et boîte blanche sont complémentaires.
+- Classes d'équivalence et valeurs limites structurent les cas de test.
+- TDD suit rouge, vert et refactorisation.
+- Couverture élevée ne garantit pas des assertions pertinentes.
+- Revues, analyse statique et métriques complètent les tests.
+
+@en
+::objectives
+- Describe software quality dimensions and the ISO/IEC 25010 model.
+- Distinguish verification from validation.
+- Organize test levels and their goals.
+- Design black-box and white-box tests.
+- Explain unit tests, mocks, coverage and TDD.
+- Use regression tests, reviews and metrics to manage defects.
+
+::h Software quality and verification-validation
+::p
+**Software quality** measures how well a product satisfies users' explicit and implicit needs. The ISO/IEC 25010 model organizes quality characteristics, including functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability and portability. Quality is not just the absence of bugs: software that works correctly but is unusable or too slow may still fail.
+::def Verification
+An evaluation that determines whether a product or artefact conforms to specifications and has been built correctly.
+::def Validation
+An evaluation that determines whether the product actually meets the need and is suitable for its intended use.
+::p
+A common distinction helps: verification asks, “Are we building the product correctly?”; validation asks, “Are we building the right product?” Specification reviews and conformance tests contribute to verification; user trials and business-scenario validation contribute to validation. Both are complementary and continuous.
+::list
+- Reliability: stable operation and recovery after failure.
+- Security: data protection and access control.
+- Usability: user effectiveness and satisfaction.
+- Maintainability: ease of analysis, modification and testing.
+- Performance: response time and resource consumption.
+
+::h Test levels
+::p
+Unit tests check an isolated function or class. Integration tests check exchanges between components, such as a service and database. System tests evaluate the complete product in a representative environment. Acceptance tests check business criteria with the customer or users. Defects found earlier are generally less expensive to fix.
+::diagram Test pyramid
+flowchart TB
+ A["Unit tests<br/>many and fast"] --> B["Integration tests<br/>fewer"]
+ B --> C["End-to-end tests<br/>few and slower"]
+::p
+The pyramid recommends a broad base of unit tests, a middle integration layer and few end-to-end tests. It is not a mechanical rule: the right balance depends on the system. End-to-end tests are valuable for critical journeys but can be fragile and expensive to maintain.
+::h Black-box, white-box and test design
+::p
+A **black-box** test checks inputs and outputs without examining implementation. Equivalence partitioning groups values expected to produce similar behaviour. Boundary-value analysis tests edges, where errors are common. A **white-box** test uses internal structure: branches, conditions, paths and exceptions.
+::example Testing a registration limit
+::p
+Registration accepts between 1 and 30 credits. Equivalence classes are: below 1 (invalid), 1 to 30 (valid), above 30 (invalid). Boundary values are 0, 1, 30 and 31. Add a typical value, such as 18, and check the returned message for each case.
+::list
+- Input 0: reject.
+- Input 1: accept if other rules are satisfied.
+- Input 30: accept if other rules are satisfied.
+- Input 31: reject.
+::p
+A white-box test complements this analysis by checking each branch: student authenticated, prerequisites satisfied, period open and capacity available. 100% branch coverage does not guarantee that every business combination has been tested.
+::h Unit tests, test doubles and coverage
+::p
+A unit test should be fast, deterministic, independent and focused. It often follows Arrange-Act-Assert: prepare data, execute the action and check the result. Mocks replace a dependency to control responses and verify interactions; stubs provide predefined responses. Test doubles should not simulate the entire application, otherwise tests no longer check real behaviour.
+::code python | Unit test example with pytest
+def total(price, quantity):
+    if price < 0 or quantity < 0:
+        raise ValueError("negative values")
+    return price * quantity
+
+def test_total():
+    assert total(2500, 3) == 7500
+
+::p
+Line or branch coverage measures how much code was executed by tests. High coverage does not guarantee good assertions: a test may execute a line without checking its result. Prioritize critical rules, edge cases and failure scenarios.
+::h TDD and regression testing
+::p
+Test-driven development (TDD) follows a short cycle: **red**, write a failing test; **green**, write the minimum code to pass it; **refactor**, improve structure while keeping tests green. The test first expresses expected behaviour and guides design. It does not replace requirements analysis or acceptance testing.
+::diagram TDD cycle
+flowchart LR
+ R["Red<br/>test fails"] --> V["Green<br/>minimal code"]
+ V --> F["Refactor"]
+ F --> R
+::p
+A regression test checks that a change has not broken an already-correct feature. Performance tests measure response time, throughput and behaviour under load. Security tests look for broken access controls, injections and data exposure. They must be authorized and run in a controlled environment.
+::example TDD for delivery fees
+::p
+The requirement states that delivery is free from 50,000 FCFA. First write tests for 49,999, 50,000 and 50,001. The 50,000 test fails if the code uses a strict greater-than comparison. Fix the condition, then refactor without changing expected results. Add a negative-amount test if such input must be rejected.
+
+::h Reviews, static analysis and metrics
+::p
+A code review examines readability, logic, security, tests and architectural consistency. Static analysis detects some issues without running the program: unused variables, incorrect types, excessive complexity or dangerous patterns. A defect report should include reproduction steps, expected result, observed result, environment and severity.
+::list
+- Defect density: defects divided by a defined software size.
+- Coverage: share of code elements executed by tests.
+- Pass rate: passed tests divided by executed tests.
+- Fix time: time between report and resolution.
+::p
+Metrics help observe trends; they should not rank developers. Define their calculation, period and limitations. A rise in reported defects may result from better detection rather than lower quality. Always relate figures to risks and user feedback.
+
+::h Worked exercises
+::exercise 1
+Distinguish verification and validation for a grade portal.
+::hint
+One concerns conformance to specifications; the other concerns suitability for the need.
+::solution
+::p
+Verification: check that access requires authentication and grades are calculated according to specified rules. Validation: confirm with lecturers and students that the workflow and information meet their actual needs.
+
+::exercise 1
+For an allowed value from 1 to 10, give boundary values to test.
+::hint
+Test just below, both boundaries and just above.
+::solution
+::p
+The values are 0, 1, 10 and 11. Add an interior value such as 5. Expected results are reject, accept, accept, reject and accept.
+
+::exercise 2
+A test passes but contains no assertion. Why is it insufficient?
+::hint
+Execution alone does not compare the result with expected behaviour.
+::solution
+::p
+The test may execute code without detecting an incorrect output. Add an assertion for the expected value, state or exception. A test should fail when the checked behaviour becomes incorrect.
+
+::exercise 3
+After a fee calculation fix, an old payment journey fails. What should the team do?
+::hint
+Reproduce, isolate the cause and check already delivered features.
+::solution
+::p
+Reproduce the defect, determine whether the fix changed a contract, add a regression test, correct the cause and run unit, integration and payment journey tests. Document the defect and check that no other fee rule is affected.
+
+::recap
+- Quality includes reliability, security, usability and maintainability.
+- Verification and validation answer different questions.
+- Unit, integration, system and acceptance tests have distinct scopes.
+- Black-box and white-box tests complement each other.
+- Equivalence classes and boundary values structure test cases.
+- TDD follows red, green and refactoring.
+- High coverage does not guarantee meaningful assertions.
+- Reviews, static analysis and metrics complement testing.
