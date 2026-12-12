@@ -60,12 +60,24 @@ IF ... THEN ... ELSIF ... ELSE ... END IF permet de choisir un traitement. CASE 
 ::code sql | Conditions et boucle FOR
 DECLARE
     v_grade NUMBER := 14;
+    v_counter PLS_INTEGER := 1;
 BEGIN
     IF v_grade >= 10 THEN
         DBMS_OUTPUT.PUT_LINE('Admis');
     ELSE
         DBMS_OUTPUT.PUT_LINE('Ajourné');
     END IF;
+
+    CASE
+        WHEN v_grade >= 16 THEN DBMS_OUTPUT.PUT_LINE('Très bien');
+        WHEN v_grade >= 14 THEN DBMS_OUTPUT.PUT_LINE('Bien');
+        ELSE DBMS_OUTPUT.PUT_LINE('À améliorer');
+    END CASE;
+
+    WHILE v_counter <= 2 LOOP
+        DBMS_OUTPUT.PUT_LINE('Passage ' || v_counter);
+        v_counter := v_counter + 1;
+    END LOOP;
 
     FOR i IN 1..3 LOOP
         DBMS_OUTPUT.PUT_LINE('Essai ' || i);
