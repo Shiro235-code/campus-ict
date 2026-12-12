@@ -78,6 +78,8 @@ L’opérateur **ternaire** est une expression compacte qui choisit entre deux v
 int note = 12;
 String resultat = (note >= 10) ? "Admis" : "Échec";
 System.out.println(resultat);
+int a = 4;
+int b = 7;
 int minimum = (a < b) ? a : b;
 ::note
 Le ternaire ne remplace pas toutes les structures conditionnelles. Évitez d’imbriquer plusieurs ternaires : une chaîne if-else if est souvent plus claire.
@@ -264,7 +266,7 @@ System.out.println("ICT4D".equals(b)); // true
 new String crée ici deux objets distincts : == compare leurs références, donc false. equals compare le texte, donc true. L’appel "ICT4D".equals(a) est sûr même si a vaut null : il renvoie false au lieu de déclencher NullPointerException.
 ::end
 ::exercise 3
-Analysez le code suivant. Pour un âge de 17 ans, il affiche « Accès autorisé », ce qui est incorrect. Identifiez le problème et réécrivez le code avec des accolades pour rendre la logique non ambiguë.
+Analysez le code suivant. Pour un âge de 17 ans, il n’affiche aucun message, alors qu’il devrait afficher « Accès refusé ». Identifiez le problème et réécrivez le code avec des accolades pour rendre la logique non ambiguë.
 ::code java
 int age = 17;
 if (age >= 18)
@@ -276,7 +278,7 @@ else
 Le else est associé au if non apparié le plus proche, et non au premier if.
 ::solution
 ::p
-Le else appartient au if (age >= 21). Pour age = 17, le premier if est faux : aucun bloc ne s’exécute. Il faut délimiter explicitement les deux branches et supprimer le test inutile de 21 ans si la règle est simplement la majorité :
+Le else appartient au if (age >= 21). Pour age = 17, le premier if est faux : aucun bloc ne s’exécute, donc aucun message n’est affiché. Il faut délimiter explicitement les deux branches et supprimer le test inutile de 21 ans si la règle est simplement la majorité :
 ::code java
 int age = 17;
 if (age >= 18) {
@@ -563,7 +565,7 @@ System.out.println("ICT4D".equals(b));  // true
 new String creates two distinct objects here: == compares their references, so it returns false. equals compares the text, so it returns true. The call "ICT4D".equals(a) is safe even if a is null: it returns false instead of throwing NullPointerException.
 ::end
 ::exercise 3
-Analyse the following code. For an age of 17, it displays "Access granted", which is incorrect. Identify the problem and rewrite the code with braces to make the logic unambiguous.
+Analyse the following code. For an age of 17, it displays no message, although it should display "Access denied". Identify the problem and rewrite the code with braces to make the logic unambiguous.
 ::code java
 int age = 17;
 if (age >= 18)
@@ -575,7 +577,7 @@ else
 The else is associated with the closest unmatched if, not the first if.
 ::solution
 ::p
-The else belongs to if (age >= 21). For age = 17, the first if is false, so neither block runs. Explicitly delimit both branches and remove the unnecessary 21-year test if the rule is simply legal adulthood:
+The else belongs to if (age >= 21). For age = 17, the first if is false, so neither block runs and no message is displayed. Explicitly delimit both branches and remove the unnecessary 21-year test if the rule is simply legal adulthood:
 ::code java
 int age = 17;
 if (age >= 18) {
