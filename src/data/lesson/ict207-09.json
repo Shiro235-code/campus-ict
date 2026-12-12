@@ -1,0 +1,678 @@
+{
+ "objectives": [
+  {
+   "fr": "Distinguer les interfaces List, Set, Queue et Map du framework des collections",
+   "en": "Distinguish the List, Set, Queue and Map interfaces in the Collections Framework"
+  },
+  {
+   "fr": "Choisir entre ArrayList, LinkedList, HashSet, LinkedHashSet, TreeSet, HashMap et TreeMap",
+   "en": "Choose between ArrayList, LinkedList, HashSet, LinkedHashSet, TreeSet, HashMap and TreeMap"
+  },
+  {
+   "fr": "Utiliser les génériques, les méthodes génériques, les jokers et les bornes",
+   "en": "Use generics, generic methods, wildcards and bounds"
+  },
+  {
+   "fr": "Parcourir et trier les collections avec Iterator, Comparable et Comparator",
+   "en": "Traverse and sort collections with Iterator, Comparable and Comparator"
+  },
+  {
+   "fr": "Écrire des expressions lambda et construire des traitements avec l’API Stream",
+   "en": "Write lambda expressions and build processing pipelines with the Stream API"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Le framework des collections",
+    "en": "The Collections Framework"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une collection regroupe plusieurs objets pour les stocker et les manipuler. Le framework Java fournit des interfaces, des implémentations et des algorithmes réutilisables. Collection est l’interface de base de List, Set et Queue. Map appartient au même framework, mais ne dérive pas de Collection : elle associe des clés à des valeurs.",
+    "en": "A collection groups several objects for storage and manipulation. The Java framework provides reusable interfaces, implementations and algorithms. Collection is the base interface for List, Set and Queue. Map belongs to the same framework, but does not extend Collection: it associates keys with values."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Collection",
+    "en": "Collection"
+   },
+   "text": {
+    "fr": "Interface représentant un groupe d’éléments. Elle définit notamment des opérations comme add, remove, contains, size et iterator.",
+    "en": "An interface representing a group of elements. It defines operations such as add, remove, contains, size and iterator."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "List",
+    "en": "List"
+   },
+   "text": {
+    "fr": "Collection ordonnée qui conserve les positions et autorise les doublons. Les éléments sont accessibles par indice.",
+    "en": "An ordered Collection that preserves positions and allows duplicates. Elements can be accessed by index."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Set",
+    "en": "Set"
+   },
+   "text": {
+    "fr": "Collection qui n’accepte pas plusieurs éléments égaux selon les règles de l’implémentation.",
+    "en": "A Collection that does not accept multiple equal elements according to the implementation's equality rules."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Map",
+    "en": "Map"
+   },
+   "text": {
+    "fr": "Structure associant chaque clé à au plus une valeur. Les clés sont uniques, mais plusieurs clés peuvent partager une même valeur.",
+    "en": "A structure associating each key with at most one value. Keys are unique, but several keys may share the same value."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  C[\"Collection\"] --> L[\"List\"]\n  C --> S[\"Set\"]\n  C --> Q[\"Queue\"]\n  L --> A[\"ArrayList\"]\n  L --> LL[\"LinkedList\"]\n  S --> H[\"HashSet\"]\n  S --> T[\"TreeSet\"]\n  M[\"Map\"] --> HM[\"HashMap\"]\n  M --> TM[\"TreeMap\"]",
+    "en": "flowchart TB\n  C[\"Collection\"] --> L[\"List\"]\n  C --> S[\"Set\"]\n  C --> Q[\"Queue\"]\n  L --> A[\"ArrayList\"]\n  L --> LL[\"LinkedList\"]\n  S --> H[\"HashSet\"]\n  S --> T[\"TreeSet\"]\n  M[\"Map\"] --> HM[\"HashMap\"]\n  M --> TM[\"TreeMap\"]"
+   },
+   "caption": {
+    "fr": "Hiérarchie simplifiée des interfaces",
+    "en": "Simplified interface hierarchy"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Queue représente une file d’attente, généralement selon le principe FIFO : le premier élément ajouté est le premier retiré. Deque autorise les opérations aux deux extrémités. LinkedList implémente notamment List et Deque. Map reste distincte, même si ses vues keySet, values et entrySet fournissent des collections.",
+    "en": "Queue represents a waiting line, usually following FIFO: the first element added is the first removed. Deque allows operations at both ends. LinkedList implements both List and Deque. Map remains separate, even though its keySet, values and entrySet views provide collections."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "List : ArrayList et LinkedList",
+    "en": "List: ArrayList and LinkedList"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "ArrayList repose sur un tableau redimensionnable. L’accès par indice est rapide, en temps constant dans le modèle usuel. L’ajout en fin de liste est généralement peu coûteux ; une insertion ou suppression au milieu impose souvent de décaler des éléments. LinkedList repose sur des nœuds reliés. Les ajouts et retraits aux extrémités sont efficaces, mais l’accès à un indice nécessite un parcours linéaire. Une insertion au milieu n’est donc pas automatiquement plus rapide : il faut d’abord atteindre la position.",
+    "en": "ArrayList is backed by a resizable array. Indexed access is fast, in constant time in the usual model. Adding at the end is generally inexpensive; inserting or removing in the middle often requires shifting elements. LinkedList is backed by linked nodes. Adding and removing at the ends is efficient, but accessing an index requires a linear traversal. Insertion in the middle is therefore not automatically faster: the position must first be reached."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Préférez ArrayList pour les accès fréquents par indice et les parcours courants.",
+     "en": "Prefer ArrayList for frequent indexed access and ordinary traversal."
+    },
+    {
+     "fr": "Envisagez LinkedList pour les opérations aux extrémités ou les usages de deque.",
+     "en": "Consider LinkedList for end operations or deque use cases."
+    },
+    {
+     "fr": "Mesurez les performances sur des données réelles si elles sont déterminantes.",
+     "en": "Measure performance on real data when it matters."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Les complexités sont des ordres de grandeur asymptotiques. Elles ne garantissent pas une durée précise et dépendent aussi de la taille des données et de l’environnement.",
+    "en": "Complexities are asymptotic orders of growth. They do not guarantee a precise duration and also depend on data size and the environment."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Set : unicité et ordre",
+    "en": "Set: uniqueness and ordering"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "HashSet élimine les doublons grâce au hachage et ne garantit pas l’ordre d’itération. LinkedHashSet conserve l’ordre d’insertion. TreeSet maintient les éléments triés selon leur ordre naturel ou un Comparator ; ses opérations principales sont généralement logarithmiques.",
+    "en": "HashSet removes duplicates through hashing and does not guarantee iteration order. LinkedHashSet preserves insertion order. TreeSet keeps elements sorted according to their natural order or a Comparator; its main operations are generally logarithmic."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Hachage",
+    "en": "Hashing"
+   },
+   "text": {
+    "fr": "Technique qui utilise une valeur calculée à partir d’un objet pour déterminer une zone de stockage. hashCode participe à la localisation ; equals vérifie l’égalité.",
+    "en": "A technique that uses a value computed from an object to determine a storage location. hashCode helps locate an element; equals checks equality."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le contrat est essentiel : deux objets égaux selon equals doivent produire le même hashCode. Évitez de modifier une clé ou un élément stocké dans une table de hachage si cette modification change son égalité ou son hachage.",
+    "en": "The contract is essential: two objects equal according to equals must produce the same hashCode. Avoid modifying a key or element stored in a hash table if the change affects its equality or hash value."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Map : clés et valeurs",
+    "en": "Map: keys and values"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "HashMap associe une clé à une valeur sans garantir l’ordre des entrées. TreeMap trie les clés. LinkedHashMap conserve un ordre défini, habituellement l’ordre d’insertion. Une clé est unique : un put avec une clé déjà présente remplace sa valeur. entrySet permet de parcourir directement les paires clé-valeur. Chaque entrée fournit getKey() et getValue(). Cette approche évite de rechercher séparément chaque valeur.",
+    "en": "HashMap associates a key with a value without guaranteeing entry order. TreeMap sorts keys. LinkedHashMap preserves a defined order, usually insertion order. A key is unique: put with an existing key replaces its value. entrySet makes it possible to traverse key-value pairs directly. Each entry provides getKey() and getValue(). This avoids looking up each value separately."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "Map<String, Integer> effectifs = new HashMap<>();\neffectifs.put(\"ICT205\", 40);\neffectifs.put(\"ICT207\", 42);\n\nfor (Map.Entry<String, Integer> entree : effectifs.entrySet()) {\n    System.out.println(entree.getKey() + \" : \" + entree.getValue());\n}",
+   "caption": {
+    "fr": "Parcourir les entrées d’une Map",
+    "en": "Traversing Map entries"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  K[\"Clé\"] --> H[\"Calcul hashCode\"]\n  H --> B[\"Choix du compartiment\"]\n  B --> E[\"Vérification avec equals\"]\n  E --> V[\"Valeur associée\"]\n  E --> C[\"Collision : comparer les clés\"]",
+    "en": "flowchart TB\n  K[\"Key\"] --> H[\"Compute hashCode\"]\n  H --> B[\"Choose bucket\"]\n  B --> E[\"Check with equals\"]\n  E --> V[\"Associated value\"]\n  E --> C[\"Collision: compare keys\"]"
+   },
+   "caption": {
+    "fr": "Principe de recherche dans une table de hachage",
+    "en": "Hash table lookup principle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une collision survient lorsque plusieurs clés aboutissent au même compartiment. La structure interne la gère. Le programmeur doit surtout respecter le contrat equals/hashCode et ne jamais supposer un ordre d’affichage pour HashMap.",
+    "en": "A collision occurs when several keys reach the same bucket. The internal structure handles it. The programmer mainly needs to respect the equals/hashCode contract and never assume a display order for HashMap."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Génériques et jokers",
+    "en": "Generics and wildcards"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les génériques paramètrent une classe, une interface ou une méthode par un type. List<String> indique que la liste contient des chaînes ; le compilateur vérifie les ajouts et les récupérations. Cette sécurité évite de nombreuses conversions et erreurs de type.",
+    "en": "Generics parameterize a class, interface or method with a type. List<String> indicates that the list contains strings; the compiler checks additions and retrievals. This type safety prevents many conversions and type errors."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Paramètre de type",
+    "en": "Type parameter"
+   },
+   "text": {
+    "fr": "Symbole, souvent T, E, K ou V, qui représente un type fourni lors de la déclaration ou de l’utilisation d’un type générique.",
+    "en": "A symbol, often T, E, K or V, representing a type supplied when a generic type is declared or used."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "class Boite<T> {\n    private T valeur;\n\n    public void ranger(T valeur) {\n        this.valeur = valeur;\n    }\n\n    public T ouvrir() {\n        return valeur;\n    }\n}\n\nBoite<String> boite = new Boite<>();\nboite.ranger(\"Inscription validée\");\nString message = boite.ouvrir();",
+   "caption": {
+    "fr": "Classe générique",
+    "en": "Generic class"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une méthode peut aussi être générique. Son paramètre de type se déclare avant le type de retour. Une borne comme T extends Number limite les types acceptés à Number et à ses sous-classes. Pour une borne multiple, la classe éventuelle précède les interfaces.",
+    "en": "A method can also be generic. Its type parameter is declared before the return type. A bound such as T extends Number restricts accepted types to Number and its subclasses. For multiple bounds, a possible class comes before the interfaces."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "static <T extends Number> double somme(T a, T b) {\n    return a.doubleValue() + b.doubleValue();\n}\n\ndouble total = somme(12, 8.5);",
+   "caption": {
+    "fr": "Méthode générique bornée",
+    "en": "Bounded generic method"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le joker ? désigne un type inconnu. List<?> permet de lire des éléments comme Object, mais pas d’ajouter une valeur arbitraire. ? extends Number convient à une source de nombres que l’on lit ; ? super Integer convient à une destination à laquelle on ajoute des entiers. Cette règle est résumée par PECS : Producer Extends, Consumer Super.",
+    "en": "The wildcard ? denotes an unknown type. List<?> allows elements to be read as Object, but does not allow an arbitrary value to be added. ? extends Number suits a source of numbers that is read; ? super Integer suits a destination to which integers are added. This rule is summarized by PECS: Producer Extends, Consumer Super."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Java utilise l’effacement des types génériques à l’exécution. Il n’est donc pas possible d’instancier directement T avec new T() ni de tester précisément si un objet est une List<String> avec instanceof.",
+    "en": "Java uses type erasure for generic types at run time. Therefore, it is not possible to instantiate T directly with new T() or to test precisely whether an object is a List<String> with instanceof."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Parcours et tri des collections",
+    "en": "Traversal and sorting"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La boucle for-each convient au parcours simple. Iterator fournit hasNext() et next(), et permet de retirer l’élément courant avec remove() lorsque l’implémentation le permet. Modifier directement une collection pendant son parcours peut provoquer ConcurrentModificationException ; utilisez l’Iterator ou les méthodes prévues à cet effet. Comparable définit l’ordre naturel d’une classe avec compareTo. Comparator définit un ordre externe et permet plusieurs tris sans modifier la classe. compareTo renvoie une valeur négative si le premier élément précède le second, zéro s’ils sont équivalents pour cet ordre, et une valeur positive s’il le suit.",
+    "en": "The for-each loop is suitable for simple traversal. Iterator provides hasNext() and next(), and can remove the current element with remove() when the implementation supports it. Directly modifying a collection during traversal may cause ConcurrentModificationException; use the Iterator or the methods designed for that purpose. Comparable defines a class's natural order with compareTo. Comparator defines an external order and allows several sorts without modifying the class. compareTo returns a negative value if the first element precedes the second, zero if they are equivalent for that order, and a positive value if it follows."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "class Etudiant implements Comparable<Etudiant> {\n    String matricule;\n    String nom;\n\n    Etudiant(String matricule, String nom) {\n        this.matricule = matricule;\n        this.nom = nom;\n    }\n\n    public int compareTo(Etudiant autre) {\n        return matricule.compareTo(autre.matricule);\n    }\n}\n\nComparator<Etudiant> parNom =\n    Comparator.comparing(e -> e.nom);",
+   "caption": {
+    "fr": "Comparaison naturelle et externe",
+    "en": "Natural and external comparison"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Comparator fournit comparing, thenComparing et reversed pour composer des critères. Évitez de comparer des nombres en soustrayant leurs valeurs : un débordement peut fausser le résultat.",
+    "en": "Comparator provides comparing, thenComparing and reversed to compose criteria. Avoid comparing numbers by subtracting their values: overflow may produce an incorrect result."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Lambdas et interfaces fonctionnelles",
+    "en": "Lambdas and functional interfaces"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une interface fonctionnelle possède une seule méthode abstraite. Une expression lambda en fournit une implémentation concise : (paramètres) -> expression ou (paramètres) -> { instructions; }. Elle permet de transmettre un comportement, par exemple un critère de tri ou une condition.",
+    "en": "A functional interface has exactly one abstract method. A lambda expression provides a concise implementation: (parameters) -> expression or (parameters) -> { statements; }. It makes it possible to pass behaviour, such as a sorting criterion or a condition."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Expression lambda",
+    "en": "Lambda expression"
+   },
+   "text": {
+    "fr": "Expression qui implémente de manière concise la méthode abstraite d’une interface fonctionnelle.",
+    "en": "An expression that concisely implements the abstract method of a functional interface."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "List<Etudiant> etudiants = new ArrayList<>();\netudiants.sort(\n    Comparator.comparing((Etudiant e) -> e.nom)\n              .thenComparing(e -> e.matricule)\n);",
+   "caption": {
+    "fr": "Trier par nom puis matricule",
+    "en": "Sorting by name then student ID"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Predicate<T> teste une condition, Function<T,R> transforme une valeur, Consumer<T> consomme une valeur et Supplier<T> fournit une valeur. Une lambda reçoit son type de l’interface fonctionnelle attendue.",
+    "en": "Predicate<T> tests a condition, Function<T,R> transforms a value, Consumer<T> consumes a value and Supplier<T> supplies a value. A lambda receives its type from the expected functional interface."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Introduction à l’API Stream",
+    "en": "Introduction to the Stream API"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un Stream représente une séquence d’éléments à traiter. Il ne stocke pas lui-même les données : il traite une source, par exemple une collection. Les opérations intermédiaires filter, map et sorted construisent un pipeline et sont généralement évaluées à la demande. Une opération terminale comme collect, forEach, count ou reduce déclenche le traitement. Un Stream ne peut pas être réutilisé après l’opération terminale.",
+    "en": "A Stream represents a sequence of elements to process. It does not store the data itself: it processes a source, such as a collection. Intermediate operations filter, map and sorted build a pipeline and are generally evaluated lazily. A terminal operation such as collect, forEach, count or reduce triggers processing. A Stream cannot be reused after the terminal operation."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  S[\"Source : liste\"] --> F[\"filter : filtrer\"]\n  F --> M[\"map : transformer\"]\n  M --> O[\"sorted : trier\"]\n  O --> T[\"collect : résultat\"]",
+    "en": "flowchart LR\n  S[\"Source: list\"] --> F[\"filter: filter\"]\n  F --> M[\"map: transform\"]\n  M --> O[\"sorted: sort\"]\n  O --> T[\"collect: result\"]"
+   },
+   "caption": {
+    "fr": "Pipeline de traitement d’un Stream",
+    "en": "Stream processing pipeline"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "List<Integer> notes = List.of(8, 14, 11, 17, 9);\n\nList<Integer> admises = notes.stream()\n    .filter(note -> note >= 10)\n    .sorted()\n    .toList();\n\nSystem.out.println(admises);",
+   "caption": {
+    "fr": "Filtrer et trier des notes",
+    "en": "Filtering and sorting marks"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "filter conserve les éléments satisfaisant un Predicate. map transforme chaque élément. sorted trie. collect rassemble les résultats ; toList() fournit une liste non modifiable depuis Java 16. reduce combine les éléments pour produire une valeur, comme une somme. Les opérations Stream expriment un traitement ; elles ne doivent pas servir à modifier directement la collection source pendant le parcours.",
+    "en": "filter keeps elements satisfying a Predicate. map transforms each element. sorted sorts them. collect gathers results; toList() provides an unmodifiable list since Java 16. reduce combines elements to produce a value, such as a sum. Stream operations express processing; they should not be used to directly modify the source collection during traversal."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Traiter les inscriptions d’une promotion",
+    "en": "Processing a class's enrolments"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une promotion possède les noms de ses étudiants. On souhaite éliminer les doublons, conserver les noms commençant par A, les trier puis afficher le résultat.",
+      "en": "A class has the names of its students. We want to remove duplicates, keep names starting with A, sort them and display the result."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "List<String> noms = List.of(\n    \"Amina\", \"Brice\", \"Amina\", \"Armel\", \"Chantal\"\n);\n\nList<String> resultat = noms.stream()\n    .distinct()\n    .filter(nom -> nom.startsWith(\"A\"))\n    .sorted()\n    .toList();\n\nSystem.out.println(resultat);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "distinct élimine la répétition de Amina. filter conserve Amina et Armel. sorted les place dans l’ordre alphabétique. Le résultat est [Amina, Armel].",
+      "en": "distinct removes the repeated Amina. filter keeps Amina and Armel. sorted places them in alphabetical order. The result is [Amina, Armel]."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer la moyenne des étudiants admis",
+    "en": "Calculating the average of passing students"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les notes d’un groupe sont stockées dans une liste. On veut compter les notes supérieures ou égales à 10 et calculer leur moyenne.",
+      "en": "A group's marks are stored in a list. We want to count marks greater than or equal to 10 and calculate their average."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "List<Integer> notes = List.of(8, 12, 15, 9, 16);\n\nList<Integer> admises = notes.stream()\n    .filter(n -> n >= 10)\n    .toList();\n\ndouble moyenne = admises.stream()\n    .mapToInt(Integer::intValue)\n    .average()\n    .orElse(0.0);\n\nSystem.out.println(admises.size());\nSystem.out.println(moyenne);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les notes admises sont 12, 15 et 16 : leur nombre est 3 et leur moyenne est 43 / 3, soit environ 14,33. average renvoie un OptionalDouble ; orElse fournit une valeur de repli si aucune note n’est admise.",
+      "en": "The passing marks are 12, 15 and 16: their count is 3 and their average is 43 / 3, or about 14.33. average returns an OptionalDouble; orElse provides a fallback value if no mark passes."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Choisir la bonne collection",
+    "en": "Choosing the right collection"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le choix dépend des besoins : doublons autorisés ou non, ordre d’insertion ou tri, accès par indice ou par clé, fréquence des recherches, ajouts et suppressions.",
+    "en": "The choice depends on requirements: whether duplicates are allowed, insertion order or sorting, access by index or key, and the frequency of searches, insertions and removals."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Liste ordonnée avec doublons et accès par indice : ArrayList.",
+     "en": "Ordered list with duplicates and indexed access: ArrayList."
+    },
+    {
+     "fr": "File ou opérations aux deux extrémités : ArrayDeque ; LinkedList implémente aussi Deque.",
+     "en": "Queue or operations at both ends: ArrayDeque; LinkedList also implements Deque."
+    },
+    {
+     "fr": "Éléments uniques sans ordre garanti : HashSet.",
+     "en": "Unique elements with no guaranteed order: HashSet."
+    },
+    {
+     "fr": "Éléments uniques dans l’ordre d’insertion : LinkedHashSet.",
+     "en": "Unique elements in insertion order: LinkedHashSet."
+    },
+    {
+     "fr": "Éléments uniques triés : TreeSet.",
+     "en": "Unique sorted elements: TreeSet."
+    },
+    {
+     "fr": "Associations clé-valeur sans ordre garanti : HashMap.",
+     "en": "Key-value associations with no guaranteed order: HashMap."
+    },
+    {
+     "fr": "Associations clé-valeur triées par clé : TreeMap.",
+     "en": "Key-value associations sorted by key: TreeMap."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne supposez pas que les collections sont synchronisées. Si plusieurs threads partagent une collection modifiable, choisissez une synchronisation ou une implémentation concurrente adaptée. Une collection non modifiable convient lorsque les données ne doivent pas changer.",
+    "en": "Do not assume collections are synchronized. If several threads share a modifiable collection, choose suitable synchronization or a concurrent implementation. An unmodifiable collection is suitable when data must not change."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Déclarez une liste de noms pouvant contenir des doublons, ajoutez trois noms et affichez le deuxième élément. Expliquez pourquoi List convient.",
+    "en": "Declare a list of names that may contain duplicates, add three names and display the second element. Explain why List is suitable."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez ArrayList<String>, add et get avec un indice qui commence à zéro.",
+     "en": "Use ArrayList<String>, add and get with an index starting at zero."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "List<String> noms = new ArrayList<>();\nnoms.add(\"Amina\");\nnoms.add(\"Brice\");\nnoms.add(\"Chantal\");\nSystem.out.println(noms.get(1)); // Brice"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "List conserve l’ordre d’insertion et autorise les doublons. Le deuxième élément a l’indice 1.",
+      "en": "List preserves insertion order and allows duplicates. The second element has index 1."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une liste contient 4, 7, 4, 9 et 7. Construisez un Set qui élimine les doublons et indiquez combien d’éléments distincts restent.",
+    "en": "A list contains 4, 7, 4, 9 and 7. Build a Set that removes duplicates and state how many distinct elements remain."
+   },
+   "hints": [
+    {
+     "fr": "HashSet n’accepte pas deux éléments égaux.",
+     "en": "HashSet does not accept two equal elements."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "Set<Integer> valeurs = new HashSet<>(\n    List.of(4, 7, 4, 9, 7)\n);\nSystem.out.println(valeurs.size()); // 3"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les valeurs distinctes sont 4, 7 et 9. L’ordre d’affichage d’un HashSet n’est pas garanti.",
+      "en": "The distinct values are 4, 7 and 9. A HashSet's display order is not guaranteed."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Créez une Map associant trois codes de cours à leurs effectifs, puis affichez chaque code et son effectif avec entrySet.",
+    "en": "Create a Map associating three course codes with their enrolment counts, then display each code and its count with entrySet."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez Map<String, Integer> et parcourez Map.Entry<String, Integer>.",
+     "en": "Use Map<String, Integer> and traverse Map.Entry<String, Integer>."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "Map<String, Integer> effectifs = new HashMap<>();\neffectifs.put(\"ICT205\", 40);\neffectifs.put(\"ICT206\", 36);\neffectifs.put(\"ICT207\", 42);\n\nfor (Map.Entry<String, Integer> e : effectifs.entrySet()) {\n    System.out.println(e.getKey() + \" : \" + e.getValue());\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Chaque entrée fournit sa clé avec getKey() et sa valeur avec getValue(). HashMap ne garantit pas l’ordre d’itération.",
+      "en": "Each entry provides its key with getKey() and its value with getValue(). HashMap does not guarantee iteration order."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Écrivez une méthode générique afficherPremier qui reçoit une List<T> et affiche son premier élément. Que doit-elle faire si la liste est vide ?",
+    "en": "Write a generic method named afficherPremier that receives a List<T> and displays its first element. What should it do if the list is empty?"
+   },
+   "hints": [
+    {
+     "fr": "Déclarez le paramètre de type avant le type de retour et vérifiez isEmpty().",
+     "en": "Declare the type parameter before the return type and check isEmpty()."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "static <T> void afficherPremier(List<T> elements) {\n    if (elements.isEmpty()) {\n        System.out.println(\"Liste vide\");\n    } else {\n        System.out.println(elements.get(0));\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le type T est déterminé lors de l’appel. La vérification évite IndexOutOfBoundsException lorsque la liste est vide.",
+      "en": "The type T is determined at the call site. The check prevents IndexOutOfBoundsException when the list is empty."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "À partir de la liste 3, 12, 5, 18, 7, produisez avec un Stream une liste contenant uniquement les nombres pairs, triés par ordre croissant.",
+    "en": "Given the list 3, 12, 5, 18, 7, use a Stream to produce a list containing only even numbers, sorted in ascending order."
+   },
+   "hints": [
+    {
+     "fr": "Enchaînez stream, filter, sorted et toList.",
+     "en": "Chain stream, filter, sorted and toList."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "List<Integer> nombres = List.of(3, 12, 5, 18, 7);\nList<Integer> pairs = nombres.stream()\n    .filter(n -> n % 2 == 0)\n    .sorted()\n    .toList();\nSystem.out.println(pairs); // [12, 18]"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Seuls 12 et 18 sont pairs. Ils sont présentés dans l’ordre croissant.",
+      "en": "Only 12 and 18 are even. They are displayed in ascending order."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Collection est la base de List, Set et Queue ; Map associe des clés à des valeurs et reste distincte.",
+     "en": "Collection is the base of List, Set and Queue; Map associates keys with values and remains separate."
+    },
+    {
+     "fr": "ArrayList favorise l’accès par indice ; LinkedList favorise les opérations aux extrémités, mais l’accès par indice est linéaire.",
+     "en": "ArrayList favours indexed access; LinkedList favours end operations, but indexed access is linear."
+    },
+    {
+     "fr": "HashSet et HashMap reposent sur equals et hashCode ; TreeSet et TreeMap maintiennent un ordre trié.",
+     "en": "HashSet and HashMap rely on equals and hashCode; TreeSet and TreeMap maintain sorted order."
+    },
+    {
+     "fr": "Les génériques assurent la sécurité de type ; jokers et bornes précisent les types acceptés.",
+     "en": "Generics provide type safety; wildcards and bounds specify accepted types."
+    },
+    {
+     "fr": "Iterator contrôle le parcours ; Comparable définit l’ordre naturel et Comparator un ordre externe.",
+     "en": "Iterator controls traversal; Comparable defines natural order and Comparator defines an external order."
+    },
+    {
+     "fr": "Les lambdas implémentent des interfaces fonctionnelles.",
+     "en": "Lambdas implement functional interfaces."
+    },
+    {
+     "fr": "Un Stream enchaîne des opérations intermédiaires et une opération terminale ; il ne se réutilise pas.",
+     "en": "A Stream chains intermediate operations and a terminal operation; it cannot be reused."
+    },
+    {
+     "fr": "Choisissez selon l’unicité, l’ordre, le mode d’accès et les opérations dominantes.",
+     "en": "Choose according to uniqueness, ordering, access mode and dominant operations."
+    }
+   ]
+  }
+ ]
+}
