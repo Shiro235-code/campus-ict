@@ -1,0 +1,423 @@
+@fr
+::objectives
+- Définir le contexte, le périmètre et les critères d’appréciation des risques
+- Inventorier les actifs, les événements redoutés, les menaces et les vulnérabilités
+- Appliquer une estimation qualitative avec une échelle de vraisemblance et de gravité de 1 à 4
+- Calculer une estimation quantitative à l’aide de SLE, ARO et ALE
+- Prioriser les risques selon les critères d’acceptation de l’organisation
+- Documenter les résultats dans un registre et des fiches de risque
+
+::h Établir le contexte et le périmètre
+::p
+L’analyse commence par une question : quel système, processus ou service veut-on protéger, et pour quelles raisons ? Le périmètre doit être suffisamment précis pour éviter une analyse trop générale, mais assez large pour inclure les dépendances qui influencent réellement le risque.
+::list
+- **Périmètre** : applications, données, sites, réseaux, utilisateurs, prestataires et périodes concernés.
+- **Objectifs métier** : activités que le système doit soutenir et résultats attendus.
+- **Parties prenantes** : propriétaires des actifs, utilisateurs, direction, équipes informatiques, fournisseurs et autorités concernées.
+- **Critères d’impact** : conséquences opérationnelles, humaines, financières, juridiques et réputationnelles.
+- **Critères d’acceptation** : niveaux de risque que l’organisation peut conserver ou doit traiter.
+::def Contexte d’analyse
+Ensemble des objectifs, limites, dépendances, parties prenantes et critères qui encadrent une analyse de risques.
+::p
+Définissez également les échelles de vraisemblance et de gravité avant de noter les scénarios. Les mêmes mots et les mêmes seuils doivent être utilisés par toutes les personnes qui participent à l’évaluation.
+::h Inventorier et valoriser les actifs
+::p
+L’inventaire recense les actifs primordiaux et les actifs supports qui contribuent au service étudié. Pour chaque actif, précisez son propriétaire, son emplacement, ses utilisateurs, ses dépendances, les informations traitées et les conséquences d’une perte.
+::p
+La valorisation peut prendre en compte :
+::list
+- Le coût de remplacement ou de restauration.
+- La sensibilité des données et les obligations de confidentialité.
+- L’importance de l’actif pour les processus métier.
+- Le temps maximal d’indisponibilité acceptable.
+- Les effets sur les clients, les étudiants, les patients, les partenaires ou les citoyens.
+::p
+Un **événement redouté** décrit la situation que l’organisation veut éviter, par exemple la divulgation d’un dossier, la modification d’une note ou l’indisponibilité d’un service. Il permet de relier la valeur d’un actif aux conséquences métier.
+::def Événement redouté
+Situation indésirable qui affecte un actif primordial ou un processus métier et entraîne des conséquences pour l’organisation.
+::h Identifier les menaces et les vulnérabilités
+::p
+L’identification recherche les causes possibles d’un événement redouté et les faiblesses qui pourraient être exploitées. Le support de cours classe les menaces selon leur origine :
+::list
+- **Humaines malveillantes** : cybercriminalité, espionnage, sabotage, fraude ou abus d’un compte interne.
+- **Humaines non malveillantes** : erreur de manipulation, négligence, mauvaise configuration ou perte d’un équipement.
+- **Techniques** : panne matérielle, défaut logiciel, obsolescence, mauvaise configuration ou rupture de service.
+- **Environnementales** : incendie, inondation, foudre, coupure électrique ou défaillance de climatisation.
+::p
+Les vulnérabilités peuvent être techniques (logiciel non corrigé, service exposé), organisationnelles (droits excessifs, absence de procédure) ou humaines (formation insuffisante, erreur, ingénierie sociale). Un scénario doit préciser la source de menace, le chemin possible, l’actif visé et l’événement redouté.
+::p
+Les identifiants CVE et les scores CVSS aident à qualifier les vulnérabilités techniques :
+::list
+- **CVE** identifie de manière unique une vulnérabilité connue, par exemple CVE-2021-44228 pour Log4Shell.
+- **CVSS v3.1** attribue un score technique de 0 à 10 à partir de métriques d’exploitabilité et d’impact.
+- Les niveaux CVSS sont généralement : aucun 0,0 ; faible 0,1–3,9 ; moyen 4,0–6,9 ; élevé 7,0–8,9 ; critique 9,0–10,0.
+::def CVSS
+Common Vulnerability Scoring System : système de notation de la sévérité technique d’une vulnérabilité. Le score aide à comparer des failles, mais ne représente pas à lui seul le risque métier d’une organisation.
+::p
+Une vulnérabilité CVSS critique sur un équipement isolé et non utilisé peut être moins prioritaire qu’une faille de sévérité moyenne exposée sur un service essentiel. La priorité dépend aussi de l’exposition, de l’existence d’un exploit connu, des contrôles compensatoires et de la valeur de l’actif.
+::p
+STRIDE peut aider à examiner les catégories de menaces : usurpation d’identité (Spoofing), altération (Tampering), répudiation (Repudiation), divulgation d’information (Information Disclosure), déni de service (Denial of Service) et élévation de privilèges (Elevation of Privilege). Un arbre d’attaque représente les chemins possibles vers un objectif redouté, sans supposer qu’un seul chemin existe.
+::p
+Les outils de découverte et de scan doivent être utilisés dans un cadre autorisé. Nmap sert notamment à découvrir des hôtes et des services ; des outils comme OpenVAS/Greenbone ou Nessus peuvent rechercher des vulnérabilités. Avant tout scan, obtenez une autorisation écrite, définissez les adresses, les horaires, les tests permis et les contacts d’urgence. Évitez les tests intrusifs non autorisés en production.
+::h Estimation qualitative et matrice de criticité
+::p
+L’estimation qualitative utilise des échelles simples. L’exemple suivant emploie quatre niveaux ; l’organisation peut adapter les libellés et les seuils à son contexte.
+::code text | Échelles de vraisemblance et de gravité
+Note  Vraisemblance                 Gravité de l'impact
+1     Rare                          Négligeable
+2     Peu probable                  Limitée
+3     Probable                      Majeure
+4     Très probable                 Sévère
+::p
+Une matrice simple calcule un score en multipliant la vraisemblance par la gravité. Les seuils ci-dessous sont illustratifs ; ils doivent être validés par l’organisation.
+::code text | Matrice illustrative vraisemblance × gravité
+Impact \ Vraisemblance | 1 Rare | 2 Peu probable | 3 Probable | 4 Très probable
+1 Négligeable           | 1 Vert | 2 Vert         | 3 Vert     | 4 Vert
+2 Limitée               | 2 Vert | 4 Vert         | 6 Orange   | 8 Orange
+3 Majeure               | 3 Vert | 6 Orange       | 9 Rouge    | 12 Rouge
+4 Sévère                | 4 Vert | 8 Orange       | 12 Rouge   | 16 Rouge
+::diagram Interpréter les zones de la matrice
+flowchart LR
+  S["Score vraisemblance × gravité"] --> V["Vert<br/>Surveillance normale"]
+  S --> O["Orange<br/>Traitement planifié"]
+  S --> R["Rouge<br/>Priorité élevée"]
+::p
+Le score permet de comparer et de classer les scénarios, mais ne remplace pas le jugement. Une conséquence humaine grave ou une obligation légale peut imposer une priorité élevée même si le produit numérique est modéré.
+::example Évaluer le risque d’indisponibilité d’un portail
+::p
+Un portail d’inscription dépend d’un serveur unique. L’équipe estime qu’une panne est probable (3) et que son impact est majeur (3), car les inscriptions sont interrompues pendant une période limitée.
+::p
+Le score est 3 × 3 = 9, classé rouge dans la matrice illustrative. L’organisation doit vérifier si la période d’inscription, l’absence de redondance et les délais de reprise justifient une priorité élevée. Une seconde analyse peut réévaluer le risque après ajout d’un serveur de secours et d’une procédure de restauration.
+::end
+::h Estimation quantitative : SLE, ARO et ALE
+::p
+L’estimation quantitative exprime une perte potentielle en valeur monétaire. Elle est utile lorsque l’organisation dispose de données suffisantes sur les coûts et la fréquence des événements. Les résultats restent des estimations et ne constituent pas une prédiction certaine.
+::def SLE (Single Loss Expectancy)
+Perte financière estimée pour un événement unique. Elle se calcule souvent par la valeur de l’actif multipliée par le facteur d’exposition.
+::p
+Le **facteur d’exposition** (EF) représente la part de la valeur de l’actif perdue lors d’un événement. La perte unique est :
+::math
+\[
+SLE = Valeur\ de\ l'actif \times EF
+\]
+::def ARO (Annualized Rate of Occurrence)
+Fréquence annuelle estimée d’un événement. Une valeur de 0,2 correspond à une occurrence moyenne estimée une fois tous les cinq ans, si l’hypothèse reste stable.
+::p
+La perte annuelle prévue (ALE) combine la perte d’un événement et sa fréquence annuelle :
+::math
+\[
+ALE = SLE \times ARO
+\]
+::example Calculer une perte annuelle prévue
+::p
+Une application métier a une valeur de restauration estimée à 40 000 000 FCFA. Une panne grave entraînerait une perte de 25 % de cette valeur. L’équipe estime qu’un tel événement peut se produire en moyenne 0,2 fois par an.
+::olist
+- SLE = 40 000 000 × 0,25 = 10 000 000 FCFA.
+- ARO = 0,2 événement par an.
+- ALE = 10 000 000 × 0,2 = 2 000 000 FCFA par an.
+::p
+L’ALE aide à comparer le coût annuel estimé d’un risque avec le coût d’une mesure de réduction. Elle ne couvre pas nécessairement les conséquences humaines, réglementaires ou réputationnelles ; ces impacts doivent aussi être évalués.
+::end
+::h Évaluer et prioriser les risques
+::p
+L’évaluation compare le niveau estimé aux critères d’acceptation définis lors de l’établissement du contexte. Elle permet de décider si le risque doit être accepté, réduit, évité ou transféré.
+::list
+- **Priorité immédiate** : risque supérieur au seuil d’acceptation, avec impact grave ou exposition forte.
+- **Traitement planifié** : risque significatif qui nécessite une mesure dans un délai défini.
+- **Surveillance** : risque sous le seuil, mais qui doit être suivi car le contexte peut changer.
+- **Escalade** : risque dépassant l’autorité du responsable opérationnel ou touchant plusieurs processus.
+::p
+La priorité ne doit pas être déterminée uniquement par le score. Prenez en compte l’exposition à Internet, la facilité d’exploitation, l’existence d’un correctif, les contrôles compensatoires, les dépendances et les obligations légales. Un score CVSS élevé signale une sévérité technique, pas automatiquement une priorité métier absolue.
+::h Registre des risques et fiche de risque
+::p
+Le **registre des risques** centralise les scénarios identifiés et leur état de traitement. Il permet de suivre les responsabilités, les décisions, les échéances et l’évolution du risque. Une fiche détaillée peut être créée pour les risques les plus importants.
+::def Registre des risques
+Document de suivi qui rassemble les scénarios de risque, leurs évaluations, leurs propriétaires, les mesures décidées et l’état du risque résiduel.
+::p
+Une ligne de registre contient généralement :
+::list
+- Identifiant et date de mise à jour.
+- Processus et actifs concernés.
+- Source de menace, vulnérabilité et événement redouté.
+- Vraisemblance, impact, score brut et justification.
+- Mesures existantes et niveau actuel.
+- Option de traitement, actions, responsable et échéance.
+- Score résiduel, décision d’acceptation et statut.
+::diagram Structure d’une ligne de registre des risques
+flowchart LR
+  A["Scénario et actifs"] --> B["Vraisemblance et impact"]
+  B --> C["Score et justification"]
+  C --> D["Mesures et responsable"]
+  D --> E["Risque résiduel et statut"]
+::p
+Le registre doit être vivant. Révisez-le après un incident, un changement d’application, une nouvelle dépendance, une vulnérabilité majeure ou une évolution réglementaire. Une fiche sans propriétaire ni date de révision risque de devenir obsolète.
+::h Construire un arbre d’attaque et documenter un scénario
+::p
+Un arbre d’attaque décompose un objectif redouté en sous-objectifs et chemins possibles. Il permet de réfléchir aux conditions nécessaires et aux points où une mesure de sécurité peut interrompre le scénario.
+::diagram Arbre d’attaque conceptuel d’une divulgation de données
+flowchart TB
+  R["Divulguer des données clients"] --> A["Obtenir un accès non autorisé"]
+  A --> B["Compromettre un compte"]
+  A --> C["Exploiter une faiblesse d'application"]
+  A --> D["Abuser d'un accès fournisseur"]
+  B --> E["Contrôles d'identité insuffisants"]
+  C --> F["Correctifs ou tests insuffisants"]
+::p
+Cet arbre décrit des catégories de chemins possibles ; il ne constitue pas une procédure technique d’intrusion. Pour chaque branche, l’analyste documente les actifs touchés, les vulnérabilités, les mesures existantes, la vraisemblance et l’impact.
+::exercise 1
+Un serveur héberge des dossiers étudiants. Identifiez un actif primordial, deux actifs supports, une menace, une vulnérabilité et un événement redouté.
+::hint
+Distinguez les informations métier des ressources qui les hébergent.
+::solution
+::p
+Actif primordial : dossiers étudiants. Actifs supports possibles : serveur et réseau, ou logiciel de gestion et comptes administrateurs. Menace : cybercriminel ou erreur interne. Vulnérabilité : logiciel non corrigé ou droits trop larges. Événement redouté : divulgation ou modification non autorisée des dossiers.
+::end
+::exercise 1
+Une organisation note la vraisemblance à 4 et l’impact à 2. Calculez le score et la zone correspondante avec la matrice illustrative du cours.
+::hint
+Multipliez les deux notes et repérez la cellule correspondante.
+::solution
+::p
+Le score est 4 × 2 = 8. La matrice classe ce score dans la zone orange : un traitement doit être planifié selon les critères et les ressources de l’organisation.
+::end
+::exercise 2
+La valeur d’un actif est de 12 000 000 FCFA, le facteur d’exposition est de 20 % et l’ARO est de 0,5. Calculez SLE puis ALE.
+::hint
+SLE = valeur × facteur d’exposition ; ALE = SLE × ARO.
+::solution
+::p
+SLE = 12 000 000 × 0,20 = 2 400 000 FCFA. ALE = 2 400 000 × 0,5 = 1 200 000 FCFA par an. Il s’agit d’une estimation fondée sur les hypothèses de valeur, d’exposition et de fréquence.
+::end
+::exercise 2
+Une vulnérabilité possède un score CVSS de 9,8 sur un serveur de test isolé. Une autre possède un score de 7,5 sur le serveur de paiement exposé à Internet. Quelle analyse supplémentaire faut-il effectuer avant de prioriser ?
+::hint
+Le score CVSS ne mesure pas à lui seul le risque métier.
+::solution
+::p
+Il faut vérifier l’exposition réelle, l’exploitabilité dans la configuration, l’existence d’un exploit connu, les contrôles compensatoires, la valeur de l’actif, les données traitées et les conséquences métier. Le serveur de paiement peut être prioritaire malgré un score CVSS inférieur, car son exposition et son impact potentiel sont plus importants.
+::end
+::exercise 3
+Citez au moins six champs utiles d’un registre des risques et expliquez pourquoi un propriétaire doit être attribué à chaque scénario.
+::hint
+Pensez au scénario, à l’évaluation, aux contrôles, au traitement et au suivi.
+::solution
+::p
+Un registre peut contenir : identifiant, actif ou processus, menace, vulnérabilité, événement redouté, vraisemblance, impact, score, mesures existantes, action, responsable, échéance, risque résiduel et statut. Le propriétaire assure le suivi, prépare les décisions de traitement et demande l’acceptation formelle lorsque le risque résiduel reste dans son domaine d’autorité.
+::end
+::recap
+- Le contexte fixe le périmètre, les objectifs, les parties prenantes et les critères d’acceptation.
+- L’inventaire valorise les actifs et décrit les événements redoutés.
+- L’analyse relie les menaces, les vulnérabilités, les actifs et les conséquences ; CVE et CVSS aident à qualifier les failles techniques.
+- La matrice qualitative combine vraisemblance et gravité sur une échelle définie par l’organisation.
+- SLE estime la perte d’un événement ; ARO estime sa fréquence annuelle ; ALE = SLE × ARO.
+- La priorité dépend du score, mais aussi de l’exposition, de l’exploitabilité, des contrôles et du contexte métier.
+- Le registre des risques documente les scénarios, les propriétaires, les actions, les échéances et le risque résiduel.
+- Les arbres d’attaque aident à structurer les chemins possibles vers un événement redouté.
+
+@en
+::objectives
+- Define the context, scope and criteria for risk assessment
+- Inventory assets, feared events, threats and vulnerabilities
+- Apply qualitative estimation using 1-to-4 likelihood and severity scales
+- Calculate quantitative estimates using SLE, ARO and ALE
+- Prioritize risks according to the organization’s acceptance criteria
+- Document results in a risk register and risk sheets
+
+::h Establishing the context and scope
+::p
+The assessment begins with a question: which system, process or service must be protected, and why? The scope must be precise enough to avoid an overly general analysis, but broad enough to include dependencies that materially affect risk.
+::list
+- **Scope**: applications, data, sites, networks, users, suppliers and relevant periods.
+- **Business objectives**: activities the system must support and expected outcomes.
+- **Stakeholders**: asset owners, users, management, IT teams, suppliers and relevant authorities.
+- **Impact criteria**: operational, human, financial, legal and reputational consequences.
+- **Acceptance criteria**: risk levels the organization may retain or must treat.
+::def Assessment context
+The set of objectives, boundaries, dependencies, stakeholders and criteria that frame a risk assessment.
+::p
+Define likelihood and severity scales before rating scenarios. The same terms and thresholds must be used by everyone participating in the assessment.
+::h Inventorying and valuing assets
+::p
+The inventory identifies primary and supporting assets that contribute to the service being assessed. For each asset, specify its owner, location, users, dependencies, information handled and the consequences of its loss.
+::p
+Valuation may consider:
+::list
+- Replacement or restoration cost.
+- Data sensitivity and confidentiality obligations.
+- The asset’s importance to business processes.
+- The maximum acceptable downtime.
+- Effects on customers, students, patients, partners or citizens.
+::p
+A **feared event** describes the situation the organization wants to prevent, such as disclosure of a record, alteration of a grade or unavailability of a service. It connects an asset’s value to business consequences.
+::def Feared event
+An unwanted situation affecting a primary asset or business process and causing consequences for the organization.
+::h Identifying threats and vulnerabilities
+::p
+Identification looks for possible causes of a feared event and weaknesses that could be exploited. The course material classifies threats by origin:
+::list
+- **Malicious human threats**: cybercrime, espionage, sabotage, fraud or abuse of an internal account.
+- **Non-malicious human threats**: handling error, negligence, misconfiguration or loss of equipment.
+- **Technical threats**: hardware failure, software defect, obsolescence, misconfiguration or service outage.
+- **Environmental threats**: fire, flood, lightning, power failure or cooling failure.
+::p
+Vulnerabilities may be technical (unpatched software, exposed service), organizational (excessive rights, missing procedure) or human (insufficient training, error, social engineering). A scenario should specify the threat source, possible path, targeted asset and feared event.
+::p
+CVE identifiers and CVSS scores help qualify technical vulnerabilities:
+::list
+- **CVE** uniquely identifies a known vulnerability, for example CVE-2021-44228 for Log4Shell.
+- **CVSS v3.1** assigns a technical score from 0 to 10 based on exploitability and impact metrics.
+- CVSS severity levels are generally: none 0.0; low 0.1–3.9; medium 4.0–6.9; high 7.0–8.9; critical 9.0–10.0.
+::def CVSS
+Common Vulnerability Scoring System: a system for rating the technical severity of a vulnerability. The score helps compare flaws, but does not by itself represent an organization’s business risk.
+::p
+A critical CVSS vulnerability on an isolated, unused device may be less urgent than a medium-severity flaw exposed on an essential service. Priority also depends on exposure, known exploits, compensating controls and asset value.
+::p
+STRIDE can help examine threat categories: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service and Elevation of Privilege. An attack tree represents possible paths to a feared objective without assuming that only one path exists.
+::p
+Discovery and scanning tools must be used in an authorized environment. Nmap is used in particular to discover hosts and services; tools such as OpenVAS/Greenbone or Nessus can search for vulnerabilities. Before any scan, obtain written authorization, define addresses, time windows, permitted tests and emergency contacts. Avoid unauthorized intrusive tests in production.
+::h Qualitative estimation and criticality matrix
+::p
+Qualitative estimation uses simple scales. The following example uses four levels; the organization may adapt the labels and thresholds to its context.
+::code text | Likelihood and severity scales
+=
+::p
+A simple matrix calculates a score by multiplying likelihood by severity. The thresholds below are illustrative and must be approved by the organization.
+::code text | Illustrative likelihood × severity matrix
+=
+::diagram Interpreting the matrix zones
+flowchart LR
+  S["Likelihood × severity score"] --> V["Green<br/>Normal monitoring"]
+  S --> O["Orange<br/>Planned treatment"]
+  S --> R["Red<br/>High priority"]
+::p
+The score helps compare and rank scenarios, but does not replace judgement. A severe human consequence or legal obligation may require high priority even when the numerical product is moderate.
+::example Assessing the risk of portal unavailability
+::p
+An enrollment portal depends on a single server. The team estimates that an outage is likely (3) and its impact is major (3), because enrollment is interrupted for a limited period.
+::p
+The score is 3 × 3 = 9, classified as red in the illustrative matrix. The organization must check whether the enrollment period, lack of redundancy and recovery time justify high priority. A second assessment may reassess the risk after adding a backup server and a recovery procedure.
+::end
+::h Quantitative estimation: SLE, ARO and ALE
+::p
+Quantitative estimation expresses potential loss in monetary terms. It is useful when the organization has sufficient data about costs and event frequency. Results remain estimates and are not certain predictions.
+::def SLE (Single Loss Expectancy)
+The estimated financial loss from one event. It is often calculated as asset value multiplied by the exposure factor.
+::p
+The **exposure factor** (EF) represents the proportion of asset value lost in an event. The single loss is:
+::math
+\[
+SLE = Asset\ value \times EF
+\]
+::def ARO (Annualized Rate of Occurrence)
+The estimated annual frequency of an event. A value of 0.2 corresponds to an estimated average occurrence once every five years, if the assumption remains stable.
+::p
+Annualized loss expectancy (ALE) combines the loss from one event and its annual frequency:
+::math
+\[
+ALE = SLE \times ARO
+\]
+::example Calculating annualized loss expectancy
+::p
+A business application has an estimated restoration value of 40,000,000 XAF. A severe outage would cause a loss of 25% of this value. The team estimates that such an event may occur on average 0.2 times per year.
+::olist
+- SLE = 40,000,000 × 0.25 = 10,000,000 XAF.
+- ARO = 0.2 events per year.
+- ALE = 10,000,000 × 0.2 = 2,000,000 XAF per year.
+::p
+ALE helps compare the estimated annual cost of a risk with the cost of a mitigation measure. It may not cover human, regulatory or reputational consequences; those impacts must also be assessed.
+::end
+::h Evaluating and prioritizing risks
+::p
+Evaluation compares the estimated level with the acceptance criteria defined during context establishment. It helps decide whether a risk should be accepted, reduced, avoided or transferred.
+::list
+- **Immediate priority**: risk exceeds the acceptance threshold, with severe impact or high exposure.
+- **Planned treatment**: significant risk requiring a measure within a defined period.
+- **Monitoring**: risk below the threshold but requiring review because the context may change.
+- **Escalation**: risk exceeds the operational owner’s authority or affects several processes.
+::p
+Priority must not be determined by score alone. Consider Internet exposure, ease of exploitation, patch availability, compensating controls, dependencies and legal obligations. A high CVSS score indicates technical severity, not automatically the highest business priority.
+::h Risk register and risk sheet
+::p
+The **risk register** centralizes identified scenarios and their treatment status. It tracks responsibilities, decisions, deadlines and changes in risk. A detailed risk sheet may be created for the most important risks.
+::def Risk register
+A tracking document that gathers risk scenarios, assessments, owners, treatment decisions and residual risk status.
+::p
+A register entry generally contains:
+::list
+- Identifier and last-updated date.
+- Affected process and assets.
+- Threat source, vulnerability and feared event.
+- Likelihood, impact, inherent score and justification.
+- Existing controls and current level.
+- Treatment option, actions, owner and deadline.
+- Residual score, acceptance decision and status.
+::diagram Structure of a risk register entry
+flowchart LR
+  A["Scenario and assets"] --> B["Likelihood and impact"]
+  B --> C["Score and rationale"]
+  C --> D["Controls and owner"]
+  D --> E["Residual risk and status"]
+::p
+The register must remain current. Review it after an incident, application change, new dependency, major vulnerability or regulatory change. A sheet without an owner or review date may quickly become obsolete.
+::h Building an attack tree and documenting a scenario
+::p
+An attack tree breaks a feared objective into sub-objectives and possible paths. It helps analysts think about necessary conditions and points where a security measure can interrupt the scenario.
+::diagram Conceptual attack tree for data disclosure
+flowchart TB
+  R["Disclose customer data"] --> A["Obtain unauthorized access"]
+  A --> B["Compromise an account"]
+  A --> C["Exploit an application weakness"]
+  A --> D["Abuse supplier access"]
+  B --> E["Insufficient identity controls"]
+  C --> F["Insufficient patching or testing"]
+::p
+This tree describes categories of possible paths; it is not a technical intrusion procedure. For each branch, the analyst documents affected assets, vulnerabilities, existing controls, likelihood and impact.
+::exercise 1
+A server hosts student records. Identify one primary asset, two supporting assets, one threat, one vulnerability and one feared event.
+::hint
+Distinguish business information from the resources that host it.
+::solution
+::p
+Primary asset: student records. Possible supporting assets: server and network, or management software and administrator accounts. Threat: cybercriminal or internal error. Vulnerability: unpatched software or excessive permissions. Feared event: unauthorized disclosure or alteration of records.
+::end
+::exercise 1
+An organization rates likelihood as 4 and impact as 2. Calculate the score and corresponding zone using the course’s illustrative matrix.
+::hint
+Multiply the two ratings and locate the corresponding cell.
+::solution
+::p
+The score is 4 × 2 = 8. The matrix classifies this score in the orange zone: treatment should be planned according to the organization’s criteria and resources.
+::end
+::exercise 2
+An asset is worth 12,000,000 XAF, the exposure factor is 20% and the ARO is 0.5. Calculate SLE and then ALE.
+::hint
+SLE = value × exposure factor; ALE = SLE × ARO.
+::solution
+::p
+SLE = 12,000,000 × 0.20 = 2,400,000 XAF. ALE = 2,400,000 × 0.5 = 1,200,000 XAF per year. This is an estimate based on assumptions about value, exposure and frequency.
+::end
+::exercise 2
+A vulnerability has a CVSS score of 9.8 on an isolated test server. Another has a score of 7.5 on a payment server exposed to the Internet. What additional analysis is needed before prioritizing?
+::hint
+CVSS does not measure business risk by itself.
+::solution
+::p
+Check actual exposure, exploitability in the configuration, known exploits, compensating controls, asset value, data handled and business consequences. The payment server may be the higher priority despite its lower CVSS score because its exposure and potential impact are greater.
+::end
+::exercise 3
+List at least six useful fields in a risk register and explain why an owner must be assigned to each scenario.
+::hint
+Think of the scenario, assessment, controls, treatment and monitoring.
+::solution
+::p
+A register may contain: identifier, asset or process, threat, vulnerability, feared event, likelihood, impact, score, existing controls, action, owner, deadline, residual risk and status. The owner ensures follow-up, prepares treatment decisions and requests formal acceptance when residual risk remains within their authority.
+::end
+::recap
+- Context establishes scope, objectives, stakeholders and acceptance criteria.
+- The inventory values assets and describes feared events.
+- Analysis links threats, vulnerabilities, assets and consequences; CVE and CVSS help qualify technical flaws.
+- The qualitative matrix combines likelihood and severity on a scale defined by the organization.
+- SLE estimates the loss from one event; ARO estimates its annual frequency; ALE = SLE × ARO.
+- Priority depends on score, but also on exposure, exploitability, controls and business context.
+- The risk register documents scenarios, owners, actions, deadlines and residual risk.
+- Attack trees help structure possible paths to a feared event.
