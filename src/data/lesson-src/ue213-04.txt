@@ -304,7 +304,7 @@ An action must have a verifiable outcome. “Secure the accounts” is too vague
 ::p
 After measures are implemented, the organization reassesses the scenario. The resulting level is the **residual risk**. It may remain above the acceptance threshold if controls are expensive, technically impossible or disproportionate.
 ::p
-Acceptance must be formal and documented. It specifies the scenario, residual level, rationale, decision owner, date, conditions and review date. Accepted risk is not forgotten risk: it must remain monitored.
+Acceptance must be formal and documented. It specifies the scenario, residual level, rationale, decision owner, date, conditions and review date. Accepted risk is not forgotten risk: it must remain monitored. A significant incident, new threat or change in business context should trigger a fresh assessment and may invalidate the earlier decision.
 ::p
 The **Statement of Applicability (SoA)** is an ISO/IEC 27001 ISMS document. It identifies selected controls, justifies their inclusion, indicates their implementation status and justifies the exclusion of reference controls that are not applicable. It therefore links risk assessment to selected controls.
 ::def Statement of Applicability (SoA)
