@@ -88,7 +88,6 @@ class Etablissement:
 
 print(Etablissement.afficher_nom())
 print(Etablissement.code_valide("ICT205"))
-::p
 
 ::h Méthodes spéciales et représentation des objets
 ::p
@@ -281,6 +280,28 @@ etu.inscrire(python)
 print(etu.afficher_cours())
 ::p
 La classe Etudiant possède une liste de cours : c’est une composition. Les classes Cours et Etudiant ont des responsabilités distinctes. La vérification utilise le code du cours comme identifiant métier ; deux objets Cours différents avec le même code sont donc considérés comme un doublon dans cette règle.
+::end
+
+::example Utiliser le polymorphisme pour exporter des noms
+::p
+Un responsable de formation veut exporter une liste d’étudiants dans deux formats. Plutôt que de tester le type de chaque exporteur, la fonction principale appelle simplement la méthode exporter(). Les deux classes proposent la même interface, mais chacune produit un résultat différent : c’est un exemple de polymorphisme fondé sur le duck typing.
+::code python
+class ExportCSV:
+    def exporter(self, noms):
+        return ",".join(noms)
+
+class ExportTexte:
+    def exporter(self, noms):
+        return " - ".join(noms)
+
+def lancer_export(exporteur, noms):
+    return exporteur.exporter(noms)
+
+etudiants = ["Amina", "Boris", "Chantal"]
+print(lancer_export(ExportCSV(), etudiants))
+print(lancer_export(ExportTexte(), etudiants))
+::p
+La fonction lancer_export ne dépend ni de ExportCSV ni de ExportTexte. Elle exige seulement un objet qui possède une méthode exporter() compatible. Vous pouvez donc ajouter un troisième format sans modifier cette fonction.
 ::end
 
 ::h Exercices corrigés
@@ -502,7 +523,6 @@ class Institution:
 
 print(Institution.display_name())
 print(Institution.valid_code("ICT205"))
-::p
 
 ::h Special methods and object representation
 ::p
@@ -695,6 +715,28 @@ student.enrol(python)
 print(student.list_courses())
 ::p
 The Student class owns a list of courses: this is composition. The Course and Student classes have separate responsibilities. The check uses the course code as a business identifier; two different Course objects with the same code are therefore treated as duplicates under this rule.
+::end
+
+::example Using polymorphism to export names
+::p
+A training coordinator wants to export a student list in two formats. Instead of checking each exporter's type, the main function simply calls exporter(). Both classes provide the same interface, but each produces a different result: this is an example of polymorphism based on duck typing.
+::code python
+class CSVExporter:
+    def export(self, names):
+        return ",".join(names)
+
+class TextExporter:
+    def export(self, names):
+        return " - ".join(names)
+
+def run_export(exporter, names):
+    return exporter.export(names)
+
+students = ["Amina", "Boris", "Chantal"]
+print(run_export(CSVExporter(), students))
+print(run_export(TextExporter(), students))
+::p
+The run_export function does not depend on CSVExporter or TextExporter. It only requires an object with a compatible export() method. You can therefore add a third format without changing this function.
 ::end
 
 ::h Worked exercises
