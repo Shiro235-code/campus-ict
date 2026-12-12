@@ -1,77 +1,87 @@
 {
   "objectives": [
     {
-      "fr": "Expliquer le vocabulaire de la programmation et des bases de données.",
-      "en": "Explain programming and database vocabulary."
+      "fr": "Employer le vocabulaire fondamental de la cybersécurité.",
+      "en": "Use essential cybersecurity vocabulary."
     },
     {
-      "fr": "Décrire un algorithme et ses étapes.",
-      "en": "Describe an algorithm and its steps."
+      "fr": "Exprimer conseil, obligation, interdiction et conséquence.",
+      "en": "Express advice, obligation, prohibition and consequences."
     },
     {
-      "fr": "Utiliser les conditionnelles zéro et un.",
-      "en": "Use zero and first conditionals."
-    },
-    {
-      "fr": "Présenter un bug et sa correction.",
-      "en": "Describe a bug and its fix."
+      "fr": "Analyser un message suspect et rédiger une mise en garde.",
+      "en": "Analyse a suspicious message and write a security warning."
     }
   ],
   "blocks": [
     {
       "t": "h",
       "text": {
-        "fr": "Vocabulaire du développement",
-        "en": "Development vocabulary"
+        "fr": "1. Vocabulaire de la sécurité informatique",
+        "en": "1. Cybersecurity vocabulary"
       }
     },
     {
       "t": "p",
       "text": {
-        "fr": "*Source code* = code source ; *variable* = variable ; *data type* = type de donnée ; *function* = fonction ; *loop* = boucle ; *condition* = condition ; *input/output* = entrée/sortie ; *bug* = bogue ; *debugging* = débogage ; *database/table/query* = base de données/table/requête. Décris leur rôle avec le présent simple : *A function performs a task; a loop repeats instructions.*",
-        "en": "*Source code, variable, data type, function, loop, condition, input/output, bug, debugging, database, table, query.* Describe their role with the present simple: *A function performs a task; a loop repeats instructions.*"
+        "fr": "Les termes essentiels sont : **password** (mot de passe), **firewall** (pare-feu), **malware** (logiciel malveillant), **phishing** (hameçonnage), **encryption** (chiffrement), **backup** (sauvegarde), **authentication** (authentification), **access control** (contrôle d’accès) et **data breach** (violation de données). Une **threat** est une menace ; une **vulnerability** est une faiblesse exploitable ; un **risk** combine la probabilité et l’impact d’un événement. Ces notions ne sont pas interchangeables.",
+        "en": "Essential terms include **password**, **firewall**, **malware**, **phishing**, **encryption**, **backup**, **authentication**, **access control** and **data breach**. A **threat** is a potential danger; a **vulnerability** is an exploitable weakness; a **risk** combines the likelihood and impact of an event. These concepts are not interchangeable."
       }
     },
     {
       "t": "h",
       "text": {
-        "fr": "Décrire un algorithme",
-        "en": "Describing an algorithm"
+        "fr": "2. Donner des conseils et exprimer une obligation",
+        "en": "2. Giving advice and expressing obligation"
       }
     },
     {
       "t": "p",
       "text": {
-        "fr": "Les mots *if* (si), *else* (sinon), *while* (tant que), *for each* (pour chaque) et *return* (retourner) décrivent le contrôle d’un algorithme. Pour expliquer le traitement, présente l’entrée, les étapes et la sortie. Les connecteurs *first, next, then, finally* indiquent l’ordre. Utilise des verbes précis : *read, check, compare, calculate, store, display, return*.",
-        "en": "The words *if, else, while, for each* and *return* describe algorithm control. To explain a process, state the input, steps and output. Connectors such as *first, next, then, finally* show order. Use precise verbs: *read, check, compare, calculate, store, display, return*."
+        "fr": "**Should/ought to** expriment un conseil : *You should use a unique password.* **Must** exprime une obligation forte : *Users must protect their credentials.* **Must not/mustn't** exprime une interdiction : *You must not share your password.* **Have to** exprime une nécessité imposée par une règle ou une situation. Attention : *mustn't* signifie « interdit », tandis que *don't have to* signifie « ce n’est pas obligatoire ».",
+        "en": "**Should/ought to** express advice: *You should use a unique password.* **Must** expresses a strong obligation: *Users must protect their credentials.* **Must not/mustn't** expresses prohibition: *You must not share your password.* **Have to** expresses a requirement imposed by a rule or situation. Note: *mustn't* means prohibited, while *don't have to* means not necessary."
       }
     },
     {
       "t": "h",
       "text": {
-        "fr": "Conditionnelles zéro et un",
-        "en": "Zero and first conditionals"
+        "fr": "3. Décrire un risque avec une conditionnelle",
+        "en": "3. Describing a risk with a conditional"
       }
     },
     {
       "t": "p",
       "text": {
-        "fr": "La **zero conditional** exprime une règle générale : **If + present simple, present simple** (*If a password is incorrect, the system denies access*). La **first conditional** exprime une conséquence future possible : **If + present simple, will + base verb** (*If the server fails, the application will display an error*). Dans ces constructions, n’emploie normalement pas *will* immédiatement après *if*.",
-        "en": "The **zero conditional** expresses a general rule: **If + present simple, present simple** (*If a password is incorrect, the system denies access*). The **first conditional** expresses a possible future result: **If + present simple, will + base verb** (*If the server fails, the application will display an error*). Do not normally use *will* immediately after *if* in these patterns."
+        "fr": "La première conditionnelle présente une conséquence future possible : **If + présent simple, will + base verbale**. Exemple : *If you click a suspicious link, your device may become infected.* Les verbes modaux *may, might, could* expriment une possibilité moins certaine. Dans cette structure, n’utilise normalement pas *will* après *if* : *If the server fails, the application will display an error.*",
+        "en": "The first conditional describes a possible future result: **If + present simple, will + base verb**. Example: *If you click a suspicious link, your device may become infected.* Modal verbs *may, might, could* express less certain possibilities. In this structure, do not normally use *will* after *if*: *If the server fails, the application will display an error.*"
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "4. Reconnaître un message de phishing",
+        "en": "4. Recognising a phishing message"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un message de phishing cherche à voler des informations ou à pousser la personne à ouvrir un lien ou une pièce jointe malveillante. Indices possibles : expéditeur inhabituel, urgence artificielle, adresse Web incohérente, demande de mot de passe ou pièce jointe inattendue. Un seul indice ne suffit pas toujours à prouver une attaque. Vérifie par un canal indépendant, ne réponds pas au message et ne clique pas sur le lien suspect.",
+        "en": "A phishing message tries to steal information or trick a person into opening a malicious link or attachment. Possible clues include an unusual sender, artificial urgency, an inconsistent web address, a password request or an unexpected attachment. One clue alone does not always prove an attack. Verify through an independent channel, do not reply and do not click the suspicious link."
       }
     },
     {
       "t": "example",
       "title": {
-        "fr": "Décrire un bug",
-        "en": "Describing a bug"
+        "fr": "Rédiger une mise en garde",
+        "en": "Writing a security warning"
       },
       "body": [
         {
           "t": "p",
           "text": {
-            "fr": "The application crashes when a user uploads a large file. The error occurs because the server does not check the file size. To fix the problem, the developer should validate the file before processing it. The team must then run regression tests. Vocabulaire : *crash* (plantage), *occur* (se produire), *fix* (corriger), *validate* (valider), *regression test* (test de non-régression).",
-            "en": "The application crashes when a user uploads a large file. The error occurs because the server does not check the file size. To fix the problem, the developer should validate the file before processing it. The team must then run regression tests. Vocabulary: *crash, occur, fix, validate, regression test*."
+            "fr": "Protect your account. Use a unique password and enable multi-factor authentication when available. Never share your password or one-time code. If you receive an unexpected message asking you to confirm your account, do not open its link. Visit the institution’s official website or contact its support team. If you think your password has been exposed, change it immediately and report the incident.",
+            "en": "Protect your account. Use a unique password and enable multi-factor authentication when available. Never share your password or one-time code. If you receive an unexpected message asking you to confirm your account, do not open its link. Visit the institution’s official website or contact its support team. If you think your password has been exposed, change it immediately and report the incident."
           }
         }
       ]
@@ -80,21 +90,21 @@
       "t": "exercise",
       "level": 2,
       "prompt": {
-        "fr": "Complète : (a) If a user enters a wrong password, the system ___ (deny) access. (b) If the server fails tomorrow, the application ___ (display) an error.",
-        "en": "Complete: (a) If a user enters a wrong password, the system ___ (deny) access. (b) If the server fails tomorrow, the application ___ (display) an error."
+        "fr": "Écris trois conseils de sécurité avec *should*, *must* et *must not*, puis une phrase conditionnelle sur un lien suspect.",
+        "en": "Write three security recommendations using *should*, *must* and *must not*, then a conditional sentence about a suspicious link."
       },
       "hints": [
         {
-          "fr": "La première phrase exprime une règle ; la deuxième une possibilité future.",
-          "en": "The first sentence expresses a rule; the second a future possibility."
+          "fr": "Distingue conseil, obligation et interdiction.",
+          "en": "Distinguish advice, obligation and prohibition."
         }
       ],
       "solution": [
         {
           "t": "p",
           "text": {
-            "fr": "(a) denies : zero conditional. (b) will display : first conditional.",
-            "en": "(a) denies: zero conditional. (b) will display: first conditional."
+            "fr": "You should use a unique password. You must protect your login details. You must not share your one-time code. If you open a suspicious link, your account may be compromised.",
+            "en": "You should use a unique password. You must protect your login details. You must not share your one-time code. If you open a suspicious link, your account may be compromised."
           }
         }
       ]
@@ -103,16 +113,20 @@
       "t": "recap",
       "items": [
         {
-          "fr": "Zero conditional : If + present, present.",
-          "en": "Zero conditional: If + present, present."
+          "fr": "Threat = menace ; vulnerability = faiblesse ; risk = probabilité et impact.",
+          "en": "Threat = potential danger; vulnerability = weakness; risk = likelihood and impact."
         },
         {
-          "fr": "First conditional : If + present, will + verbe.",
-          "en": "First conditional: If + present, will + verb."
+          "fr": "Should donne un conseil ; must une obligation ; must not une interdiction.",
+          "en": "Should gives advice; must expresses obligation; must not expresses prohibition."
         },
         {
-          "fr": "Un bug se décrit par symptôme, cause, correction et test.",
-          "en": "Describe a bug through symptom, cause, fix and test."
+          "fr": "La première conditionnelle exprime une conséquence future possible.",
+          "en": "The first conditional expresses a possible future result."
+        },
+        {
+          "fr": "Vérifie les messages suspects par un canal officiel indépendant.",
+          "en": "Verify suspicious messages through an independent official channel."
         }
       ]
     }
