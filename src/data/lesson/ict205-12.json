@@ -1,0 +1,572 @@
+{
+ "objectives": [
+  {
+   "fr": "Lire un traceback de bas en haut et identifier le type, le message et la ligne fautive",
+   "en": "Read a traceback from the bottom up and identify the error type, message and offending line"
+  },
+  {
+   "fr": "Déboguer avec print, logging, pdb et le débogueur d’un IDE",
+   "en": "Debug with print, logging, pdb and an IDE debugger"
+  },
+  {
+   "fr": "Appliquer une méthode de diagnostic reproductible et utiliser les assertions",
+   "en": "Apply a reproducible diagnostic method and use assertions"
+  },
+  {
+   "fr": "Écrire des tests unitaires avec unittest et découvrir pytest",
+   "en": "Write unit tests with unittest and explore pytest"
+  },
+  {
+   "fr": "Choisir des cas nominaux, limites et erronés et expliquer le cycle TDD",
+   "en": "Choose normal, edge and error cases and explain the TDD cycle"
+  },
+  {
+   "fr": "Appliquer PEP 8, documenter le code et utiliser les annotations de type",
+   "en": "Apply PEP 8, document code and use type annotations"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Lire un traceback",
+    "en": "Reading a traceback"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un programme peut échouer à cause d’une syntaxe incorrecte, d’une valeur inattendue ou d’une hypothèse fausse. Python affiche alors un **traceback**, une trace des appels qui ont conduit à l’échec. Lisez-le généralement de bas en haut : la dernière ligne donne le type d’exception et son message ; la ligne précédente indique souvent l’instruction qui a déclenché l’erreur. Les lignes supérieures montrent le chemin des appels.",
+    "en": "A program may fail because of invalid syntax, an unexpected value or a false assumption. Python then displays a **traceback**, a record of the calls that led to the failure. Usually read it from the bottom up: the last line gives the exception type and message; the line above often identifies the statement that triggered the error. Earlier lines show the call path."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Exception",
+    "en": "Exception"
+   },
+   "text": {
+    "fr": "Événement signalant qu’une opération ne peut pas se terminer normalement. Python peut le déclencher et interrompre le programme si aucune partie du code ne le traite.",
+    "en": "An event indicating that an operation cannot complete normally. Python may raise it and stop the program if no part of the code handles it."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def moyenne(notes):\n    return sum(notes) / len(notes)\n\nprint(moyenne([]))",
+   "code_en": "def average(grades):\n    return sum(grades) / len(grades)\n\nprint(average([]))",
+   "caption": {
+    "fr": "Exemple d'erreur",
+    "en": "An error example"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La liste vide provoque ZeroDivisionError, car len(notes) vaut zéro. Le programme doit définir le comportement attendu pour une liste sans élément : refuser cette entrée avec ValueError, ou renvoyer une valeur particulière si le contrat le prévoit.",
+    "en": "An empty list causes ZeroDivisionError because len(grades) is zero. The program must define the expected behaviour for an empty list: reject it with ValueError, or return a special value if that is part of the function contract."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne corrigez pas au hasard la première ligne affichée. Identifiez l’exception finale, puis remontez jusqu’à votre code et construisez un cas qui reproduit le problème.",
+    "en": "Do not randomly edit the first line shown. Identify the final exception, then trace back to your code and build a case that reproduces the problem."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Méthode de débogage",
+    "en": "A debugging method"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **débogage** consiste à localiser et corriger la cause d’un comportement incorrect. Reproduisez d’abord le problème avec les mêmes données ; réduisez ensuite le cas jusqu’à obtenir le plus petit exemple qui échoue. Formulez une hypothèse précise, modifiez une seule cause probable, puis relancez le cas initial et les tests existants.",
+    "en": "**Debugging** means locating and fixing the cause of incorrect behaviour. First reproduce the problem with the same data; then reduce the case to the smallest example that still fails. Form a precise hypothesis, change one likely cause, and rerun the original case together with existing tests."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Reproduire le problème\"] --> B[\"Isoler le cas minimal\"]\n  B --> C[\"Formuler une hypothèse\"]\n  C --> D[\"Corriger la cause\"]\n  D --> E[\"Vérifier le cas initial\"]\n  E --> F{\"Défaut corrigé ?\"}\n  F -->|\"non\"| C\n  F -->|\"oui\"| G[\"Ajouter un test de non-régression\"]",
+    "en": "flowchart LR\n  A[\"Reproduce the problem\"] --> B[\"Isolate the minimal case\"]\n  B --> C[\"Form a hypothesis\"]\n  C --> D[\"Fix the cause\"]\n  D --> E[\"Check the original case\"]\n  E --> F{\"Is the defect fixed?\"}\n  F -->|\"no\"| C\n  F -->|\"yes\"| G[\"Add a regression test\"]"
+   },
+   "caption": {
+    "fr": "Cycle de débogage",
+    "en": "Debugging cycle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "print() convient à une inspection rapide. Le module logging est préférable dans une application : il distingue DEBUG, INFO, WARNING, ERROR et CRITICAL, ajoute du contexte et permet de choisir la destination des messages.",
+    "en": "print() is suitable for quick inspection. The logging module is preferable in an application: it distinguishes DEBUG, INFO, WARNING, ERROR and CRITICAL, adds context and lets you choose where messages are sent."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import logging\n\nlogging.basicConfig(\n    level=logging.DEBUG,\n    format=\"%(levelname)s: %(message)s\"\n)\n\ndef convertir(montant, taux):\n    logging.debug(\"montant=%s, taux=%s\", montant, taux)\n    if taux <= 0:\n        logging.error(\"Le taux doit être positif\")\n        raise ValueError(\"taux invalide\")\n    return montant * taux\n\nprint(convertir(2500, 1.0))",
+   "code_en": "import logging\n\nlogging.basicConfig(\n    level=logging.DEBUG,\n    format=\"%(levelname)s: %(message)s\"\n)\n\ndef convert(amount, rate):\n    logging.debug(\"amount=%s, rate=%s\", amount, rate)\n    if rate <= 0:\n        logging.error(\"Rate must be positive\")\n        raise ValueError(\"invalid rate\")\n    return amount * rate\n\nprint(convert(2500, 1.0))",
+   "caption": {
+    "fr": "Journalisation",
+    "en": "Logging"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le débogueur pdb permet d’exécuter le programme pas à pas. breakpoint() place un point d’arrêt. Dans l’invite pdb, n passe à la ligne suivante, s entre dans la fonction appelée, c continue jusqu’au prochain point d’arrêt et p expression affiche une valeur. Les IDE proposent les mêmes fonctions avec des points d’arrêt, l’inspection des variables et la pile d’appels.",
+    "en": "The pdb debugger lets you execute a program step by step. breakpoint() sets a breakpoint. At the pdb prompt, n moves to the next line, s steps into a called function, c continues until the next breakpoint and p expression displays a value. IDEs provide equivalent features with breakpoints, variable inspection and a call stack."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def total_ttc(prix, quantite, taxe):\n    sous_total = prix * quantite\n    breakpoint()\n    return sous_total * (1 + taxe)\n\nprint(total_ttc(1500, 3, 0.1925))",
+   "code_en": "def total_with_tax(price, quantity, tax):\n    subtotal = price * quantity\n    breakpoint()\n    return subtotal * (1 + tax)\n\nprint(total_with_tax(1500, 3, 0.1925))",
+   "caption": {
+    "fr": "Point d'arrêt",
+    "en": "Breakpoint"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Retirez les points d’arrêt interactifs avant une exécution automatisée ou un déploiement : breakpoint() peut bloquer le programme en attendant une saisie.",
+    "en": "Remove interactive breakpoints before automated runs or deployment: breakpoint() can pause the program while waiting for input."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Assertions et invariants",
+    "en": "Assertions and invariants"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **assertion** vérifie une condition qui doit être vraie à un endroit précis du programme. Sa forme est assert condition, \"message\". Si la condition est fausse, Python déclenche AssertionError. Une assertion sert à contrôler un invariant interne ou une hypothèse de développement, pas à valider directement les données d’un utilisateur.",
+    "en": "An **assertion** checks a condition that should be true at a specific point in a program. Its form is assert condition, \"message\". If the condition is false, Python raises AssertionError. Assertions check an internal invariant or development assumption; they are not intended to validate user input directly."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Invariant",
+    "en": "Invariant"
+   },
+   "text": {
+    "fr": "Propriété qui doit rester vraie à un point donné de l’exécution, par exemple un solde qui ne devient jamais négatif dans un système sans découvert.",
+    "en": "A property that must remain true at a particular point during execution, such as a balance that must never become negative in a system with no overdraft."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def retirer(solde, montant):\n    if montant < 0:\n        raise ValueError(\"Montant négatif\")\n    nouveau_solde = solde - montant\n    assert nouveau_solde >= 0, \"Invariant violé : solde négatif\"\n    return nouveau_solde\n\nprint(retirer(10000, 2500))",
+   "code_en": "def withdraw(balance, amount):\n    if amount < 0:\n        raise ValueError(\"Negative amount\")\n    new_balance = balance - amount\n    assert new_balance >= 0, \"Invariant violated: negative balance\"\n    return new_balance\n\nprint(withdraw(10000, 2500))",
+   "caption": {
+    "fr": "Vérifier un invariant",
+    "en": "Checking an invariant"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La validation explicite avec if et raise est nécessaire pour une règle métier ou une entrée non fiable. Les assertions peuvent être désactivées avec l’option -O ; elles ne doivent donc pas protéger une sécurité, un paiement ou une permission d’accès.",
+    "en": "Explicit validation with if and raise is necessary for business rules and untrusted input. Assertions can be disabled with the -O option; they must not protect security, payments or access permissions."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Tests unitaires avec unittest",
+    "en": "Unit tests with unittest"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **test unitaire** vérifie automatiquement une petite unité de code, généralement une fonction, dans des conditions contrôlées. Le module standard unittest fournit TestCase, des méthodes d’assertion et la découverte des tests. Une classe hérite de unittest.TestCase ; chaque méthode dont le nom commence par test_ décrit un comportement attendu.",
+    "en": "A **unit test** automatically checks a small unit of code, usually a function, under controlled conditions. The standard unittest module provides TestCase, assertion methods and test discovery. A class inherits from unittest.TestCase; each method whose name starts with test_ describes expected behaviour."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Test unitaire",
+    "en": "Unit test"
+   },
+   "text": {
+    "fr": "Vérification automatisée et reproductible d’un comportement isolé, avec des entrées connues et un résultat attendu.",
+    "en": "An automated and repeatable check of an isolated behaviour, using known inputs and an expected result."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "# fichier calculs.py\ndef moyenne(notes):\n    if not notes:\n        raise ValueError(\"Liste vide\")\n    return sum(notes) / len(notes)\n\n# fichier test_calculs.py\nimport unittest\nfrom calculs import moyenne\n\nclass TestMoyenne(unittest.TestCase):\n    def setUp(self):\n        self.notes = [12, 14, 16]\n\n    def test_moyenne(self):\n        self.assertEqual(moyenne(self.notes), 14)\n\n    def test_liste_vide(self):\n        with self.assertRaises(ValueError):\n            moyenne([])\n\nif __name__ == \"__main__\":\n    unittest.main()",
+   "code_en": "# file calculations.py\ndef average(grades):\n    if not grades:\n        raise ValueError(\"Empty list\")\n    return sum(grades) / len(grades)\n\n# file test_calculations.py\nimport unittest\nfrom calculations import average\n\nclass TestAverage(unittest.TestCase):\n    def setUp(self):\n        self.grades = [12, 14, 16]\n\n    def test_average(self):\n        self.assertEqual(average(self.grades), 14)\n\n    def test_empty_list(self):\n        with self.assertRaises(ValueError):\n            average([])\n\nif __name__ == \"__main__\":\n    unittest.main()",
+   "caption": {
+    "fr": "Fonction et tests",
+    "en": "Function and tests"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "setUp() prépare les données avant chaque test. tearDown() peut libérer des ressources après chaque test, par exemple fermer un fichier temporaire. assertEqual(a, b) compare deux valeurs ; assertRaises(Type) vérifie qu’une exception est déclenchée. Lancez les tests depuis la racine avec python -m unittest, ou un fichier précis avec python -m unittest test_calculs.",
+    "en": "setUp() prepares data before each test. tearDown() can release resources after each test, such as closing a temporary file. assertEqual(a, b) compares values; assertRaises(Type) checks that an exception is raised. Run tests from the project root with python -m unittest, or run one file with python -m unittest test_calculations."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Lancement de unittest\"] --> B[\"setUp : préparer\"]\n  B --> C[\"test_* : vérifier\"]\n  C --> D[\"tearDown : nettoyer\"]\n  D --> E{\"Autre test ?\"}\n  E -->|\"oui\"| B\n  E -->|\"non\"| F[\"Rapport des tests\"]",
+    "en": "flowchart TB\n  A[\"Start unittest\"] --> B[\"setUp: prepare\"]\n  B --> C[\"test_*: check\"]\n  C --> D[\"tearDown: clean up\"]\n  D --> E{\"Another test?\"}\n  E -->|\"yes\"| B\n  E -->|\"no\"| F[\"Test report\"]"
+   },
+   "caption": {
+    "fr": "Structure d'un TestCase",
+    "en": "TestCase structure"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un test doit être indépendant des autres : ne comptez pas sur leur ordre d’exécution ni sur une donnée modifiée par un test précédent. Préférez des données locales ou préparées par setUp(). Un test réussi confirme uniquement les comportements effectivement vérifiés.",
+    "en": "A test should be independent of other tests: do not rely on execution order or on data changed by a previous test. Prefer local data or values prepared by setUp(). A passing test confirms only the behaviours that were actually checked."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "pytest et stratégie de test",
+    "en": "pytest and test strategy"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "pytest est un outil tiers qui permet d’écrire des fonctions test_* et d’utiliser assert. Il découvre automatiquement les tests selon ses conventions. Une **fixture** prépare une ressource ou une donnée réutilisable ; le paramétrage exécute un même test avec plusieurs jeux d’entrées.",
+    "en": "pytest is a third-party tool that lets you write test_* functions and use assert. It automatically discovers tests according to its conventions. A **fixture** prepares reusable data or a resource; parametrization runs the same test with several sets of inputs."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import pytest\nfrom calculs import moyenne\n\n@pytest.mark.parametrize(\n    \"notes, attendu\",\n    [([10, 12, 14], 12), ([8, 10], 9), ([15], 15)],\n)\ndef test_moyenne(notes, attendu):\n    assert moyenne(notes) == attendu\n\ndef test_liste_vide():\n    with pytest.raises(ValueError):\n        moyenne([])",
+   "code_en": "import pytest\nfrom calculations import average\n\n@pytest.mark.parametrize(\n    \"grades, expected\",\n    [([10, 12, 14], 12), ([8, 10], 9), ([15], 15)],\n)\ndef test_average(grades, expected):\n    assert average(grades) == expected\n\ndef test_empty_list():\n    with pytest.raises(ValueError):\n        average([])",
+   "caption": {
+    "fr": "Tests pytest paramétrés",
+    "en": "Parametrized pytest tests"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Installez pytest avec python -m pip install pytest, puis lancez python -m pytest. Une fixture se déclare avec @pytest.fixture et peut être demandée comme paramètre d’un test. unittest est inclus dans Python ; pytest offre une syntaxe concise et un écosystème riche. Les deux approches peuvent coexister.",
+    "en": "Install pytest with python -m pip install pytest, then run python -m pytest. A fixture is declared with @pytest.fixture and can be requested as a test parameter. unittest is included with Python; pytest offers concise syntax and a rich ecosystem. Both approaches can coexist."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une stratégie couvre trois familles. Le **cas nominal** vérifie une entrée ordinaire ; le **cas limite** vérifie une frontière (liste vide, zéro, maximum) ; le **cas d’erreur** vérifie le rejet d’une entrée invalide. Pour une conversion, testez un montant courant, zéro et un taux négatif.",
+    "en": "A strategy covers three groups. A **normal case** checks ordinary input; an **edge case** checks a boundary (empty list, zero or maximum); an **error case** checks that invalid input is rejected. For a conversion function, test an ordinary amount, zero and a negative rate."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Rouge : test qui échoue\"] --> B[\"Vert : code minimal\"]\n  B --> C[\"Refactoriser\"]\n  C --> D[\"Relancer les tests\"]\n  D --> A",
+    "en": "flowchart LR\n  A[\"Red: failing test\"] --> B[\"Green: minimal code\"]\n  B --> C[\"Refactor\"]\n  C --> D[\"Run tests again\"]\n  D --> A"
+   },
+   "caption": {
+    "fr": "Cycle TDD",
+    "en": "TDD cycle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **TDD** (développement piloté par les tests) suit le cycle rouge, vert, refactorisation. Écrivez un test décrivant le comportement attendu et constatez son échec. Ajoutez le minimum de code pour le faire réussir, puis améliorez la structure sans changer le comportement. Relancez les tests après chaque refactorisation.",
+    "en": "**TDD** (test-driven development) follows the red, green and refactor cycle. Write a test describing expected behaviour and observe it fail. Add the minimum code needed to pass, then improve the structure without changing behaviour. Rerun tests after each refactoring."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Qualité du code : PEP 8 et documentation",
+    "en": "Code quality: PEP 8 and documentation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "PEP 8 est le guide de style de Python. Il recommande quatre espaces par niveau d’indentation, snake_case pour les fonctions et variables, PascalCase pour les classes, des imports regroupés au début du fichier et des lignes généralement limitées à 79 caractères. La cohérence du projet compte davantage que des retouches isolées.",
+    "en": "PEP 8 is Python's style guide. It recommends four spaces per indentation level, snake_case for functions and variables, PascalCase for classes, imports grouped at the top of a file and lines generally limited to 79 characters. Consistency across the project matters more than isolated style edits."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "flake8 signale des problèmes de style et certaines erreurs statiques.",
+     "en": "flake8 reports style issues and some static errors."
+    },
+    {
+     "fr": "black reformate automatiquement le code selon un style cohérent.",
+     "en": "black automatically reformats code into a consistent style."
+    },
+    {
+     "fr": "ruff combine de nombreuses vérifications rapides et peut corriger certaines règles.",
+     "en": "ruff combines many fast checks and can fix some rules."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "from statistics import mean\n\ndef calculer_moyenne(notes: list[float]) -> float:\n    \"\"\"Calcule la moyenne d'une liste non vide de notes.\"\"\"\n    if not notes:\n        raise ValueError(\"Aucune note fournie\")\n    return mean(notes)",
+   "code_en": "from statistics import mean\n\ndef calculate_average(grades: list[float]) -> float:\n    \"\"\"Calculate the average of a non-empty list of grades.\"\"\"\n    if not grades:\n        raise ValueError(\"No grades supplied\")\n    return mean(grades)",
+   "caption": {
+    "fr": "Code documenté",
+    "en": "Documented code"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une docstring décrit le rôle d’un module, d’une classe ou d’une fonction. Les annotations de type (list[float], -> float) rendent les intentions visibles et aident les éditeurs et analyseurs statiques ; Python ne les impose pas automatiquement à l’exécution. Un commentaire utile explique surtout **pourquoi** une décision inhabituelle existe, et non une instruction déjà évidente.",
+    "en": "A docstring describes the purpose of a module, class or function. Type annotations (list[float], -> float) make intentions visible and help editors and static analysers; Python does not enforce them automatically at runtime. A useful comment mainly explains **why** an unusual decision exists, rather than an instruction that is already obvious."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "N’écrivez pas « i augmente de 1 » au-dessus de i += 1. Expliquez plutôt la règle métier, la contrainte ou le compromis qui ne se lit pas directement dans le code.",
+    "en": "Do not write “i increases by 1” above i += 1. Instead, explain the business rule, constraint or trade-off that is not clear from the code."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Diagnostiquer une moyenne incorrecte",
+    "en": "Diagnosing an incorrect average"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un service universitaire calcule la moyenne d’un étudiant. Une erreur apparaît lorsque le dossier ne contient aucune note. Reproduisez le défaut, lisez l’exception, définissez le comportement attendu et ajoutez un test.",
+      "en": "A university service calculates a student's average. An error appears when the record contains no grades. Reproduce the defect, read the exception, define the expected behaviour and add a test."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def moyenne(notes):\n    if not notes:\n        raise ValueError(\"Aucune note disponible\")\n    return sum(notes) / len(notes)",
+     "code_en": "def average(grades):\n    if not grades:\n        raise ValueError(\"No grades available\")\n    return sum(grades) / len(grades)"
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import unittest\n\nclass TestMoyenne(unittest.TestCase):\n    def test_normal(self):\n        self.assertEqual(moyenne([10, 12, 14]), 12)\n\n    def test_aucune_note(self):\n        with self.assertRaises(ValueError):\n            moyenne([])",
+     "code_en": "import unittest\n\nclass TestAverage(unittest.TestCase):\n    def test_normal(self):\n        self.assertEqual(average([10, 12, 14]), 12)\n\n    def test_no_grades(self):\n        with self.assertRaises(ValueError):\n            average([])"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le premier test couvre le cas nominal ; le second couvre le cas limite et vérifie le rejet explicite. Placez la fonction dans un module importable et les tests dans un fichier test_*.py, puis exécutez python -m unittest.",
+      "en": "The first test covers the normal case; the second covers the edge case and checks explicit rejection. Put the function in an importable module and the tests in a test_*.py file, then run python -m unittest."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Tester des frais de transfert",
+    "en": "Testing transfer fees"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une application facture 1,5 % du montant transféré. La fonction doit refuser les montants négatifs et accepter zéro. Le taux est représenté par 0.015, et non 1.5.",
+      "en": "An application charges 1.5% of the transferred amount. The function must reject negative amounts and accept zero. The rate is represented as 0.015, not 1.5."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def frais_transfert(montant):\n    if montant < 0:\n        raise ValueError(\"Montant négatif\")\n    return montant * 0.015\n\nprint(frais_transfert(20000))  # 300.0\nprint(frais_transfert(0))      # 0.0",
+     "code_en": "def transfer_fee(amount):\n    if amount < 0:\n        raise ValueError(\"Negative amount\")\n    return amount * 0.015\n\nprint(transfer_fee(20000))  # 300.0\nprint(transfer_fee(0))      # 0.0"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un transfert de 20 000 FCFA produit 300 FCFA de frais. Le test de zéro distingue une opération gratuite d’une erreur ; le test négatif vérifie la règle de validation.",
+      "en": "A transfer of 20,000 XAF produces a fee of 300 XAF. The zero test distinguishes a free operation from an error; the negative test checks the validation rule."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import unittest\n\nclass TestFrais(unittest.TestCase):\n    def test_montant(self):\n        self.assertEqual(frais_transfert(20000), 300)\n\n    def test_zero(self):\n        self.assertEqual(frais_transfert(0), 0)\n\n    def test_negatif(self):\n        with self.assertRaises(ValueError):\n            frais_transfert(-100)",
+     "code_en": "import unittest\n\nclass TestFees(unittest.TestCase):\n    def test_amount(self):\n        self.assertEqual(transfer_fee(20000), 300)\n\n    def test_zero(self):\n        self.assertEqual(transfer_fee(0), 0)\n\n    def test_negative(self):\n        with self.assertRaises(ValueError):\n            transfer_fee(-100)"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Le traceback se termine par ValueError: invalid literal for int() with base 10: 'douze'. Le programme exécute age = int(input(\"Âge : \")). Identifiez la cause et écrivez une boucle qui redemande la saisie jusqu’à obtenir un entier positif.",
+    "en": "The traceback ends with ValueError: invalid literal for int() with base 10: 'twelve'. The program runs age = int(input(\"Age: \")). Identify the cause and write a loop that asks again until a positive integer is entered."
+   },
+   "hints": [
+    {
+     "fr": "input() renvoie une chaîne ; int() échoue si elle ne représente pas un entier.",
+     "en": "input() returns a string; int() fails if it does not represent an integer."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le mot « douze » n’est pas une représentation entière acceptée. Interceptez ValueError et recommencez. Vérifiez également que l’âge est strictement positif.",
+      "en": "The word “twelve” is not a valid integer representation. Catch ValueError and ask again. Also check that the age is strictly positive."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "while True:\n    try:\n        age = int(input(\"Âge : \"))\n        if age <= 0:\n            print(\"Saisissez un entier positif.\")\n            continue\n        break\n    except ValueError:\n        print(\"Entrée invalide : utilisez des chiffres.\")",
+     "code_en": "while True:\n    try:\n        age = int(input(\"Age: \"))\n        if age <= 0:\n            print(\"Enter a positive integer.\")\n            continue\n        break\n    except ValueError:\n        print(\"Invalid input: use digits.\")"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Écrivez diviser(a, b), qui refuse un diviseur nul. Ajoutez deux tests unittest : diviser(12, 3) doit donner 4 et diviser(5, 0) doit déclencher ZeroDivisionError.",
+    "en": "Write divide(a, b), which rejects a zero divisor. Add two unittest tests: divide(12, 3) must return 4 and divide(5, 0) must raise ZeroDivisionError."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez assertEqual pour le résultat et assertRaises comme gestionnaire de contexte.",
+     "en": "Use assertEqual for the result and assertRaises as a context manager."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La fonction rend le contrat explicite. Python déclenche déjà cette exception pour une division par zéro, mais le test documente le comportement attendu.",
+      "en": "The function makes its contract explicit. Python already raises this exception for division by zero, but the test documents the expected behaviour."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def diviser(a, b):\n    if b == 0:\n        raise ZeroDivisionError(\"Diviseur nul\")\n    return a / b\n\nimport unittest\n\nclass TestDivision(unittest.TestCase):\n    def test_resultat(self):\n        self.assertEqual(diviser(12, 3), 4)\n\n    def test_zero(self):\n        with self.assertRaises(ZeroDivisionError):\n            diviser(5, 0)",
+     "code_en": "def divide(a, b):\n    if b == 0:\n        raise ZeroDivisionError(\"Zero divisor\")\n    return a / b\n\nimport unittest\n\nclass TestDivision(unittest.TestCase):\n    def test_result(self):\n        self.assertEqual(divide(12, 3), 4)\n\n    def test_zero(self):\n        with self.assertRaises(ZeroDivisionError):\n            divide(5, 0)"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une fonction inscription(nom, age) doit refuser un nom vide et un âge inférieur à 16. Proposez trois tests : nominal, limite et erreur. Supposez que la fonction lève ValueError pour les données invalides.",
+    "en": "A function register(name, age) must reject an empty name and an age below 16. Propose three tests: normal, edge and error. Assume the function raises ValueError for invalid data."
+   },
+   "hints": [
+    {
+     "fr": "L’âge exactement égal à 16 constitue un cas limite utile ; 15 est un cas invalide.",
+     "en": "An age of exactly 16 is a useful edge case; 15 is invalid."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le cas nominal vérifie une inscription valide, le cas limite confirme que 16 est accepté et le cas d’erreur confirme que 15 est refusé.",
+      "en": "The normal case checks a valid registration, the edge case confirms that 16 is accepted, and the error case confirms that 15 is rejected."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import unittest\n\nclass TestInscription(unittest.TestCase):\n    def test_nominal(self):\n        self.assertTrue(inscription(\"Awa\", 20))\n\n    def test_limite(self):\n        self.assertTrue(inscription(\"Awa\", 16))\n\n    def test_age_invalide(self):\n        with self.assertRaises(ValueError):\n            inscription(\"Awa\", 15)",
+     "code_en": "import unittest\n\nclass TestRegistration(unittest.TestCase):\n    def test_normal(self):\n        self.assertTrue(register(\"Awa\", 20))\n\n    def test_boundary(self):\n        self.assertTrue(register(\"Awa\", 16))\n\n    def test_invalid_age(self):\n        with self.assertRaises(ValueError):\n            register(\"Awa\", 15)"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un programme donne un résultat incorrect uniquement lorsque la liste de notes est vide. Décrivez les cinq étapes du débogage et indiquez quand ajouter un test de non-régression.",
+    "en": "A program gives an incorrect result only when the grade list is empty. Describe the five debugging steps and state when to add a regression test."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez reproduction, isolation, hypothèse, correction et vérification.",
+     "en": "Distinguish reproduction, isolation, hypothesis, fix and verification."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "1. Reproduire le défaut avec une liste vide. 2. Isoler le cas dans un appel minimal. 3. Formuler l’hypothèse : le calcul divise par len(notes), qui vaut zéro. 4. Corriger le contrat, par exemple en levant ValueError. 5. Relancer le cas initial et les tests existants. Ajoutez le test dès que le comportement attendu est défini, avant ou avec la correction, et conservez-le dans la suite automatisée.",
+      "en": "1. Reproduce the defect with an empty list. 2. Isolate the case in a minimal call. 3. Form the hypothesis: the calculation divides by len(grades), which is zero. 4. Fix the contract, for example by raising ValueError. 5. Rerun the original case and existing tests. Add the test as soon as expected behaviour is defined, before or alongside the fix, and keep it in the automated suite."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Lisez un traceback de bas en haut : exception, message, ligne fautive et chaîne d’appels.",
+     "en": "Read a traceback from the bottom up: exception, message, offending line and call chain."
+    },
+    {
+     "fr": "Reproduisez et isolez un défaut avant de formuler une hypothèse et de modifier le code.",
+     "en": "Reproduce and isolate a defect before forming a hypothesis and changing code."
+    },
+    {
+     "fr": "Utilisez print, logging, pdb ou le débogueur d’un IDE selon le besoin.",
+     "en": "Use print, logging, pdb or an IDE debugger as appropriate."
+    },
+    {
+     "fr": "Les assertions vérifient des invariants internes ; elles ne remplacent pas la validation des entrées.",
+     "en": "Assertions check internal invariants; they do not replace input validation."
+    },
+    {
+     "fr": "unittest et pytest automatisent les cas nominaux, limites et erronés.",
+     "en": "unittest and pytest automate normal, edge and error cases."
+    },
+    {
+     "fr": "Le TDD suit le cycle rouge, vert, refactorisation.",
+     "en": "TDD follows the red, green and refactor cycle."
+    },
+    {
+     "fr": "PEP 8, docstrings, annotations de type et outils de qualité rendent le code maintenable.",
+     "en": "PEP 8, docstrings, type annotations and quality tools make code maintainable."
+    }
+   ]
+  }
+ ]
+}
