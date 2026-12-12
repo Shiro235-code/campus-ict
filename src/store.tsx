@@ -217,9 +217,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const isAdmin = !demo && user?.role === 'super_admin'
   const canReadUe = useCallback(
     (slug: string) => {
-      if (!user) return false
+      if (!user || user.suspended) return false
       if (isAdmin) return true
-      if (user.suspended) return false
       if (specialty && BY_SLUG[slug]?.specialty === specialty) return true
       if (grants.some((g) => g.scope === 'all' || (g.scope === 'ue' && g.ref === slug))) return true
       const ue = BY_SLUG[slug]
@@ -231,11 +230,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       const meta = UE_BY_CHAPTER[id]
       if (!meta) return false
+      if (!user || user.suspended) return false
       if (isAdmin) return true
-      if (user?.suspended) return false
       if (specialty && meta.ue.specialty === specialty) return true
       if (open.has(id)) return true
-      if (!user) return false
       return grants.some((g) => g.scope === 'all' || (g.scope === 'ue' && g.ref === meta.ue.slug) || (g.scope === 'chapter' && g.ref === id))
     },
     [user, isAdmin, grants, open, specialty],
