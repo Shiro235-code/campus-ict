@@ -1,0 +1,120 @@
+{
+  "objectives": [
+    {
+      "fr": "Expliquer le vocabulaire de la programmation et des bases de données.",
+      "en": "Explain programming and database vocabulary."
+    },
+    {
+      "fr": "Décrire un algorithme et ses étapes.",
+      "en": "Describe an algorithm and its steps."
+    },
+    {
+      "fr": "Utiliser les conditionnelles zéro et un.",
+      "en": "Use zero and first conditionals."
+    },
+    {
+      "fr": "Présenter un bug et sa correction.",
+      "en": "Describe a bug and its fix."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Vocabulaire du développement",
+        "en": "Development vocabulary"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "*Source code* = code source ; *variable* = variable ; *data type* = type de donnée ; *function* = fonction ; *loop* = boucle ; *condition* = condition ; *input/output* = entrée/sortie ; *bug* = bogue ; *debugging* = débogage ; *database/table/query* = base de données/table/requête. Décris leur rôle avec le présent simple : *A function performs a task; a loop repeats instructions.*",
+        "en": "*Source code, variable, data type, function, loop, condition, input/output, bug, debugging, database, table, query.* Describe their role with the present simple: *A function performs a task; a loop repeats instructions.*"
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Décrire un algorithme",
+        "en": "Describing an algorithm"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Les mots *if* (si), *else* (sinon), *while* (tant que), *for each* (pour chaque) et *return* (retourner) décrivent le contrôle d’un algorithme. Pour expliquer le traitement, présente l’entrée, les étapes et la sortie. Les connecteurs *first, next, then, finally* indiquent l’ordre. Utilise des verbes précis : *read, check, compare, calculate, store, display, return*.",
+        "en": "The words *if, else, while, for each* and *return* describe algorithm control. To explain a process, state the input, steps and output. Connectors such as *first, next, then, finally* show order. Use precise verbs: *read, check, compare, calculate, store, display, return*."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Conditionnelles zéro et un",
+        "en": "Zero and first conditionals"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "La **zero conditional** exprime une règle générale : **If + present simple, present simple** (*If a password is incorrect, the system denies access*). La **first conditional** exprime une conséquence future possible : **If + present simple, will + base verb** (*If the server fails, the application will display an error*). Dans ces constructions, n’emploie normalement pas *will* immédiatement après *if*.",
+        "en": "The **zero conditional** expresses a general rule: **If + present simple, present simple** (*If a password is incorrect, the system denies access*). The **first conditional** expresses a possible future result: **If + present simple, will + base verb** (*If the server fails, the application will display an error*). Do not normally use *will* immediately after *if* in these patterns."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Décrire un bug",
+        "en": "Describing a bug"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "The application crashes when a user uploads a large file. The error occurs because the server does not check the file size. To fix the problem, the developer should validate the file before processing it. The team must then run regression tests. Vocabulaire : *crash* (plantage), *occur* (se produire), *fix* (corriger), *validate* (valider), *regression test* (test de non-régression).",
+            "en": "The application crashes when a user uploads a large file. The error occurs because the server does not check the file size. To fix the problem, the developer should validate the file before processing it. The team must then run regression tests. Vocabulary: *crash, occur, fix, validate, regression test*."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Complète : (a) If a user enters a wrong password, the system ___ (deny) access. (b) If the server fails tomorrow, the application ___ (display) an error.",
+        "en": "Complete: (a) If a user enters a wrong password, the system ___ (deny) access. (b) If the server fails tomorrow, the application ___ (display) an error."
+      },
+      "hints": [
+        {
+          "fr": "La première phrase exprime une règle ; la deuxième une possibilité future.",
+          "en": "The first sentence expresses a rule; the second a future possibility."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "(a) denies : zero conditional. (b) will display : first conditional.",
+            "en": "(a) denies: zero conditional. (b) will display: first conditional."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Zero conditional : If + present, present.",
+          "en": "Zero conditional: If + present, present."
+        },
+        {
+          "fr": "First conditional : If + present, will + verbe.",
+          "en": "First conditional: If + present, will + verb."
+        },
+        {
+          "fr": "Un bug se décrit par symptôme, cause, correction et test.",
+          "en": "Describe a bug through symptom, cause, fix and test."
+        }
+      ]
+    }
+  ]
+}
