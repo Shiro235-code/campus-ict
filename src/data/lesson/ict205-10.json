@@ -167,13 +167,6 @@
    }
   },
   {
-   "t": "p",
-   "text": {
-    "fr": "",
-    "en": ""
-   }
-  },
-  {
    "t": "h",
    "text": {
     "fr": "Méthodes spéciales et représentation des objets",
@@ -396,6 +389,35 @@
      "text": {
       "fr": "La classe Etudiant possède une liste de cours : c’est une composition. Les classes Cours et Etudiant ont des responsabilités distinctes. La vérification utilise le code du cours comme identifiant métier ; deux objets Cours différents avec le même code sont donc considérés comme un doublon dans cette règle.",
       "en": "The Student class owns a list of courses: this is composition. The Course and Student classes have separate responsibilities. The check uses the course code as a business identifier; two different Course objects with the same code are therefore treated as duplicates under this rule."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Utiliser le polymorphisme pour exporter des noms",
+    "en": "Using polymorphism to export names"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un responsable de formation veut exporter une liste d’étudiants dans deux formats. Plutôt que de tester le type de chaque exporteur, la fonction principale appelle simplement la méthode exporter(). Les deux classes proposent la même interface, mais chacune produit un résultat différent : c’est un exemple de polymorphisme fondé sur le duck typing.",
+      "en": "A training coordinator wants to export a student list in two formats. Instead of checking each exporter's type, the main function simply calls exporter(). Both classes provide the same interface, but each produces a different result: this is an example of polymorphism based on duck typing."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "class ExportCSV:\n    def exporter(self, noms):\n        return \",\".join(noms)\n\nclass ExportTexte:\n    def exporter(self, noms):\n        return \" - \".join(noms)\n\ndef lancer_export(exporteur, noms):\n    return exporteur.exporter(noms)\n\netudiants = [\"Amina\", \"Boris\", \"Chantal\"]\nprint(lancer_export(ExportCSV(), etudiants))\nprint(lancer_export(ExportTexte(), etudiants))",
+     "code_en": "class CSVExporter:\n    def export(self, names):\n        return \",\".join(names)\n\nclass TextExporter:\n    def export(self, names):\n        return \" - \".join(names)\n\ndef run_export(exporter, names):\n    return exporter.export(names)\n\nstudents = [\"Amina\", \"Boris\", \"Chantal\"]\nprint(run_export(CSVExporter(), students))\nprint(run_export(TextExporter(), students))"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La fonction lancer_export ne dépend ni de ExportCSV ni de ExportTexte. Elle exige seulement un objet qui possède une méthode exporter() compatible. Vous pouvez donc ajouter un troisième format sans modifier cette fonction.",
+      "en": "The run_export function does not depend on CSVExporter or TextExporter. It only requires an object with a compatible export() method. You can therefore add a third format without changing this function."
      }
     }
    ]
