@@ -1,0 +1,471 @@
+@fr
+::objectives
+- Déclarer et initialiser une variable locale en respectant sa portée
+- Choisir les huit types primitifs et distinguer un type référence comme String
+- Utiliser les littéraux, les constantes final et l'inférence locale avec var
+- Calculer avec les opérateurs arithmétiques, relationnels, logiques et composés
+- Expliquer les conversions implicites, les casts explicites et leurs pertes possibles
+- Lire une saisie avec Scanner et manipuler les chaînes de caractères
+
+::h Variables : déclaration, initialisation et portée
+::p
+Une **variable** est un nom associé à une valeur pendant l'exécution. En Java, sa déclaration précise son type : la forme générale est type nom = valeur;. Déclarer introduit la variable ; initialiser lui donne sa première valeur. Une variable locale doit être initialisée avant toute lecture. Contrairement aux champs d'objet, elle ne reçoit pas automatiquement une valeur par défaut.
+::def Déclaration
+Instruction qui introduit une variable et indique son type, par exemple int age;.
+::def Initialisation
+Affectation de la première valeur, par exemple age = 20;. Déclaration et initialisation peuvent être réunies : int age = 20;.
+::p
+La **portée locale** est la région du code où un nom est accessible. Une variable déclarée dans une méthode n'est utilisable que dans cette méthode, à partir de sa déclaration et jusqu'à la fin du bloc qui la contient. Une variable déclarée dans un bloc entre accolades cesse d'être accessible à la fermeture de ce bloc.
+::code java | Déclaration, affectation et portée
+public class Variables {
+    public static void main(String[] args) {
+        int age = 20;
+        age = 21;
+        int credits = 30;
+        System.out.println(age);
+        System.out.println(credits);
+    }
+}
+::note
+Une variable locale non initialisée provoque une erreur de compilation si vous essayez de la lire. Le compilateur vérifie qu'une valeur lui a été affectée sur tous les chemins possibles avant son utilisation.
+::diagram Visibilité d'une variable locale
+flowchart TB
+  M["Entrée dans main"] --> D["Déclaration : age = 20"]
+  D --> B["Dans le bloc : age est accessible"]
+  B --> F["Fin du bloc"]
+  F --> X["age n'est plus accessible"]
+::h Les huit types primitifs
+::p
+Un **type primitif** représente directement une valeur simple. Java en définit huit. Les entiers représentent des nombres sans partie décimale ; float et double représentent des nombres à virgule flottante ; char représente une unité de code UTF-16 ; boolean représente une valeur logique. Pour les calculs usuels, int est courant pour les entiers et double pour les décimaux.
+::def Type primitif
+Type intégré au langage qui n'est pas un objet et dont les valeurs sont manipulées directement, comme int, char ou boolean.
+::list
+- byte : entier signé sur 8 bits, de −128 à 127.
+- short : entier signé sur 16 bits, de −32 768 à 32 767.
+- int : entier signé sur 32 bits, de −2 147 483 648 à 2 147 483 647.
+- long : entier signé sur 64 bits ; suffixe L conseillé pour un grand littéral, par exemple 9_000_000_000L.
+- float : flottant sur 32 bits ; suffixe f, par exemple 3.5f.
+- double : flottant sur 64 bits ; type décimal par défaut, par exemple 3.5.
+- char : unité UTF-16 sur 16 bits, écrite entre apostrophes : 'A'.
+- boolean : true ou false. Le langage ne fixe pas une taille mémoire portable pour ce type.
+::p
+Les tailles indiquées sont celles des formats primitifs entiers et flottants. Un char contient une unité UTF-16 : certains caractères Unicode nécessitent deux unités et ne tiennent donc pas dans un seul char. Les flottants sont approximatifs et ne représentent pas exactement toutes les fractions décimales.
+::diagram Familles des types primitifs
+flowchart TB
+  P["Types primitifs"] --> I["Entiers"]
+  P --> R["Flottants"]
+  P --> C["Caractère et logique"]
+  I --> B["byte 8 · short 16"]
+  I --> N["int 32 · long 64"]
+  R --> F["float 32"]
+  R --> G["double 64"]
+  C --> H["char 16"]
+  C --> J["boolean"]
+::h Littéraux, constantes et var
+::p
+Un **littéral** est une valeur écrite directement dans le code : 42, 2.5, 'A', true ou "Bonjour". Les entiers peuvent utiliser le séparateur underscore pour améliorer la lecture : 1_000_000. Un littéral entier est normalement de type int, sauf suffixe L ; un littéral décimal est normalement de type double, sauf suffixe f.
+::def Constante
+Variable dont la valeur ne peut plus être réaffectée après son initialisation. En Java, le mot-clé final exprime cette contrainte.
+::p
+Utilisez final pour une valeur qui ne doit pas changer : final double TAUX = 0.10;. Par convention, les constantes portent souvent un nom en majuscules. Depuis Java 10, var permet au compilateur d'inférer le type d'une variable locale à partir de son initialiseur : var ville = "Yaoundé"; est une variable de type String, pas une variable dynamique.
+::code java | Constante et inférence locale
+public class Literaux {
+    public static void main(String[] args) {
+        final double TAUX = 0.10;
+        var ville = "Yaoundé";
+        var population = 1200;
+        System.out.println(TAUX);
+        System.out.println(ville + " : " + population);
+    }
+}
+::note
+var exige un initialiseur et ne peut pas déclarer un champ, un paramètre ou une variable locale sans valeur initiale. Le type inféré reste fixe : après var nombre = 12;, affecter "douze" à nombre est interdit.
+::h Types références et String
+::p
+Un **type référence** désigne des objets. String est une classe Java qui représente une séquence de caractères. Une variable référence contient une référence vers un objet, ou null si elle ne désigne aucun objet. Une variable primitive contient directement une valeur primitive. Les classes enveloppes Integer, Double et Boolean représentent des valeurs primitives sous forme d'objets, notamment dans les collections.
+::def Immuabilité
+Propriété d'un objet dont l'état ne peut pas être modifié après sa création. Les objets String sont immuables : une opération qui semble modifier une chaîne produit une nouvelle chaîne.
+::p
+L'opérateur + concatène les chaînes. Les méthodes length(), toUpperCase(), toLowerCase() et contains() sont courantes. Pour comparer le contenu de deux chaînes, utilisez equals() ; == compare les références et non le texte contenu.
+::code java | Concaténer et comparer des chaînes
+public class Texte {
+    public static void main(String[] args) {
+        String nom = "Awa";
+        String message = "Bonjour " + nom;
+        System.out.println(message);
+        System.out.println(nom.length());       // 3
+        System.out.println(nom.toUpperCase()); // AWA
+        System.out.println("Java".equals("Java")); // true
+    }
+}
+::h Opérateurs arithmétiques, logiques et relationnels
+::p
+Les opérateurs arithmétiques sont +, -, *, / et %. Si les deux opérandes de / sont des entiers, la division est entière : 7 / 2 vaut 3. Pour obtenir 3.5, au moins un opérande doit être flottant : 7.0 / 2. Le modulo % donne le reste : 17 % 5 vaut 2. Il permet notamment de tester la parité avec n % 2 == 0.
+::list
+- Comparaison : ==, !=, <, >, <=, >= ; le résultat est un boolean.
+- Logique : && (ET), || (OU), ! (NON). && et || utilisent l'évaluation à court-circuit.
+- Affectation composée : +=, -=, *=, /=, %= ; total += 5 ajoute 5 à total.
+- Incrément et décrément : ++ ajoute 1 et -- retire 1. En préfixe (++i), la valeur est modifiée avant l'évaluation ; en postfixe (i++), l'ancienne valeur est utilisée dans l'expression.
+::p
+La **priorité des opérateurs** détermine l'ordre d'évaluation. Les parenthèses rendent l'intention explicite : a + b * c multiplie avant d'additionner, tandis que (a + b) * c additionne d'abord. Ne confondez pas = (affectation) et == (comparaison).
+::example Calculer le montant d'une commande
+::p
+Une association étudiante achète 3 clés USB à 4 500 FCFA chacune et bénéficie d'une remise de 1 000 FCFA. Calculez le total avant remise, puis le montant à payer. Les montants sont exprimés en FCFA entiers : le type int convient.
+::code java
+public class Commande {
+    public static void main(String[] args) {
+        int quantite = 3;
+        int prixUnitaire = 4500;
+        int remise = 1000;
+        int sousTotal = quantite * prixUnitaire;
+        int aPayer = sousTotal - remise;
+        System.out.println(sousTotal); // 13500
+        System.out.println(aPayer);    // 12500
+    }
+}
+::p
+Étapes : 3 × 4 500 = 13 500, puis 13 500 − 1 000 = 12 500 FCFA. La séparation des variables facilite la vérification et la modification du calcul.
+::end
+::h Conversions et pertes d'information
+::p
+Une **conversion de type** transforme une valeur d'un type vers un autre. L'élargissement numérique, par exemple de int vers long ou double, est généralement implicite. Le rétrécissement exige un cast explicite, comme (int) 8.9, et peut perdre des informations. Ce cast tronque la partie décimale vers zéro ; il n'arrondit pas.
+::code java | Élargissement et cast explicite
+public class Conversions {
+    public static void main(String[] args) {
+        int effectif = 37;
+        double moyenne = effectif;
+        double prix = 8.9;
+        int entier = (int) prix;
+        System.out.println(moyenne); // 37.0
+        System.out.println(entier);  // 8
+    }
+}
+::p
+Les opérations sur byte, short et char sont souvent promues en int avant le calcul. Une affectation composée comme petit += 1 inclut une conversion équivalente à un cast et peut masquer une perte. Soyez prudent avec les dépassements de capacité : un int qui dépasse sa plage déborde sans déclencher automatiquement une exception.
+::note
+Un cast ne vérifie pas qu'une valeur est raisonnable. Avant de convertir une donnée externe ou un résultat potentiellement grand, contrôlez sa plage et choisissez un type adapté.
+::h Lire une saisie avec Scanner
+::p
+La classe Scanner du paquetage java.util facilite la lecture au clavier. Créez un scanner associé à System.in, puis utilisez nextInt(), nextDouble() ou nextLine() selon la donnée attendue. next() lit un mot ; nextLine() lit le reste de la ligne. Après nextInt(), le retour à la ligne reste souvent dans le flux : un nextLine() immédiat peut donc renvoyer une chaîne vide. Consommez ce retour à la ligne avant de lire une phrase complète.
+::code java | Lire un âge et un nom
+import java.util.Scanner;
+
+public class Saisie {
+    public static void main(String[] args) {
+        Scanner clavier = new Scanner(System.in);
+        System.out.print("Votre âge : ");
+        int age = clavier.nextInt();
+        clavier.nextLine();
+        System.out.print("Votre nom : ");
+        String nom = clavier.nextLine();
+        System.out.println(nom + " a " + age + " ans.");
+    }
+}
+::p
+Dans un petit programme autonome, il est courant de laisser System.in ouvert jusqu'à la fin du processus. Fermer le scanner ferme aussi son flux d'entrée : ne fermez pas un scanner partagé si d'autres parties du programme doivent encore lire au clavier. Les méthodes String trim(), isEmpty() et contains() aident à contrôler une saisie.
+::example Vérifier une inscription
+::p
+Un formulaire demande le nom d'un étudiant et son nombre de crédits. On refuse un nom vide et on vérifie que les crédits sont positifs. Dans un vrai système, il faudrait aussi traiter les entrées non numériques avec une gestion d'exception, étudiée dans le chapitre consacré aux exceptions.
+::code java
+import java.util.Scanner;
+
+public class Inscription {
+    public static void main(String[] args) {
+        Scanner clavier = new Scanner(System.in);
+        System.out.print("Nom : ");
+        String nom = clavier.nextLine().trim();
+        System.out.print("Crédits : ");
+        int credits = clavier.nextInt();
+        boolean valide = !nom.isEmpty() && credits > 0;
+        System.out.println(valide ? "Inscription valide" : "Données invalides");
+    }
+}
+::p
+Le test logique combine deux conditions. Grâce au court-circuit de &&, la seconde condition ne serait pas évaluée si le nom était vide. Ce comportement est important lorsque la seconde expression dépend de la première.
+::end
+::exercise 1
+Déclarez une variable int nommée annee initialisée à 2026, puis une constante final double nommée TVA initialisée à 0.1925. Affichez les deux valeurs.
+::hint
+Une constante se déclare avec final avant le type.
+::solution
+::code java
+public class Exercice1 {
+    public static void main(String[] args) {
+        int annee = 2026;
+        final double TVA = 0.1925;
+        System.out.println(annee);
+        System.out.println(TVA);
+    }
+}
+::p
+annee peut être réaffectée. TVA ne peut plus recevoir une autre valeur après son initialisation.
+::end
+::exercise 1
+Prévoyez le résultat de 17 / 5, 17 % 5 et 17.0 / 5. Expliquez pourquoi les résultats diffèrent.
+::hint
+Vérifiez si les deux opérandes de la division sont des entiers ou si l'un est flottant.
+::solution
+::code java
+public class Exercice2 {
+    public static void main(String[] args) {
+        System.out.println(17 / 5);   // 3
+        System.out.println(17 % 5);   // 2
+        System.out.println(17.0 / 5); // 3.4
+    }
+}
+::p
+La division entière supprime la partie fractionnaire. Le modulo renvoie le reste. La présence de 17.0 provoque une division flottante et conserve la partie décimale.
+::end
+::exercise 2
+Un centre de formation compte 28 étudiants. Répartissez-les en groupes de 5. Calculez le nombre de groupes complets et le nombre d'étudiants restants avec / et %.
+::hint
+Les deux valeurs étant entières, la division entière donne le nombre de groupes complets.
+::solution
+::code java
+public class Exercice3 {
+    public static void main(String[] args) {
+        int etudiants = 28;
+        int tailleGroupe = 5;
+        int groupes = etudiants / tailleGroupe;
+        int restants = etudiants % tailleGroupe;
+        System.out.println(groupes);  // 5
+        System.out.println(restants); // 3
+    }
+}
+::p
+Cinq groupes complets de cinq étudiants sont formés, soit 25 étudiants ; trois étudiants restent.
+::end
+::exercise 2
+On exécute int x = 7; double y = x / 2; int z = (int) 9.8;. Donnez y et z, puis corrigez le calcul de y pour obtenir 3.5.
+::hint
+Le type de y ne change pas le type du calcul x / 2 : les deux opérandes restent des entiers.
+::solution
+::code java
+public class Exercice4 {
+    public static void main(String[] args) {
+        int x = 7;
+        double y = x / 2;             // 3.0
+        int z = (int) 9.8;            // 9
+        double correction = x / 2.0; // 3.5
+        System.out.println(y);
+        System.out.println(z);
+        System.out.println(correction);
+    }
+}
+::p
+x / 2 vaut d'abord 3 par division entière, puis 3 est converti en 3.0. Le cast de 9.8 vers int tronque la partie décimale. Pour obtenir 3.5, forcez une opération flottante avec 2.0.
+::end
+::exercise 3
+Écrivez un programme qui lit un nom complet et un âge au clavier. Il affiche Accès autorisé si le nom, après suppression des espaces en bordure, n'est pas vide et si l'âge est au moins 18 ; sinon il affiche Accès refusé. Lisez correctement le nom après l'âge.
+::hint
+Après nextInt(), appelez nextLine() pour consommer le retour à la ligne, puis lisez le nom avec un second nextLine().
+::hint
+Combinez !nom.isEmpty() et age >= 18 avec &&.
+::solution
+::code java
+import java.util.Scanner;
+
+public class Exercice5 {
+    public static void main(String[] args) {
+        Scanner clavier = new Scanner(System.in);
+        System.out.print("Âge : ");
+        int age = clavier.nextInt();
+        clavier.nextLine();
+        System.out.print("Nom complet : ");
+        String nom = clavier.nextLine().trim();
+        if (!nom.isEmpty() && age >= 18) {
+            System.out.println("Accès autorisé");
+        } else {
+            System.out.println("Accès refusé");
+        }
+    }
+}
+::p
+Le retour à la ligne est consommé avant la lecture du nom. trim() enlève les espaces aux extrémités ; isEmpty() vérifie ensuite si aucun caractère ne reste. && impose que les deux critères soient vrais.
+::end
+::recap
+- Une variable locale doit être initialisée avant sa lecture ; sa portée dépend du bloc.
+- Java possède huit types primitifs : quatre entiers, deux flottants, char et boolean.
+- final interdit la réaffectation ; var infère un type local fixe à partir de l'initialiseur.
+- String est un type référence immuable ; comparez son contenu avec equals(), pas avec ==.
+- / entre entiers réalise une division entière ; % donne le reste ; les parenthèses clarifient la priorité.
+- Les conversions implicites élargissent généralement le type ; un cast explicite peut perdre des données.
+- Scanner lit les entrées ; après nextInt(), consommez le retour à la ligne avant nextLine().
+
+@en
+::objectives
+- Declare and initialize a local variable while respecting its scope
+- Choose among the eight primitive types and distinguish a reference type such as String
+- Use literals, final constants and local inference with var
+- Compute with arithmetic, relational, logical and compound assignment operators
+- Explain implicit conversions, explicit casts and their possible information loss
+- Read input with Scanner and use common string operations
+
+::h Variables: declaration, initialization and scope
+::p
+A **variable** is a name associated with a value while a program runs. In Java, its declaration specifies its type: the general form is type name = value;. Declaring introduces the variable; initializing gives it its first value. A local variable must be initialized before it is read. Unlike object fields, it does not automatically receive a default value.
+::def Declaration
+A statement that introduces a variable and specifies its type, for example int age;.
+::def Initialization
+Assigning the first value, for example age = 20;. Declaration and initialization can be combined: int age = 20;.
+::p
+A **local scope** is the region of code where a name is accessible. A variable declared in a method can only be used in that method, from its declaration to the end of the block containing it. A variable declared inside braces is no longer accessible when that block ends.
+::code java | Declaration, assignment and scope
+=
+::note
+An uninitialized local variable causes a compile-time error if you try to read it. The compiler checks that a value has been assigned on every possible path before use.
+::diagram Visibility of a local variable
+flowchart TB
+  M["Entry into main"] --> D["Declaration: age = 20"]
+  D --> B["Inside the block: age is accessible"]
+  B --> F["End of the block"]
+  F --> X["age is no longer accessible"]
+::h The eight primitive types
+::p
+A **primitive type** directly represents a simple value. Java defines eight of them. Integer types represent whole numbers; float and double represent floating-point numbers; char represents a UTF-16 code unit; and boolean represents a logical value. For ordinary calculations, int is common for integers and double for decimal values.
+::def Primitive type
+A built-in language type that is not an object and whose values are handled directly, such as int, char or boolean.
+::list
+- byte: signed 8-bit integer, from −128 to 127.
+- short: signed 16-bit integer, from −32,768 to 32,767.
+- int: signed 32-bit integer, from −2,147,483,648 to 2,147,483,647.
+- long: signed 64-bit integer; the L suffix is recommended for a large literal, for example 9_000_000_000L.
+- float: 32-bit floating-point value; f suffix, for example 3.5f.
+- double: 64-bit floating-point value; default decimal type, for example 3.5.
+- char: 16-bit UTF-16 code unit, written in single quotes: 'A'.
+- boolean: true or false. The language does not specify a portable memory size for this type.
+::p
+The sizes above are the primitive integer and floating-point formats. A char stores one UTF-16 code unit: some Unicode characters require two units and therefore do not fit in a single char. Floating-point values are approximate and cannot represent every decimal fraction exactly.
+::diagram Primitive type families
+flowchart TB
+  P["Primitive types"] --> I["Integers"]
+  P --> R["Floating point"]
+  P --> C["Character and logical"]
+  I --> B["byte 8 · short 16"]
+  I --> N["int 32 · long 64"]
+  R --> F["float 32"]
+  R --> G["double 64"]
+  C --> H["char 16"]
+  C --> J["boolean"]
+::h Literals, constants and var
+::p
+A **literal** is a value written directly in source code: 42, 2.5, 'A', true or "Hello". Integers can use underscores for readability: 1_000_000. An integer literal is normally of type int, unless it has the L suffix; a decimal literal is normally of type double, unless it has the f suffix.
+::def Constant
+A variable whose value cannot be reassigned after initialization. In Java, the final keyword expresses this constraint.
+::p
+Use final for a value that must not change: final double RATE = 0.10;. By convention, constants often use uppercase names. Since Java 10, var lets the compiler infer a local variable's type from its initializer: var city = "Yaounde"; is a String variable, not a dynamically typed variable.
+::code java | Constant and local type inference
+=
+::note
+var requires an initializer and cannot declare a field, a parameter or an uninitialized local variable. The inferred type remains fixed: after var number = 12;, assigning "twelve" to number is not allowed.
+::h Reference types and String
+::p
+A **reference type** designates objects. String is a Java class representing a sequence of characters. A reference variable holds a reference to an object, or null if it designates no object. A primitive variable directly contains a primitive value. Wrapper classes Integer, Double and Boolean represent primitive values as objects, especially in collections.
+::def Immutability
+The property of an object whose state cannot be changed after creation. String objects are immutable: an operation that appears to modify a string produces a new string.
+::p
+The + operator concatenates strings. The length(), toUpperCase(), toLowerCase() and contains() methods are common. To compare the contents of two strings, use equals(); == compares references, not the text they contain.
+::code java | Concatenating and comparing strings
+=
+::h Arithmetic, logical and relational operators
+::p
+The arithmetic operators are +, -, *, / and %. If both operands of / are integers, division is integer division: 7 / 2 evaluates to 3. To obtain 3.5, at least one operand must be floating point: 7.0 / 2. The modulo operator % gives the remainder: 17 % 5 evaluates to 2. It can be used to test parity with n % 2 == 0.
+::list
+- Comparison: ==, !=, <, >, <=, >=; the result is a boolean.
+- Logical: && (AND), || (OR), ! (NOT). && and || use short-circuit evaluation.
+- Compound assignment: +=, -=, *=, /=, %=; total += 5 adds 5 to total.
+- Increment and decrement: ++ adds 1 and -- subtracts 1. With prefix (++i), the value changes before evaluation; with postfix (i++), the old value is used in the expression.
+::p
+**Operator precedence** determines evaluation order. Parentheses make intent explicit: a + b * c multiplies before adding, whereas (a + b) * c adds first. Do not confuse = (assignment) and == (comparison).
+::example Calculating an order total
+::p
+A student association buys 3 USB drives at 4,500 XAF each and receives a 1,000 XAF discount. Calculate the subtotal and then the amount to pay. The amounts are whole XAF, so int is suitable.
+::code java
+=
+::p
+Steps: 3 × 4,500 = 13,500, then 13,500 − 1,000 = 12,500 XAF. Separating variables makes the calculation easier to check and change.
+::end
+::h Type conversions and information loss
+::p
+A **type conversion** transforms a value from one type to another. Numeric widening, for example from int to long or double, is generally implicit. Narrowing requires an explicit cast, such as (int) 8.9, and may lose information. This cast truncates the fractional part towards zero; it does not round.
+::code java | Widening and explicit casting
+=
+::p
+Operations on byte, short and char are often promoted to int before calculation. A compound assignment such as small += 1 includes a conversion equivalent to a cast and can hide information loss. Be careful with overflow: an int that exceeds its range wraps around without automatically throwing an exception.
+::note
+A cast does not check whether a value is reasonable. Before converting external data or a potentially large result, check its range and choose a suitable type.
+::h Reading input with Scanner
+::p
+The Scanner class in the java.util package makes keyboard input easier. Create a scanner associated with System.in, then use nextInt(), nextDouble() or nextLine() according to the expected data. next() reads one word; nextLine() reads the rest of the line. After nextInt(), the line break often remains in the input stream: an immediate nextLine() may therefore return an empty string. Consume that line break before reading a complete sentence.
+::code java | Reading an age and a name
+=
+::p
+In a small standalone program, it is common to leave System.in open until the process ends. Closing the scanner also closes its input stream: do not close a shared scanner if other parts of the program still need keyboard input. String methods trim(), isEmpty() and contains() help validate input.
+::example Validating a registration
+::p
+A form asks for a student's name and number of credits. An empty name is rejected and the credits must be positive. A real system should also handle non-numeric input with exception handling, covered in the chapter on exceptions.
+::code java
+=
+::p
+The logical test combines two conditions. Because && short-circuits, the second condition would not be evaluated if the name were empty. This behaviour matters when the second expression depends on the first.
+::end
+::exercise 1
+Declare an int variable named year initialized to 2026, then a final double constant named VAT initialized to 0.1925. Print both values.
+::hint
+A constant is declared with final before the type.
+::solution
+::code java
+=
+::p
+year can be reassigned. VAT cannot receive another value after initialization.
+::end
+::exercise 1
+Predict the result of 17 / 5, 17 % 5 and 17.0 / 5. Explain why the results differ.
+::hint
+Check whether both division operands are integers or whether one is floating point.
+::solution
+::code java
+=
+::p
+Integer division drops the fractional part. Modulo returns the remainder. The presence of 17.0 causes floating-point division and preserves the decimal part.
+::end
+::exercise 2
+A training centre has 28 students. Divide them into groups of 5. Use / and % to calculate the number of full groups and the number of students left over.
+::hint
+Since both values are integers, integer division gives the number of full groups.
+::solution
+::code java
+=
+::p
+Five complete groups of five students can be formed, accounting for 25 students; three students remain.
+::end
+::exercise 2
+Consider int x = 7; double y = x / 2; int z = (int) 9.8;. Give y and z, then correct the calculation of y to obtain 3.5.
+::hint
+The type of y does not change the type of x / 2: both operands are still integers.
+::solution
+::code java
+=
+::p
+x / 2 first evaluates to 3 using integer division, then 3 is converted to 3.0. Casting 9.8 to int truncates the fractional part. To obtain 3.5, force floating-point arithmetic with 2.0.
+::end
+::exercise 3
+Write a program that reads a full name and an age from the keyboard. It prints Access granted if the name, after trimming surrounding whitespace, is not empty and the age is at least 18; otherwise it prints Access denied. Read the name correctly after the age.
+::hint
+After nextInt(), call nextLine() to consume the line break, then read the name with a second nextLine().
+::hint
+Combine !name.isEmpty() and age >= 18 with &&.
+::solution
+::code java
+=
+::p
+The line break is consumed before reading the name. trim() removes surrounding whitespace; isEmpty() then checks whether any characters remain. && requires both criteria to be true.
+::end
+::recap
+- A local variable must be initialized before it is read; its scope depends on the block.
+- Java has eight primitive types: four integer types, two floating-point types, char and boolean.
+- final prevents reassignment; var infers a fixed local type from its initializer.
+- String is an immutable reference type; compare its contents with equals(), not ==.
+- / between integers performs integer division; % gives the remainder; parentheses clarify precedence.
+- Implicit conversions generally widen a type; an explicit cast may lose data.
+- Scanner reads input; after nextInt(), consume the line break before nextLine().
