@@ -112,9 +112,7 @@ function UsersTab() {
             <Msg m={msg} />
             {u.id !== me?.id && (
               <div className="side-actions">
-                <button className="btn btn-ghost btn-sm" onClick={() => run(setRole(u.id, u.role === 'super_admin' ? 'student' : 'super_admin'), tr('Rôle modifié', 'Role updated'))}>
-                  <ShieldCheck size={15} /> {u.role === 'super_admin' ? tr('Retirer super admin', 'Remove super admin') : tr('Nommer super admin', 'Make super admin')}
-                </button>
+                <span className="muted small">{u.role === 'super_admin' ? 'Super admin' : 'Étudiant'}</span>
                 <button className="btn btn-ghost btn-sm" onClick={() => run(setSuspended(u.id, !u.suspended), tr('Compte mis à jour', 'Account updated'))}>
                   {u.suspended ? tr('Réactiver le compte', 'Reactivate account') : tr('Suspendre le compte', 'Suspend account')}
                 </button>
