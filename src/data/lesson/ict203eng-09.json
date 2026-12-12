@@ -1,0 +1,116 @@
+{
+  "objectives": [
+    {
+      "fr": "Structurer un exposé oral en anglais.",
+      "en": "Structure an oral presentation in English."
+    },
+    {
+      "fr": "Présenter un projet informatique clairement.",
+      "en": "Present an ICT project clearly."
+    },
+    {
+      "fr": "Répondre aux questions et participer à une réunion.",
+      "en": "Answer questions and take part in a meeting."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Structure d’un exposé",
+        "en": "Presentation structure"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un exposé comporte une introduction, un développement et une conclusion. Dans l’introduction, salue le public, annonce le sujet, l’objectif et le plan. Dans le développement, traite une idée par partie et utilise des transitions. Dans la conclusion, rappelle les points essentiels, donne le message final et invite aux questions. Expressions utiles : *Today I will discuss…; First…; Let us move on to…; To sum up…; Thank you for your attention.*",
+        "en": "A presentation has an introduction, body and conclusion. In the introduction, greet the audience and state the topic, purpose and outline. In the body, discuss one idea per section and use transitions. In the conclusion, recall the key points, give the final message and invite questions. Useful phrases: *Today I will discuss…; First…; Let us move on to…; To sum up…; Thank you for your attention.*"
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Présenter un projet ICT",
+        "en": "Presenting an ICT project"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Présente d’abord le problème et les utilisateurs concernés, puis la solution, les fonctionnalités, les outils, les étapes, les résultats et les limites. Appuie les résultats sur des faits vérifiables. Pour une démonstration, annonce ce que le public va voir : *I will now demonstrate how a student creates an account.* Ne lis pas le code ou les diapositives sans expliquer leur utilité.",
+        "en": "First present the problem and target users, then the solution, features, tools, stages, results and limitations. Support results with verifiable facts. Before a demonstration, tell the audience what they will see: *I will now demonstrate how a student creates an account.* Do not read code or slides without explaining their purpose."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Prononciation, questions et réunion",
+        "en": "Pronunciation, questions and meetings"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Parle à un rythme régulier, articule et marque des pauses. Regarde le public plutôt que l’écran. Pour demander de répéter : *Could you repeat the question, please?* Pour clarifier : *Do you mean…?* Pour reconnaître une limite : *We have not tested this case yet; I will verify it.* Pour exprimer un désaccord avec tact : *I see your point; however…* Un compte rendu (*minutes*) note les décisions, les responsables et les échéances.",
+        "en": "Speak at a steady pace, articulate and pause. Look at the audience rather than the screen. To ask for repetition: *Could you repeat the question, please?* To clarify: *Do you mean…?* To acknowledge a limitation: *We have not tested this case yet; I will verify it.* To disagree tactfully: *I see your point; however…* Meeting minutes record decisions, responsible people and deadlines."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Présentation modèle",
+        "en": "Presentation model"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Good morning, everyone. Our project is a web platform that helps students access course materials. The problem we identified was that learning resources were scattered across different channels. We designed a central platform with course pages and progress tracking. We tested account creation and navigation. Our next step is to improve accessibility and add more content. Thank you for your attention. Cette présentation suit problème → solution → réalisation → vérification → prochaine étape.",
+            "en": "Good morning, everyone. Our project is a web platform that helps students access course materials. The problem we identified was that learning resources were scattered across different channels. We designed a central platform with course pages and progress tracking. We tested account creation and navigation. Our next step is to improve accessibility and add more content. Thank you for your attention. This presentation follows problem → solution → implementation → testing → next step."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Écris une introduction de trois phrases pour présenter un projet de gestion de bibliothèque.",
+        "en": "Write a three-sentence introduction for a library-management project."
+      },
+      "hints": [
+        {
+          "fr": "Salue le public, présente le projet et annonce le plan.",
+          "en": "Greet the audience, introduce the project and give the outline."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Good morning, everyone. Today, I am going to present our library-management system, designed to simplify book loans and member registration. I will explain the problem, the main features and the results of our prototype.",
+            "en": "Good morning, everyone. Today, I am going to present our library-management system, designed to simplify book loans and member registration. I will explain the problem, the main features and the results of our prototype."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Un exposé suit une introduction, un développement et une conclusion.",
+          "en": "A presentation has an introduction, body and conclusion."
+        },
+        {
+          "fr": "Présente le problème, la solution, les résultats et les limites.",
+          "en": "Present the problem, solution, results and limitations."
+        },
+        {
+          "fr": "Réponds honnêtement et demande une clarification si nécessaire.",
+          "en": "Answer honestly and ask for clarification when necessary."
+        }
+      ]
+    }
+  ]
+}
