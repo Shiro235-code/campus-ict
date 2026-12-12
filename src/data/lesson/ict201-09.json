@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Conduire un mini-projet de conception de SI.",
+      "en": "Carry out a small information-system design project."
+    },
+    {
+      "fr": "Relier exigences, MCD, schéma relationnel, SQL et UML.",
+      "en": "Connect requirements, ER model, relational schema, SQL and UML."
+    },
+    {
+      "fr": "Préparer un plan de test et une recette.",
+      "en": "Prepare a test plan and acceptance process."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Définir le périmètre et les règles métier",
+        "en": "Define scope and business rules"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Choisis un SI limité : bibliothèque, scolarité, pharmacie, transport ou gestion d’un club. Définis les utilisateurs, les objectifs et les limites ; indique ce qui est inclus et exclu. Recueille les règles de gestion : qui peut créer un enregistrement ? Quelles données sont obligatoires ? Quelles opérations sont autorisées ? Une bonne conception commence par le problème, et non par le choix prématuré d’une technologie.",
+        "en": "Choose a limited IS: library, student administration, pharmacy, transport or club management. Define users, objectives and boundaries; state what is included and excluded. Gather business rules: who can create a record? Which data is mandatory? Which operations are allowed? Good design starts with the problem, not with a premature technology choice."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Construire les modèles et la base",
+        "en": "Build the models and database"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "À partir des règles, identifie les entités, propriétés, identifiants, associations et cardinalités du MCD. Transforme-le en schéma relationnel avec clés primaires et étrangères. Vérifie les dépendances fonctionnelles et normalise jusqu’à la 3FN lorsque cela est approprié. Implémente ensuite les tables et contraintes SQL, puis ajoute un jeu de données fictif pour tester les requêtes.",
+        "en": "From the rules, identify entities, properties, identifiers, relationships and cardinalities in the ER model. Transform it into a relational schema with primary and foreign keys. Check functional dependencies and normalise up to 3NF where appropriate. Then implement tables and SQL constraints, and add fictional sample data to test queries."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Cohérence UML, transactions et tests",
+        "en": "UML consistency, transactions and testing"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Les diagrammes UML doivent rester cohérents avec les modèles de données et les scénarios. Le diagramme de classes représente la structure ; le diagramme de séquence décrit un scénario ; le diagramme d’activités montre le processus. Identifie les opérations transactionnelles, définis les règles de concurrence et choisis un niveau d’isolation. Termine par un plan de test lié aux exigences et une recette utilisateur.",
+        "en": "UML diagrams must remain consistent with data models and scenarios. The class diagram represents structure; the sequence diagram describes a scenario; the activity diagram shows a process. Identify transactional operations, define concurrency rules and choose an isolation level. Finish with a requirements-based test plan and user acceptance."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Pour une bibliothèque, propose trois entités, deux associations et un test important.",
+        "en": "For a library, suggest three entities, two relationships and one important test."
+      },
+      "hints": [
+        {
+          "fr": "Pense à adhérent, livre, exemplaire ou emprunt ; formule les règles avant les cardinalités.",
+          "en": "Think about member, book, copy or loan; state the rules before cardinalities."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Entités possibles : ADHERENT, LIVRE, EMPRUNT. Associations : un adhérent effectue plusieurs emprunts ; chaque emprunt concerne un exemplaire. Test important : empêcher l’emprunt d’un exemplaire déjà emprunté et indisponible.",
+            "en": "Possible entities: MEMBER, BOOK, LOAN. Relationships: one member can make several loans; each loan concerns one copy. Important test: prevent a copy that is already on loan and unavailable from being borrowed again."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Le périmètre et les règles métier guident la conception.",
+          "en": "Scope and business rules guide design."
+        },
+        {
+          "fr": "Les modèles conceptuel, logique et physique doivent rester cohérents.",
+          "en": "Conceptual, logical and physical models must remain consistent."
+        },
+        {
+          "fr": "Les tests vérifient les exigences et les règles métier.",
+          "en": "Tests verify requirements and business rules."
+        }
+      ]
+    }
+  ]
+}
