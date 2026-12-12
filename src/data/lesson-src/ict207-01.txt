@@ -1,0 +1,347 @@
+@fr
+::objectives
+- Présenter Java comme langage orienté objet, typé et portable
+- Expliquer la compilation en bytecode et l’exécution par la JVM
+- Distinguer le JDK, le JRE et la JVM
+- Installer un JDK et vérifier les commandes java et javac
+- Écrire, compiler et exécuter un premier programme Java
+- Organiser un fichier source avec classe, paquetage, import et commentaires
+- Reconnaître les conventions de nommage et les erreurs de compilation courantes
+- Utiliser un environnement de développement intégré (IDE)
+
+::h Java : un langage et une plateforme
+::p
+**Java** est à la fois un langage de programmation et une plateforme d’exécution. C’est un langage fortement et statiquement typé : les types des variables et des expressions sont déterminés à la compilation, ce qui permet de détecter de nombreuses incohérences avant l’exécution. Java est orienté objet : les programmes organisent généralement les données et les opérations autour de classes et d’objets. Il prend aussi en charge des constructions procédurales, les interfaces fonctionnelles et la programmation générique.
+::def Langage compilé
+Langage dont le code source est traduit avant son exécution vers une représentation exploitable par une machine ou un environnement d’exécution. En Java, le compilateur produit généralement du bytecode, et non directement le code machine propre à un processeur.
+::def Bytecode
+Instructions intermédiaires contenues notamment dans les fichiers .class. Elles sont conçues pour être exécutées par une machine virtuelle Java, indépendamment du système d’exploitation et du processeur, sous réserve de disposer d’une JVM compatible.
+::p
+L’expression **« écrire une fois, exécuter partout »** décrit la portabilité recherchée : un même fichier .class peut fonctionner sur différents systèmes qui disposent d’une JVM compatible. Cela ne signifie pas que toute application est automatiquement portable : elle peut dépendre d’un système de fichiers, d’une bibliothèque native, d’une version de Java ou d’un service particulier.
+::note
+Java et JavaScript sont deux langages différents. Leurs noms se ressemblent, mais leurs syntaxes, leurs environnements et leurs modèles d’exécution ne sont pas interchangeables.
+
+::h De la source à l’exécution : le rôle de la JVM
+::p
+Le programmeur écrit un fichier source portant l’extension .java. Le compilateur javac vérifie la syntaxe et les types, puis produit un ou plusieurs fichiers .class contenant du bytecode. La **JVM** (Java Virtual Machine, ou machine virtuelle Java) charge les classes, vérifie le bytecode et exécute les instructions. Selon l’implémentation, elle peut interpréter le bytecode et compiler à la volée certaines parties en code machine grâce à un compilateur JIT (Just-In-Time).
+::diagram Chaîne de compilation et d’exécution Java
+flowchart LR
+  A["Code source<br/>Bonjour.java"] -->|"javac"| B["Bytecode<br/>Bonjour.class"]
+  B -->|"chargement"| C["JVM"]
+  C --> D["Vérification et exécution"]
+  D --> E["Résultat du programme"]
+::p
+La compilation et l’exécution sont deux étapes distinctes. Une erreur de syntaxe ou de type empêche généralement javac de produire le fichier attendu. Une erreur d’exécution apparaît après le lancement : par exemple, une opération invalide peut provoquer une exception. Un programme peut donc compiler correctement sans produire le résultat métier attendu.
+::def JVM
+Environnement virtuel qui charge et exécute le bytecode Java, gère notamment la mémoire et participe à la sécurité et à la portabilité de l’exécution.
+::h Comprendre JDK, JRE et JVM
+::p
+Ces trois sigles désignent des éléments liés, mais différents. La **JVM** exécute le bytecode. Le **JRE** (Java Runtime Environment) désigne l’environnement nécessaire pour exécuter une application Java : la JVM et les bibliothèques de base. Le **JDK** (Java Development Kit) est l’ensemble destiné au développement : il comprend les outils comme le compilateur javac, ainsi qu’un environnement d’exécution.
+::diagram Emboîtement conceptuel du JDK, du JRE et de la JVM
+flowchart TB
+  A["JDK<br/>Outils de développement"] --> B["Environnement d’exécution<br/>Bibliothèques et composants"]
+  B --> C["JVM<br/>Exécute le bytecode"]
+  A --> D["javac, javadoc et autres outils"]
+::p
+Pour programmer, installez un **JDK**. Installer uniquement un environnement d’exécution ne suffit pas si la commande javac est absente. Dans les distributions modernes, le JRE n’est pas toujours proposé comme produit séparé : le terme reste utile pour comprendre les composants nécessaires à l’exécution.
+::list
+- java lance la machine virtuelle et exécute une classe ou une application.
+- javac compile les fichiers source .java.
+- javadoc génère une documentation à partir des commentaires adaptés.
+- jar permet notamment de créer et de manipuler des archives Java.
+
+::h Installer le JDK et vérifier l’environnement
+::p
+Choisissez une distribution de JDK compatible avec le système utilisé et les consignes du cours. Il existe plusieurs distributions OpenJDK. Après installation, ouvrez un nouveau terminal et vérifiez que les exécutables sont accessibles dans le PATH, la variable d’environnement qui indique où chercher les commandes.
+::code bash | Vérifier Java et le compilateur
+java -version
+javac -version
+::p
+Les deux commandes doivent afficher une version. Si java fonctionne mais que javac est introuvable, vérifiez que vous avez installé un JDK et que son répertoire bin est accessible dans le PATH. Sous Linux, vous pouvez également localiser les commandes avec which java et which javac. Sous Windows, utilisez un nouveau terminal après la modification des variables d’environnement.
+::note
+Ne confondez pas la version du compilateur avec celle d’un IDE. L’IDE peut utiliser un JDK configuré séparément de celui trouvé par le terminal. Vérifiez les deux environnements lorsqu’un projet ne compile pas.
+
+::h Écrire le premier programme : Hello World
+::p
+Un programme Java simple est défini dans une classe. La méthode main constitue ici le point d’entrée appelé par le lanceur Java. Sa forme classique est public static void main(String[] args) : public rend la méthode accessible au lanceur, static permet de l’appeler sans créer d’objet, void indique qu’elle ne renvoie aucune valeur et String[] args reçoit les arguments de la ligne de commande.
+::code java | Fichier Bonjour.java
+public class Bonjour {
+    public static void main(String[] args) {
+        System.out.println("Bonjour, Campus ICT4D !");
+    }
+}
+::p
+Enregistrez exactement ce code dans un fichier nommé Bonjour.java, car la classe de premier niveau déclarée public s’appelle Bonjour. Respectez les majuscules : Java distingue Bonjour, bonjour et BONJOUR. L’instruction System.out.println affiche le texte puis passe à la ligne. Le point-virgule termine l’instruction.
+::example Compiler et lancer Hello World
+::p
+Placez-vous dans le dossier qui contient Bonjour.java. La commande javac compile le fichier source et crée Bonjour.class. Ensuite, java Bonjour demande à la JVM de lancer la classe. Pour cette forme simple, indiquez le nom de la classe sans ajouter .class.
+::code bash
+javac Bonjour.java
+java Bonjour
+::p
+Sortie attendue :
+::code text
+Bonjour, Campus ICT4D !
+::p
+Le fichier .java est le texte écrit par le développeur ; le fichier .class contient le bytecode produit par le compilateur. Si la compilation échoue, corrigez d’abord le message de javac avant de lancer le programme.
+::end
+
+::h Structure d’un fichier source Java
+::p
+Un fichier peut commencer par une déclaration de paquetage, suivie de déclarations import, puis des déclarations de classes et d’interfaces. La ligne package indique le paquetage auquel appartient la classe ; elle doit précéder les imports et les déclarations de types. Un import permet d’utiliser un type par son nom simple plutôt que par son nom entièrement qualifié. Les classes du paquetage java.lang, comme String et System, sont importées automatiquement.
+::code java | Exemple avec paquetage et import
+package cm.campus.bibliotheque;
+
+import java.time.LocalDate;
+
+public class FicheLivre {
+    public static void main(String[] args) {
+        LocalDate date = LocalDate.now();
+        System.out.println("Fiche créée le " + date);
+    }
+}
+::p
+Si une classe publique de premier niveau s’appelle FicheLivre, son fichier doit être nommé FicheLivre.java. En pratique, le chemin des dossiers reflète le nom du paquetage : cm/campus/bibliotheque/FicheLivre.java. Un fichier peut contenir plusieurs types non publics, mais il ne peut pas déclarer plusieurs classes publiques de premier niveau dans le même fichier source.
+::note
+Pour compiler l’exemple avec paquetage depuis la racine du projet, utilisez javac -d out chemin/vers/FicheLivre.java, puis lancez la classe avec le dossier de sortie dans le classpath : java -cp out cm.campus.bibliotheque.FicheLivre.
+
+::h Commentaires, noms et erreurs fréquentes
+::p
+Les commentaires expliquent l’intention ou les choix qui ne sont pas évidents dans le code. // introduit un commentaire sur une ligne ; /* ... */ délimite un commentaire sur plusieurs lignes ; /** ... */ sert notamment aux commentaires de documentation utilisés par javadoc. Un commentaire ne remplace pas un nom clair ni un code lisible.
+::code java | Les trois formes de commentaires
+// Vérifie le nombre d'inscriptions
+int inscriptions = 24;
+
+/*
+ * Ce bloc explique une règle
+ * qui nécessite plusieurs lignes.
+ */
+
+/** Calcule le total des frais. */
+int totalFrais = 5000;
+::p
+Java distingue les majuscules et les minuscules. Les conventions courantes sont PascalCase pour les classes (GestionEtudiants), camelCase pour les variables et méthodes (nombreEtudiants, calculerTotal), et UPPER_SNAKE_CASE pour les constantes déclarées static final (TAUX_TVA). Choisissez des noms descriptifs, généralement en anglais dans les projets professionnels collaboratifs, tout en respectant les consignes du projet.
+::list
+- Oublier un point-virgule à la fin d’une instruction.
+- Écrire le nom de fichier différemment du nom de la classe publique.
+- Oublier une accolade ou fermer le mauvais bloc.
+- Utiliser une variable avant de l’avoir initialisée.
+- Confondre = (affectation) et == (comparaison).
+- Écrire system au lieu de System, ou string au lieu de String.
+::p
+Lisez le premier message d’erreur du compilateur et la ligne indiquée. Une erreur peut entraîner plusieurs messages secondaires : corrigez d’abord la première erreur, recompilez, puis poursuivez. La compilation est stricte sur les types, les noms et la structure du code.
+::example Corriger un programme qui ne compile pas
+::p
+Le code suivant contient plusieurs erreurs : le nom de la classe ne correspond pas au fichier supposé Accueil.java, system ne respecte pas la casse, et le point-virgule manque après l’appel d’affichage.
+::code java | Version incorrecte
+public class accueil {
+    public static void main(String[] args) {
+        system.out.println("Bienvenue")
+    }
+}
+::p
+Correction dans Accueil.java :
+::code java
+public class Accueil {
+    public static void main(String[] args) {
+        System.out.println("Bienvenue");
+    }
+}
+::p
+On a harmonisé le nom de la classe et celui du fichier, respecté la casse de System et ajouté le point-virgule. Recompilez ensuite avec javac Accueil.java.
+::end
+
+::h Travailler avec un IDE
+::p
+Un **IDE** (Integrated Development Environment, environnement de développement intégré) rassemble dans une interface plusieurs outils : éditeur, coloration syntaxique, complétion, navigation dans le code, compilation, exécution et débogueur. Il facilite le travail, mais ne remplace pas la compréhension du compilateur et des commandes du JDK.
+::def IDE
+Application qui réunit les principaux outils de création, d’exécution, de test et de débogage d’un logiciel dans un environnement de travail intégré.
+::list
+- **IntelliJ IDEA** : environnement très complet pour Java, avec une édition communautaire et des éditions commerciales.
+- **Eclipse** : IDE extensible, largement utilisé dans l’écosystème Java.
+- **Visual Studio Code** : éditeur léger qui nécessite l’installation des extensions Java adaptées.
+::p
+Dans un IDE, ouvrez le dossier du projet, sélectionnez un JDK, créez une classe, puis utilisez les commandes Run ou Debug. Vérifiez la configuration du projet si l’IDE signale qu’aucun SDK n’est défini. Pour apprendre, reproduisez aussi au terminal au moins une compilation et une exécution : vous saurez ainsi distinguer un problème de code d’un problème de configuration de l’éditeur.
+::recap
+- Java est un langage typé et orienté objet dont le bytecode vise la portabilité.
+- javac compile les fichiers source .java en fichiers .class.
+- La JVM charge et exécute le bytecode ; le JRE désigne l’environnement d’exécution.
+- Le JDK fournit les outils nécessaires au développement, dont javac.
+- Une classe publique de premier niveau doit correspondre au nom du fichier source.
+- main est le point d’entrée classique d’une application Java autonome.
+- Java distingue les majuscules et les minuscules ; les conventions de nommage améliorent la lisibilité.
+- Un IDE facilite le développement, mais il faut savoir vérifier le JDK et utiliser le terminal.
+
+@en
+::objectives
+- Describe Java as an object-oriented, typed and portable language
+- Explain bytecode compilation and execution by the JVM
+- Distinguish the JDK, JRE and JVM
+- Install a JDK and verify the java and javac commands
+- Write, compile and run a first Java program
+- Organise a source file with a class, package, import and comments
+- Recognise naming conventions and common compilation errors
+- Use an integrated development environment (IDE)
+
+::h Java: a language and a platform
+::p
+**Java** is both a programming language and an execution platform. It is strongly and statically typed: the types of variables and expressions are determined at compile time, which helps detect many inconsistencies before execution. Java is object-oriented: programs generally organise data and operations around classes and objects. It also supports procedural constructs, functional interfaces and generic programming.
+::def Compiled language
+A language whose source code is translated before execution into a representation that a machine or runtime environment can use. In Java, the compiler generally produces bytecode rather than processor-specific machine code directly.
+::def Bytecode
+Intermediate instructions stored notably in .class files. They are designed to be executed by a Java Virtual Machine, independently of the operating system and processor, provided a compatible JVM is available.
+::p
+The phrase **“write once, run anywhere”** describes the intended portability: the same .class file can run on different systems that have a compatible JVM. This does not mean every application is automatically portable: it may depend on a file system, a native library, a Java version or a particular service.
+::note
+Java and JavaScript are different languages. Their names look similar, but their syntax, environments and execution models are not interchangeable.
+
+::h From source code to execution: the role of the JVM
+::p
+The programmer writes a source file with the .java extension. The javac compiler checks syntax and types, then produces one or more .class files containing bytecode. The **JVM** (Java Virtual Machine) loads classes, verifies bytecode and executes instructions. Depending on the implementation, it may interpret bytecode and compile selected parts into machine code at runtime using a Just-In-Time (JIT) compiler.
+::diagram Java compilation and execution pipeline
+flowchart LR
+  A["Source code<br/>Bonjour.java"] -->|"javac"| B["Bytecode<br/>Bonjour.class"]
+  B -->|"loading"| C["JVM"]
+  C --> D["Verification and execution"]
+  D --> E["Program output"]
+::p
+Compilation and execution are separate stages. A syntax or type error generally prevents javac from producing the expected file. A runtime error occurs after launch: for example, an invalid operation may trigger an exception. A program can therefore compile successfully without producing the intended business result.
+::def JVM
+A virtual environment that loads and executes Java bytecode, manages memory and contributes to execution security and portability.
+::h Understanding the JDK, JRE and JVM
+::p
+These three acronyms refer to related but different components. The **JVM** executes bytecode. The **JRE** (Java Runtime Environment) refers to the environment required to run a Java application: the JVM and core libraries. The **JDK** (Java Development Kit) is the development toolkit: it includes tools such as the javac compiler as well as a runtime environment.
+::diagram Conceptual nesting of the JDK, JRE and JVM
+flowchart TB
+  A["JDK<br/>Development tools"] --> B["Runtime environment<br/>Libraries and components"]
+  B --> C["JVM<br/>Executes bytecode"]
+  A --> D["javac, javadoc and other tools"]
+::p
+To write Java programs, install a **JDK**. Installing only a runtime environment is not enough if the javac command is missing. In modern distributions, the JRE is not always offered as a separate product: the term remains useful for understanding the components required at runtime.
+::list
+- java launches the virtual machine and runs a class or application.
+- javac compiles .java source files.
+- javadoc generates documentation from suitable comments.
+- jar can create and manipulate Java archives.
+
+::h Installing the JDK and checking the environment
+::p
+Choose a JDK distribution compatible with your operating system and course requirements. Several OpenJDK distributions are available. After installation, open a new terminal and check that the executables are accessible through PATH, the environment variable that tells the system where to find commands.
+::code bash | Check Java and the compiler
+java -version
+javac -version
+::p
+Both commands should display a version. If java works but javac cannot be found, check that you installed a JDK and that its bin directory is available in PATH. On Linux, you can also locate commands with which java and which javac. On Windows, open a new terminal after changing environment variables.
+::note
+Do not confuse the compiler version with an IDE version. An IDE may use a JDK configured separately from the one found by the terminal. Check both environments when a project does not compile.
+
+::h Writing the first program: Hello World
+::p
+A simple Java program is defined inside a class. The main method is the entry point called by the Java launcher in this example. Its classic form is public static void main(String[] args): public makes the method accessible to the launcher, static allows it to be called without creating an object, void means it returns no value, and String[] args receives command-line arguments.
+::code java | Bonjour.java file
+public class Bonjour {
+    public static void main(String[] args) {
+        System.out.println("Bonjour, Campus ICT4D !");
+    }
+}
+::p
+Save this exact code in a file named Bonjour.java, because the declared public top-level class is named Bonjour. Respect letter case: Java distinguishes Bonjour, bonjour and BONJOUR. The System.out.println statement displays the text and then moves to a new line. The semicolon terminates the statement.
+::example Compiling and running Hello World
+::p
+Move into the directory containing Bonjour.java. The javac command compiles the source file and creates Bonjour.class. Then java Bonjour asks the JVM to launch the class. For this simple form, provide the class name without adding .class.
+::code bash
+javac Bonjour.java
+java Bonjour
+::p
+Expected output:
+::code text
+Bonjour, Campus ICT4D !
+::p
+The .java file is the text written by the developer; the .class file contains the bytecode produced by the compiler. If compilation fails, fix the javac message before launching the program.
+::end
+
+::h Structure of a Java source file
+::p
+A file may begin with a package declaration, followed by import declarations and then class and interface declarations. The package line identifies the package to which the class belongs; it must come before imports and type declarations. An import lets you use a type by its simple name instead of its fully qualified name. Types in the java.lang package, such as String and System, are imported automatically.
+::code java | Example with a package and import
+package cm.campus.bibliotheque;
+
+import java.time.LocalDate;
+
+public class FicheLivre {
+    public static void main(String[] args) {
+        LocalDate date = LocalDate.now();
+        System.out.println("Fiche créée le " + date);
+    }
+}
+::p
+If a public top-level class is named FicheLivre, its file must be named FicheLivre.java. In practice, the directory path reflects the package name: cm/campus/bibliotheque/FicheLivre.java. A file may contain several non-public types, but it cannot declare multiple public top-level classes in the same source file.
+::note
+To compile the package example from the project root, use javac -d out path/to/FicheLivre.java, then launch the class with the output directory on the classpath: java -cp out cm.campus.bibliotheque.FicheLivre.
+
+::h Comments, names and common errors
+::p
+Comments explain intent or choices that are not obvious from the code. // starts a single-line comment; /* ... */ delimits a multi-line comment; /** ... */ is used notably for documentation comments processed by javadoc. A comment does not replace a clear name or readable code.
+::code java | Three comment forms
+// Check the number of registrations
+int registrations = 24;
+
+/*
+ * This block explains a rule
+ * that requires several lines.
+ */
+
+/** Calculates the total fees. */
+int totalFees = 5000;
+::p
+Java is case-sensitive. Common conventions use PascalCase for classes (StudentManager), camelCase for variables and methods (studentCount, calculateTotal), and UPPER_SNAKE_CASE for constants declared static final (VAT_RATE). Choose descriptive names, usually in English in collaborative professional projects, while following the project's conventions.
+::list
+- Forgetting a semicolon at the end of a statement.
+- Naming the file differently from the public class.
+- Forgetting a brace or closing the wrong block.
+- Using a variable before initialising it.
+- Confusing = (assignment) with == (comparison).
+- Writing system instead of System, or string instead of String.
+::p
+Read the compiler's first error message and the indicated line. One error can cause several secondary messages: fix the first error, compile again, then continue. Compilation strictly checks types, names and code structure.
+::example Fixing a program that does not compile
+::p
+The following code contains several errors: the class name does not match the assumed Accueil.java file, system has the wrong letter case, and the semicolon is missing after the print statement.
+::code java | Incorrect version
+public class accueil {
+    public static void main(String[] args) {
+        system.out.println("Bienvenue")
+    }
+}
+::p
+Corrected version in Accueil.java:
+::code java
+public class Accueil {
+    public static void main(String[] args) {
+        System.out.println("Bienvenue");
+    }
+}
+::p
+The class and file names have been aligned, the case of System has been corrected and the semicolon has been added. Compile again with javac Accueil.java.
+::end
+
+::h Working with an IDE
+::p
+An **IDE** (Integrated Development Environment) brings several tools together in one interface: editor, syntax highlighting, code completion, code navigation, compilation, execution and debugger. It makes development easier, but it does not replace understanding the compiler and JDK commands.
+::def IDE
+An application that brings together the main tools for creating, running, testing and debugging software in an integrated workspace.
+::list
+- **IntelliJ IDEA**: a full-featured Java environment, with a community edition and commercial editions.
+- **Eclipse**: an extensible IDE widely used in the Java ecosystem.
+- **Visual Studio Code**: a lightweight editor that requires suitable Java extensions to be installed.
+::p
+In an IDE, open the project folder, select a JDK, create a class, then use the Run or Debug commands. Check the project configuration if the IDE reports that no SDK is defined. While learning, also perform at least one compilation and execution in the terminal: this helps distinguish a code problem from an editor configuration problem.
+::recap
+- Java is a typed, object-oriented language whose bytecode is designed for portability.
+- javac compiles .java source files into .class files.
+- The JVM loads and executes bytecode; the JRE refers to the runtime environment.
+- The JDK provides development tools, including javac.
+- A public top-level class must match the source file name.
+- main is the classic entry point of a standalone Java application.
+- Java is case-sensitive; naming conventions improve readability.
+- An IDE helps development, but you should know how to check the JDK and use the terminal.
