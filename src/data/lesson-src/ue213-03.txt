@@ -95,11 +95,7 @@ L’estimation quantitative exprime une perte potentielle en valeur monétaire. 
 ::def SLE (Single Loss Expectancy)
 Perte financière estimée pour un événement unique. Elle se calcule souvent par la valeur de l’actif multipliée par le facteur d’exposition.
 ::p
-Le **facteur d’exposition** (EF) représente la part de la valeur de l’actif perdue lors d’un événement. La perte unique est :
-::math
-\[
-SLE = Valeur\ de\ l'actif \times EF
-\]
+Le **facteur d’exposition** (EF) représente la part de la valeur de l’actif perdue lors d’un événement. La perte unique est : SLE = valeur de l’actif × EF.
 ::def ARO (Annualized Rate of Occurrence)
 Fréquence annuelle estimée d’un événement. Une valeur de 0,2 correspond à une occurrence moyenne estimée une fois tous les cinq ans, si l’hypothèse reste stable.
 ::p
@@ -311,11 +307,7 @@ SLE = Asset\ value \times EF
 ::def ARO (Annualized Rate of Occurrence)
 The estimated annual frequency of an event. A value of 0.2 corresponds to an estimated average occurrence once every five years, if the assumption remains stable.
 ::p
-Annualized loss expectancy (ALE) combines the loss from one event and its annual frequency:
-::math
-\[
-ALE = SLE \times ARO
-\]
+Annualized loss expectancy (ALE) combines the loss from one event and its annual frequency: ALE = SLE × ARO.
 ::example Calculating annualized loss expectancy
 ::p
 A business application has an estimated restoration value of 40,000,000 XAF. A severe outage would cause a loss of 25% of this value. The team estimates that such an event may occur on average 0.2 times per year.
