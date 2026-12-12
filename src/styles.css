@@ -303,7 +303,7 @@ textarea.json { font-family: var(--mono); font-size: 0.85rem; resize: vertical; 
 
 /* Floating student profile in the hero */
 .hero-showcase { position: relative; min-width: 0; }
-.hero-profile { position: absolute; z-index: 5; top: -38px; right: -24px; width: min(230px, 48%); display: grid; justify-items: center; gap: 10px; animation: profile-float 5.5s ease-in-out infinite; pointer-events: none; }
+.hero-profile { position: absolute; z-index: 5; top: -58px; right: -24px; width: min(230px, 48%); display: grid; justify-items: center; gap: 10px; animation: profile-float 5.5s ease-in-out infinite; pointer-events: none; }
 .hero-profile-photo { width: clamp(112px, 13vw, 164px); aspect-ratio: 1; padding: 5px; border-radius: 50%; overflow: hidden; background: linear-gradient(145deg, var(--mint), #4b9cff 55%, var(--gold)); box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 12px 38px rgba(41,155,255,.34), 0 0 52px rgba(63,216,160,.2); }
 .hero-profile-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 50%; border: 3px solid var(--bg); background: var(--surface); }
 .hero-profile-copy { width: 100%; padding: 10px 13px; display: grid; gap: 3px; text-align: center; border: 1px solid color-mix(in srgb, var(--mint) 42%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: 0 12px 32px rgba(0,0,0,.22); backdrop-filter: blur(12px); }
