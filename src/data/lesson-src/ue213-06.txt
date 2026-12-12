@@ -140,6 +140,9 @@ Une réponse n’a de valeur que si elle est mise en œuvre et suivie. Pour chaq
 - Vérifier l’efficacité des actions et corriger les écarts.
 - Réévaluer les risques lors des jalons, changements et réunions de projet.
 ::p
+::def Réserve pour imprévus
+Budget ou temps prévu pour financer les réponses aux risques identifiés et les actions nécessaires si ces risques se réalisent.
+::p
 Les **réserves pour imprévus** (contingency reserves) couvrent les risques identifiés pour lesquels une réponse ou une marge est prévue. Les **réserves de management** couvrent des travaux imprévus ou inconnus qui ne sont pas affectés à un risque identifié ; elles sont généralement contrôlées par la direction du projet ou l’organisation. Les règles d’utilisation doivent être définies dans la gouvernance du projet.
 ::example Répondre à une opportunité d’automatisation
 ::p
@@ -329,6 +332,9 @@ A response has value only if it is implemented and monitored. For each action, s
 - Identify secondary risks created by responses.
 - Check action effectiveness and correct gaps.
 - Reassess risks at milestones, changes and project meetings.
+::p
+::def Contingency reserve
+Budget or time set aside to fund responses to identified risks and the actions required if those risks occur.
 ::p
 **Contingency reserves** cover identified risks for which a response or allowance has been planned. **Management reserves** cover unforeseen or unknown work not assigned to an identified risk; they are generally controlled by project management or the organization. Usage rules must be defined in project governance.
 ::example Responding to an automation opportunity
