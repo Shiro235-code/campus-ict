@@ -29,6 +29,10 @@ flowchart TB
   DML --> I["INSERT · UPDATE · DELETE"]
   DCL --> G["GRANT · REVOKE"]
   TCL --> T["COMMIT · ROLLBACK · SAVEPOINT"]
+::diagram Avant et après un UPDATE et un DELETE
+flowchart LR
+  A["Avant : lignes 1, 2, 3"] -->|"UPDATE ... WHERE id = 2"| B["Après UPDATE : ligne 2 modifiée"]
+  B -->|"DELETE ... WHERE id = 3"| C["Après DELETE : ligne 3 retirée"]
 ::note
 DROP TABLE supprime la table elle-même ; DELETE supprime des lignes en conservant la structure.
 
@@ -365,6 +369,10 @@ flowchart TB
   DML --> I["INSERT · UPDATE · DELETE"]
   DCL --> G["GRANT · REVOKE"]
   TCL --> T["COMMIT · ROLLBACK · SAVEPOINT"]
+::diagram Before and after UPDATE and DELETE
+flowchart LR
+  A["Before: rows 1, 2, 3"] -->|"UPDATE ... WHERE id = 2"| B["After UPDATE: row 2 changed"]
+  B -->|"DELETE ... WHERE id = 3"| C["After DELETE: row 3 removed"]
 ::note
 DROP TABLE removes the table itself; DELETE removes rows while keeping the table structure.
 
