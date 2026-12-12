@@ -140,7 +140,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const pull = useCallback(async () => {
     if (!supabase) return
-    const { data: sess } = await supabase.auth.getSession()
+    const { data: sess, error: sessionError } = await supabase.auth.getSession()
+    if (sessionError) {
+      pushToast(tr('Erreur de session', 'Session error'), sessionError.message)
+      return
+    }
     const u = sess.session?.user
     if (!u) {
       setUser(null)
@@ -154,6 +158,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       supabase.from('access_grant').select('id, user_id, scope, ref').eq('user_id', u.id),
       supabase.from('chapter_open').select('chapter_id'),
     ])
+    if (p.error) {
+      pushToast(tr('Impossible de charger ton profil', 'Unable to load your profile'), p.error.message)
+    }
+    if (op.error) {
+      pushToast(tr('Impossible de charger les accès aux cours', 'Unable to load course access'), op.error.message)
+    }
     const prof = p.data
     setUser({
       id: u.id,
@@ -202,8 +212,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSpecialty(cache.specialty)
     queue.current = cache.queue
     pull().finally(() => setReady(true))
+    // Supabase auth callbacks run while its internal auth lock is held.
+    // Defer database/session reads so pull() cannot deadlock the login flow.
     const { data: sub } = supabase!.auth.onAuthStateChange(() => {
-      pull()
+      window.setTimeout(() => { void pull() }, 0)
     })
     const online = () => flush()
     window.addEventListener('online', online)
@@ -303,6 +315,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!supabase) return tr('Mode démonstration : utilise « Essayer sans compte ».', 'Demo mode: use "Try without an account".')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return error.message
+    // Load the authoritative profile and chapter permissions before closing the login dialog.
+    await pull()
     setAuthOpen(false)
     return null
   }
