@@ -1,0 +1,671 @@
+{
+ "objectives": [
+  {
+   "fr": "Distinguer les quatre options de traitement d’un risque et leurs conséquences",
+   "en": "Distinguish the four risk treatment options and their consequences"
+  },
+  {
+   "fr": "Choisir des mesures préventives, détectives, correctives ou dissuasives",
+   "en": "Select preventive, detective, corrective or deterrent measures"
+  },
+  {
+   "fr": "Utiliser les catalogues ISO/IEC 27001 et ISO/IEC 27002 pour sélectionner des contrôles",
+   "en": "Use ISO/IEC 27001 and ISO/IEC 27002 control catalogues to select controls"
+  },
+  {
+   "fr": "Comparer le coût d’une mesure à la réduction attendue des pertes",
+   "en": "Compare the cost of a measure with the expected reduction in loss"
+  },
+  {
+   "fr": "Construire un plan de traitement avec actions, responsables, budget et échéances",
+   "en": "Build a treatment plan with actions, owners, budget and deadlines"
+  },
+  {
+   "fr": "Formaliser le risque résiduel, la SoA et le suivi par indicateurs",
+   "en": "Formalize residual risk, the SoA and monitoring through indicators"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les quatre options de traitement du risque",
+    "en": "The four risk treatment options"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après l’évaluation, l’organisation décide quoi faire de chaque risque qui dépasse ou approche ses seuils. Le traitement doit être cohérent avec les objectifs métier, les obligations, les ressources et l’appétit pour le risque.",
+    "en": "After assessment, the organization decides what to do with each risk that exceeds or approaches its thresholds. Treatment must align with business objectives, obligations, resources and risk appetite."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Traitement du risque",
+    "en": "Risk treatment"
+   },
+   "text": {
+    "fr": "Processus qui consiste à sélectionner et à mettre en œuvre une ou plusieurs options pour modifier le niveau de risque.",
+    "en": "The process of selecting and implementing one or more options to modify the level of risk."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Réduire** : diminuer la vraisemblance ou l’impact par des mesures de sécurité.",
+     "en": "**Reduce**: lower likelihood or impact through security measures."
+    },
+    {
+     "fr": "**Éviter** : arrêter l’activité risquée, supprimer la fonctionnalité ou changer le processus qui crée l’exposition.",
+     "en": "**Avoid**: stop the risky activity, remove the feature or change the process that creates the exposure."
+    },
+    {
+     "fr": "**Transférer ou partager** : répartir une partie des conséquences avec un assureur, un fournisseur ou un partenaire par un contrat.",
+     "en": "**Transfer or share**: distribute some consequences with an insurer, supplier or partner through a contract."
+    },
+    {
+     "fr": "**Accepter** : conserver le risque résiduel après une décision formelle prise par une personne autorisée.",
+     "en": "**Accept**: retain residual risk after a formal decision by an authorized person."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  R[\"Risque évalué\"] --> D{\"Activité indispensable ?\"}\n  D -->|\"Non\"| E[\"Éviter l'activité\"]\n  D -->|\"Oui\"| M{\"Réduction possible ?\"}\n  M -->|\"Oui\"| C[\"Mettre en place des contrôles\"]\n  M -->|\"Non ou insuffisant\"| T[\"Transférer ou partager\"]\n  C --> A[\"Réévaluer le risque résiduel\"]\n  T --> A\n  A --> F[\"Accepter formellement ou traiter davantage\"]",
+    "en": "flowchart TB\n  R[\"Assessed risk\"] --> D{\"Is the activity essential?\"}\n  D -->|\"No\"| E[\"Avoid the activity\"]\n  D -->|\"Yes\"| M{\"Can it be reduced?\"}\n  M -->|\"Yes\"| C[\"Implement controls\"]\n  M -->|\"No or insufficient\"| T[\"Transfer or share\"]\n  C --> A[\"Reassess residual risk\"]\n  T --> A\n  A --> F[\"Formally accept or treat further\"]"
+   },
+   "caption": {
+    "fr": "Arbre de décision des options de traitement",
+    "en": "Risk treatment decision tree"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le transfert ne supprime pas toutes les responsabilités. Une assurance peut exclure certains événements, imposer une franchise ou plafonner l’indemnisation. L’externalisation transfère certaines opérations, mais l’organisation reste responsable de ses obligations et de la surveillance du prestataire.",
+    "en": "Transfer does not remove every responsibility. Insurance may exclude certain events, impose a deductible or cap compensation. Outsourcing transfers some operations, but the organization remains responsible for its obligations and supplier oversight."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Mesures préventives, détectives, correctives et dissuasives",
+    "en": "Preventive, detective, corrective and deterrent measures"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une stratégie de réduction combine plusieurs types de mesures. Une mesure isolée est rarement suffisante : la prévention diminue la probabilité, la détection raccourcit le délai de réaction et la correction limite les conséquences.",
+    "en": "A risk-reduction strategy combines several types of measures. A single measure is rarely sufficient: prevention lowers the likelihood, detection shortens response time and correction limits consequences."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Préventives** : authentification multifacteur, durcissement, segmentation, mises à jour, contrôle des accès et sensibilisation.",
+     "en": "**Preventive**: multifactor authentication, hardening, segmentation, updates, access control and awareness."
+    },
+    {
+     "fr": "**Détectives** : journalisation, supervision, IDS, alertes, contrôle des anomalies et revues d’accès.",
+     "en": "**Detective**: logging, monitoring, IDS, alerts, anomaly checks and access reviews."
+    },
+    {
+     "fr": "**Correctives** : restauration des sauvegardes, correction d’une configuration, réponse à incident et remise en service.",
+     "en": "**Corrective**: backup restoration, configuration correction, incident response and service recovery."
+    },
+    {
+     "fr": "**Dissuasives** : politique claire, avertissements, contrôle visible, sanctions prévues et clauses contractuelles.",
+     "en": "**Deterrent**: clear policy, warnings, visible monitoring, defined sanctions and contractual clauses."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une sauvegarde isolée est une mesure corrective ou de reprise ; elle ne prévient pas nécessairement une intrusion. Un système de détection peut signaler une activité anormale, mais il doit être associé à une procédure de réponse et à des personnes capables d’agir.",
+    "en": "An isolated backup is a corrective or recovery measure; it does not necessarily prevent an intrusion. A detection system may report abnormal activity, but it must be linked to a response procedure and people able to act."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Catalogues de contrôles : ISO/IEC 27001 et ISO/IEC 27002",
+    "en": "Control catalogues: ISO/IEC 27001 and ISO/IEC 27002"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "ISO/IEC 27001 définit les exigences d’un SMSI et contient en annexe A un ensemble de contrôles de référence. ISO/IEC 27002 fournit des recommandations plus détaillées pour comprendre et mettre en œuvre ces contrôles. La version 2022 regroupe 93 contrôles en quatre thèmes : organisationnels, humains, physiques et technologiques.",
+    "en": "ISO/IEC 27001 defines ISMS requirements and includes a reference set of controls in Annex A. ISO/IEC 27002 provides more detailed guidance for understanding and implementing these controls. The 2022 edition groups 93 controls into four themes: organizational, people, physical and technological."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les contrôles ne doivent pas être sélectionnés uniquement parce qu’ils apparaissent dans un catalogue. Il faut les relier aux risques, aux obligations légales, aux contrats et aux objectifs de sécurité. Un contrôle peut être adapté, combiné à d’autres ou justifié comme non applicable selon le contexte.",
+    "en": "Controls should not be selected only because they appear in a catalogue. They must be linked to risks, legal obligations, contracts and security objectives. A control may be adapted, combined with others or justified as not applicable depending on context."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Contrôles organisationnels : politiques, responsabilités, fournisseurs, gestion des incidents et continuité.",
+     "en": "Organizational controls: policies, responsibilities, suppliers, incident management and continuity."
+    },
+    {
+     "fr": "Contrôles liés aux personnes : sensibilisation, compétences, responsabilités et départ des collaborateurs.",
+     "en": "People controls: awareness, skills, responsibilities and employee departure."
+    },
+    {
+     "fr": "Contrôles physiques : accès aux locaux, protection des équipements et environnement.",
+     "en": "Physical controls: premises access, equipment protection and environment."
+    },
+    {
+     "fr": "Contrôles technologiques : identité, accès, chiffrement, journalisation, sauvegarde et sécurité réseau.",
+     "en": "Technological controls: identity, access, encryption, logging, backup and network security."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les contrôles doivent être définis de manière vérifiable : objectif, propriétaire, périmètre, fréquence, preuve attendue et procédure en cas d’échec. Une formulation comme « améliorer la sécurité » n’est pas une action suffisamment précise.",
+    "en": "Controls should be defined in a verifiable way: objective, owner, scope, frequency, expected evidence and procedure in case of failure. A statement such as “improve security” is not a sufficiently precise action."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Transfert du risque : assurance et contrats",
+    "en": "Risk transfer: insurance and contracts"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le transfert ou partage peut compléter la réduction lorsque l’organisation ne peut pas absorber seule certaines conséquences. Il peut prendre plusieurs formes :",
+    "en": "Transfer or sharing can complement risk reduction when the organization cannot absorb certain consequences alone. It may take several forms:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Assurance cyber** : couverture de certains coûts de réponse, restauration, interruption ou responsabilité, selon les exclusions et plafonds du contrat.",
+     "en": "**Cyber insurance**: coverage for certain response, restoration, interruption or liability costs, subject to contract exclusions and limits."
+    },
+    {
+     "fr": "**Sous-traitance** : confier une activité à un fournisseur disposant de compétences ou d’infrastructures adaptées.",
+     "en": "**Outsourcing**: entrusting an activity to a supplier with appropriate skills or infrastructure."
+    },
+    {
+     "fr": "**Clauses contractuelles** : définir les responsabilités, les niveaux de service, la notification d’incident, les audits, la protection des données et les conditions de sortie.",
+     "en": "**Contractual clauses**: define responsibilities, service levels, incident notification, audits, data protection and exit conditions."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’organisation doit évaluer le risque fournisseur : dépendance, concentration, accès aux données, localisation, sous-traitants ultérieurs, continuité et capacité de réversibilité. Une clause contractuelle ne garantit pas qu’un fournisseur pourra réparer les conséquences d’un incident.",
+    "en": "The organization must assess supplier risk: dependency, concentration, data access, location, downstream suppliers, continuity and reversibility. A contractual clause does not guarantee that a supplier can repair the consequences of an incident."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Analyse coût-bénéfice des mesures",
+    "en": "Cost-benefit analysis of measures"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une mesure doit être comparée à la réduction de risque qu’elle apporte, sans limiter la décision aux seuls montants financiers. On peut utiliser l’ALE calculée dans le chapitre précédent pour comparer une perte annuelle estimée avant et après le contrôle.",
+    "en": "A measure should be compared with the risk reduction it provides, without limiting the decision to financial amounts alone. The ALE calculated in the previous chapter can compare estimated annual loss before and after the control."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Réduction annuelle attendue = ALE avant mesure - ALE après mesure\nBénéfice net estimé = réduction annuelle attendue - coût annuel de la mesure",
+   "caption": {
+    "fr": "Calcul économique simplifié",
+    "en": "Simplified economic calculation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Exemple : si l’ALE passe de 4 000 000 FCFA à 1 500 000 FCFA, la réduction annuelle estimée est de 2 500 000 FCFA. Si le coût annuel de la mesure est de 1 800 000 FCFA, le bénéfice financier net estimé est de 700 000 FCFA par an.",
+    "en": "Example: if ALE decreases from 4,000,000 XAF to 1,500,000 XAF, the estimated annual reduction is 2,500,000 XAF. If the annual cost of the measure is 1,800,000 XAF, the estimated net financial benefit is 700,000 XAF per year."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Ce calcul reste une aide à la décision. Il doit tenir compte des coûts de déploiement, de formation, de maintenance et d’exploitation, ainsi que des bénéfices non financiers : conformité, confiance, sécurité des personnes et continuité des activités.",
+    "en": "This calculation is a decision aid. It should include deployment, training, maintenance and operating costs, as well as non-financial benefits: compliance, trust, personal safety and business continuity."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  I[\"Avant mesure<br/>Vraisemblance 3 × impact 4 = 12\"] --> C[\"Contrôle de réduction\"]\n  C --> R[\"Après mesure<br/>Vraisemblance 2 × impact 3 = 6\"]\n  R --> D[\"Risque résiduel à réévaluer\"]",
+    "en": "flowchart LR\n  I[\"Before control<br/>Likelihood 3 × impact 4 = 12\"] --> C[\"Risk-reduction control\"]\n  C --> R[\"After control<br/>Likelihood 2 × impact 3 = 6\"]\n  R --> D[\"Residual risk to reassess\"]"
+   },
+   "caption": {
+    "fr": "Déplacement d’un risque après traitement",
+    "en": "Risk movement after treatment"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Plan de traitement et planification des actions",
+    "en": "Treatment plan and action planning"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le plan de traitement transforme les décisions en actions réalisables. Le support de cours présente le plan de gestion des risques (RMP) et des outils de planification tels que WBS, Gantt, chemin critique et matrice RACI.",
+    "en": "The treatment plan turns decisions into achievable actions. The course material presents the risk management plan (RMP) and planning tools such as WBS, Gantt, critical path and RACI."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Plan de traitement des risques",
+    "en": "Risk treatment plan"
+   },
+   "text": {
+    "fr": "Document qui décrit les mesures retenues, les actions nécessaires, les responsables, les ressources, les échéances et les critères de suivi pour modifier les risques.",
+    "en": "A document describing selected measures, required actions, owners, resources, deadlines and monitoring criteria to modify risks."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un plan de gestion des risques peut préciser :",
+    "en": "A risk management plan may specify:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Le périmètre, les objectifs, les hypothèses et la méthode d’évaluation.",
+     "en": "Scope, objectives, assumptions and assessment method."
+    },
+    {
+     "fr": "Les rôles, les responsabilités et les règles de décision.",
+     "en": "Roles, responsibilities and decision rules."
+    },
+    {
+     "fr": "Le calendrier des ateliers, évaluations, traitements et revues.",
+     "en": "Schedule for workshops, assessments, treatments and reviews."
+    },
+    {
+     "fr": "Le budget, les ressources, les dépendances et les contraintes.",
+     "en": "Budget, resources, dependencies and constraints."
+    },
+    {
+     "fr": "Les modalités de communication, de reporting et d’escalade.",
+     "en": "Communication, reporting and escalation arrangements."
+    },
+    {
+     "fr": "Les indicateurs, les preuves attendues et les modalités de mise à jour.",
+     "en": "Indicators, expected evidence and update procedures."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **WBS** (Work Breakdown Structure) décompose le travail en tâches et livrables. Le diagramme de **Gantt** représente les tâches dans le temps, leurs durées et leurs dépendances. Le **chemin critique** identifie la séquence de tâches qui détermine la durée minimale du projet.",
+    "en": "A **WBS** (Work Breakdown Structure) decomposes work into tasks and deliverables. A **Gantt chart** represents tasks over time, their duration and dependencies. The **critical path** identifies the sequence of tasks that determines the minimum project duration."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La matrice **RACI** clarifie les rôles : Responsible réalise l’action, Accountable en porte la responsabilité finale, Consulted donne un avis et Informed est tenu informé. Une tâche doit avoir un responsable de réalisation et une personne clairement redevable de son résultat.",
+    "en": "A **RACI** matrix clarifies roles: Responsible performs the task, Accountable owns the final outcome, Consulted provides input and Informed is kept up to date. A task should have an execution owner and a clearly accountable person."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  P[\"Risque et objectif\"] --> A[\"Action et contrôle\"]\n  A --> O[\"Responsable\"]\n  A --> D[\"Échéance et dépendances\"]\n  A --> B[\"Budget et ressources\"]\n  O --> S[\"Indicateur et preuve\"]\n  D --> S\n  B --> S",
+    "en": "flowchart TB\n  P[\"Risk and objective\"] --> A[\"Action and control\"]\n  A --> O[\"Owner\"]\n  A --> D[\"Deadline and dependencies\"]\n  A --> B[\"Budget and resources\"]\n  O --> S[\"Indicator and evidence\"]\n  D --> S\n  B --> S"
+   },
+   "caption": {
+    "fr": "Structure d’un plan de traitement",
+    "en": "Risk treatment plan structure"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une action doit être formulée avec un résultat vérifiable. « Sécuriser les comptes » est trop vague ; « activer MFA pour tous les comptes administrateurs avant le 30 juin, avec un rapport de couverture » est mesurable.",
+    "en": "An action must have a verifiable outcome. “Secure the accounts” is too vague; “enable MFA for all administrator accounts by 30 June, with a coverage report” is measurable."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Risque résiduel, acceptation et déclaration d’applicabilité",
+    "en": "Residual risk, acceptance and statement of applicability"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après mise en œuvre des mesures, l’organisation réévalue le scénario. Le niveau obtenu est le **risque résiduel**. Il peut rester supérieur au seuil d’acceptation si les mesures sont coûteuses, techniquement impossibles ou disproportionnées.",
+    "en": "After measures are implemented, the organization reassesses the scenario. The resulting level is the **residual risk**. It may remain above the acceptance threshold if controls are expensive, technically impossible or disproportionate."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’acceptation doit être formelle et documentée. Elle précise le scénario, le niveau résiduel, la justification, le propriétaire qui décide, la date, les conditions et la date de réexamen. Un risque accepté n’est pas un risque oublié : il doit rester surveillé.",
+    "en": "Acceptance must be formal and documented. It specifies the scenario, residual level, rationale, decision owner, date, conditions and review date. Accepted risk is not forgotten risk: it must remain monitored."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **déclaration d’applicabilité** (Statement of Applicability, SoA) est un document du SMSI ISO/IEC 27001. Elle identifie les contrôles retenus, justifie leur inclusion, indique leur état de mise en œuvre et justifie l’exclusion des contrôles de référence qui ne sont pas applicables. Elle relie ainsi l’évaluation des risques aux contrôles choisis.",
+    "en": "The **Statement of Applicability (SoA)** is an ISO/IEC 27001 ISMS document. It identifies selected controls, justifies their inclusion, indicates their implementation status and justifies the exclusion of reference controls that are not applicable. It therefore links risk assessment to selected controls."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Déclaration d’applicabilité (SoA)",
+    "en": "Statement of Applicability (SoA)"
+   },
+   "text": {
+    "fr": "Document du SMSI qui répertorie les contrôles applicables, justifie leur sélection ou leur exclusion et indique leur état de mise en œuvre.",
+    "en": "An ISMS document listing applicable controls, justifying their selection or exclusion and indicating their implementation status."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Suivi, indicateurs et réévaluation",
+    "en": "Monitoring, indicators and reassessment"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le traitement ne s’arrête pas à la clôture d’une tâche. Les indicateurs permettent de vérifier que les mesures fonctionnent et que le risque reste dans les limites acceptées.",
+    "en": "Treatment does not end when a task is closed. Indicators help verify that measures work and that risk remains within accepted limits."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**KPI (Key Performance Indicator)** : mesure la performance d’une activité ou d’un contrôle, par exemple le pourcentage de correctifs critiques installés dans le délai prévu.",
+     "en": "**KPI (Key Performance Indicator)**: measures the performance of an activity or control, for example the percentage of critical patches installed within the required time."
+    },
+    {
+     "fr": "**KRI (Key Risk Indicator)** : signale une évolution de l’exposition, par exemple le nombre de vulnérabilités critiques exposées sur Internet ou le nombre de comptes privilégiés sans MFA.",
+     "en": "**KRI (Key Risk Indicator)**: signals a change in exposure, for example the number of critical vulnerabilities exposed to the Internet or privileged accounts without MFA."
+    },
+    {
+     "fr": "**Preuves** : rapports de configuration, journaux, tests de restauration, résultats d’audit et comptes rendus de revue.",
+     "en": "**Evidence**: configuration reports, logs, restore tests, audit results and review minutes."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Planifiez des revues périodiques et une réévaluation après un incident, une modification importante, un nouveau fournisseur, une application exposée ou une évolution réglementaire. Si un indicateur dépasse son seuil, le propriétaire doit analyser la cause et décider d’une action.",
+    "en": "Schedule periodic reviews and reassessment after an incident, major change, new supplier, exposed application or regulatory change. If an indicator exceeds its threshold, the owner must analyse the cause and decide on an action."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Traiter le risque de compromission des comptes administrateurs",
+    "en": "Treating the risk of administrator account compromise"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une organisation constate que plusieurs comptes administrateurs utilisent uniquement un mot de passe. Le risque de compromission est élevé parce que ces comptes permettent de modifier les systèmes critiques.",
+      "en": "An organization finds that several administrator accounts use only a password. The compromise risk is high because these accounts can modify critical systems."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Réduire : activer MFA, limiter les privilèges, séparer les comptes d’administration et surveiller les connexions.",
+       "en": "Reduce: enable MFA, limit privileges, separate administrative accounts and monitor logins."
+      },
+      {
+       "fr": "Détecter : envoyer les événements d’authentification vers un système de journalisation et déclencher des alertes.",
+       "en": "Detect: send authentication events to a logging system and trigger alerts."
+      },
+      {
+       "fr": "Planifier : attribuer le déploiement MFA à l’équipe identité, fixer une échéance et prévoir un budget de licences.",
+       "en": "Plan: assign MFA deployment to the identity team, set a deadline and provide a license budget."
+      },
+      {
+       "fr": "Vérifier : mesurer le pourcentage de comptes administrateurs protégés et tester les procédures de secours.",
+       "en": "Verify: measure the percentage of protected administrator accounts and test recovery procedures."
+      },
+      {
+       "fr": "Réévaluer : recalculer le risque résiduel et faire approuver son acceptation si nécessaire.",
+       "en": "Reassess: recalculate residual risk and obtain approval for acceptance if necessary."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le risque n’est pas considéré comme traité simplement parce que MFA est activé. Il faut vérifier la couverture, les comptes d’urgence, les méthodes de récupération et la surveillance.",
+      "en": "Risk is not considered treated merely because MFA is enabled. Coverage, emergency accounts, recovery methods and monitoring must also be checked."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Comparer le coût d’un contrôle à la réduction de l’ALE",
+    "en": "Comparing a control cost with ALE reduction"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un risque présente une ALE de 6 000 000 FCFA par an. Une mesure de segmentation et de surveillance devrait ramener l’ALE à 2 000 000 FCFA. Son coût annuel total est estimé à 2 500 000 FCFA.",
+      "en": "A risk has an ALE of 6,000,000 XAF per year. A segmentation and monitoring measure is expected to reduce ALE to 2,000,000 XAF. Its total annual cost is estimated at 2,500,000 XAF."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La réduction annuelle attendue est de 4 000 000 FCFA et le bénéfice financier net estimé est de 1 500 000 FCFA par an. La décision doit toutefois examiner les effets sur la disponibilité, la conformité, les compétences nécessaires et les coûts de transition.",
+      "en": "The expected annual reduction is 4,000,000 XAF and the estimated net financial benefit is 1,500,000 XAF per year. The decision must also consider availability, compliance, required skills and transition costs."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Associez chaque situation à une option de traitement : arrêter un service trop risqué, déployer MFA, souscrire une assurance cyber ou conserver formellement un risque faible.",
+    "en": "Match each situation to a treatment option: stop a service that is too risky, deploy MFA, purchase cyber insurance or formally retain a low risk."
+   },
+   "hints": [
+    {
+     "fr": "Les quatre options sont éviter, réduire, transférer et accepter.",
+     "en": "The four options are avoid, reduce, transfer and accept."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Arrêter le service : éviter. Déployer MFA : réduire. Souscrire une assurance cyber : transférer ou partager une partie des conséquences. Conserver formellement un risque faible : accepter, avec justification et suivi.",
+      "en": "Stop the service: avoid. Deploy MFA: reduce. Purchase cyber insurance: transfer or share some consequences. Formally retain a low risk: accept, with rationale and monitoring."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Classez les mesures suivantes : système IDS, sauvegarde restaurable, MFA et avertissement visible sur une zone sensible.",
+    "en": "Classify these measures: IDS, restorable backup, MFA and a visible warning in a sensitive area."
+   },
+   "hints": [
+    {
+     "fr": "Pensez à détecter, corriger ou restaurer, prévenir et dissuader.",
+     "en": "Think of detecting, correcting or restoring, preventing and deterring."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "IDS : mesure détective. Sauvegarde restaurable : mesure corrective ou de reprise. MFA : mesure préventive. Avertissement visible : mesure dissuasive. Une même mesure peut contribuer à plusieurs objectifs selon sa conception.",
+      "en": "IDS: detective measure. Restorable backup: corrective or recovery measure. MFA: preventive measure. Visible warning: deterrent measure. A measure may contribute to more than one objective depending on its design."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une mesure fait passer l’ALE de 5 000 000 FCFA à 1 800 000 FCFA par an. Son coût annuel est de 2 000 000 FCFA. Calculez la réduction attendue et le bénéfice net estimé.",
+    "en": "A measure reduces ALE from 5,000,000 XAF to 1,800,000 XAF per year. Its annual cost is 2,000,000 XAF. Calculate the expected reduction and estimated net benefit."
+   },
+   "hints": [
+    {
+     "fr": "Soustrayez d’abord l’ALE après mesure de l’ALE avant mesure, puis le coût.",
+     "en": "First subtract ALE after the measure from ALE before it, then subtract the cost."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Réduction annuelle attendue = 5 000 000 − 1 800 000 = 3 200 000 FCFA. Bénéfice net estimé = 3 200 000 − 2 000 000 = 1 200 000 FCFA par an. Les impacts non financiers doivent aussi être pris en compte.",
+      "en": "Expected annual reduction = 5,000,000 − 1,800,000 = 3,200,000 XAF. Estimated net benefit = 3,200,000 − 2,000,000 = 1,200,000 XAF per year. Non-financial impacts must also be considered."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Citez cinq informations qui doivent apparaître dans un plan de traitement et expliquez l’utilité de RACI.",
+    "en": "Name five pieces of information that should appear in a treatment plan and explain the purpose of RACI."
+   },
+   "hints": [
+    {
+     "fr": "Pensez aux actions, propriétaires, échéances, budget, preuves et responsabilités.",
+     "en": "Think of actions, owners, deadlines, budget, evidence and responsibilities."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le plan doit indiquer le risque concerné, la mesure ou l’action, le responsable, l’échéance, le budget, les dépendances, les indicateurs et les preuves attendues. RACI clarifie qui réalise l’action, qui en est responsable au final, qui doit être consulté et qui doit être informé.",
+      "en": "The plan should state the risk, measure or action, owner, deadline, budget, dependencies, indicators and expected evidence. RACI clarifies who performs the action, who is ultimately accountable, who must be consulted and who must be informed."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un contrôle est déployé, mais le risque résiduel reste au-dessus du seuil d’acceptation. Que doit faire le propriétaire du risque ? Quel rôle joue la SoA ?",
+    "en": "A control has been deployed, but residual risk remains above the acceptance threshold. What should the risk owner do? What is the role of the SoA?"
+   },
+   "hints": [
+    {
+     "fr": "Le propriétaire doit décider d’un traitement supplémentaire ou d’une acceptation autorisée ; la SoA documente les contrôles du SMSI.",
+     "en": "The owner must decide on further treatment or authorized acceptance; the SoA documents ISMS controls."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le propriétaire doit examiner les options supplémentaires, réduire davantage le risque, éviter l’activité ou demander une acceptation formelle à une autorité compétente. La décision doit préciser le niveau résiduel, sa justification et une date de réexamen. La SoA documente les contrôles retenus, leur justification et leur état de mise en œuvre dans le SMSI.",
+      "en": "The owner should consider further options, reduce the risk further, avoid the activity or request formal acceptance from an appropriate authority. The decision must specify the residual level, its rationale and a review date. The SoA documents selected controls, their rationale and their implementation status in the ISMS."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Les quatre options sont réduire, éviter, transférer ou partager, et accepter.",
+     "en": "The four options are reduce, avoid, transfer or share, and accept."
+    },
+    {
+     "fr": "Les mesures peuvent être préventives, détectives, correctives ou dissuasives.",
+     "en": "Measures may be preventive, detective, corrective or deterrent."
+    },
+    {
+     "fr": "ISO/IEC 27001 et ISO/IEC 27002 fournissent des références pour sélectionner et décrire les contrôles.",
+     "en": "ISO/IEC 27001 and ISO/IEC 27002 provide references for selecting and describing controls."
+    },
+    {
+     "fr": "Le transfert ne supprime pas la responsabilité de l’organisation ni tous les risques résiduels.",
+     "en": "Transfer does not remove the organization’s responsibility or all residual risks."
+    },
+    {
+     "fr": "L’analyse coût-bénéfice compare la réduction de perte attendue au coût annuel de la mesure.",
+     "en": "Cost-benefit analysis compares expected loss reduction with the annual cost of a measure."
+    },
+    {
+     "fr": "Le plan de traitement précise actions, responsables, échéances, budget, dépendances et preuves.",
+     "en": "The treatment plan specifies actions, owners, deadlines, budget, dependencies and evidence."
+    },
+    {
+     "fr": "Le risque résiduel doit être réévalué et son acceptation formalisée par le propriétaire autorisé.",
+     "en": "Residual risk must be reassessed and its acceptance formalized by the authorized owner."
+    },
+    {
+     "fr": "La SoA documente les contrôles applicables ; les KPI, KRI et revues assurent le suivi.",
+     "en": "The SoA documents applicable controls; KPIs, KRIs and reviews provide monitoring."
+    }
+   ]
+  }
+ ]
+}
