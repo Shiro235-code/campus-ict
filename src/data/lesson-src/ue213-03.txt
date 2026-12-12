@@ -99,11 +99,7 @@ Le **facteur d’exposition** (EF) représente la part de la valeur de l’actif
 ::def ARO (Annualized Rate of Occurrence)
 Fréquence annuelle estimée d’un événement. Une valeur de 0,2 correspond à une occurrence moyenne estimée une fois tous les cinq ans, si l’hypothèse reste stable.
 ::p
-La perte annuelle prévue (ALE) combine la perte d’un événement et sa fréquence annuelle :
-::math
-\[
-ALE = SLE \times ARO
-\]
+La perte annuelle prévue (ALE) combine la perte d’un événement et sa fréquence annuelle : ALE = SLE × ARO.
 ::example Calculer une perte annuelle prévue
 ::p
 Une application métier a une valeur de restauration estimée à 40 000 000 FCFA. Une panne grave entraînerait une perte de 25 % de cette valeur. L’équipe estime qu’un tel événement peut se produire en moyenne 0,2 fois par an.
@@ -299,11 +295,7 @@ Quantitative estimation expresses potential loss in monetary terms. It is useful
 ::def SLE (Single Loss Expectancy)
 The estimated financial loss from one event. It is often calculated as asset value multiplied by the exposure factor.
 ::p
-The **exposure factor** (EF) represents the proportion of asset value lost in an event. The single loss is:
-::math
-\[
-SLE = Asset\ value \times EF
-\]
+The **exposure factor** (EF) represents the proportion of asset value lost in an event. The single loss is: SLE = asset value × EF.
 ::def ARO (Annualized Rate of Occurrence)
 The estimated annual frequency of an event. A value of 0.2 corresponds to an estimated average occurrence once every five years, if the assumption remains stable.
 ::p
