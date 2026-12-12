@@ -91,6 +91,16 @@ Ces critères peuvent devenir des scénarios de test. Ils permettent au Product 
 L’estimation en **points de récit** compare l’effort relatif, la complexité et l’incertitude entre éléments. Une équipe peut utiliser une échelle telle que 1, 2, 3, 5, 8 et 13. Un élément estimé à 8 n’exige pas nécessairement deux fois le temps d’un élément à 4 : les points ne sont ni des heures, ni une mesure universelle de productivité. L’équipe estime collectivement à partir de sa compréhension du travail.
 ::p
 Une technique possible est le Planning Poker : chacun choisit une estimation, les écarts sont discutés, puis l’équipe estime à nouveau. Un écart important révèle souvent une hypothèse différente, une dépendance oubliée ou un besoin insuffisamment clarifié. Les récits trop grands sont découpés en éléments plus petits qui apportent chacun une valeur cohérente.
+::example Estimer un petit lot de fonctionnalités
+::p
+Une équipe prépare trois récits pour le portail d'une université : afficher le calendrier (2 points), télécharger le reçu (3 points) et payer les frais en ligne (8 points). Les valeurs expriment une comparaison d'effort, pas une durée en heures.
+::olist
+- L'affichage du calendrier est relativement simple et sert de référence à 2 points.
+- Le téléchargement du reçu ajoute une génération de document et des contrôles ; l'équipe l'estime à 3 points.
+- Le paiement implique une intégration externe, des erreurs réseau et des contrôles de sécurité ; l'incertitude justifie 8 points.
+::p
+Si l'équipe ne comprend pas encore les règles de paiement, elle doit clarifier le récit ou le découper avant de s'engager. L'estimation peut évoluer avec les informations disponibles.
+::end
 ::h Kanban : visualiser et maîtriser le flux
 ::p
 **Kanban** est une méthode de gestion du travail qui rend le flux visible et cherche à améliorer sa fluidité. Le tableau représente les étapes réellement suivies par les éléments de travail. Une carte correspond à une tâche, une demande ou une fonctionnalité ; elle se déplace lorsque les conditions de passage sont remplies.
@@ -168,7 +178,7 @@ Commencez par « En tant que… je veux… afin de… ». Les critères doivent 
 ::p
 Récit : « En tant qu’étudiant dont l’inscription est confirmée, je veux télécharger mon reçu afin de conserver une preuve de mon inscription. » Critères : 1) le reçu n’est disponible que si l’inscription est confirmée ; 2) le document contient l’identité de l’étudiant, le semestre, la date et la référence de l’inscription ; 3) le téléchargement fournit un fichier lisible et le système signale clairement toute erreur. Ces conditions peuvent être vérifiées par des tests.
 ::end
-::exercise 4
+::exercise 2
 Un tableau Kanban possède les limites suivantes : En cours = 2, Test = 2. Deux cartes sont déjà en développement et deux autres en test. Une nouvelle demande arrive. Que doit faire l’équipe avant de commencer cette nouvelle demande ? Justifiez.
 ::hint
 Une limite WIP porte sur le nombre d’éléments commencés, pas sur le nombre de personnes disponibles.
@@ -176,7 +186,7 @@ Une limite WIP porte sur le nombre d’éléments commencés, pas sur le nombre 
 ::p
 Les deux étapes sont à leur limite. L’équipe ne devrait pas tirer une nouvelle carte vers « En cours ». Elle doit d’abord aider à terminer ou débloquer une carte en test, ou terminer un élément déjà en développement pour libérer une capacité. Quand une place est disponible et que les règles de passage sont respectées, la nouvelle demande peut être prise. Cela évite d’augmenter le travail inachevé et de ralentir tout le flux.
 ::end
-::exercise 5
+::exercise 3
 Une équipe termine trois Sprints avec respectivement 18, 21 et 15 points. Pour préparer le Sprint suivant, elle envisage 30 points parce que le Product Owner le demande. Calculez la vélocité moyenne observée et expliquez pourquoi 30 points ne constitue pas une prévision raisonnable à lui seul.
 ::hint
 Additionnez les points terminés, puis divisez par le nombre de Sprints. Une moyenne historique aide à prévoir, mais ne garantit pas le futur.
@@ -287,6 +297,16 @@ These criteria can become test scenarios. They allow the Product Owner, Develope
 **Story points** estimate relative effort, complexity and uncertainty across items. A team may use a scale such as 1, 2, 3, 5, 8 and 13. An item estimated at 8 does not necessarily take twice as long as an item estimated at 4: points are neither hours nor a universal productivity measure. The team estimates collectively based on its understanding of the work.
 ::p
 One possible technique is Planning Poker: everyone selects an estimate, differences are discussed, and the team estimates again. A large difference often reveals a different assumption, a missing dependency or a need that has not been clarified. Oversized stories are split into smaller items that each provide coherent value.
+::example Estimating a small feature set
+::p
+A team prepares three stories for a university portal: display the timetable (2 points), download the receipt (3 points) and pay fees online (8 points). These values compare effort; they are not durations in hours.
+::olist
+- Displaying the timetable is relatively simple and serves as the 2-point reference.
+- Downloading the receipt adds document generation and checks; the team estimates it at 3 points.
+- Payment involves an external integration, network errors and security checks; uncertainty justifies 8 points.
+::p
+If the team does not yet understand the payment rules, it should clarify or split the story before making a commitment. The estimate may change as more information becomes available.
+::end
 ::h Kanban: visualize and manage flow
 ::p
 **Kanban** is a work-management method that makes workflow visible and aims to improve its flow. The board represents the actual stages through which work items move. A card represents a task, request or feature; it moves when the conditions for entering the next stage are met.
@@ -364,7 +384,7 @@ Start with “As a… I want… so that…”. Criteria should describe observab
 ::p
 Story: “As a student whose registration is confirmed, I want to download my receipt so that I can keep proof of my registration.” Criteria: 1) the receipt is available only when registration is confirmed; 2) the document contains the student's identity, semester, date and registration reference; 3) the download provides a readable file and the system clearly reports any error. These conditions can be checked through tests.
 ::end
-::exercise 4
+::exercise 2
 A Kanban board has these limits: In progress = 2, Testing = 2. Two cards are already in development and two others are being tested. A new request arrives. What should the team do before starting the new request? Explain.
 ::hint
 A WIP limit counts started items, not the number of available people.
@@ -372,7 +392,7 @@ A WIP limit counts started items, not the number of available people.
 ::p
 Both stages are at their limits. The team should not pull a new card into In progress. It should first help complete or unblock a card in Testing, or finish an item already in development to free capacity. Once a place is available and the entry policies are met, the new request can be started. This prevents unfinished work from growing and slowing the entire flow.
 ::end
-::exercise 5
+::exercise 3
 A team completes three Sprints with 18, 21 and 15 points respectively. To prepare the next Sprint, it considers 30 points because the Product Owner requests it. Calculate the observed average velocity and explain why 30 points is not a reasonable forecast by itself.
 ::hint
 Add the completed points and divide by the number of Sprints. Historical averages help forecasting but do not guarantee the future.
