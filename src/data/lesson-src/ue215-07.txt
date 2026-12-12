@@ -39,9 +39,6 @@ flowchart LR
   G["Préfixe global<br/>48 bits"] --> S["Identifiant de sous-réseau<br/>16 bits"]
   S --> I["Identifiant d’interface<br/>64 bits"]
 ::p
-::def Préfixe IPv6
-Partie initiale d’une adresse IPv6, indiquée par une longueur en bits, qui identifie le réseau ou le sous-réseau auquel l’interface appartient.
-::p
 Pour l’exemple 2001:db8:1234:0010::/64, les 64 premiers bits forment le préfixe du sous-réseau. Le bloc 2001:db8:1234::/48 peut représenter l’allocation globale de l’organisation ; le groupe 0010 identifie un sous-réseau parmi les 16 bits disponibles à cet emplacement.
 ::h Types et portées des adresses IPv6
 ::p
