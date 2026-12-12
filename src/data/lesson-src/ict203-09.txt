@@ -1,8 +1,7 @@
 @fr
 ::objectives
 - Décrire les responsabilités essentielles d’un administrateur de base de données
-- Créer des comptes et appliquer le principe du moindre privilège
-- Distinguer privilèges système, privilèges objet et rôles
+- Créer des comptes et gérer les privilèges et rôles selon le principe du moindre privilège
 - Restreindre l’accès aux données avec des vues et des permissions adaptées
 - Réaliser une sauvegarde logique et restaurer une base
 - Reconnaître une injection SQL et la prévenir avec des requêtes paramétrées
@@ -249,8 +248,7 @@ Le texte clair expose les mots de passe en cas de fuite de la base ou d’accès
 @en
 ::objectives
 - Describe the essential responsibilities of a database administrator
-- Create accounts and apply the principle of least privilege
-- Distinguish system privileges, object privileges and roles
+- Create accounts and manage privileges and roles according to the principle of least privilege
 - Restrict data access with views and appropriate permissions
 - Perform a logical backup and restore a database
 - Recognize SQL injection and prevent it with parameterized queries
