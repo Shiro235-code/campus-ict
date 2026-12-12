@@ -1,7 +1,6 @@
 @fr
 ::objectives
-- Expliquer le rôle de DHCP et les paramètres distribués aux clients
-- Décrire l’échange DORA et les étapes du bail DHCP
+- Expliquer le rôle de DHCP, l’échange DORA et les étapes du bail
 - Configurer une étendue, des adresses exclues et une réservation
 - Expliquer le rôle de l’agent relais et du champ giaddr
 - Organiser les étendues DHCP par VLAN dans un réseau d’entreprise
@@ -237,8 +236,7 @@ Un serveur DHCP pirate pourrait attribuer une mauvaise passerelle ou un DNS malv
 
 @en
 ::objectives
-- Explain the role of DHCP and the settings distributed to clients
-- Describe the DORA exchange and DHCP lease stages
+- Explain the role of DHCP, the DORA exchange and lease stages
 - Configure a scope, excluded addresses and a reservation
 - Explain the relay agent and the giaddr field
 - Organize DHCP scopes by VLAN in an enterprise network
@@ -349,7 +347,20 @@ A switch security mechanism that checks DHCP messages according to port trust an
 ::p
 The binding table can be used by other network protections. Option 82 (Relay Agent Information) may add information such as the access circuit and relay identifier. The server can use this information to apply a policy; it must be configured to accept the option according to its implementation.
 ::code bash | Enable DHCP snooping on a Cisco switch
-=
+configure terminal
+ip dhcp snooping
+ip dhcp snooping vlan 10,20
+
+interface gigabitethernet 0/1
+ description Uplink to authorized DHCP relay
+ ip dhcp snooping trust
+
+interface range fastethernet 0/1-24
+ ip dhcp snooping limit rate 10
+end
+
+show ip dhcp snooping
+show ip dhcp snooping binding
 ::note
 Mark only ports that really lead to an authorized DHCP server or trusted relay as trusted. If a user port is trusted, a rogue DHCP server connected to it can bypass part of the protection.
 ::h Troubleshooting: APIPA, no response and conflicts
