@@ -1,0 +1,116 @@
+{
+  "objectives": [
+    {
+      "fr": "Reconnaître les noms, pronoms, adjectifs, verbes et adverbes.",
+      "en": "Recognise nouns, pronouns, adjectives, verbs and adverbs."
+    },
+    {
+      "fr": "Construire une phrase anglaise correcte.",
+      "en": "Build a correct English sentence."
+    },
+    {
+      "fr": "Employer les articles et les formes de BE/HAVE.",
+      "en": "Use articles and the forms of BE/HAVE."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Les classes grammaticales",
+        "en": "Parts of speech"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un **nom (noun)** nomme une personne, un lieu, une chose ou une idée : *student, laboratory, computer, information*. Un **pronom (pronoun)** remplace un nom : *I, you, he, she, it, we, they*. Un **adjectif (adjective)** décrit un nom : *a reliable computer*. Un **verbe (verb)** exprime une action ou un état : *study, write, be*. Un **adverbe (adverb)** précise comment, quand ou à quelle fréquence : *carefully, often, yesterday*. Les prépositions (*in, on, at, with*) indiquent une relation ; les conjonctions (*and, but, because*) relient les idées.",
+        "en": "A **noun** names a person, place, thing or idea: *student, laboratory, computer, information*. A **pronoun** replaces a noun: *I, you, he, she, it, we, they*. An **adjective** describes a noun: *a reliable computer*. A **verb** expresses an action or state: *study, write, be*. An **adverb** tells how, when or how often: *carefully, often, yesterday*. Prepositions (*in, on, at, with*) show relationships; conjunctions (*and, but, because*) connect ideas."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Ordre des mots et groupe nominal",
+        "en": "Word order and noun phrases"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "La phrase anglaise suit généralement **Subject + Verb + Object/Complement** : *The student writes a report.* Le sujet est obligatoire dans une phrase déclarative complète. Dans un groupe nominal, le déterminant et l’adjectif précèdent généralement le nom : *a useful digital tool*. L’adjectif ne change ni au féminin ni au pluriel : *a small device / two small devices*.",
+        "en": "English sentences usually follow **Subject + Verb + Object/Complement**: *The student writes a report.* A subject is required in a complete statement. In a noun phrase, the determiner and adjective usually come before the noun: *a useful digital tool*. Adjectives do not change for gender or plural: *a small device / two small devices*."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Pronoms, articles et BE/HAVE",
+        "en": "Pronouns, articles and BE/HAVE"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Pronoms sujets : *I, you, he, she, it, we, they*. Pronoms compléments : *me, you, him, her, it, us, them*. Adjectifs possessifs : *my, your, his, her, its, our, their* ; ils précèdent un nom. **A** s’emploie devant un son consonne (*a user*), **an** devant un son voyelle (*an application*), **the** pour quelque chose de précis. **BE** : *I am, she is, they are*. **HAVE** : *I have, she has, they have*.",
+        "en": "Subject pronouns: *I, you, he, she, it, we, they*. Object pronouns: *me, you, him, her, it, us, them*. Possessive adjectives: *my, your, his, her, its, our, their*; they come before a noun. Use **a** before a consonant sound (*a user*), **an** before a vowel sound (*an application*), and **the** for something specific. **BE**: *I am, she is, they are*. **HAVE**: *I have, she has, they have*."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Présentation modèle",
+        "en": "Model introduction"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Hello. My name is Daniel. I am a second-year ICT student. I study at a university in Cameroon. I speak English and French. My favourite subject is networking because it is practical. I have a laptop and I use it every day. Dans ce texte, *Daniel/student/university/laptop* sont des noms ; *I/it* sont des pronoms ; *second-year/practical* sont des adjectifs ; *study/speak/use* sont des verbes.",
+            "en": "Hello. My name is Daniel. I am a second-year ICT student. I study at a university in Cameroon. I speak English and French. My favourite subject is networking because it is practical. I have a laptop and I use it every day. In this text, *Daniel/student/university/laptop* are nouns; *I/it* are pronouns; *second-year/practical* are adjectives; *study/speak/use* are verbs."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Identifie les noms, pronoms, adjectifs et verbes dans : *She has a powerful computer and she uses it carefully.*",
+        "en": "Identify the nouns, pronouns, adjectives and verbs in: *She has a powerful computer and she uses it carefully.*"
+      },
+      "hints": [
+        {
+          "fr": "Repère les mots qui nomment, remplacent, décrivent et expriment une action.",
+          "en": "Find the words that name, replace, describe and express an action."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Noms : computer. Pronoms : she, it. Adjectif : powerful. Verbes : has, uses. Adverbe : carefully.",
+            "en": "Noun: computer. Pronouns: she, it. Adjective: powerful. Verbs: has, uses. Adverb: carefully."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Une phrase anglaise complète contient normalement un sujet et un verbe.",
+          "en": "A complete English sentence normally contains a subject and a verb."
+        },
+        {
+          "fr": "Les adjectifs précèdent généralement le nom et restent invariables.",
+          "en": "Adjectives usually come before nouns and do not change form."
+        },
+        {
+          "fr": "Les pronoms évitent les répétitions ; BE et HAVE s’accordent avec le sujet.",
+          "en": "Pronouns avoid repetition; BE and HAVE agree with the subject."
+        }
+      ]
+    }
+  ]
+}
