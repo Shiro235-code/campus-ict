@@ -1,0 +1,120 @@
+{
+  "objectives": [
+    {
+      "fr": "Construire un paragraphe cohérent.",
+      "en": "Build a coherent paragraph."
+    },
+    {
+      "fr": "Rédiger un essay structuré et argumenté.",
+      "en": "Write a structured argumentative essay."
+    },
+    {
+      "fr": "Utiliser une thèse, des arguments, des exemples et des connecteurs.",
+      "en": "Use a thesis, arguments, examples and connectors."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Le paragraphe",
+        "en": "The paragraph"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un paragraphe développe une idée principale. La **topic sentence** annonce cette idée. Les **supporting sentences** l’expliquent par des raisons, faits, exemples ou données. La **concluding sentence** ferme le raisonnement ou prépare la transition. Évite de mélanger plusieurs idées sans lien dans le même paragraphe. Chaque phrase doit contribuer au point annoncé.",
+        "en": "A paragraph develops one main idea. The **topic sentence** announces it. **Supporting sentences** explain it through reasons, facts, examples or data. The **concluding sentence** closes the reasoning or prepares a transition. Avoid mixing unrelated ideas in one paragraph. Every sentence should support the announced point."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Structure de l’essay",
+        "en": "Essay structure"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un **essay** répond à une question ou défend une position. L’introduction présente le contexte et se termine par la **thesis statement**, la thèse qui annonce clairement la position. Le développement comporte plusieurs paragraphes, chacun centré sur un argument expliqué et illustré. La conclusion reformule la thèse, synthétise les arguments et présente une implication sans ajouter un argument majeur nouveau.",
+        "en": "An **essay** answers a question or defends a position. The introduction gives context and ends with a **thesis statement**, which clearly states the position. The body contains several paragraphs, each focused on an explained and illustrated argument. The conclusion restates the thesis, summarises the arguments and gives an implication without adding a major new argument."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Construire un argument et relier les idées",
+        "en": "Building an argument and linking ideas"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un argument solide suit souvent **Point – Explanation – Example/Evidence – Link** : annonce le point, explique-le, apporte une illustration crédible puis relie-le à la thèse. Connecteurs : *firstly, moreover, for example, however, because, therefore, in conclusion*. N’utilise pas un connecteur uniquement pour décorer : il doit exprimer une vraie relation logique.",
+        "en": "A strong argument often follows **Point – Explanation – Example/Evidence – Link**: state the point, explain it, provide credible support and link it to the thesis. Connectors include *firstly, moreover, for example, however, because, therefore, in conclusion*. Do not use a connector as decoration: it must express a real logical relationship."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Exemple de paragraphe argumentatif",
+        "en": "Sample argumentative paragraph"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "First, online learning can make education more flexible. Students can review lessons at their own pace and access resources outside the classroom. For example, a student with a slow connection can download course notes and study them offline. Therefore, well-designed online resources can support learners with different schedules and access conditions. Structure : idée directrice, explication, exemple, conséquence.",
+            "en": "First, online learning can make education more flexible. Students can review lessons at their own pace and access resources outside the classroom. For example, a student with a slow connection can download course notes and study them offline. Therefore, well-designed online resources can support learners with different schedules and access conditions. Structure: topic sentence, explanation, example, result."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Propose une thèse et deux arguments pour : *Should universities provide online courses?*",
+        "en": "Give a thesis and two arguments for: *Should universities provide online courses?*"
+      },
+      "hints": [
+        {
+          "fr": "La thèse répond directement à la question ; chaque argument doit être développé et illustré.",
+          "en": "The thesis directly answers the question; each argument must be developed and illustrated."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Thèse possible : Universities should provide online courses alongside classroom teaching because they increase flexibility and widen access. Arguments : les étudiants peuvent revoir les contenus ; les ressources numériques peuvent atteindre des apprenants éloignés. Nuance : prévoir un accompagnement et des solutions hors ligne.",
+            "en": "Possible thesis: Universities should provide online courses alongside classroom teaching because they increase flexibility and widen access. Arguments: students can review content; digital resources can reach remote learners. Qualification: provide guidance and offline options."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Un paragraphe développe une idée principale.",
+          "en": "A paragraph develops one main idea."
+        },
+        {
+          "fr": "L’essai comprend introduction, développement et conclusion.",
+          "en": "An essay has an introduction, body and conclusion."
+        },
+        {
+          "fr": "La thèse répond clairement à la question.",
+          "en": "The thesis clearly answers the question."
+        },
+        {
+          "fr": "Chaque argument doit être expliqué et soutenu par un exemple ou une preuve.",
+          "en": "Each argument must be explained and supported by an example or evidence."
+        }
+      ]
+    }
+  ]
+}
