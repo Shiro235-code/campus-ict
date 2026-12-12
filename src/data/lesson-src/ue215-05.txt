@@ -1,0 +1,402 @@
+@fr
+::objectives
+- Expliquer le rôle du DNS et l’organisation hiérarchique des noms
+- Décrire la résolution récursive et itérative ainsi que le cache et le TTL
+- Identifier les principaux types d’enregistrements DNS
+- Distinguer zones directes et inverses, serveurs primaire et secondaire
+- Organiser un DNS d’entreprise avec redirecteurs et vues interne/externe
+- Diagnostiquer une réponse avec nslookup et dig et expliquer DNSSEC
+
+::h Rôle du DNS et espace de noms hiérarchique
+::p
+Le DNS (Domain Name System) traduit les noms de domaine lisibles par les humains en informations réseau, notamment des adresses IP. Il permet d’utiliser un nom comme www.campus.example plutôt que de mémoriser une adresse numérique. La résolution inverse permet de retrouver un nom à partir d’une adresse IP lorsqu’un enregistrement PTR existe.
+::def DNS
+Système distribué et hiérarchique qui stocke et fournit des informations associées aux noms de domaine, notamment les adresses IP et les serveurs responsables d’une zone.
+::p
+L’espace de noms est organisé en arbre. À son sommet se trouve la racine, représentée par un point. Sous la racine se trouvent les domaines de premier niveau (TLD), comme .com, .org ou les domaines nationaux. Les domaines de second niveau et leurs sous-domaines sont délégués à des serveurs faisant autorité.
+::diagram Arbre hiérarchique de noms DNS
+flowchart TB
+  R["Racine · ."] --> T["TLD · .com"]
+  R --> C["TLD national · .cm"]
+  T --> D["campus.example"]
+  D --> S["Sous-domaine · services"]
+  S --> H["Hôte · www"]
+::p
+Un nom de domaine complet (FQDN) identifie un nom dans cet arbre, par exemple www.campus.example. Chaque partie est séparée par un point. La délégation permet à une organisation de gérer ses sous-domaines sans administrer les serveurs de la racine ou du TLD.
+::h Résolution récursive, itérative et cache
+::p
+Le **résolveur client** (stub resolver) transmet généralement une demande à un serveur DNS récursif configuré sur le poste. Si la réponse n’est pas déjà en cache, le serveur récursif effectue les recherches nécessaires et renvoie au client une réponse finale ou une erreur.
+::def Résolveur récursif
+Serveur DNS qui prend en charge la recherche complète pour le client, en interrogeant d’autres serveurs jusqu’à obtenir une réponse ou une erreur.
+::p
+Dans une résolution itérative, un serveur interrogé fournit la meilleure réponse qu’il connaît, souvent une référence vers un autre serveur. Le résolveur poursuit alors la recherche. La résolution classique d’un nom public suit généralement cette chaîne :
+::diagram Séquence de résolution DNS
+sequenceDiagram
+  participant C as Client
+  participant R as Résolveur récursif
+  participant Root as Serveur racine
+  participant T as Serveur TLD
+  participant A as Serveur faisant autorité
+  C->>R: Requête www.campus.example
+  R->>Root: Où trouver .example ?
+  Root-->>R: Référence vers le TLD
+  R->>T: Où trouver campus.example ?
+  T-->>R: Référence vers le serveur autoritaire
+  R->>A: Adresse de www.campus.example ?
+  A-->>R: Réponse A
+  R-->>C: Réponse mise en cache
+::p
+Le résolveur conserve les réponses dans un **cache** pendant la durée de vie (TTL, Time To Live). Le TTL est exprimé en secondes et indique combien de temps une réponse peut être réutilisée sans nouvelle consultation de la zone faisant autorité. Un TTL long réduit les requêtes mais ralentit la propagation d’un changement ; un TTL court accélère les changements mais augmente le trafic DNS.
+::def TTL (Time To Live)
+Durée, en secondes, pendant laquelle un enregistrement DNS peut rester dans un cache avant de devoir être vérifié à nouveau.
+::example Résoudre www.campus.example
+::p
+Un utilisateur demande www.campus.example. Le résolveur ne possède pas la réponse en cache. Il interroge la racine, qui lui indique les serveurs du TLD .example ; le TLD lui indique les serveurs faisant autorité pour campus.example ; le serveur autoritaire fournit ensuite l’adresse A 192.0.2.10.
+::p
+Le résolveur retourne l’adresse au client et la conserve, par exemple pendant 3600 secondes si le TTL de l’enregistrement est 3600. L’adresse 192.0.2.10 appartient à une plage réservée à la documentation : elle sert ici d’exemple et ne désigne pas un serveur public réel.
+::end
+::h Types d’enregistrements DNS
+::p
+Une zone DNS contient des enregistrements de ressources. Un enregistrement associe un nom à un type, une valeur et un TTL. Les types suivants sont particulièrement courants :
+::list
+- **A** : associe un nom à une adresse IPv4.
+- **AAAA** : associe un nom à une adresse IPv6.
+- **CNAME** : crée un alias vers un autre nom canonique ; il ne contient pas directement une adresse IP.
+- **MX** : indique les serveurs de messagerie d’un domaine, avec une priorité.
+- **NS** : indique les serveurs faisant autorité pour une zone.
+- **PTR** : associe une adresse IP à un nom dans une zone inverse.
+- **TXT** : stocke du texte, souvent utilisé pour des politiques comme SPF ou des vérifications de domaine.
+- **SOA** : décrit les paramètres d’autorité d’une zone, notamment son numéro de série et ses temporisations.
+::code text | Exemples d’enregistrements
+www       IN A      192.0.2.10
+www       IN AAAA   2001:db8:10::10
+portal    IN CNAME  www
+@         IN MX 10  mail.campus.example.
+@         IN NS     ns1.campus.example.
+@         IN TXT    "v=spf1 mx -all"
+@         IN SOA    ns1.campus.example. hostmaster.campus.example. (
+                    2026121201 3600 900 1209600 300 )
+::p
+Un CNAME ne doit pas être utilisé à la place d’un enregistrement A ou AAAA sur le sommet d’une zone dans une zone DNS classique, car le sommet doit aussi contenir des enregistrements SOA et NS. Les règles exactes dépendent du service DNS utilisé.
+::h Zones directes, inverses et transferts
+::p
+Une **zone directe** (forward lookup zone) permet de retrouver une adresse IP à partir d’un nom. Une **zone inverse** permet de retrouver un nom à partir d’une adresse IP. Pour IPv4, les zones inverses utilisent in-addr.arpa ; pour IPv6, elles utilisent ip6.arpa.
+::def Zone DNS
+Partie de l’espace de noms dont les enregistrements sont administrés par un ensemble de serveurs faisant autorité.
+::p
+Un serveur primaire conserve la copie modifiable de la zone. Un serveur secondaire conserve une copie en lecture seule reçue du primaire par transfert de zone. Cette redondance améliore la disponibilité et répartit les requêtes.
+::list
+- **AXFR** : transfert complet d’une zone.
+- **IXFR** : transfert incrémental des changements, lorsqu’il est pris en charge.
+- Le numéro de série SOA permet aux serveurs secondaires de savoir si la zone a été modifiée.
+- Les transferts doivent être autorisés uniquement aux serveurs secondaires prévus.
+::example Définir une zone directe et une zone inverse
+::p
+Voici un extrait simplifié de zone directe pour campus.example. Le serveur ns1 est autoritaire, www possède une adresse de documentation et mail est déclaré comme serveur de messagerie.
+::code text
+$ORIGIN campus.example.
+$TTL 3600
+@ IN SOA ns1.campus.example. hostmaster.campus.example. (
+  2026121201 3600 900 1209600 300 )
+@    IN NS  ns1.campus.example.
+ns1  IN A   192.0.2.53
+www  IN A   192.0.2.10
+mail IN A   192.0.2.25
+@    IN MX 10 mail.campus.example.
+::p
+Pour le réseau de documentation 192.0.2.0/24, la zone inverse est 2.0.192.in-addr.arpa. Un enregistrement PTR pour 192.0.2.10 peut être écrit ainsi :
+::code text
+$ORIGIN 2.0.192.in-addr.arpa.
+10 IN PTR www.campus.example.
+::p
+Le fichier de zone est un exemple de syntaxe de type BIND. Les noms, numéros de série, adresses et temporisations doivent être adaptés au domaine réellement administré.
+::end
+::h DNS d’entreprise : serveurs internes, redirecteurs et vues
+::p
+Dans un réseau d’entreprise, un serveur DNS interne peut résoudre les noms privés des serveurs, imprimantes et applications. Il peut aussi agir comme résolveur récursif pour les clients internes. Pour les noms externes, il peut utiliser des **redirecteurs** (forwarders) qui transmettent les requêtes à un résolveur amont.
+::diagram Organisation DNS interne et externe
+flowchart LR
+  C["Clients internes"] --> I["DNS interne<br/>zones privées"]
+  I --> P["Zone campus.example<br/>vue interne"]
+  I --> F["Redirecteur"]
+  F --> E["DNS externe<br/>Internet"]
+  X["Clients externes"] --> E
+  E --> Z["Zone publique<br/>vue externe"]
+::p
+Le DNS à vues séparées (split-horizon) fournit des réponses différentes selon l’origine de la requête. Un nom de serveur peut pointer vers une adresse privée pour les utilisateurs internes et vers une adresse publique ou une passerelle applicative pour les utilisateurs externes. Les zones internes ne doivent pas révéler inutilement les noms et adresses des équipements privés.
+::p
+L’organisation doit prévoir la redondance des résolveurs, la sauvegarde des fichiers de zone, la synchronisation des serveurs secondaires et la cohérence des enregistrements entre les vues internes et externes.
+::h Outils de diagnostic : nslookup et dig
+::p
+nslookup et dig interrogent un serveur DNS et affichent les réponses. Ils permettent de vérifier un type d’enregistrement, de choisir un serveur, d’examiner le TTL et de distinguer une erreur de résolution d’un problème de connectivité.
+::code bash | Exemples avec dig
+dig www.campus.example A
+dig www.campus.example AAAA
+dig campus.example MX
+dig @192.168.100.53 campus.example SOA
+dig +trace www.campus.example
+
+nslookup www.campus.example
+nslookup -type=MX campus.example 192.168.100.53
+::p
+Dans une réponse dig, examinez notamment :
+::list
+- **status** : NOERROR indique une réponse sans erreur DNS ; NXDOMAIN indique que le nom n’existe pas ; SERVFAIL signale un échec de résolution ; REFUSED indique un refus du serveur.
+- **flags** : QR indique une réponse ; RD la récursion demandée ; RA la récursion disponible ; AA une réponse faisant autorité.
+- **ANSWER SECTION** : enregistrements retournés et TTL restant.
+- **AUTHORITY SECTION** : informations sur la zone ou serveurs faisant autorité.
+- **SERVER** : serveur qui a répondu et port utilisé.
+::p
+Une requête peut réussir sur un serveur et échouer sur un autre à cause du cache, d’une vue DNS différente ou d’une configuration différente. Précisez toujours le serveur interrogé et le type d’enregistrement testé.
+::h Sécurité DNS : cache poisoning et DNSSEC
+::p
+L’**empoisonnement de cache** (cache poisoning) consiste à faire accepter au résolveur une réponse falsifiée. Un utilisateur peut alors être dirigé vers une adresse contrôlée par un attaquant au lieu du serveur légitime. Des réponses non authentifiées, des résolveurs mal configurés et des transferts de zone ouverts augmentent les risques.
+::def DNSSEC
+Ensemble d’extensions de sécurité qui permet de vérifier l’authenticité et l’intégrité des données DNS au moyen de signatures cryptographiques et d’une chaîne de confiance.
+::p
+DNSSEC permet au résolveur validant de vérifier les signatures des données DNS et leur chaîne de confiance depuis la zone parente. DNSSEC n’effectue pas de chiffrement : il ne cache pas le contenu des requêtes et des réponses. Le chiffrement du transport DNS relève d’autres mécanismes.
+::list
+- Activez la validation DNSSEC sur les résolveurs qui la prennent en charge.
+- Restreignez les transferts AXFR/IXFR aux serveurs secondaires autorisés.
+- Utilisez des mécanismes d’authentification des transferts, par exemple TSIG lorsque le serveur le permet.
+- Limitez la récursion aux clients autorisés et évitez d’exposer un résolveur ouvert.
+- Maintenez les serveurs DNS à jour et surveillez les changements d’enregistrements.
+::exercise 1
+Associez chaque besoin au type d’enregistrement adapté : adresse IPv4 d’un serveur web, adresse IPv6, serveur de messagerie, alias, serveur autoritaire et résolution inverse.
+::hint
+Distinguez A et AAAA, MX, CNAME, NS et PTR.
+::solution
+::p
+Adresse IPv4 : A. Adresse IPv6 : AAAA. Serveur de messagerie : MX. Alias : CNAME. Serveur autoritaire : NS. Résolution inverse : PTR. Chaque type répond à une fonction précise ; un CNAME désigne un autre nom, tandis que A et AAAA contiennent des adresses.
+::end
+::exercise 2
+Expliquez la différence entre une requête récursive envoyée par un client et les requêtes itératives effectuées par un résolveur auprès de la racine, du TLD et du serveur autoritaire.
+::hint
+Le client attend une réponse finale ; un serveur itératif peut renvoyer une référence.
+::solution
+::p
+Le client demande généralement une résolution récursive à son résolveur : celui-ci doit fournir une réponse finale ou une erreur. Pour l’obtenir, le résolveur effectue des requêtes itératives. La racine lui indique le serveur du TLD, le TLD lui indique les serveurs autoritaires du domaine, puis le serveur autoritaire fournit l’enregistrement demandé.
+::end
+::exercise 2
+Un enregistrement A possède un TTL de 1800 secondes. Un résolveur l’a mis en cache il y a 12 minutes. Combien de temps environ reste-t-il avant l’expiration de cette entrée ?
+::hint
+Convertissez le TTL en minutes puis soustrayez le temps déjà écoulé.
+::solution
+::p
+1800 secondes correspondent à 30 minutes. Douze minutes se sont écoulées ; il reste donc environ 18 minutes avant expiration du cache, en supposant que le TTL initial était bien de 1800 secondes et qu’aucune actualisation n’a eu lieu.
+::end
+::exercise 3
+Un serveur secondaire ne reçoit plus les mises à jour de sa zone depuis le serveur primaire. Donnez quatre vérifications à effectuer.
+::hint
+Pensez au SOA, au transfert de zone et à la connectivité entre serveurs.
+::solution
+::p
+Vérifiez que le numéro de série SOA du primaire a été incrémenté, que le secondaire peut joindre le primaire, que le transfert AXFR ou IXFR est autorisé depuis l’adresse du secondaire et que les règles réseau permettent les échanges DNS nécessaires, notamment TCP 53 pour le transfert. Vérifiez aussi les journaux du primaire et du secondaire ainsi que l’authentification TSIG si elle est utilisée.
+::end
+::exercise 3
+Un utilisateur interne résout intranet.campus.example vers une adresse privée, mais un utilisateur externe obtient une adresse publique différente. Est-ce nécessairement une erreur ? Expliquez le mécanisme et une précaution de sécurité.
+::hint
+Considérez les vues DNS internes et externes.
+::solution
+::p
+Ce comportement peut être voulu avec le split-horizon DNS : les clients internes reçoivent l’adresse privée du serveur interne, tandis que les clients externes reçoivent une adresse publique ou celle d’une passerelle. Vérifiez que les vues sont cohérentes avec la politique réseau et que les enregistrements internes ne révèlent pas inutilement les adresses privées à l’extérieur.
+::end
+::recap
+- DNS traduit les noms en adresses et organise les domaines dans un espace hiérarchique.
+- Le résolveur récursif effectue les recherches ; les réponses itératives orientent vers les serveurs suivants.
+- Le cache et le TTL réduisent les requêtes mais influencent la propagation des changements.
+- A, AAAA, CNAME, MX, NS, PTR, TXT et SOA répondent à des usages différents.
+- Les zones directes et inverses peuvent être répliquées entre serveurs primaire et secondaire.
+- Les redirecteurs et le split-horizon structurent le DNS d’entreprise.
+- nslookup et dig permettent d’examiner les réponses, les statuts, les flags et les TTL.
+- DNSSEC vérifie l’authenticité des données ; les transferts de zone et la récursion doivent être restreints.
+
+@en
+::objectives
+- Explain the role of DNS and the hierarchical organization of names
+- Describe recursive and iterative resolution, caching and TTL
+- Identify the main DNS record types
+- Distinguish forward and reverse zones, primary and secondary servers
+- Organize enterprise DNS with forwarders and internal/external views
+- Diagnose a reply with nslookup and dig and explain DNSSEC
+
+::h The role of DNS and the hierarchical namespace
+::p
+DNS (Domain Name System) translates human-readable domain names into network information, especially IP addresses. It allows users to enter a name such as www.campus.example instead of memorizing a numeric address. Reverse resolution can find a name from an IP address when a PTR record exists.
+::def DNS
+A distributed and hierarchical system that stores and provides information associated with domain names, especially IP addresses and the servers responsible for a zone.
+::p
+The namespace is organized as a tree. At its top is the root, represented by a dot. Below the root are top-level domains (TLDs), such as .com, .org and country-code domains. Second-level domains and their subdomains are delegated to authoritative servers.
+::diagram Hierarchical DNS name tree
+flowchart TB
+  R["Root · ."] --> T["TLD · .com"]
+  R --> C["Country TLD · .cm"]
+  T --> D["campus.example"]
+  D --> S["Subdomain · services"]
+  S --> H["Host · www"]
+::p
+A fully qualified domain name (FQDN) identifies a name in this tree, for example www.campus.example. Each part is separated by a dot. Delegation allows an organization to manage its subdomains without administering root or TLD servers.
+::h Recursive resolution, iterative resolution and caching
+::p
+The **client resolver** (stub resolver) generally sends a request to a recursive DNS server configured on the workstation. If the answer is not already cached, the recursive server performs the required lookups and returns a final answer or an error to the client.
+::def Recursive resolver
+A DNS server that performs the complete lookup on behalf of a client by querying other servers until it obtains an answer or an error.
+::p
+In iterative resolution, a queried server provides the best answer it knows, often a referral to another server. The resolver then continues the lookup. A typical public-name lookup follows this chain:
+::diagram DNS resolution sequence
+sequenceDiagram
+  participant C as Client
+  participant R as Recursive resolver
+  participant Root as Root server
+  participant T as TLD server
+  participant A as Authoritative server
+  C->>R: Query www.campus.example
+  R->>Root: Where is .example?
+  Root-->>R: Referral to TLD
+  R->>T: Where is campus.example?
+  T-->>R: Referral to authoritative server
+  R->>A: Address of www.campus.example?
+  A-->>R: A record answer
+  R-->>C: Cached answer
+::p
+The resolver stores answers in a **cache** for their time to live (TTL). TTL is measured in seconds and indicates how long an answer may be reused without querying the authoritative zone again. A long TTL reduces queries but slows the propagation of changes; a short TTL speeds up changes but increases DNS traffic.
+::def TTL (Time To Live)
+The duration, in seconds, for which a DNS record may remain in a cache before it must be checked again.
+::example Resolving www.campus.example
+::p
+A user requests www.campus.example. The resolver does not have the answer in its cache. It queries the root, which identifies the .example TLD servers; the TLD identifies the authoritative servers for campus.example; the authoritative server then returns the A address 192.0.2.10.
+::p
+The resolver returns the address to the client and stores it, for example for 3600 seconds if the record TTL is 3600. The address 192.0.2.10 belongs to a documentation-only range: it is used here as an example and does not identify a real public server.
+::end
+::h DNS record types
+::p
+A DNS zone contains resource records. A record associates a name with a type, a value and a TTL. The following types are especially common:
+::list
+- **A**: maps a name to an IPv4 address.
+- **AAAA**: maps a name to an IPv6 address.
+- **CNAME**: creates an alias for another canonical name; it does not directly contain an IP address.
+- **MX**: identifies a domain’s mail servers, with a priority.
+- **NS**: identifies the authoritative name servers for a zone.
+- **PTR**: maps an IP address to a name in a reverse zone.
+- **TXT**: stores text, often used for policies such as SPF or domain verification.
+- **SOA**: describes zone authority settings, including its serial number and timers.
+::code text | Record examples
+=
+::p
+A CNAME should not be used instead of an A or AAAA record at the apex of a zone in a traditional DNS zone, because the apex must also contain SOA and NS records. Exact rules depend on the DNS service in use.
+::h Forward zones, reverse zones and zone transfers
+::p
+A **forward lookup zone** resolves a name to an IP address. A **reverse zone** resolves an IP address to a name. For IPv4, reverse zones use in-addr.arpa; for IPv6, they use ip6.arpa.
+::def DNS zone
+A part of the namespace whose records are administered by a set of authoritative servers.
+::p
+A primary server stores the editable copy of the zone. A secondary server stores a read-only copy received from the primary through a zone transfer. This redundancy improves availability and distributes queries.
+::list
+- **AXFR**: full zone transfer.
+- **IXFR**: incremental transfer of changes, when supported.
+- The SOA serial number allows secondary servers to detect whether the zone has changed.
+- Transfers should be authorized only for the intended secondary servers.
+::example Defining a forward zone and a reverse zone
+::p
+Here is a simplified forward-zone excerpt for campus.example. The ns1 server is authoritative, www has a documentation address and mail is declared as the mail server.
+::code text
+=
+::p
+For the documentation network 192.0.2.0/24, the reverse zone is 2.0.192.in-addr.arpa. A PTR record for 192.0.2.10 can be written as follows:
+::code text
+=
+::p
+The zone file is an example of BIND-style syntax. Names, serial numbers, addresses and timers must be adapted to the domain actually being administered.
+::end
+::h Enterprise DNS: internal servers, forwarders and views
+::p
+In an enterprise network, an internal DNS server can resolve private names for servers, printers and applications. It may also act as a recursive resolver for internal clients. For external names, it can use **forwarders** that send queries to an upstream resolver.
+::diagram Internal and external DNS layout
+flowchart LR
+  C["Internal clients"] --> I["Internal DNS<br/>private zones"]
+  I --> P["campus.example zone<br/>internal view"]
+  I --> F["Forwarder"]
+  F --> E["External DNS<br/>Internet"]
+  X["External clients"] --> E
+  E --> Z["Public zone<br/>external view"]
+::p
+Split-horizon DNS provides different answers depending on the query source. A server name may resolve to a private address for internal users and to a public address or application gateway for external users. Internal zones should not unnecessarily expose the names and addresses of private devices.
+::p
+The design should provide resolver redundancy, zone-file backups, synchronization of secondary servers and consistency between internal and external views.
+::h Diagnostic tools: nslookup and dig
+::p
+nslookup and dig query a DNS server and display the answers. They help check a record type, select a server, inspect TTL and distinguish a name-resolution error from a connectivity problem.
+::code bash | Examples with dig
+=
+::p
+In a dig response, inspect in particular:
+::list
+- **status**: NOERROR indicates no DNS error; NXDOMAIN means the name does not exist; SERVFAIL indicates a resolution failure; REFUSED means the server refused the query.
+- **flags**: QR indicates a response; RD the requested recursion; RA recursion available; AA an authoritative answer.
+- **ANSWER SECTION**: returned records and remaining TTL.
+- **AUTHORITY SECTION**: zone information or authoritative servers.
+- **SERVER**: the server that replied and the port used.
+::p
+A query may succeed on one server and fail on another because of caching, a different DNS view or a different configuration. Always specify the queried server and the record type being tested.
+::h DNS security: cache poisoning and DNSSEC
+::p
+**Cache poisoning** attempts to make a resolver accept a forged answer. A user may then be directed to an attacker-controlled address instead of the legitimate server. Unauthenticated responses, poorly configured resolvers and open zone transfers increase the risk.
+::def DNSSEC
+A set of security extensions that allows DNS data authenticity and integrity to be verified using cryptographic signatures and a chain of trust.
+::p
+DNSSEC allows a validating resolver to check DNS data signatures and their chain of trust from the parent zone. DNSSEC does not encrypt data: it does not hide the content of queries and responses. DNS transport encryption uses other mechanisms.
+::list
+- Enable DNSSEC validation on resolvers that support it.
+- Restrict AXFR/IXFR transfers to authorized secondary servers.
+- Use transfer authentication mechanisms, such as TSIG when supported by the server.
+- Limit recursion to authorized clients and avoid exposing an open resolver.
+- Keep DNS servers updated and monitor record changes.
+::exercise 1
+Match each requirement to the appropriate record type: a web server’s IPv4 address, an IPv6 address, a mail server, an alias, an authoritative server and reverse resolution.
+::hint
+Distinguish A and AAAA, MX, CNAME, NS and PTR.
+::solution
+::p
+IPv4 address: A. IPv6 address: AAAA. Mail server: MX. Alias: CNAME. Authoritative server: NS. Reverse resolution: PTR. Each type has a specific purpose; CNAME points to another name, while A and AAAA contain addresses.
+::end
+::exercise 2
+Explain the difference between a recursive query sent by a client and the iterative queries made by a resolver to the root, TLD and authoritative servers.
+::hint
+The client expects a final answer; an iterative server may return a referral.
+::solution
+::p
+The client generally requests recursive resolution from its resolver: the resolver must provide a final answer or an error. To obtain it, the resolver makes iterative queries. The root identifies the TLD server, the TLD identifies the domain’s authoritative servers, and the authoritative server provides the requested record.
+::end
+::exercise 2
+An A record has a TTL of 1800 seconds. A resolver cached it 12 minutes ago. Approximately how much time remains before the cache entry expires?
+::hint
+Convert the TTL to minutes, then subtract the elapsed time.
+::solution
+::p
+1800 seconds is 30 minutes. Twelve minutes have elapsed, so about 18 minutes remain before the cache entry expires, assuming the initial TTL was 1800 seconds and no refresh has occurred.
+::end
+::exercise 3
+A secondary server no longer receives zone updates from the primary server. Give four checks to perform.
+::hint
+Consider the SOA, zone transfer and connectivity between servers.
+::solution
+::p
+Check that the primary SOA serial number has been incremented, that the secondary can reach the primary, that AXFR or IXFR is allowed from the secondary’s address and that network rules permit the required DNS exchanges, including TCP 53 for the transfer. Also check primary and secondary logs and TSIG authentication if used.
+::end
+::exercise 3
+An internal user resolves intranet.campus.example to a private address, but an external user receives a different public address. Is this necessarily an error? Explain the mechanism and one security precaution.
+::hint
+Consider internal and external DNS views.
+::solution
+::p
+This may be intentional with split-horizon DNS: internal clients receive the server’s private address, while external clients receive a public address or gateway. Check that the views comply with the network policy and that internal records do not unnecessarily reveal private addresses externally.
+::end
+::recap
+- DNS translates names into addresses and organizes domains in a hierarchical namespace.
+- A recursive resolver performs lookups; iterative replies refer it to the next servers.
+- Caching and TTL reduce queries but affect the propagation of changes.
+- A, AAAA, CNAME, MX, NS, PTR, TXT and SOA serve different purposes.
+- Forward and reverse zones can be replicated between primary and secondary servers.
+- Forwarders and split-horizon DNS organize enterprise name resolution.
+- nslookup and dig inspect answers, statuses, flags and TTLs.
+- DNSSEC verifies data authenticity; zone transfers and recursion must be restricted.
