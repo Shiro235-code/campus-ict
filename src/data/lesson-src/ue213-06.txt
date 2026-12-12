@@ -266,11 +266,22 @@ The cause is the shortage, the uncertain event is the delivery delay and the con
 ::p
 Qualitative analysis ranks risks according to their probability and impact on project objectives. A 1-to-5 scale provides a shared assessment:
 ::code text | Illustrative scales
-=
+Level  Probability                         Impact
+1      Very low: exceptional               Very low: negligible effect
+2      Low: unlikely                       Low: limited effect
+3      Medium: plausible                   Medium: measurable delay or cost
+4      High: likely                        High: major objective affected
+5      Very high: expected                 Very high: project may fail
 ::p
 The priority score may be calculated as probability × impact. The thresholds below are an example to adapt to the project:
 ::code text | Illustrative 5 × 5 matrix
-=
+Impact \\ Probability | 1 | 2 | 3 | 4 | 5
+1 Very low            | 1 | 2 | 3 | 4 | 5
+2 Low                 | 2 | 4 | 6 | 8 | 10
+3 Medium              | 3 | 6 | 9 | 12| 15
+4 High                | 4 | 8 | 12| 16| 20
+5 Very high           | 5 | 10| 15| 20| 25
+Example thresholds: 1–4 low; 5–9 moderate; 10–16 high; 17–25 critical.
 ::diagram Project matrix priority zones
 flowchart LR
   L["Low<br/>1 to 4"] --> M["Moderate<br/>5 to 9"]
@@ -284,7 +295,10 @@ Quantitative analysis estimates numerical effects of risks, such as cost or dura
 ::def Expected Monetary Value (EMV)
 The estimated average financial result of an uncertain outcome, calculated by multiplying its probability by its monetary value and accounting for the sign of the consequence.
 ::code text | EMV calculation example
-=
+Threat: 30% probability of an additional cost of 8,000,000 XAF
+EMV = 0.30 × (-8,000,000 XAF) = -2,400,000 XAF
+Opportunity: 40% probability of a 5,000,000 XAF saving
+EMV = 0.40 × 5,000,000 XAF = +2,000,000 XAF
 ::p
 EMV allows options to be compared on a common financial basis, but it may not capture non-financial consequences, obligations or decision-makers’ risk aversion.
 ::h Decision trees and Monte Carlo simulation
