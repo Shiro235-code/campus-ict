@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Distinguer vérification et validation.",
+      "en": "Distinguish verification and validation."
+    },
+    {
+      "fr": "Choisir les niveaux et techniques de test.",
+      "en": "Choose test levels and techniques."
+    },
+    {
+      "fr": "Rédiger un cas de test complet.",
+      "en": "Write a complete test case."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Vérification et validation",
+        "en": "Verification and validation"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "La **vérification** demande : « Construisons-nous correctement le produit ? » Elle examine la conformité aux spécifications, modèles et standards. La **validation** demande : « Construisons-nous le bon produit ? » Elle vérifie que la solution répond réellement aux besoins des utilisateurs. Un logiciel peut respecter exactement un cahier des charges incomplet et rester inutile : les deux démarches sont donc nécessaires.",
+        "en": "**Verification** asks: “Are we building the product correctly?” It checks conformity with specifications, models and standards. **Validation** asks: “Are we building the right product?” It checks whether the solution actually meets user needs. Software may perfectly follow an incomplete specification and still be useless: both activities are necessary."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Niveaux de test",
+        "en": "Test levels"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le test **unitaire** vérifie un composant isolé ; le test **d’intégration** vérifie les échanges entre composants ; le test **système** évalue l’application complète ; le test **d’acceptation** vérifie qu’elle répond aux critères convenus avec le client. Les tests de régression vérifient qu’une modification n’a pas cassé une fonctionnalité déjà correcte. Les tests non fonctionnels évaluent notamment performance, sécurité et utilisabilité.",
+        "en": "A **unit test** checks an isolated component; an **integration test** checks interactions between components; a **system test** evaluates the complete application; an **acceptance test** checks whether it meets agreed customer criteria. Regression tests verify that a change has not broken an existing feature. Non-functional tests assess performance, security and usability."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Boîte noire, boîte blanche et cas de test",
+        "en": "Black-box, white-box and test cases"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "La **boîte noire** teste les entrées et sorties sans examiner le code : partitions d’équivalence et valeurs limites aident à choisir des cas représentatifs. La **boîte blanche** examine la structure interne : instructions et branches. Un cas de test contient identifiant, objectif, préconditions, données d’entrée, étapes, résultat attendu et résultat observé. Une anomalie doit décrire les étapes pour la reproduire, le résultat obtenu et le résultat attendu.",
+        "en": "**Black-box testing** checks inputs and outputs without inspecting code: equivalence partitions and boundary values help select representative cases. **White-box testing** examines internal structure: statements and branches. A test case contains an ID, objective, preconditions, input data, steps, expected result and actual result. A defect report should describe reproduction steps, actual result and expected result."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Un champ accepte une note entre 0 et 20. Propose six valeurs de test pertinentes.",
+        "en": "A field accepts a grade between 0 and 20. Suggest six relevant test values."
+      },
+      "hints": [
+        {
+          "fr": "Teste les deux limites, les valeurs juste à l’extérieur et des valeurs intérieures.",
+          "en": "Test both boundaries, values just outside them and values inside the range."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "-0,01 (refus), 0 (accepté), 0,01 (accepté), 10 (accepté), 20 (accepté), 20,01 (refus). Ajouter des tests pour champ vide et texte non numérique.",
+            "en": "-0.01 (rejected), 0 (accepted), 0.01 (accepted), 10 (accepted), 20 (accepted), 20.01 (rejected). Add tests for empty input and non-numeric text."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Vérification = conformité aux spécifications ; validation = réponse au besoin réel.",
+          "en": "Verification = conformity to specifications; validation = meeting real needs."
+        },
+        {
+          "fr": "Les niveaux vont du test unitaire au test d’acceptation.",
+          "en": "Levels range from unit testing to acceptance testing."
+        },
+        {
+          "fr": "Un cas de test précise préconditions, entrées, étapes et résultat attendu.",
+          "en": "A test case specifies preconditions, inputs, steps and expected result."
+        }
+      ]
+    }
+  ]
+}
