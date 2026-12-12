@@ -277,7 +277,6 @@ CREATE OR REPLACE PACKAGE BODY student_api AS
     END;
 END student_api;
 /
-::p
 ::h Déclencheurs
 ::p
 Un **déclencheur** (trigger) s’exécute automatiquement à l’occasion d’un événement défini. BEFORE intervient avant l’opération ; AFTER intervient après. FOR EACH ROW crée un déclencheur par ligne affectée ; sans cette clause, le déclencheur est déclenché une fois par instruction. Les déclencheurs ligne peuvent accéder aux anciennes et nouvelles valeurs avec :OLD et :NEW.
