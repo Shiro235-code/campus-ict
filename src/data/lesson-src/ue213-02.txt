@@ -1,0 +1,423 @@
+@fr
+::objectives
+- Décrire le cycle général de gestion des risques, de la définition du contexte au suivi
+- Distinguer ISO 31000, ISO/IEC 27001 et ISO/IEC 27005
+- Expliquer les six étapes pédagogiques du processus ISO/IEC 27005
+- Présenter les cinq ateliers d’EBIOS Risk Manager et les trois niveaux du NIST SP 800-30
+- Comparer les approches MEHARI, OCTAVE, conformité et analyse par scénarios
+- Choisir une méthode adaptée à la taille, au secteur et à la maturité d’une organisation
+
+::h Pourquoi utiliser une méthode de gestion des risques ?
+::p
+Une démarche de gestion des risques doit être cohérente, reproductible et compréhensible par les décideurs. Sans méthode, deux équipes peuvent évaluer le même risque de manière différente, oublier des actifs importants ou choisir des mesures sans justification. Une méthode fournit un vocabulaire, des étapes, des critères et des livrables communs.
+::def Cadre de gestion des risques
+Ensemble de principes, de responsabilités et de dispositions organisationnelles qui permettent d’intégrer la gestion des risques dans les décisions et les activités de l’organisation.
+::p
+Une méthode précise comment réaliser une partie de cette démarche : ateliers, questionnaires, scénarios, échelles, matrices, registres et plans d’action. Le choix ne doit pas être dicté uniquement par la popularité d’un référentiel ; il doit correspondre aux objectifs, aux contraintes et aux ressources disponibles.
+::def Méthode d’analyse des risques
+Démarche structurée qui définit comment identifier, analyser, évaluer et traiter les risques à l’aide de techniques et de livrables adaptés.
+::h ISO 31000, ISO/IEC 27001 et ISO/IEC 27005
+::p
+Ces trois références sont complémentaires, mais elles n’ont pas le même rôle :
+::list
+- **ISO 31000** fournit des lignes directrices générales pour le management du risque dans tout type d’organisation et de domaine. Elle présente des principes, un cadre et un processus ; elle n’est pas une norme de certification des organisations.
+- **ISO/IEC 27001** spécifie les exigences d’un système de management de la sécurité de l’information (SMSI). Une organisation peut faire auditer et certifier son SMSI par rapport à cette norme.
+- **ISO/IEC 27005** fournit des recommandations pour gérer les risques liés à la sécurité de l’information. Elle aide à mettre en œuvre l’approche fondée sur les risques attendue dans un SMSI ISO/IEC 27001.
+::def SMSI
+Système de management de la sécurité de l’information : ensemble de politiques, processus, responsabilités et mesures permettant de protéger l’information et d’améliorer continuellement la sécurité.
+::p
+ISO/IEC 27001 exige que l’organisation définisse des critères d’appréciation et de traitement des risques, mais n’impose pas une méthode unique. ISO/IEC 27005 aide à structurer cette démarche. Les contrôles de sécurité peuvent ensuite être sélectionnés à partir des besoins, du contexte et des référentiels pertinents, notamment ISO/IEC 27002.
+::diagram Relations entre les références ISO
+flowchart TB
+  A["ISO 31000<br/>Management général du risque"] --> B["ISO/IEC 27005<br/>Risque de sécurité de l'information"]
+  B --> C["ISO/IEC 27001<br/>Exigences du SMSI"]
+  D["ISO/IEC 27002<br/>Catalogue de mesures"] --> C
+::h Processus ISO/IEC 27005 présenté en six étapes
+::p
+Le support de cours organise la démarche en six étapes pédagogiques. Elles forment une boucle : les résultats du suivi peuvent conduire à revoir le contexte, les critères ou l’évaluation.
+::olist
+- **Établir le contexte** : définir le périmètre, les objectifs, les parties prenantes, les critères d’impact et les critères d’acceptation.
+- **Identifier les risques** : recenser les actifs, les sources de menace, les vulnérabilités, les événements redoutés et les conséquences possibles.
+- **Estimer les risques** : apprécier la vraisemblance et l’impact à partir des informations disponibles.
+- **Évaluer les risques** : comparer les niveaux estimés aux critères d’acceptation et établir les priorités.
+- **Traiter les risques** : choisir les options de traitement, les mesures, les responsables et les délais.
+- **Communiquer et surveiller** : informer les parties prenantes, suivre les indicateurs et réévaluer après un changement ou un incident.
+::diagram Boucle de gestion des risques
+flowchart LR
+  C["Contexte"] --> I["Identification"]
+  I --> E["Estimation"]
+  E --> V["Évaluation"]
+  V --> T["Traitement"]
+  T --> S["Communication et suivi"]
+  S --> C
+::p
+La communication n’est pas réservée à la fin : elle accompagne toutes les étapes. Les responsables métier doivent comprendre les conséquences ; les équipes techniques doivent expliquer les vulnérabilités et les mesures ; la direction doit arbitrer les risques qui dépassent les seuils.
+::h EBIOS Risk Manager de l’ANSSI
+::p
+EBIOS Risk Manager est une méthode d’analyse des risques numériques publiée par l’ANSSI. Elle combine une compréhension du contexte et des valeurs métier avec l’étude des sources de risque et la construction de scénarios stratégiques et opérationnels. Elle convient notamment aux organisations qui doivent analyser des écosystèmes complexes et des scénarios de menace ciblés.
+::p
+La méthode est organisée en cinq ateliers :
+::olist
+- **Atelier 1 — Cadrage et socle de sécurité** : fixer le périmètre, les valeurs métier, les biens supports, les événements redoutés et le niveau de sécurité existant.
+- **Atelier 2 — Sources de risque** : identifier les acteurs ou sources de risque, leurs objectifs visés et leur niveau de pertinence.
+- **Atelier 3 — Scénarios stratégiques** : étudier les chemins par lesquels une source de risque pourrait atteindre les valeurs métier en passant par l’écosystème.
+- **Atelier 4 — Scénarios opérationnels** : détailler les modes opératoires, les biens supports exposés et les événements techniques possibles.
+- **Atelier 5 — Traitement du risque** : décider des mesures, des priorités, des responsables et du risque résiduel.
+::diagram Les cinq ateliers d’EBIOS Risk Manager
+flowchart LR
+  A["1. Cadrage et socle"] --> B["2. Sources de risque"]
+  B --> C["3. Scénarios stratégiques"]
+  C --> D["4. Scénarios opérationnels"]
+  D --> E["5. Traitement"]
+::p
+Les ateliers sont itératifs : une information découverte lors d’un scénario opérationnel peut conduire à revoir une source de risque ou le périmètre. EBIOS RM ne se limite pas à remplir un formulaire ; elle nécessite des participants métier, techniques et décisionnels.
+::h NIST SP 800-30 Rev. 1
+::p
+Le guide NIST SP 800-30 Rev. 1 décrit une démarche d’appréciation des risques de sécurité de l’information. Il distingue trois niveaux d’analyse :
+::list
+- **Tier 1 — Organisation** : contexte global, objectifs, gouvernance, dépendances et tolérance au risque.
+- **Tier 2 — Mission ou processus métier** : activités essentielles, fonctions, échanges d’information et dépendances entre services.
+- **Tier 3 — Système d’information** : composants, configurations, interfaces, menaces et vulnérabilités d’un système précis.
+::p
+Le modèle d’analyse relie les sources de menace, les événements de menace, les vulnérabilités ou conditions prédisposantes, la vraisemblance, l’impact et le niveau de risque. Le guide présente aussi un cycle de préparation, réalisation, communication des résultats et maintien de l’évaluation.
+::code text | Correspondance simplifiée des niveaux NIST
+Tier 1 : Organisation
+  Questions : quels objectifs et quelles tolérances globales ?
+Tier 2 : Mission / processus métier
+  Questions : quels processus et quelles dépendances sont critiques ?
+Tier 3 : Système d'information
+  Questions : quelles menaces, vulnérabilités et mesures techniques ?
+::p
+Le NIST est particulièrement utile lorsque l’organisation souhaite une démarche documentée et reproductible, avec une analyse à plusieurs niveaux. Il ne remplace pas les décisions de gouvernance : les résultats doivent être reliés aux priorités et aux seuils définis par l’organisation.
+::h MEHARI et OCTAVE : deux approches complémentaires
+::p
+**MEHARI**, développée par le CLUSIF, est une méthode d’analyse et de gestion des risques qui s’appuie sur des bases de connaissances, des diagnostics et des scénarios pour aider à évaluer les risques et à définir des plans de traitement. Elle est utilisée dans des organisations qui souhaitent structurer des audits et relier les constats aux mesures de sécurité.
+::p
+**OCTAVE** (Operationally Critical Threat, Asset, and Vulnerability Evaluation), développée au Software Engineering Institute, est une approche centrée sur les actifs informationnels et la connaissance des risques par l’organisation elle-même. Elle met l’accent sur les équipes métier, les actifs critiques, les profils de menace et les vulnérabilités de l’infrastructure.
+::list
+- OCTAVE favorise une analyse conduite avec les personnes qui connaissent les activités et les actifs.
+- MEHARI fournit des supports de diagnostic et une base de connaissances pour structurer l’évaluation.
+- Les deux approches peuvent être adaptées au contexte, mais exigent des données fiables et la participation des métiers.
+::code text | Comparaison synthétique des méthodes
+ISO 31000       : cadre général de management du risque
+ISO 27001/27005 : SMSI et gestion des risques de sécurité
+EBIOS RM        : sources de risque et scénarios stratégiques/opérationnels
+NIST 800-30    : appréciation documentée à trois niveaux
+MEHARI          : diagnostics, base de connaissances et scénarios
+OCTAVE          : actifs critiques et expertise interne
+::h Conformité ou analyse par scénarios ?
+::p
+Une approche **par conformité** vérifie si l’organisation respecte des exigences, des politiques, des contrôles ou des obligations réglementaires. Elle permet d’identifier les écarts, mais la présence d’un contrôle dans une liste ne garantit pas à elle seule que les risques réels sont maîtrisés.
+::p
+Une approche **par scénarios** décrit des situations concrètes : un attaquant compromet un compte, un prestataire devient indisponible ou une erreur supprime des données. Elle permet d’examiner les chemins d’attaque, les dépendances, les conséquences et l’efficacité des mesures.
+::list
+- La conformité répond à la question : « Quelles exigences et quels contrôles devons-nous respecter ? »
+- L’analyse par scénarios répond à la question : « Que peut-il arriver ici, comment et avec quelles conséquences ? »
+- Les deux approches se complètent : les exigences définissent un socle et les scénarios vérifient leur pertinence dans le contexte réel.
+::h Choisir une méthode adaptée à l’organisation
+::p
+Le choix dépend de plusieurs critères :
+::list
+- **Taille et complexité** : une petite structure peut préférer une méthode légère ; un grand groupe peut avoir besoin de plusieurs niveaux et ateliers.
+- **Secteur et obligations** : santé, finance, administration et éducation peuvent avoir des exigences spécifiques.
+- **Maturité** : une organisation qui débute doit d’abord définir ses actifs, son périmètre et ses responsabilités.
+- **Objectif** : certification du SMSI, analyse stratégique, évaluation d’un système, audit ou plan de traitement.
+- **Ressources** : temps, budget, compétences, disponibilité des métiers et outils.
+- **Écosystème** : dépendances aux fournisseurs, partenaires, services cloud et infrastructures externes.
+::diagram Aide au choix d’une démarche
+flowchart TB
+  A["Besoin de gérer le risque"] --> B{"Objectif principal ?"}
+  B --> C["SMSI et certification"]
+  B --> D["Scénarios numériques détaillés"]
+  B --> E["Évaluation structurée multi-niveaux"]
+  C --> F["ISO/IEC 27001 avec 27005"]
+  D --> G["EBIOS RM ou MEHARI"]
+  E --> H["NIST SP 800-30"]
+::p
+Une méthode peut être combinée à un référentiel de contrôles. Par exemple, une organisation peut construire son SMSI selon ISO/IEC 27001, structurer son analyse avec ISO/IEC 27005 ou EBIOS RM, puis sélectionner des mesures en s’appuyant sur ISO/IEC 27002.
+::example Choisir EBIOS RM pour une plateforme universitaire
+::p
+Une université déploie une plateforme qui traite les inscriptions, les notes, les paiements et les données personnelles. Elle dépend d’un hébergeur cloud, d’un prestataire de paiement et de plusieurs applications internes. L’équipe doit comprendre les scénarios qui pourraient affecter les valeurs métier.
+::olist
+- Définir le périmètre, les processus critiques et le socle de sécurité.
+- Identifier les sources de risque, par exemple un cybercriminel, un compte interne compromis ou une défaillance d’un prestataire.
+- Construire des scénarios stratégiques visant les inscriptions, les notes ou les paiements.
+- Détailler les chemins opérationnels : compromission d’un compte, accès excessif, défaut de segmentation ou indisponibilité du cloud.
+- Définir les mesures, les responsables, les échéances et le risque résiduel.
+::p
+EBIOS RM est pertinent ici parce que l’université doit analyser les dépendances de son écosystème et les scénarios qui touchent plusieurs processus métier.
+::end
+::example Choisir une démarche pour une petite association
+::p
+Une association possède un site Web, une base de membres, des postes bureautiques et un service de messagerie cloud. Elle n’a pas d’équipe sécurité dédiée et souhaite commencer par identifier ses risques prioritaires.
+::p
+Une démarche légère inspirée d’ISO/IEC 27005 ou du NIST SP 800-30 peut suffire : définir le périmètre, inventorier les actifs, identifier les menaces et vulnérabilités, estimer vraisemblance et impact, puis établir un plan d’action. La méthode pourra être enrichie lorsque la maturité et les obligations augmenteront.
+::end
+::exercise 1
+Associez chaque référence à son rôle : ISO 31000, ISO/IEC 27001, ISO/IEC 27005 et ISO/IEC 27002.
+::hint
+Distinguez cadre général, exigences du SMSI, recommandations de gestion des risques et mesures de sécurité.
+::solution
+::p
+ISO 31000 fournit des lignes directrices générales de management du risque. ISO/IEC 27001 spécifie les exigences d’un SMSI. ISO/IEC 27005 donne des recommandations pour gérer les risques de sécurité de l’information. ISO/IEC 27002 fournit des recommandations sur les mesures de sécurité.
+::end
+::exercise 2
+Remettez dans l’ordre les six étapes pédagogiques du processus ISO/IEC 27005 présentées dans le cours.
+::hint
+La démarche commence par le contexte et se termine par la communication et le suivi, mais elle forme une boucle.
+::solution
+::olist
+- Établir le contexte.
+- Identifier les risques.
+- Estimer les risques.
+- Évaluer les risques.
+- Traiter les risques.
+- Communiquer et surveiller.
+::p
+Le suivi peut conduire à revoir le contexte ou l’évaluation ; le processus est donc itératif.
+::end
+::exercise 2
+Associez les cinq ateliers EBIOS Risk Manager à leur objectif principal.
+::hint
+Les ateliers vont du cadrage vers les sources de risque, puis vers les scénarios et le traitement.
+::solution
+::p
+Atelier 1 : cadrage et socle de sécurité. Atelier 2 : sources de risque. Atelier 3 : scénarios stratégiques. Atelier 4 : scénarios opérationnels. Atelier 5 : traitement du risque. Les ateliers permettent de passer des valeurs métier aux scénarios concrets puis aux décisions de traitement.
+::end
+::exercise 3
+Une organisation veut évaluer les risques au niveau de l’entreprise, des processus métier et d’un système informatique précis. Quel référentiel parmi ceux étudiés distingue explicitement ces trois niveaux ? Nommez-les.
+::hint
+Il s’agit du guide NIST SP 800-30 Rev. 1.
+::solution
+::p
+NIST SP 800-30 Rev. 1 distingue Tier 1 (organisation), Tier 2 (mission ou processus métier) et Tier 3 (système d’information). Les trois niveaux permettent de relier la stratégie globale aux activités et aux composants techniques.
+::end
+::exercise 3
+Une entreprise possède une liste de contrôles à respecter, mais souhaite aussi savoir comment un attaquant pourrait compromettre son portail client. Comparez les approches nécessaires.
+::hint
+La conformité vérifie les exigences ; l’analyse par scénarios étudie les événements possibles dans le contexte.
+::solution
+::p
+L’approche par conformité vérifie les obligations et les contrôles attendus. L’analyse par scénarios décrit des chemins concrets de compromission, les actifs touchés et les conséquences. L’entreprise doit combiner les deux : les contrôles forment un socle, tandis que les scénarios vérifient leur adéquation et révèlent les risques propres au portail.
+::end
+::recap
+- Une méthode rend l’analyse des risques cohérente, reproductible et compréhensible.
+- ISO 31000 fournit un cadre général ; ISO/IEC 27001 définit les exigences du SMSI ; ISO/IEC 27005 guide la gestion des risques de sécurité.
+- Le processus pédagogique ISO/IEC 27005 comporte contexte, identification, estimation, évaluation, traitement, communication et suivi.
+- EBIOS Risk Manager organise l’analyse en cinq ateliers, des valeurs métier au traitement.
+- NIST SP 800-30 distingue les niveaux organisation, processus métier et système d’information.
+- MEHARI s’appuie sur des diagnostics et une base de connaissances ; OCTAVE privilégie les actifs et l’expertise interne.
+- La conformité et l’analyse par scénarios sont complémentaires.
+- La méthode doit correspondre au secteur, à la taille, à la maturité, aux objectifs et aux ressources.
+
+@en
+::objectives
+- Describe the general risk management cycle, from context definition to monitoring
+- Distinguish ISO 31000, ISO/IEC 27001 and ISO/IEC 27005
+- Explain the six teaching steps of the ISO/IEC 27005 process
+- Present the five EBIOS Risk Manager workshops and the three NIST SP 800-30 tiers
+- Compare MEHARI, OCTAVE, compliance and scenario-based approaches
+- Choose a method suited to an organization’s size, sector and maturity
+
+::h Why use a risk management method?
+::p
+A risk management approach must be consistent, repeatable and understandable to decision-makers. Without a method, two teams may assess the same risk differently, overlook important assets or choose controls without justification. A method provides shared terminology, steps, criteria and deliverables.
+::def Risk management framework
+A set of principles, responsibilities and organizational arrangements that integrate risk management into the organization’s decisions and activities.
+::p
+A method specifies how to carry out part of this approach: workshops, questionnaires, scenarios, scales, matrices, registers and action plans. The choice should not be driven only by the popularity of a framework; it must match the organization’s objectives, constraints and available resources.
+::def Risk assessment method
+A structured approach that defines how to identify, analyse, evaluate and treat risks using appropriate techniques and deliverables.
+::h ISO 31000, ISO/IEC 27001 and ISO/IEC 27005
+::p
+These three references are complementary, but they do not have the same role:
+::list
+- **ISO 31000** provides general guidelines for risk management in any type of organization and domain. It presents principles, a framework and a process; it is not an organization certification standard.
+- **ISO/IEC 27001** specifies the requirements for an information security management system (ISMS). An organization can have its ISMS audited and certified against this standard.
+- **ISO/IEC 27005** provides guidance for managing information security risks. It helps implement the risk-based approach expected in an ISO/IEC 27001 ISMS.
+::def ISMS
+Information security management system: a set of policies, processes, responsibilities and controls that protect information and continually improve security.
+::p
+ISO/IEC 27001 requires an organization to define risk assessment and treatment criteria, but it does not impose one single method. ISO/IEC 27005 helps structure this approach. Security controls can then be selected according to needs, context and relevant frameworks, including ISO/IEC 27002.
+::diagram Relationships between ISO references
+flowchart TB
+  A["ISO 31000<br/>General risk management"] --> B["ISO/IEC 27005<br/>Information security risk"]
+  B --> C["ISO/IEC 27001<br/>ISMS requirements"]
+  D["ISO/IEC 27002<br/>Control guidance"] --> C
+::h ISO/IEC 27005 process presented in six steps
+::p
+The course material organizes the approach into six teaching steps. They form a loop: monitoring results may lead to a review of the context, criteria or assessment.
+::olist
+- **Establish the context**: define scope, objectives, stakeholders, impact criteria and risk acceptance criteria.
+- **Identify risks**: list assets, threat sources, vulnerabilities, feared events and possible consequences.
+- **Estimate risks**: assess likelihood and impact using available information.
+- **Evaluate risks**: compare estimated levels with acceptance criteria and set priorities.
+- **Treat risks**: select treatment options, controls, owners and deadlines.
+- **Communicate and monitor**: inform stakeholders, track indicators and reassess after a change or incident.
+::diagram Risk management cycle
+flowchart LR
+  C["Context"] --> I["Identification"]
+  I --> E["Estimation"]
+  E --> V["Evaluation"]
+  V --> T["Treatment"]
+  T --> S["Communication and monitoring"]
+  S --> C
+::p
+Communication is not reserved for the end; it accompanies every step. Business owners must understand the consequences; technical teams must explain vulnerabilities and controls; management must make decisions about risks that exceed thresholds.
+::h ANSSI EBIOS Risk Manager
+::p
+EBIOS Risk Manager is a digital risk analysis method published by ANSSI. It combines an understanding of context and business values with the study of risk sources and the construction of strategic and operational scenarios. It is particularly suitable for organizations that must analyse complex ecosystems and targeted threat scenarios.
+::p
+The method is organized into five workshops:
+::olist
+- **Workshop 1 — Scoping and security baseline**: define scope, business values, supporting assets, feared events and the existing security level.
+- **Workshop 2 — Risk sources**: identify risk actors or sources, their intended objectives and their relevance.
+- **Workshop 3 — Strategic scenarios**: study how a risk source could reach business values through the ecosystem.
+- **Workshop 4 — Operational scenarios**: detail operating methods, exposed supporting assets and possible technical events.
+- **Workshop 5 — Risk treatment**: decide on controls, priorities, owners and residual risk.
+::diagram The five EBIOS Risk Manager workshops
+flowchart LR
+  A["1. Scoping and baseline"] --> B["2. Risk sources"]
+  B --> C["3. Strategic scenarios"]
+  C --> D["4. Operational scenarios"]
+  D --> E["5. Treatment"]
+::p
+The workshops are iterative: information discovered in an operational scenario may lead to a review of a risk source or the scope. EBIOS RM is not just a form to complete; it requires business, technical and decision-making participants.
+::h NIST SP 800-30 Rev. 1
+::p
+NIST SP 800-30 Rev. 1 describes an information security risk assessment approach. It distinguishes three assessment tiers:
+::list
+- **Tier 1 — Organization**: overall context, objectives, governance, dependencies and risk tolerance.
+- **Tier 2 — Mission or business process**: essential activities, functions, information flows and dependencies between services.
+- **Tier 3 — Information system**: components, configurations, interfaces, threats and vulnerabilities of a specific system.
+::p
+The assessment model connects threat sources, threat events, vulnerabilities or predisposing conditions, likelihood, impact and risk level. The guide also presents a cycle of preparation, assessment, communication of results and maintenance.
+::code text | Simplified mapping of NIST tiers
+Tier 1 : Organization
+  Questions : what are the overall objectives and tolerances?
+Tier 2 : Mission / business process
+  Questions : which processes and dependencies are critical?
+Tier 3 : Information system
+  Questions : which threats, vulnerabilities and technical controls?
+::p
+NIST is particularly useful when an organization wants a documented and repeatable approach with assessment at several levels. It does not replace governance decisions: results must be linked to the organization’s priorities and defined thresholds.
+::h MEHARI and OCTAVE: two complementary approaches
+::p
+**MEHARI**, developed by CLUSIF, is a risk analysis and management method that uses knowledge bases, diagnostics and scenarios to help assess risks and define treatment plans. It is used by organizations that want to structure audits and link findings to security controls.
+::p
+**OCTAVE** (Operationally Critical Threat, Asset, and Vulnerability Evaluation), developed at the Software Engineering Institute, is an approach focused on information assets and the organization’s own understanding of risk. It emphasizes business teams, critical assets, threat profiles and infrastructure vulnerabilities.
+::list
+- OCTAVE encourages analysis led by people who understand the organization’s activities and assets.
+- MEHARI provides diagnostic support and a knowledge base to structure assessment.
+- Both approaches can be adapted to context, but require reliable data and business participation.
+::code text | High-level method comparison
+ISO 31000       : general risk management framework
+ISO 27001/27005 : ISMS and information security risk management
+EBIOS RM        : risk sources and strategic/operational scenarios
+NIST 800-30    : documented assessment at three tiers
+MEHARI          : diagnostics, knowledge base and scenarios
+OCTAVE          : critical assets and internal expertise
+::h Compliance or scenario-based analysis?
+::p
+A **compliance-based** approach checks whether an organization meets requirements, policies, controls or regulatory obligations. It helps identify gaps, but the presence of a control on a checklist does not by itself guarantee that actual risks are managed.
+::p
+A **scenario-based** approach describes concrete situations: an attacker compromises an account, a supplier becomes unavailable or an error deletes data. It helps examine attack paths, dependencies, consequences and control effectiveness.
+::list
+- Compliance answers: “Which requirements and controls must we meet?”
+- Scenario-based analysis answers: “What could happen here, how and with what consequences?”
+- The two approaches complement each other: requirements provide a baseline and scenarios test their relevance in the actual context.
+::h Choosing a method suited to the organization
+::p
+The choice depends on several criteria:
+::list
+- **Size and complexity**: a small organization may prefer a lightweight method; a large group may need several tiers and workshops.
+- **Sector and obligations**: healthcare, finance, government and education may have specific requirements.
+- **Maturity**: an organization starting out should first define assets, scope and responsibilities.
+- **Objective**: ISMS certification, strategic analysis, system assessment, audit or treatment plan.
+- **Resources**: time, budget, skills, business availability and tools.
+- **Ecosystem**: dependencies on suppliers, partners, cloud services and external infrastructure.
+::diagram Decision aid for choosing an approach
+flowchart TB
+  A["Need to manage risk"] --> B{"Main objective?"}
+  B --> C["ISMS and certification"]
+  B --> D["Detailed digital scenarios"]
+  B --> E["Structured multi-tier assessment"]
+  C --> F["ISO/IEC 27001 with 27005"]
+  D --> G["EBIOS RM or MEHARI"]
+  E --> H["NIST SP 800-30"]
+::p
+A method can be combined with a control framework. For example, an organization may build its ISMS according to ISO/IEC 27001, structure its assessment with ISO/IEC 27005 or EBIOS RM, then select controls using ISO/IEC 27002.
+::example Choosing EBIOS RM for a university platform
+::p
+A university deploys a platform that processes registrations, grades, payments and personal data. It depends on a cloud host, a payment provider and several internal applications. The team must understand scenarios that could affect business values.
+::olist
+- Define scope, critical processes and the security baseline.
+- Identify risk sources, such as a cybercriminal, a compromised internal account or a supplier failure.
+- Build strategic scenarios targeting registrations, grades or payments.
+- Detail operational paths: account compromise, excessive access, lack of segmentation or cloud unavailability.
+- Define controls, owners, deadlines and residual risk.
+::p
+EBIOS RM is relevant because the university must analyse ecosystem dependencies and scenarios affecting several business processes.
+::end
+::example Choosing an approach for a small association
+::p
+An association has a website, a member database, office workstations and a cloud email service. It has no dedicated security team and wants to start by identifying its highest-priority risks.
+::p
+A lightweight approach inspired by ISO/IEC 27005 or NIST SP 800-30 may be sufficient: define scope, inventory assets, identify threats and vulnerabilities, estimate likelihood and impact, then create an action plan. The method can be expanded as maturity and obligations increase.
+::end
+::exercise 1
+Match each reference to its role: ISO 31000, ISO/IEC 27001, ISO/IEC 27005 and ISO/IEC 27002.
+::hint
+Distinguish the general framework, ISMS requirements, risk management guidance and security controls.
+::solution
+::p
+ISO 31000 provides general risk management guidelines. ISO/IEC 27001 specifies ISMS requirements. ISO/IEC 27005 provides guidance for managing information security risks. ISO/IEC 27002 provides guidance on security controls.
+::end
+::exercise 2
+Put the six teaching steps of the ISO/IEC 27005 process presented in the course in the correct order.
+::hint
+The approach begins with context and ends with communication and monitoring, but it forms a loop.
+::solution
+::olist
+- Establish the context.
+- Identify risks.
+- Estimate risks.
+- Evaluate risks.
+- Treat risks.
+- Communicate and monitor.
+::p
+Monitoring may lead to a review of the context or assessment; the process is therefore iterative.
+::end
+::exercise 2
+Match the five EBIOS Risk Manager workshops with their main purpose.
+::hint
+The workshops move from scoping to risk sources, then to scenarios and treatment.
+::solution
+::p
+Workshop 1: scoping and security baseline. Workshop 2: risk sources. Workshop 3: strategic scenarios. Workshop 4: operational scenarios. Workshop 5: risk treatment. The workshops move from business values to concrete scenarios and then treatment decisions.
+::end
+::exercise 3
+An organization wants to assess risk at the organization, business-process and specific information-system levels. Which of the studied references explicitly distinguishes these three tiers? Name them.
+::hint
+It is the NIST SP 800-30 Rev. 1 guide.
+::solution
+::p
+NIST SP 800-30 Rev. 1 distinguishes Tier 1 (organization), Tier 2 (mission or business process) and Tier 3 (information system). The three tiers connect overall strategy to activities and technical components.
+::end
+::exercise 3
+A company has a list of controls to meet, but also wants to understand how an attacker could compromise its customer portal. Compare the approaches it needs.
+::hint
+Compliance checks requirements; scenario-based analysis studies possible events in context.
+::solution
+::p
+A compliance-based approach checks obligations and expected controls. Scenario-based analysis describes concrete compromise paths, affected assets and consequences. The company should combine both: controls provide a baseline, while scenarios test their suitability and reveal risks specific to the portal.
+::end
+::recap
+- A method makes risk assessment consistent, repeatable and understandable.
+- ISO 31000 provides a general framework; ISO/IEC 27001 defines ISMS requirements; ISO/IEC 27005 guides security risk management.
+- The teaching process for ISO/IEC 27005 includes context, identification, estimation, evaluation, treatment, communication and monitoring.
+- EBIOS Risk Manager organizes analysis into five workshops, from business values to treatment.
+- NIST SP 800-30 distinguishes organization, business-process and information-system tiers.
+- MEHARI uses diagnostics and a knowledge base; OCTAVE emphasizes assets and internal expertise.
+- Compliance and scenario-based analysis complement each other.
+- The method must match the sector, size, maturity, objectives and resources.
