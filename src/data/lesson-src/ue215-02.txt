@@ -1,0 +1,394 @@
+@fr
+::objectives
+- Expliquer les conséquences des boucles de couche 2 et le rôle de STP
+- Décrire les BPDU, l’identifiant de pont et l’élection du pont racine
+- Déterminer les rôles des ports à partir des coûts et des identifiants
+- Distinguer les états STP classiques des états RSTP et leurs effets sur la convergence
+- Comparer PVST+ et MSTP
+- Configurer PortFast, BPDU Guard et Root Guard puis vérifier STP
+
+::h Pourquoi éviter les boucles de couche 2 ?
+::p
+Les liaisons redondantes entre commutateurs améliorent la disponibilité : si un câble tombe en panne, un autre chemin peut rester disponible. Mais Ethernet de couche 2 ne possède pas de compteur de sauts comme IP. Une trame de diffusion ou une trame unicast inconnue peut donc circuler indéfiniment dans une boucle. Les commutateurs peuvent alors se renvoyer les mêmes trames.
+::list
+- **Tempête de diffusion** : les trames broadcast sont recopiées sur plusieurs liens et saturent rapidement le réseau.
+- **Trames dupliquées** : un hôte peut recevoir plusieurs copies d’une même trame.
+- **Instabilité de la table MAC** : une même adresse source semble arriver par des ports différents, ce qui provoque des déplacements répétés d’entrées.
+- **Perte de disponibilité** : le trafic utile est retardé ou abandonné et les commutateurs consomment leurs ressources.
+::p
+Le protocole Spanning Tree (STP) conserve la redondance physique tout en construisant une topologie logique sans boucle. Il place certains ports redondants en état de blocage ; ces ports peuvent être réactivés lorsqu’un chemin actif tombe en panne.
+::diagram Boucle physique puis chemin logique sans boucle
+flowchart LR
+  subgraph Before["Avant STP : boucle"]
+    A["Switch A"] --- B["Switch B"]
+    B --- C["Switch C"]
+    C --- A
+  end
+  subgraph After["Après STP : un port bloqué"]
+    D["Switch A"] --- E["Switch B"]
+    E --- F["Switch C"]
+    F -.->|"Port bloqué"| D
+  end
+::h STP, BPDU et identifiant de pont
+::p
+STP (IEEE 802.1D) échange des messages de contrôle appelés **BPDU** (Bridge Protocol Data Units). Ils permettent aux commutateurs de connaître le pont racine, les coûts des chemins et les informations de topologie. Les BPDU sont traitées par les commutateurs ; elles ne sont pas des trames destinées aux postes utilisateurs.
+::def BPDU
+Trame de contrôle échangée entre ponts ou commutateurs compatibles STP pour communiquer les informations nécessaires à la construction et à la maintenance de l’arbre sans boucle.
+::p
+Chaque commutateur possède un **Bridge ID** (identifiant de pont) composé d’une priorité et d’une adresse MAC. Dans la représentation classique, la priorité par défaut est 32768 et l’adresse MAC départage les commutateurs de même priorité. Avec l’extension d’identifiant système, une partie du champ de priorité transporte aussi l’identifiant du VLAN ; sur Cisco, les priorités configurables sont généralement réglées par pas de 4096.
+::def Identifiant de pont (Bridge ID)
+Valeur utilisée pour comparer les commutateurs dans STP, formée d’un champ de priorité et d’une adresse MAC ; le plus petit identifiant est préféré.
+::h Élection du pont racine
+::p
+Le **pont racine** (root bridge) est le commutateur qui possède le plus petit Bridge ID dans l’instance STP considérée. Tous les autres commutateurs calculent le meilleur chemin vers lui. Pour influencer l’élection, l’administrateur peut attribuer une priorité plus faible au commutateur qui doit devenir racine, plutôt que de laisser le choix dépendre uniquement des adresses MAC.
+::olist
+- Comparez d’abord les priorités STP : la plus faible gagne.
+- Si les priorités sont identiques, comparez les adresses MAC : la plus faible gagne.
+- Répétez l’élection pour chaque instance STP ou VLAN selon le mode utilisé.
+::example Choisir le pont racine à partir des Bridge ID
+::p
+Trois commutateurs annoncent les identifiants suivants pour une instance donnée :
+::code text
+SW1 : priorité 32768, MAC 00:11:22:00:00:10
+SW2 : priorité 24576, MAC 00:11:22:00:00:20
+SW3 : priorité 32768, MAC 00:11:22:00:00:01
+::olist
+- SW2 possède la priorité la plus faible (24576).
+- Il gagne donc l’élection sans qu’il soit nécessaire de comparer les adresses MAC des autres commutateurs.
+- SW2 devient le pont racine de cette instance.
+::p
+Si les trois priorités avaient été identiques, SW3 aurait gagné, car son adresse MAC est la plus faible.
+::end
+::h Rôles des ports et choix du meilleur chemin
+::p
+Après l’élection, STP attribue des rôles aux ports afin de conserver un chemin sans boucle :
+::list
+- **Root Port (RP)** : sur chaque commutateur non racine, port qui offre le meilleur chemin vers le pont racine. Le pont racine n’a pas de root port.
+- **Designated Port (DP)** : port qui transmet les BPDU et le trafic vers un segment donné ; un port désigné est choisi pour chaque segment.
+- **Blocked / Alternate** : port redondant qui ne transmet pas le trafic utilisateur dans la topologie active. En RSTP, un port alternate représente un chemin de secours vers la racine.
+::p
+Le choix du root port se fait d’abord sur le coût total le plus faible vers la racine. En cas d’égalité, STP compare l’identifiant du pont émetteur, puis l’identifiant du port émetteur et enfin l’identifiant du port local. Les coûts dépendent de la méthode et de la vitesse du lien ; utilisez les valeurs annoncées par le commutateur plutôt que de supposer un barème universel.
+::diagram Arbre STP avec rôles de ports
+flowchart TB
+  R["SW1 · Pont racine"] -->|"DP"| A["SW2"]
+  R -->|"DP"| B["SW3"]
+  A -->|"DP"| B
+  B -.->|"Port alternate bloqué"| A
+  A -->|"RP vers SW1"| R
+  B -->|"RP vers SW1"| R
+::note
+Dans un schéma, un lien physique peut être présent alors qu’un de ses ports ne transmet pas les trames de données. Le port bloqué reste disponible pour reprendre le service si la topologie change et si STP le sélectionne.
+::h États STP classiques et convergence
+::p
+Dans STP classique, un port passe par plusieurs états avant de transmettre les trames utilisateur :
+::list
+- **Disabled** : port désactivé administrativement ou indisponible.
+- **Blocking** : reçoit et traite les BPDU, mais ne transmet pas les trames utilisateur et n’apprend pas les adresses MAC.
+- **Listening** : participe au calcul STP et traite les BPDU, sans apprendre les adresses MAC ni transmettre les données.
+- **Learning** : apprend les adresses MAC, mais ne transmet pas encore les trames utilisateur.
+- **Forwarding** : transmet les trames et continue à participer à STP.
+::p
+Avec les valeurs classiques par défaut, Hello Time vaut 2 secondes, Forward Delay 15 secondes et Max Age 20 secondes. Lors d’une transition classique vers forwarding, un port peut passer par listening puis learning, soit deux périodes Forward Delay (environ 30 secondes) après que la décision de topologie est prise. Les temporisateurs sont annoncés par le pont racine et peuvent être modifiés ; ce ne sont pas des constantes universelles.
+::diagram États de ports STP classique et RSTP
+flowchart TB
+  S["STP classique"] --> B["Blocking"]
+  B --> L["Listening"]
+  L --> A["Learning"]
+  A --> F["Forwarding"]
+  R["RSTP"] --> D["Discarding"]
+  D --> E["Learning"]
+  E --> G["Forwarding"]
+::h RSTP : convergence rapide
+::p
+RSTP (IEEE 802.1w, intégré ensuite dans IEEE 802.1D) améliore la convergence. Il remplace les cinq états classiques par trois états : **discarding**, **learning** et **forwarding**. Discarding regroupe les états où le port ne transmet pas les données et n’apprend pas les adresses MAC.
+::p
+RSTP distingue plusieurs rôles :
+::list
+- **Root** : meilleur chemin vers le pont racine.
+- **Designated** : port qui transmet sur son segment.
+- **Alternate** : chemin alternatif vers la racine, prêt à prendre le relais.
+- **Backup** : chemin redondant vers un segment déjà desservi par un autre port du même commutateur ; ce rôle est rare dans les réseaux commutés modernes.
+::p
+RSTP accélère les transitions sur les liens point-à-point grâce à un mécanisme de proposition et d’accord (proposal/agreement). Un port edge, connecté à un équipement final et non à un autre commutateur, peut passer rapidement en forwarding. La convergence rapide dépend de la topologie, des rôles, des équipements voisins et de la compatibilité du protocole.
+::note
+Un port edge ne doit pas être utilisé comme liaison entre commutateurs. Si un port configuré PortFast reçoit une BPDU, BPDU Guard peut le placer en état err-disabled pour éviter qu’un commutateur non prévu n’introduise une boucle.
+::h PVST+, MSTP et répartition de charge
+::p
+Dans un réseau comportant plusieurs VLAN, le protocole peut construire un arbre par VLAN ou un arbre partagé par plusieurs VLAN :
+::list
+- **PVST+** (Cisco) maintient une instance STP par VLAN. L’administrateur peut choisir des ponts racines différents selon les VLAN et répartir les flux sur plusieurs chemins physiques.
+- **MSTP** (Multiple Spanning Tree Protocol) regroupe plusieurs VLAN dans des instances STP afin de réduire le nombre d’arbres à gérer. Les commutateurs d’une même région MST doivent partager des paramètres cohérents, notamment le nom de région, la révision et le mappage VLAN-instance.
+::p
+La répartition de charge ne consiste pas à laisser des boucles actives. Chaque instance conserve un arbre sans boucle, mais les racines et les ports actifs peuvent différer d’une instance à l’autre.
+::h Protections STP et vérification Cisco
+::p
+Les protections STP évitent qu’un branchement imprévu ou une mauvaise configuration modifie la topologie :
+::list
+- **PortFast** : accélère le passage en forwarding d’un port d’accès connecté à un terminal. Ne l’activez pas sur un lien entre commutateurs.
+- **BPDU Guard** : désactive ou met en err-disable un port PortFast qui reçoit une BPDU, selon la plateforme.
+- **Root Guard** : empêche un port désigné de devenir un chemin vers une nouvelle racine à la suite de BPDU supérieures ; le port peut passer en root-inconsistent.
+::code bash | Activer PortFast et BPDU Guard sur un port d’accès
+configure terminal
+interface fastethernet 0/10
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end
+
+show spanning-tree interface fastethernet 0/10 detail
+show spanning-tree summary
+::code bash | Protéger un port désigné avec Root Guard
+configure terminal
+interface gigabitethernet 0/2
+ spanning-tree guard root
+end
+
+show spanning-tree inconsistentports
+::p
+Pour diagnostiquer une instance, utilisez show spanning-tree ou show spanning-tree vlan 10. Vérifiez le pont racine, le coût, le rôle et l’état de chaque port. Après un changement, contrôlez que le port attendu est root, designated, alternate ou forwarding ; ne vous contentez pas de constater que le lien physique est actif.
+::example Diagnostiquer un port qui reste bloqué
+::p
+Un poste est branché sur SW2 Fa0/10. Le port reste en blocking alors que l’utilisateur attend une connexion immédiate. Vérifiez d’abord que le port est réellement un port d’accès, qu’il n’est pas relié à un autre commutateur et que des BPDU inattendues ne sont pas reçues. Si le port est bien un port edge, activez PortFast et BPDU Guard ; vérifiez ensuite son état avec show spanning-tree interface Fa0/10 detail.
+::p
+N’activez jamais PortFast pour faire disparaître un blocage sur un lien de commutateur à commutateur : le blocage peut être nécessaire pour empêcher une boucle de couche 2.
+::end
+::exercise 1
+Trois commutateurs sont reliés en triangle. Expliquez deux conséquences possibles si STP est désactivé et si les trois liens transmettent simultanément les diffusions.
+::hint
+Suivez le trajet d’une trame broadcast qui revient sur un commutateur.
+::solution
+::p
+La trame broadcast peut circuler en boucle et être recopiée sans fin, créant une tempête de diffusion. Les hôtes peuvent recevoir des trames dupliquées et les commutateurs peuvent apprendre la même adresse MAC sur plusieurs ports, ce qui rend leur table instable. Le trafic utile peut alors devenir indisponible.
+::end
+::exercise 2
+Les identifiants de pont sont : SW-A priorité 32768, MAC 00:00:00:00:00:0A ; SW-B priorité 28672, MAC 00:00:00:00:00:0B ; SW-C priorité 32768, MAC 00:00:00:00:00:01. Quel commutateur devient racine ?
+::hint
+Comparez d’abord les priorités, puis les MAC seulement en cas d’égalité.
+::solution
+::p
+SW-B gagne car sa priorité 28672 est inférieure à 32768. L’adresse MAC n’est pas utilisée pour départager les commutateurs puisque la priorité de SW-B est déjà la plus faible.
+::end
+::exercise 2
+Un commutateur non racine reçoit deux chemins vers la racine : le premier a un coût total de 19, le second un coût total de 12. Quel port devient root port ? Que faire si les coûts sont égaux ?
+::hint
+Le plus petit coût vers la racine est préféré.
+::solution
+::p
+Le port du chemin de coût 12 devient root port. Si les coûts sont égaux, STP applique les critères de départage : identifiant du pont émetteur, identifiant du port émetteur, puis identifiant du port local. Ces valeurs permettent de choisir un seul meilleur chemin.
+::end
+::exercise 3
+Un port d’accès PortFast reçoit une BPDU. Quel mécanisme de protection peut intervenir et quel est son objectif ?
+::hint
+Il s’agit d’empêcher qu’un commutateur non prévu soit branché sur un port destiné à un terminal.
+::solution
+::p
+BPDU Guard peut placer le port en err-disabled lorsqu’une BPDU est reçue. L’objectif est d’éviter qu’un commutateur ou un pont inattendu participe à STP sur un port configuré comme edge et crée une topologie non prévue. L’administrateur doit vérifier la cause avant de réactiver le port.
+::end
+::exercise 3
+Un administrateur veut répartir le trafic de VLAN 10 et VLAN 20 sur deux chemins différents sans créer de boucle. Comparez PVST+ et MSTP et proposez une approche.
+::hint
+PVST+ utilise une instance par VLAN ; MSTP regroupe les VLAN dans des instances.
+::solution
+::p
+Avec PVST+, configurez des ponts racines différents pour VLAN 10 et VLAN 20 afin que les chemins actifs puissent différer. Avec MSTP, placez les deux VLAN dans des instances distinctes et choisissez les racines correspondantes, ou regroupez-les si la séparation n’est pas nécessaire. Dans les deux cas, chaque instance conserve un arbre sans boucle et les paramètres doivent être cohérents sur les commutateurs concernés.
+::end
+::recap
+- Les boucles de couche 2 provoquent tempêtes de diffusion, duplications de trames et instabilité des tables MAC.
+- STP échange des BPDU et construit un arbre sans boucle en bloquant certains ports redondants.
+- Le pont racine est celui dont le Bridge ID est le plus petit ; priorité et adresse MAC déterminent l’élection.
+- Les rôles root, designated et alternate définissent le chemin actif et les chemins de secours.
+- STP classique utilise blocking, listening, learning et forwarding ; ses temporisateurs influencent la convergence.
+- RSTP réduit les états à discarding, learning et forwarding et accélère les transitions compatibles.
+- PVST+ crée une instance par VLAN ; MSTP regroupe plusieurs VLAN dans des instances.
+- PortFast, BPDU Guard et Root Guard protègent la topologie ; show spanning-tree vérifie son état.
+
+@en
+::objectives
+- Explain the consequences of Layer 2 loops and the role of STP
+- Describe BPDUs, the bridge ID and root bridge election
+- Determine port roles from path costs and bridge identifiers
+- Distinguish classic STP states from RSTP states and their effect on convergence
+- Compare PVST+ and MSTP
+- Configure PortFast, BPDU Guard and Root Guard, then verify STP
+
+::h Why prevent Layer 2 loops?
+::p
+Redundant links between switches improve availability: if one cable fails, another path may remain available. However, Layer 2 Ethernet does not have a hop counter like IP. A broadcast frame or unknown unicast frame can therefore circulate indefinitely in a loop. Switches may keep forwarding the same frames to one another.
+::list
+- **Broadcast storm**: broadcast frames are copied across several links and quickly saturate the network.
+- **Duplicate frames**: a host may receive several copies of the same frame.
+- **MAC table instability**: the same source address appears to arrive through different ports, causing repeated MAC-entry moves.
+- **Loss of availability**: useful traffic is delayed or dropped and switches consume their resources.
+::p
+The Spanning Tree Protocol (STP) keeps physical redundancy while building a loop-free logical topology. It places some redundant ports into a blocking state; those ports may be reactivated when an active path fails.
+::diagram Physical loop then loop-free logical path
+flowchart LR
+  subgraph Before["Before STP: loop"]
+    A["Switch A"] --- B["Switch B"]
+    B --- C["Switch C"]
+    C --- A
+  end
+  subgraph After["After STP: one blocked port"]
+    D["Switch A"] --- E["Switch B"]
+    E --- F["Switch C"]
+    F -.->|"Blocked port"| D
+  end
+::h STP, BPDUs and bridge ID
+::p
+STP (IEEE 802.1D) exchanges control messages called **BPDUs** (Bridge Protocol Data Units). They allow switches to learn the root bridge, path costs and topology information. BPDUs are processed by switches; they are not frames intended for end-user devices.
+::def BPDU
+A control frame exchanged between bridges or STP-compatible switches to communicate the information required to build and maintain a loop-free tree.
+::p
+Each switch has a **Bridge ID** made up of a priority and a MAC address. In the classic representation, the default priority is 32768 and the MAC address breaks ties between switches with the same priority. With the system-ID extension, part of the priority field also carries the VLAN identifier; on Cisco equipment, configurable priorities are generally set in increments of 4096.
+::def Bridge ID
+A value used to compare switches in STP, consisting of a priority field and a MAC address; the lowest identifier is preferred.
+::h Root bridge election
+::p
+The **root bridge** is the switch with the lowest Bridge ID in the STP instance being considered. All other switches calculate their best path to it. To influence the election, an administrator can assign a lower priority to the intended root switch instead of letting the result depend only on MAC addresses.
+::olist
+- Compare STP priorities first: the lowest value wins.
+- If priorities are equal, compare MAC addresses: the lowest address wins.
+- Repeat the election for each STP instance or VLAN, depending on the mode in use.
+::example Choosing the root bridge from Bridge IDs
+::p
+Three switches advertise the following identifiers for one instance:
+::code text
+SW1: priority 32768, MAC 00:11:22:00:00:10
+SW2: priority 24576, MAC 00:11:22:00:00:20
+SW3: priority 32768, MAC 00:11:22:00:00:01
+::olist
+- SW2 has the lowest priority (24576).
+- It therefore wins the election without comparing the MAC addresses of the other switches.
+- SW2 becomes the root bridge for this instance.
+::p
+If all three priorities were equal, SW3 would win because its MAC address is the lowest.
+::end
+::h Port roles and best-path selection
+::p
+After the election, STP assigns port roles to maintain a loop-free path:
+::list
+- **Root Port (RP)**: on each non-root switch, the port offering the best path to the root bridge. The root bridge has no root port.
+- **Designated Port (DP)**: the port that forwards BPDUs and traffic for a given segment; one designated port is selected for each segment.
+- **Blocked / Alternate**: a redundant port that does not forward user traffic in the active topology. In RSTP, an alternate port represents a backup path to the root.
+::p
+Root-port selection first uses the lowest total path cost to the root. If there is a tie, STP compares the sender bridge ID, then the sender port ID and finally the local port ID. Costs depend on the method and link speed; use the values advertised by the switch rather than assuming a universal cost table.
+::diagram STP tree with port roles
+flowchart TB
+  R["SW1 · Root bridge"] -->|"DP"| A["SW2"]
+  R -->|"DP"| B["SW3"]
+  A -->|"DP"| B
+  B -.->|"Blocked alternate port"| A
+  A -->|"RP to SW1"| R
+  B -->|"RP to SW1"| R
+::note
+A physical link may be present even though one of its ports does not forward data frames. The blocked port remains available to take over if the topology changes and STP selects it.
+::h Classic STP port states and convergence
+::p
+In classic STP, a port passes through several states before forwarding user frames:
+::list
+- **Disabled**: the port is administratively disabled or unavailable.
+- **Blocking**: receives and processes BPDUs but does not forward user frames or learn MAC addresses.
+- **Listening**: participates in STP calculation and processes BPDUs, without learning MAC addresses or forwarding data.
+- **Learning**: learns MAC addresses but does not yet forward user frames.
+- **Forwarding**: forwards frames and continues participating in STP.
+::p
+With classic default values, Hello Time is 2 seconds, Forward Delay is 15 seconds and Max Age is 20 seconds. During a classic transition to forwarding, a port may pass through listening and then learning, taking two Forward Delay periods (about 30 seconds) after the topology decision is made. Timers are advertised by the root bridge and may be changed; they are not universal constants.
+::diagram Classic STP and RSTP port states
+flowchart TB
+  S["Classic STP"] --> B["Blocking"]
+  B --> L["Listening"]
+  L --> A["Learning"]
+  A --> F["Forwarding"]
+  R["RSTP"] --> D["Discarding"]
+  D --> E["Learning"]
+  E --> G["Forwarding"]
+::h RSTP: rapid convergence
+::p
+RSTP (IEEE 802.1w, later incorporated into IEEE 802.1D) improves convergence. It replaces the five classic states with three states: **discarding**, **learning** and **forwarding**. Discarding combines the states in which a port neither forwards data nor learns MAC addresses.
+::p
+RSTP distinguishes several roles:
+::list
+- **Root**: best path to the root bridge.
+- **Designated**: port forwarding on its segment.
+- **Alternate**: alternative path to the root, ready to take over.
+- **Backup**: redundant path to a segment already served by another port on the same switch; this role is rare in modern switched networks.
+::p
+RSTP speeds up transitions on point-to-point links through a proposal-and-agreement mechanism. An edge port, connected to an end device rather than another switch, can move rapidly to forwarding. Rapid convergence depends on topology, roles, neighbouring devices and protocol compatibility.
+::note
+An edge port should not be used as a switch-to-switch link. If a PortFast-configured port receives a BPDU, BPDU Guard can place it into err-disabled state to prevent an unexpected switch from introducing a loop.
+::h PVST+, MSTP and load sharing
+::p
+In a network with several VLANs, the protocol can build one tree per VLAN or one tree shared by several VLANs:
+::list
+- **PVST+** (Cisco) maintains one STP instance per VLAN. The administrator can choose different root bridges for different VLANs and distribute traffic across several physical paths.
+- **MSTP** (Multiple Spanning Tree Protocol) maps several VLANs to STP instances to reduce the number of trees to manage. Switches in the same MST region must share consistent parameters, including the region name, revision and VLAN-to-instance mapping.
+::p
+Load sharing does not mean leaving active loops. Each instance keeps a loop-free tree, but roots and active ports may differ between instances.
+::h STP protection and Cisco verification
+::p
+STP protections prevent an unexpected connection or misconfiguration from changing the topology:
+::list
+- **PortFast**: speeds up forwarding on an access port connected to an end device. Do not enable it on a switch-to-switch link.
+- **BPDU Guard**: disables or places a PortFast port into err-disabled state when it receives a BPDU, depending on the platform.
+- **Root Guard**: prevents a designated port from becoming a path to a new root after receiving superior BPDUs; the port may enter root-inconsistent state.
+::code bash | Enable PortFast and BPDU Guard on an access port
+=
+::code bash | Protect a designated port with Root Guard
+=
+::p
+To diagnose an instance, use show spanning-tree or show spanning-tree vlan 10. Check the root bridge, path cost, role and state of each port. After a change, verify that the expected port is root, designated, alternate or forwarding; do not simply assume that an active physical link is working correctly.
+::example Troubleshooting a port that remains blocked
+::p
+A workstation is connected to SW2 Fa0/10. The port remains in blocking state even though the user expects an immediate connection. First check that the port is really an access port, is not connected to another switch and is not receiving unexpected BPDUs. If it is truly an edge port, enable PortFast and BPDU Guard; then check its state with show spanning-tree interface Fa0/10 detail.
+::p
+Never enable PortFast merely to remove a blocking state on a switch-to-switch link: the blocking state may be necessary to prevent a Layer 2 loop.
+::end
+::exercise 1
+Three switches are connected in a triangle. Explain two possible consequences if STP is disabled and all three links forward broadcasts simultaneously.
+::hint
+Follow the path of a broadcast frame as it returns to a switch.
+::solution
+::p
+The broadcast frame may circulate in a loop and be copied indefinitely, creating a broadcast storm. Hosts may receive duplicate frames and switches may learn the same MAC address on several ports, making their tables unstable. Useful traffic may then become unavailable.
+::end
+::exercise 2
+The bridge IDs are: SW-A priority 32768, MAC 00:00:00:00:00:0A; SW-B priority 28672, MAC 00:00:00:00:00:0B; SW-C priority 32768, MAC 00:00:00:00:00:01. Which switch becomes root?
+::hint
+Compare priorities first, then MAC addresses only when priorities are equal.
+::solution
+::p
+SW-B wins because its priority 28672 is lower than 32768. The MAC address is not used to break the tie because SW-B already has the lowest priority.
+::end
+::exercise 2
+A non-root switch receives two paths to the root: the first has a total cost of 19 and the second a total cost of 12. Which port becomes the root port? What happens if the costs are equal?
+::hint
+The lowest path cost to the root is preferred.
+::solution
+::p
+The port on the path with cost 12 becomes the root port. If costs are equal, STP applies tie-breakers: sender bridge ID, sender port ID and then local port ID. These values allow one best path to be selected.
+::end
+::exercise 3
+A PortFast access port receives a BPDU. Which protection mechanism may act, and what is its purpose?
+::hint
+The goal is to prevent an unexpected switch from being connected to a port intended for an end device.
+::solution
+::p
+BPDU Guard may place the port into err-disabled state when a BPDU is received. Its purpose is to prevent an unexpected switch or bridge from participating in STP on an edge-configured port and creating an unintended topology. The administrator must check the cause before re-enabling the port.
+::end
+::exercise 3
+An administrator wants to distribute VLAN 10 and VLAN 20 traffic across two different paths without creating a loop. Compare PVST+ and MSTP and propose an approach.
+::hint
+PVST+ uses one instance per VLAN; MSTP groups VLANs into instances.
+::solution
+::p
+With PVST+, configure different root bridges for VLAN 10 and VLAN 20 so their active paths can differ. With MSTP, map the two VLANs to separate instances and select the corresponding roots, or group them if separation is unnecessary. In both cases, each instance keeps a loop-free tree and the settings must be consistent across the relevant switches.
+::end
+::recap
+- Layer 2 loops cause broadcast storms, duplicate frames and MAC-table instability.
+- STP exchanges BPDUs and builds a loop-free tree by blocking some redundant ports.
+- The root bridge has the lowest Bridge ID; priority and MAC address determine the election.
+- Root, designated and alternate roles define active and backup paths.
+- Classic STP uses blocking, listening, learning and forwarding; its timers affect convergence.
+- RSTP reduces the states to discarding, learning and forwarding and speeds up compatible transitions.
+- PVST+ creates one instance per VLAN; MSTP groups several VLANs into instances.
+- PortFast, BPDU Guard and Root Guard protect the topology; show spanning-tree verifies its state.
