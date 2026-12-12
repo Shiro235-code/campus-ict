@@ -1,0 +1,673 @@
+{
+ "objectives": [
+  {
+   "fr": "Décrire les responsabilités essentielles d’un administrateur de base de données",
+   "en": "Describe the essential responsibilities of a database administrator"
+  },
+  {
+   "fr": "Créer des comptes et gérer les privilèges et rôles selon le principe du moindre privilège",
+   "en": "Create accounts and manage privileges and roles according to the principle of least privilege"
+  },
+  {
+   "fr": "Restreindre l’accès aux données avec des vues et des permissions adaptées",
+   "en": "Restrict data access with views and appropriate permissions"
+  },
+  {
+   "fr": "Réaliser une sauvegarde logique et restaurer une base",
+   "en": "Perform a logical backup and restore a database"
+  },
+  {
+   "fr": "Reconnaître une injection SQL et la prévenir avec des requêtes paramétrées",
+   "en": "Recognize SQL injection and prevent it with parameterized queries"
+  },
+  {
+   "fr": "Expliquer le hachage des mots de passe, le chiffrement et l’audit",
+   "en": "Explain password hashing, encryption and auditing"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Rôle de l’administrateur et principes de sécurité",
+    "en": "DBA role and security principles"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’administrateur de base de données (DBA) assure la disponibilité, la cohérence, la performance et la sécurité des données. Il gère les comptes, les autorisations, les sauvegardes, les restaurations, les mises à jour du moteur, la supervision et les incidents. Dans une petite organisation, ces tâches peuvent être partagées entre plusieurs personnes ; les responsabilités doivent néanmoins être clairement attribuées.",
+    "en": "The database administrator (DBA) ensures data availability, consistency, performance and security. The DBA manages accounts, permissions, backups, restores, database-engine updates, monitoring and incidents. In a small organization, these tasks may be shared by several people; responsibilities must nevertheless be clearly assigned."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Administrateur de base de données (DBA)",
+    "en": "Database administrator (DBA)"
+   },
+   "text": {
+    "fr": "Personne chargée de l’exploitation et de la protection d’un SGBD : configuration, comptes, privilèges, sauvegarde, restauration, supervision et continuité de service.",
+    "en": "A person responsible for operating and protecting a DBMS: configuration, accounts, privileges, backup, recovery, monitoring and service continuity."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La sécurité repose sur plusieurs principes complémentaires :",
+    "en": "Security relies on several complementary principles:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Moindre privilège** : chaque utilisateur reçoit uniquement les droits nécessaires à sa tâche.",
+     "en": "**Least privilege**: each user receives only the permissions required for the task."
+    },
+    {
+     "fr": "**Séparation des responsabilités** : administration, développement, exploitation et consultation ne doivent pas partager un compte tout-puissant.",
+     "en": "**Separation of duties**: administration, development, operations and reporting should not share an all-powerful account."
+    },
+    {
+     "fr": "**Défense en profondeur** : combiner authentification, autorisations, réseau, chiffrement, journalisation et sauvegardes.",
+     "en": "**Defence in depth**: combine authentication, authorization, network controls, encryption, logging and backups."
+    },
+    {
+     "fr": "**Traçabilité** : conserver les événements utiles pour comprendre qui a accédé à quoi et quand.",
+     "en": "**Traceability**: retain useful events to understand who accessed what and when."
+    },
+    {
+     "fr": "**Révision périodique** : retirer les comptes inutilisés et les permissions devenues inutiles.",
+     "en": "**Periodic review**: remove unused accounts and permissions that are no longer required."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comptes utilisateurs et authentification",
+    "en": "User accounts and authentication"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un compte identifie une personne ou un service auprès du SGBD. Il doit être individuel lorsque l’action doit être attribuée à une personne. Les comptes applicatifs sont distincts des comptes administrateurs et possèdent seulement les droits nécessaires à l’application. Évitez les comptes partagés et l’utilisation quotidienne de root, SYS ou d’un compte DBA.",
+    "en": "An account identifies a person or service to the DBMS. Use individual accounts when actions must be attributable to a person. Application accounts are separate from administrator accounts and have only the permissions required by the application. Avoid shared accounts and everyday use of root, SYS or a DBA account."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE USER 'analyst'@'localhost'\nIDENTIFIED BY 'replace-with-a-strong-secret';\n\nALTER USER 'analyst'@'localhost'\nACCOUNT UNLOCK;\n\n-- La suppression d’un compte doit être contrôlée.\nDROP USER 'old_account'@'localhost';",
+   "caption": {
+    "fr": "Création d’un compte MySQL",
+    "en": "Create a MySQL account"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La syntaxe et les méthodes d’authentification varient selon le SGBD. Les secrets doivent être générés, stockés et renouvelés dans un gestionnaire adapté, jamais inscrits en clair dans le dépôt de code. Pour une application, utilisez un compte de service et un secret distinct par environnement.",
+    "en": "Syntax and authentication methods vary by DBMS. Secrets must be generated, stored and rotated in an appropriate manager, never written in plain text in the code repository. Use a separate service account and secret for each application environment."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un mot de passe utilisateur n’est pas un mot de passe à chiffrer puis à déchiffrer : il est normalement vérifié au moyen d’un mécanisme de hachage adapté. Le SGBD gère le stockage des informations d’authentification ; l’application doit éviter de conserver les mots de passe en clair.",
+    "en": "A user password is not a value that should be encrypted and then decrypted: it is normally verified using an appropriate password-hashing mechanism. The DBMS manages authentication storage; applications must avoid keeping passwords in plain text."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Privilèges, GRANT, REVOKE et rôles",
+    "en": "Privileges, GRANT, REVOKE and roles"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un privilège autorise une opération. Les **privilèges système** concernent des actions d’administration ou de création d’objets ; les **privilèges objet** concernent une table, une vue, une procédure ou un autre objet. GRANT attribue un droit et REVOKE le retire. GRANT OPTION permet, lorsque cela est accordé, de transmettre certains droits à d’autres comptes.",
+    "en": "A privilege authorizes an operation. **System privileges** concern administration or object-creation actions; **object privileges** concern a table, view, procedure or another object. GRANT assigns a right and REVOKE removes it. GRANT OPTION allows a grantee, when explicitly provided, to pass certain rights to other accounts."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Privilège",
+    "en": "Privilege"
+   },
+   "text": {
+    "fr": "Autorisation explicite accordée à un compte ou à un rôle pour effectuer une opération sur le SGBD ou sur un objet de la base.",
+    "en": "An explicit authorization granted to an account or role to perform an operation on the DBMS or on a database object."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "GRANT SELECT ON campus.Student\nTO 'analyst'@'localhost';\n\nGRANT SELECT, INSERT ON campus.Enrollment\nTO 'enrolment_app'@'localhost';\n\nREVOKE INSERT ON campus.Enrollment\nFROM 'enrolment_app'@'localhost';",
+   "caption": {
+    "fr": "Accorder et retirer des privilèges objet",
+    "en": "Grant and revoke object privileges"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un rôle regroupe plusieurs privilèges afin de les attribuer plus facilement à une équipe ou à une fonction. Lorsqu’un membre change de poste, il est plus simple de modifier son rôle que de corriger une longue liste de permissions individuelles.",
+    "en": "A role groups several privileges so that they can be assigned more easily to a team or function. When a team member changes position, changing the role is simpler than editing a long list of individual permissions."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE ROLE 'campus_reader';\n\nGRANT SELECT ON campus.*\nTO 'campus_reader';\n\nGRANT 'campus_reader'\nTO 'analyst'@'localhost';\n\nSET DEFAULT ROLE 'campus_reader'\nTO 'analyst'@'localhost';",
+   "caption": {
+    "fr": "Créer un rôle de lecture seule sous MySQL",
+    "en": "Create a read-only role in MySQL"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"DBA\"] --> R[\"Rôles\"]\n  R --> P[\"Privilèges\"]\n  P --> O[\"Tables, vues et procédures\"]\n  U[\"Compte utilisateur\"] --> R\n  S[\"Compte applicatif\"] --> R",
+    "en": "flowchart TB\n  A[\"DBA\"] --> R[\"Roles\"]\n  R --> P[\"Privileges\"]\n  P --> O[\"Tables, views and procedures\"]\n  U[\"User account\"] --> R\n  S[\"Application account\"] --> R"
+   },
+   "caption": {
+    "fr": "Hiérarchie des comptes et permissions",
+    "en": "Account and permission hierarchy"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les rôles et la syntaxe de GRANT diffèrent entre MySQL, PostgreSQL et Oracle. Vérifiez le moteur, la version et l’hôte du compte avant d’appliquer une commande. Évitez GRANT ALL PRIVILEGES et WITH GRANT OPTION sauf besoin administratif documenté.",
+    "en": "Roles and GRANT syntax differ between MySQL, PostgreSQL and Oracle. Check the engine, version and account host before applying a command. Avoid GRANT ALL PRIVILEGES and WITH GRANT OPTION unless there is a documented administrative need."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Vues et limitation de l’accès",
+    "en": "Views and access restriction"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une vue est une requête enregistrée qui présente une partie des données. Elle peut masquer des colonnes sensibles ou limiter les lignes visibles. Un compte peut recevoir SELECT sur la vue sans recevoir de droits directs sur toutes les tables sous-jacentes, selon les règles de sécurité et les options du SGBD.",
+    "en": "A view is a stored query that presents part of the data. It can hide sensitive columns or restrict visible rows. An account may receive SELECT on a view without receiving direct privileges on every underlying table, depending on DBMS security rules and options."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE VIEW public_student AS\nSELECT student_id, full_name, programme\nFROM Student\nWHERE status = 'ACTIVE';\n\nGRANT SELECT ON campus.public_student\nTO 'campus_reader';",
+   "caption": {
+    "fr": "Vue publique sans informations sensibles",
+    "en": "Public view without sensitive information"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une vue ne remplace pas toutes les règles de sécurité. Vérifiez les permissions sous-jacentes, les options de sécurité du moteur et les possibilités de mise à jour de la vue. Pour isoler des lignes selon l’utilisateur connecté, certains SGBD proposent des politiques de sécurité au niveau des lignes (row-level security).",
+    "en": "A view does not replace every security rule. Check underlying permissions, engine security options and view update capabilities. To isolate rows according to the connected user, some DBMS products provide row-level security policies."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Sauvegarde et restauration",
+    "en": "Backup and restore"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une sauvegarde est une copie exploitable des données et des éléments nécessaires à leur reconstruction. Une **sauvegarde logique** exporte des objets et des instructions SQL ; une **sauvegarde physique** copie les fichiers de données ou utilise les mécanismes natifs du moteur. Une sauvegarde complète couvre l’ensemble du périmètre ; une sauvegarde incrémentale ne conserve que les changements depuis une sauvegarde de référence.",
+    "en": "A backup is a usable copy of the data and the components required to rebuild it. A **logical backup** exports objects and SQL statements; a **physical backup** copies data files or uses native engine mechanisms. A full backup covers the entire scope; an incremental backup stores only changes since a reference backup."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Sauvegarde",
+    "en": "Backup"
+   },
+   "text": {
+    "fr": "Copie cohérente des données et des éléments nécessaires pour restaurer un système après suppression, corruption, panne ou incident de sécurité.",
+    "en": "A consistent copy of data and the components required to restore a system after deletion, corruption, failure or a security incident."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Définissez le périmètre : données, schéma, vues, procédures, déclencheurs, utilisateurs et paramètres utiles.",
+     "en": "Define the scope: data, schema, views, procedures, triggers, users and relevant settings."
+    },
+    {
+     "fr": "Choisissez une fréquence et une durée de conservation adaptées à la perte de données acceptable.",
+     "en": "Choose a frequency and retention period that match acceptable data loss."
+    },
+    {
+     "fr": "Chiffrez les sauvegardes et stockez au moins une copie séparément du serveur principal.",
+     "en": "Encrypt backups and store at least one copy separately from the primary server."
+    },
+    {
+     "fr": "Contrôlez les journaux de sauvegarde et surveillez les échecs.",
+     "en": "Check backup logs and monitor failures."
+    },
+    {
+     "fr": "Testez régulièrement une restauration sur un environnement isolé.",
+     "en": "Regularly test a restore in an isolated environment."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "# Export cohérent des tables InnoDB\nmysqldump --single-transaction --routines --triggers \\\n  --databases campus > campus_backup.sql\n\n# Restauration dans l’environnement prévu\nmysql < campus_backup.sql",
+   "caption": {
+    "fr": "Sauvegarde logique MySQL et restauration",
+    "en": "MySQL logical backup and restore"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "--single-transaction fournit un instantané cohérent pour les tables transactionnelles InnoDB dans les conditions prévues par MySQL. Cette option ne garantit pas la cohérence des tables non transactionnelles et ne protège pas contre toutes les modifications DDL concurrentes. Adaptez la commande au moteur et à la taille de la base.",
+    "en": "--single-transaction provides a consistent snapshot for InnoDB transactional tables under the conditions supported by MySQL. It does not guarantee consistency for non-transactional tables and does not protect against every concurrent DDL change. Adapt the command to the engine and database size."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  D[\"Base de production\"] --> B[\"Sauvegarde planifiée\"]\n  B --> E[\"Chiffrement et copie externe\"]\n  E --> T[\"Test de restauration\"]\n  T --> V[\"Validation des données\"]\n  V --> D",
+    "en": "flowchart LR\n  D[\"Production database\"] --> B[\"Scheduled backup\"]\n  B --> E[\"Encryption and off-site copy\"]\n  E --> T[\"Restore test\"]\n  T --> V[\"Data validation\"]\n  V --> D"
+   },
+   "caption": {
+    "fr": "Cycle de sauvegarde et de restauration",
+    "en": "Backup and restore cycle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La restauration doit être documentée : emplacement des sauvegardes, clés de déchiffrement, ordre de restauration, versions du moteur et contrôles après import. Pour une restauration à un instant précis, certaines architectures combinent une sauvegarde complète avec les journaux binaires ou journaux de transactions.",
+    "en": "The restore procedure must be documented: backup location, decryption keys, restore order, engine versions and post-import checks. For point-in-time recovery, some architectures combine a full backup with binary logs or transaction logs."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Tester une restauration avant un incident",
+    "en": "Test a restore before an incident"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Après une sauvegarde nocturne, restaurez le fichier dans une base de test isolée plutôt que sur la base de production. Vérifiez le schéma, le nombre de lignes, les contraintes et quelques requêtes métier avant de considérer la sauvegarde comme exploitable.",
+      "en": "After a nightly backup, restore the file into an isolated test database rather than the production database. Check the schema, row counts, constraints and a few business queries before considering the backup usable."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "mysql --database=campus_test < campus_backup.sql"
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Injection SQL et requêtes paramétrées",
+    "en": "SQL injection and parameterized queries"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **injection SQL** survient lorsqu’une entrée non fiable modifie la structure d’une requête construite par concaténation. Un attaquant peut alors contourner une vérification, lire des données non autorisées ou modifier des enregistrements. Le problème vient du mélange entre le code SQL et les valeurs fournies par l’utilisateur.",
+    "en": "**SQL injection** occurs when untrusted input changes the structure of a query built through concatenation. An attacker may bypass a check, read unauthorized data or modify records. The problem comes from mixing SQL code with values supplied by the user."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Injection SQL",
+    "en": "SQL injection"
+   },
+   "text": {
+    "fr": "Vulnérabilité dans laquelle une entrée contrôlée par l’utilisateur est interprétée comme une partie du code SQL au lieu d’être traitée comme une simple donnée.",
+    "en": "A vulnerability in which user-controlled input is interpreted as part of SQL code instead of being treated as ordinary data."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "javascript",
+   "code": "const sql =\n  \"SELECT id FROM users WHERE email = '\" +\n  email +\n  \"' AND password = '\" +\n  password +\n  \"'\";",
+   "caption": {
+    "fr": "Construction vulnérable par concaténation",
+    "en": "Vulnerable string concatenation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une entrée contenant des caractères SQL peut fermer une chaîne et ajouter une condition inattendue. Filtrer quelques caractères ou remplacer les apostrophes manuellement ne constitue pas une protection fiable.",
+    "en": "Input containing SQL syntax can close a string and add an unexpected condition. Filtering a few characters or manually replacing apostrophes is not a reliable protection."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  I[\"Entrée utilisateur\"] --> V[\"Concaténation dans SQL\"]\n  V --> A[\"Code SQL modifié\"]\n  I --> P[\"Paramètre séparé\"]\n  P --> S[\"Requête préparée\"]\n  S --> D[\"Valeur traitée comme donnée\"]",
+    "en": "flowchart TB\n  I[\"User input\"] --> V[\"Concatenation into SQL\"]\n  V --> A[\"SQL code is changed\"]\n  I --> P[\"Separate parameter\"]\n  P --> S[\"Prepared statement\"]\n  S --> D[\"Value treated as data\"]"
+   },
+   "caption": {
+    "fr": "Requête vulnérable et requête paramétrée",
+    "en": "Vulnerable query and parameterized query"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les requêtes préparées séparent la structure SQL des valeurs. Les paramètres doivent être liés par l’API du langage, et non insérés par concaténation. Les noms de tables, de colonnes et les mots-clés de tri ne sont généralement pas des paramètres de valeur : choisissez-les dans une liste blanche contrôlée.",
+    "en": "Prepared statements separate SQL structure from values. Parameters must be bound through the language API, not inserted through concatenation. Table names, column names and sort keywords generally cannot be value parameters: select them from a controlled allowlist."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "php",
+   "code": "$stmt = $pdo->prepare(\n    'SELECT id, password_hash\n       FROM users\n      WHERE email = :email'\n);\n\n$stmt->execute(['email' => $email]);\n$user = $stmt->fetch();\n\nif ($user && password_verify($password, $user['password_hash'])) {\n    // Authentification réussie\n}",
+   "caption": {
+    "fr": "Requête paramétrée avec PDO",
+    "en": "Parameterized query with PDO"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Corriger une recherche vulnérable",
+    "en": "Fixing a vulnerable login search"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une page de connexion reçoit une adresse e-mail et un mot de passe. La version vulnérable construit une requête par concaténation. La version sûre prépare une requête avec un paramètre pour l’adresse e-mail, récupère le hachage enregistré puis vérifie le mot de passe avec la fonction de vérification adaptée.",
+      "en": "A login page receives an email address and a password. The vulnerable version builds a query through concatenation. The secure version prepares a query with a parameter for the email address, retrieves the stored hash and then verifies the password with the appropriate verification function."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Ne concaténez jamais une entrée utilisateur dans une requête SQL.",
+       "en": "Never concatenate user input into an SQL query."
+      },
+      {
+       "fr": "Utilisez une requête préparée et liez chaque valeur.",
+       "en": "Use a prepared statement and bind every value."
+      },
+      {
+       "fr": "Hachez les mots de passe avec une fonction dédiée et un sel approprié.",
+       "en": "Hash passwords with a dedicated function and an appropriate salt."
+      },
+      {
+       "fr": "Limitez les privilèges du compte utilisé par l’application.",
+       "en": "Limit the privileges of the account used by the application."
+      },
+      {
+       "fr": "Ne retournez pas les détails SQL internes à l’utilisateur final.",
+       "en": "Do not expose internal SQL details to the end user."
+      }
+     ],
+     "ordered": false
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Chiffrement, audit et supervision",
+    "en": "Encryption, auditing and monitoring"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le chiffrement protège les données contre certaines formes d’accès non autorisé. Le **chiffrement en transit** protège les échanges entre client et serveur, généralement avec TLS. Le **chiffrement au repos** protège les fichiers, sauvegardes ou volumes stockés, selon les capacités du moteur et de l’infrastructure. Il faut aussi protéger les clés : un fichier chiffré dont la clé est accessible au même compte compromis n’offre qu’une protection limitée.",
+    "en": "Encryption protects data against some forms of unauthorized access. **Encryption in transit** protects client-server communication, usually with TLS. **Encryption at rest** protects stored data files, backups or volumes, depending on the engine and infrastructure. Keys must also be protected: an encrypted file whose key is accessible to the same compromised account offers limited protection."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le hachage et le chiffrement ont des objectifs différents. Le hachage des mots de passe doit être lent et adapté à cet usage (Argon2id, bcrypt ou scrypt, selon la plateforme). Le chiffrement est réversible avec une clé et convient à des données qui doivent être relues. Ne stockez jamais un mot de passe en clair ni avec un simple hachage rapide non salé.",
+    "en": "Hashing and encryption have different purposes. Password hashing must be slow and designed for this purpose (Argon2id, bcrypt or scrypt, depending on the platform). Encryption is reversible with a key and suits data that must be read again. Never store a password in plain text or with a fast, unsalted hash."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’audit conserve les événements pertinents : connexions, échecs d’authentification, changements de privilèges, accès sensibles et modifications administratives. La supervision suit notamment les connexions, les requêtes lentes, les erreurs, l’espace disque, les sauvegardes et les journaux. Une journalisation trop large peut exposer des données personnelles ou des secrets ; définissez une durée de conservation et contrôlez l’accès aux journaux.",
+    "en": "Auditing retains relevant events: logins, authentication failures, privilege changes, sensitive access and administrative modifications. Monitoring tracks connections, slow queries, errors, disk space, backups and logs. Excessive logging can expose personal data or secrets; define a retention period and restrict access to logs."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Plan de sécurité opérationnel",
+    "en": "Operational security plan"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La sécurité est un processus continu. Une base sécurisée aujourd’hui peut devenir vulnérable après un changement d’équipe, une nouvelle application, une mise à jour ou la fuite d’un secret.",
+    "en": "Security is an ongoing process. A database that is secure today may become vulnerable after a team change, a new application, an update or a leaked secret."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Inventoriez les comptes, rôles et privilèges ; désactivez les comptes inutilisés.",
+     "en": "Inventory accounts, roles and privileges; disable unused accounts."
+    },
+    {
+     "fr": "Appliquez les correctifs du SGBD et limitez l’exposition réseau.",
+     "en": "Apply DBMS patches and limit network exposure."
+    },
+    {
+     "fr": "Séparez les comptes d’administration, de développement et d’application.",
+     "en": "Separate administration, development and application accounts."
+    },
+    {
+     "fr": "Utilisez TLS, des secrets gérés et des sauvegardes chiffrées.",
+     "en": "Use TLS, managed secrets and encrypted backups."
+    },
+    {
+     "fr": "Testez les restaurations et documentez les objectifs RPO et RTO.",
+     "en": "Test restores and document RPO and RTO objectives."
+    },
+    {
+     "fr": "Surveillez les journaux et préparez une procédure de réponse à incident.",
+     "en": "Monitor logs and prepare an incident-response procedure."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un stagiaire doit consulter les noms et programmes des étudiants actifs, sans modifier les données ni voir les numéros de téléphone. Proposez une vue et les privilèges minimaux à lui accorder.",
+    "en": "A trainee must view active students’ names and programmes, without changing data or seeing phone numbers. Propose a view and the minimum privileges to grant."
+   },
+   "hints": [
+    {
+     "fr": "Exposez seulement les colonnes nécessaires et accordez SELECT sur la vue.",
+     "en": "Expose only the required columns and grant SELECT on the view."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "CREATE VIEW active_student_public AS\nSELECT student_id, full_name, programme\nFROM Student\nWHERE status = 'ACTIVE';\n\nGRANT SELECT ON active_student_public\nTO 'trainee'@'localhost';"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le stagiaire ne reçoit pas de privilège UPDATE, DELETE ou SELECT sur la table complète. La vue limite les colonnes et les lignes exposées ; les permissions doivent être vérifiées selon le SGBD utilisé.",
+      "en": "The trainee receives no UPDATE, DELETE or SELECT privilege on the full table. The view limits the exposed columns and rows; permissions must be checked for the DBMS in use."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Expliquez la différence entre un privilège objet, un privilège système et un rôle. Donnez un exemple de chaque.",
+    "en": "Explain the difference between an object privilege, a system privilege and a role. Give one example of each."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez l’action sur le SGBD, l’action sur une table et le regroupement de droits.",
+     "en": "Distinguish an action on the DBMS, an action on a table and a grouping of rights."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un privilège système autorise une action d’administration ou de création, par exemple CREATE USER. Un privilège objet autorise une opération sur un objet précis, par exemple SELECT sur campus.Student. Un rôle regroupe plusieurs privilèges, par exemple campus_reader, puis est attribué à un ou plusieurs comptes.",
+      "en": "A system privilege authorizes an administrative or creation action, such as CREATE USER. An object privilege authorizes an operation on a specific object, such as SELECT on campus.Student. A role groups several privileges, for example campus_reader, and is then assigned to one or more accounts."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une équipe doit sauvegarder chaque nuit une base MySQL contenant des tables InnoDB, puis restaurer la base après une suppression accidentelle. Proposez une commande d’export et trois vérifications à effectuer.",
+    "en": "A team must back up a MySQL database containing InnoDB tables every night, then restore it after accidental deletion. Propose an export command and three checks to perform."
+   },
+   "hints": [
+    {
+     "fr": "Pensez à la cohérence de l’export, aux routines et déclencheurs, puis à un test de restauration.",
+     "en": "Consider export consistency, routines and triggers, then a restore test."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "mysqldump --single-transaction --routines --triggers \\\n  --databases campus > campus_backup.sql\nmysql < campus_backup.sql"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Vérifiez que la sauvegarde s’est terminée sans erreur, que le fichier est chiffré et stocké séparément, puis restaurez-le sur un environnement isolé. Contrôlez le nombre de tables, les données importantes, les routines et les déclencheurs. La restauration doit être testée, pas seulement supposée à partir de l’existence du fichier.",
+      "en": "Check that the backup completed without errors, that the file is encrypted and stored separately, and then restore it in an isolated environment. Check table counts, important data, routines and triggers. The restore must be tested, not merely assumed from the file’s existence."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une application construit une requête SQL en concaténant l’adresse e-mail fournie dans un formulaire. Expliquez le risque et proposez la correction à appliquer.",
+    "en": "An application builds an SQL query by concatenating the email address submitted in a form. Explain the risk and propose the required correction."
+   },
+   "hints": [
+    {
+     "fr": "Le code SQL et les données utilisateur doivent être transmis séparément.",
+     "en": "SQL code and user data must be transmitted separately."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La concaténation peut permettre à une entrée de modifier la structure de la requête : c’est une injection SQL. Remplacez-la par une requête préparée avec un paramètre lié par l’API, par exemple PDO prepare puis execute avec un tableau de valeurs. N’utilisez pas un simple filtre de caractères comme unique défense.",
+      "en": "Concatenation may allow input to change the query structure: this is SQL injection. Replace it with a prepared statement and a parameter bound through the API, for example PDO prepare followed by execute with a value array. Do not rely on a simple character filter as the only defence."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une base conserve les mots de passe des utilisateurs en texte clair et transmet les connexions sans TLS. Identifiez les deux risques et proposez les protections adaptées.",
+    "en": "A database stores users’ passwords in plain text and sends connections without TLS. Identify both risks and propose suitable protections."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez protection des secrets stockés et protection des échanges réseau.",
+     "en": "Distinguish protection of stored secrets from protection of network traffic."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le texte clair expose les mots de passe en cas de fuite de la base ou d’accès interne abusif. Utilisez un hachage de mot de passe dédié, salé et lent, comme Argon2id ou bcrypt, puis vérifiez avec la fonction correspondante. L’absence de TLS expose les identifiants pendant le transport ; activez TLS entre les clients et le serveur, vérifiez les certificats et protégez les clés.",
+      "en": "Plain-text storage exposes passwords if the database leaks or an insider gains access. Use a dedicated, salted and slow password hash such as Argon2id or bcrypt, then verify it with the matching function. Lack of TLS exposes credentials in transit; enable TLS between clients and the server, verify certificates and protect keys."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Le DBA gère la disponibilité, la sécurité, les comptes, les sauvegardes et la supervision.",
+     "en": "The DBA manages availability, security, accounts, backups and monitoring."
+    },
+    {
+     "fr": "Le moindre privilège et la séparation des responsabilités réduisent l’impact d’un compte compromis.",
+     "en": "Least privilege and separation of duties reduce the impact of a compromised account."
+    },
+    {
+     "fr": "GRANT attribue les privilèges, REVOKE les retire et les rôles regroupent des droits.",
+     "en": "GRANT assigns privileges, REVOKE removes them and roles group permissions."
+    },
+    {
+     "fr": "Les vues peuvent limiter les colonnes et les lignes accessibles.",
+     "en": "Views can restrict the columns and rows that users can access."
+    },
+    {
+     "fr": "Une sauvegarde doit être chiffrée, stockée séparément et testée par une restauration réelle.",
+     "en": "A backup must be encrypted, stored separately and tested through an actual restore."
+    },
+    {
+     "fr": "Les requêtes préparées séparent le code SQL des valeurs et préviennent l’injection SQL.",
+     "en": "Prepared statements separate SQL code from values and prevent SQL injection."
+    },
+    {
+     "fr": "Le hachage protège les mots de passe stockés ; TLS protège les échanges ; le chiffrement protège certaines données au repos.",
+     "en": "Password hashing protects stored passwords; TLS protects communication; encryption protects some data at rest."
+    },
+    {
+     "fr": "L’audit et la supervision aident à détecter les incidents et à vérifier les opérations.",
+     "en": "Auditing and monitoring help detect incidents and verify operations."
+    }
+   ]
+  }
+ ]
+}
