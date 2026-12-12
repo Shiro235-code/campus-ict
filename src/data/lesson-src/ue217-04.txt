@@ -89,6 +89,7 @@ Une commande possède une ou plusieurs lignes. Chaque ligne référence un produ
 ::p
 Le prix est mémorisé dans la ligne afin de conserver l'historique même si le prix courant du produit change.
 
+::end
 ::h Séquence, activité et états
 ::p
 Un diagramme de **séquence** montre les échanges ordonnés entre participants au fil du temps. Les lignes de vie représentent les participants ; les messages synchrones attendent une réponse, les messages asynchrones ne bloquent pas l'émetteur. Les fragments alt représentent des alternatives, loop une répétition et opt un comportement conditionnel.
@@ -149,6 +150,7 @@ Pour une bibliothèque, la demande « un étudiant emprunte un livre » conduit 
 ::p
 Ces vues se complètent sans se substituer les unes aux autres. Le cas d'utilisation décrit l'objectif, les classes structurent les données, la séquence montre les échanges et les états décrivent les transitions autorisées.
 
+::end
 ::h Exercices corrigés
 ::exercise 1
 Dans un système de bibliothèque, identifiez deux acteurs et trois cas d'utilisation pertinents.
@@ -291,6 +293,7 @@ An order contains one or more lines. Each line references a product and stores t
 ::p
 The price is stored on the line to preserve history even if the product's current price changes.
 
+::end
 ::h Sequence, activity and state diagrams
 ::p
 A **sequence diagram** shows ordered exchanges between participants over time. Lifelines represent participants; synchronous messages wait for a reply, while asynchronous messages do not block the sender. The alt fragment represents alternatives, loop a repetition and opt conditional behaviour.
@@ -351,6 +354,7 @@ For a library, “a student borrows a book” first leads to a Request loan use 
 ::p
 These views complement one another without replacing one another. The use case describes the goal, classes structure data, the sequence shows exchanges and states describe allowed transitions.
 
+::end
 ::h Worked exercises
 ::exercise 1
 For a library system, identify two actors and three relevant use cases.

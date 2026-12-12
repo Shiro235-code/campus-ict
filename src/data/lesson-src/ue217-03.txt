@@ -58,6 +58,7 @@ Une équipe doit livrer un portail d'inscription avec un budget limité. Elle re
 ::p
 La décision est validée avec les parties prenantes. Si le secrétariat exige ensuite un export réglementaire, l'équipe réévalue les priorités au lieu d'ajouter silencieusement la demande.
 
+::end
 ::h Spécification des exigences
 ::p
 La **spécification** formalise les exigences retenues. Un document d'exigences présente le périmètre, les acteurs, les fonctions, les contraintes, les hypothèses, les interfaces, les qualités attendues et les règles métier. Donnez à chaque exigence un identifiant stable, une description, une priorité, une source et un critère de vérification.
@@ -112,6 +113,7 @@ Demande initiale : « Le portail doit être rapide et fonctionner avec un mauvai
 ::p
 Les seuils doivent être confirmés par les utilisateurs et testés dans des conditions documentées. Ils ne sont pas universels : précisez le réseau, l'appareil et le volume de données de référence.
 
+::end
 ::h Exercices corrigés
 ::exercise 1
 Classez : (a) créer un compte ; (b) 95 % des pages répondent en moins de 2 secondes ; (c) seuls les enseignants peuvent publier les notes.
@@ -223,6 +225,7 @@ A team must deliver a registration portal with a limited budget. It collects fou
 ::p
 The decision is approved by stakeholders. If the registry later requires a regulatory export, the team reassesses priorities instead of silently adding the request.
 
+::end
 ::h Requirements specification
 ::p
 **Specification** formalizes selected requirements. A requirements document describes scope, actors, functions, constraints, assumptions, interfaces, quality attributes and business rules. Give each requirement a stable identifier, description, priority, source and verification criterion.
@@ -277,6 +280,7 @@ Initial request: “The portal must be fast and work with a poor network.” Aft
 ::p
 Stakeholders must confirm the thresholds, which must be tested under documented conditions. They are not universal: specify the reference network, device and data volume.
 
+::end
 ::h Worked exercises
 ::exercise 1
 Classify: (a) create an account; (b) 95% of pages respond within 2 seconds; (c) only lecturers may publish grades.

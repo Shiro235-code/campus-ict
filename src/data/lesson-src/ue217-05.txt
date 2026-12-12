@@ -58,6 +58,7 @@ Une classe InscriptionService valide les prérequis, écrit en base, génère un
 ::p
 Le découpage réduit le couplage et permet de tester la validation sans appeler réellement le fournisseur SMS.
 
+::end
 ::h Composition, interfaces et classes abstraites
 ::p
 La composition construit un objet à partir de collaborateurs : une Commande possède des LignesCommande et utilise un ServicePaiement. Elle est souvent plus flexible que l'héritage, car le comportement peut être remplacé sans créer une hiérarchie rigide. Une **interface** définit un contrat de méthodes sans imposer leur représentation. Une **classe abstraite** peut partager du code et de l'état tout en laissant certaines opérations aux sous-classes.
@@ -119,6 +120,7 @@ Une boutique propose livraison standard et express. L'interface Livraison défin
 ::p
 Le patron Strategy évite une longue chaîne de conditions dispersées. Vérifiez cependant que les stratégies respectent le même contrat et que leurs résultats sont comparables.
 
+::end
 ::h Refactorisation et signes de mauvaise conception
 ::p
 La **refactorisation** améliore la structure interne sans changer le comportement observable. Les code smells sont des indices de dette de conception : classe trop volumineuse, méthode longue, duplication, dépendances excessives, paramètres nombreux, noms vagues ou logique conditionnelle répétée. Un smell n'est pas automatiquement un défaut fonctionnel ; il indique un coût futur possible.
@@ -241,6 +243,7 @@ An RegistrationService validates prerequisites, writes to the database, generate
 ::p
 This split reduces coupling and allows validation to be tested without actually calling the SMS provider.
 
+::end
 ::h Composition, interfaces and abstract classes
 ::p
 Composition builds an object from collaborators: an Order owns OrderLines and uses a PaymentService. It is often more flexible than inheritance because behaviour can be replaced without creating a rigid hierarchy. An **interface** defines a method contract without imposing its representation. An **abstract class** may share code and state while leaving some operations to subclasses.
@@ -302,6 +305,7 @@ A shop offers standard and express delivery. The Delivery interface defines calc
 ::p
 Strategy avoids long chains of conditions scattered throughout the code. However, ensure that strategies honour the same contract and that their results are comparable.
 
+::end
 ::h Refactoring and design smells
 ::p
 **Refactoring** improves internal structure without changing observable behaviour. Code smells are signs of design debt: oversized classes, long methods, duplication, excessive dependencies, too many parameters, vague names or repeated conditional logic. A smell is not automatically a functional defect; it indicates a possible future cost.

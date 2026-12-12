@@ -52,6 +52,7 @@ Une API REST doit utiliser les méthodes de manière cohérente, valider les ent
 ::p
 Une application mobile envoie POST /api/registrations avec l'identifiant du cours. Le serveur authentifie l'étudiant, vérifie les prérequis et les places disponibles, enregistre l'inscription puis renvoie un statut adapté. Le client ne doit pas décider seul qu'une inscription est acceptée. Une clé d'idempotence peut éviter une double création si le réseau coupe après l'enregistrement et avant la réponse.
 
+::end
 ::h Monolithe et microservices
 ::p
 Un **monolithe** regroupe les fonctions dans une application déployée comme une unité. Il peut être modulaire et simple à exploiter au début. Les **microservices** divisent le système en services autonomes, chacun responsable d'un domaine et communiquant par API ou messages. Ils permettent des déploiements et mises à l'échelle indépendants, mais ajoutent réseau, observabilité, sécurité distribuée, cohérence et complexité opérationnelle.
@@ -85,6 +86,7 @@ Un portail affiche les cours disponibles. La liste change peu durant une journé
 - Invalider après une modification importante.
 - Mesurer le taux de succès du cache et le temps de réponse.
 
+::end
 ::h Documentation et décisions d'architecture
 ::p
 Documentez plusieurs vues : contexte et acteurs, composants et interfaces, déploiement et flux de données. Un diagramme seul ne suffit pas ; ajoutez le périmètre, les hypothèses, les contraintes et les scénarios de qualité. Le journal des décisions d'architecture (ADR) conserve le problème, le contexte, les options, la décision, les conséquences et le statut. Une ADR courte permet de comprendre pourquoi une technologie ou un style a été choisi et quand le réexaminer.
@@ -198,6 +200,7 @@ A REST API should use methods consistently, validate input, enforce authorizatio
 ::p
 A mobile application sends POST /api/registrations with a course identifier. The server authenticates the student, checks prerequisites and available seats, stores the registration and returns an appropriate status. The client must not decide by itself that registration succeeded. An idempotency key can prevent duplicate creation if the network fails after storage but before the response.
 
+::end
 ::h Monoliths and microservices
 ::p
 A **monolith** groups functions into an application deployed as one unit. It can be modular and easy to operate initially. **Microservices** split the system into autonomous services, each responsible for a domain and communicating through APIs or messages. They allow independent deployment and scaling, but add networking, observability, distributed security, consistency and operational complexity.
@@ -231,6 +234,7 @@ A portal displays available courses. The list changes little during a day, while
 - Invalidate after important changes.
 - Measure cache hit rate and response time.
 
+::end
 ::h Architecture documentation and decisions
 ::p
 Document several views: context and actors, components and interfaces, deployment and data flows. A diagram alone is insufficient; add scope, assumptions, constraints and quality scenarios. An architecture decision record (ADR) stores the problem, context, options, decision, consequences and status. A short ADR explains why a technology or style was chosen and when it should be reconsidered.
