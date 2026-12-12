@@ -95,6 +95,25 @@ COMMIT;
 ::p
 Une implémentation complète vérifie aussi que le compte source et le compte destinataire existent, que le débit a modifié exactement une ligne et que le crédit a modifié exactement une ligne. Si l’une de ces conditions échoue, elle annule toute la transaction. Le contrôle du solde doit être effectué dans une transaction protégée contre les accès concurrents.
 ::end
+::example Utiliser SAVEPOINT pour une modification facultative
+::p
+Une commande doit être confirmée même si une remise facultative ne peut pas être appliquée. Le point de sauvegarde permet d’annuler seulement la remise, puis de valider la confirmation de la commande.
+::code sql
+START TRANSACTION;
+UPDATE Orders
+   SET status = 'CONFIRMED'
+ WHERE order_id = 501;
+
+SAVEPOINT before_discount;
+UPDATE Orders
+   SET total = total - 500
+ WHERE order_id = 501;
+
+-- Si la remise est refusée :
+ROLLBACK TO SAVEPOINT before_discount;
+
+COMMIT;
+::end
 ::h Journal de transactions et write-ahead logging
 ::p
 Le **journal de transactions** (transaction log) conserve les informations nécessaires pour suivre les opérations, valider les changements et récupérer la base après une panne. Selon le moteur, il peut contenir l’identifiant de transaction, les pages ou enregistrements modifiés, les anciennes et nouvelles valeurs, les marqueurs de validation et les points de reprise.
@@ -250,6 +269,12 @@ Account 10 contains 80,000 XAF and account 20 contains 25,000 XAF. A transfer of
 =
 ::p
 A complete implementation also checks that the source and destination accounts exist, that the debit changed exactly one row and that the credit changed exactly one row. If any condition fails, it rolls back the entire transaction. The balance check must be protected against concurrent access.
+::end
+::example Using SAVEPOINT for an optional change
+::p
+An order must be confirmed even if an optional discount cannot be applied. The savepoint allows the program to undo only the discount and then commit the order confirmation.
+::code sql
+=
 ::end
 ::h Transaction log and write-ahead logging
 ::p
