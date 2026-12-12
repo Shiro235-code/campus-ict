@@ -228,6 +228,7 @@
    "t": "code",
    "lang": "text",
    "code": "2001:db8:10:20::10/64     Global unicast de documentation\nfe80::1                  Link-local\nfd12:3456:789a:1::10     Unique local\nLoopback : ::1\nNon spécifiée : ::\nff02::1                  Tous les nœuds du lien\nff02::2                  Tous les routeurs du lien",
+   "code_en": "2001:db8:10:20::10/64   Documentation global-unicast example\nfe80::1                Link-local\nfd12:3456:789a::1      Unique-local\n::1                    Loopback\nff02::1                All nodes on the local link",
    "caption": {
     "fr": "Exemples de catégories",
     "en": "Address category examples"
@@ -506,6 +507,7 @@
    "t": "code",
    "lang": "bash",
    "code": "configure terminal\nipv6 unicast-routing\n\ninterface gigabitethernet 0/0\n ipv6 address 2001:db8:10:20::1/64\n ipv6 address fe80::1 link-local\n no shutdown\nend\n\nshow ipv6 interface brief\nshow ipv6 route",
+   "code_en": "configure terminal\nipv6 unicast-routing\ninterface gigabitEthernet 0/0\n description LAN IPv6 gateway\n ipv6 address 2001:db8:10:20::1/64\n no shutdown\nend\nshow ipv6 interface brief\nshow ipv6 route",
    "caption": {
     "fr": "Exemple de configuration IPv6 Cisco IOS",
     "en": "Cisco IOS IPv6 configuration example"
@@ -522,6 +524,7 @@
    "t": "code",
    "lang": "bash",
    "code": "ip -6 address\nip -6 route\nip -6 neigh\nping -6 2001:db8:10:20::1",
+   "code_en": "ip -6 address show\nip -6 route show\nip -6 neigh show\nping -6 2001:db8:10:20::1\ntraceroute6 2001:db8:10:20::1",
    "caption": {
     "fr": "Commandes Linux de vérification",
     "en": "Linux verification commands"
