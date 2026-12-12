@@ -1,0 +1,442 @@
+@fr
+::objectives
+- Construire une requête SELECT avec FROM, WHERE, GROUP BY, HAVING et ORDER BY
+- Utiliser DISTINCT et les prédicats de comparaison, BETWEEN, IN, LIKE et IS NULL
+- Calculer des agrégats avec COUNT, SUM, AVG, MIN et MAX
+- Distinguer le filtrage des lignes avec WHERE du filtrage des groupes avec HAVING
+- Relier des tables par jointures internes, externes et auto-jointures
+- Écrire des sous-requêtes et combiner des résultats avec UNION, INTERSECT et EXCEPT
+
+::h Interroger une base avec SELECT
+::p
+La commande **SELECT** extrait des informations sans modifier les données. Une requête indique les colonnes à afficher, les tables à consulter et les conditions qui déterminent les lignes retenues. Le support de cours illustre ces opérations avec les tables SOMMET, LOCALISATION, PREMIERE et CONQUETE. Les exercices utilisent aussi un schéma universitaire simple.
+::def Requête
+Instruction SQL qui demande au SGBD de produire un résultat à partir d'une ou plusieurs tables ou vues.
+::def Projection
+Choix des colonnes à afficher avec la liste placée après SELECT.
+::code sql | Structure générale d'une requête
+SELECT [DISTINCT] expression1, expression2
+FROM table1
+WHERE condition
+GROUP BY expression1, expression2
+HAVING condition_sur_groupe
+ORDER BY expression1 [ASC | DESC];
+::p
+Les clauses sont facultatives sauf SELECT et FROM dans une requête ordinaire. L'étoile demande toutes les colonnes ; dans une application, il est préférable de nommer les colonnes utiles. DISTINCT élimine les doublons du résultat. AS donne un alias à une colonne ou à une table.
+::note
+L'ordre écrit des clauses est important : WHERE précède GROUP BY, et HAVING vient après le regroupement.
+::diagram Ordre logique de traitement d'une requête
+flowchart TB
+  F["FROM et JOIN<br/>former les lignes"] --> W["WHERE<br/>filtrer les lignes"]
+  W --> G["GROUP BY<br/>former les groupes"]
+  G --> H["HAVING<br/>filtrer les groupes"]
+  H --> S["SELECT<br/>calculer les colonnes"]
+  S --> D["DISTINCT<br/>retirer les doublons"]
+  D --> O["ORDER BY<br/>trier le résultat"]
+  O --> R["Résultat retourné"]
+::h Filtrer et trier les lignes
+::p
+La clause WHERE conserve uniquement les lignes pour lesquelles la condition vaut TRUE. Les comparaisons usuelles sont =, <>, <, <=, > et >=. Les conditions peuvent être combinées avec AND, OR et NOT ; utilisez des parenthèses pour rendre les priorités explicites.
+::list
+- **BETWEEN min AND max** : teste un intervalle inclusif, bornes comprises.
+- **IN (valeurs)** : teste l'appartenance à une liste ou au résultat d'une sous-requête.
+- **LIKE motif** : recherche un motif ; % représente zéro ou plusieurs caractères et _ exactement un caractère.
+- **IS NULL / IS NOT NULL** : teste l'absence ou la présence d'une valeur.
+- **ORDER BY** : trie le résultat ; ASC est croissant par défaut et DESC décroissant.
+::p
+Une comparaison avec NULL ne donne pas TRUE ou FALSE : elle donne UNKNOWN. Il faut donc écrire IS NULL, jamais = NULL. Dans WHERE, seules les lignes dont la condition est TRUE sont conservées.
+::code sql | Exemples de prédicats
+SELECT nom, note
+FROM Etudiant
+WHERE note BETWEEN 10 AND 20
+  AND filiere IN ('ICT4D', 'Computer Science')
+ORDER BY note DESC, nom ASC;
+
+SELECT nom
+FROM Etudiant
+WHERE email IS NULL;
+
+SELECT nom
+FROM Etudiant
+WHERE nom LIKE 'A%';
+::h Calculer des agrégats et regrouper
+::p
+Une **fonction d'agrégation** calcule une valeur à partir de plusieurs lignes. COUNT(*) compte les lignes ; COUNT(colonne) compte les valeurs non NULL de cette colonne ; COUNT(DISTINCT colonne) compte les valeurs distinctes non NULL. SUM, AVG, MIN et MAX calculent respectivement la somme, la moyenne, le minimum et le maximum des valeurs non NULL.
+::def Agrégat
+Fonction SQL qui résume plusieurs lignes en une seule valeur, par exemple une moyenne ou un nombre d'enregistrements.
+::p
+Sans GROUP BY, les agrégats résument l'ensemble des lignes retenues. Avec GROUP BY, ils sont calculés séparément pour chaque groupe. Toute expression affichée dans SELECT qui n'est pas agrégée doit généralement figurer dans GROUP BY ; les extensions fonctionnelles varient selon le SGBD.
+::code sql | Agrégats et groupes
+SELECT COUNT(*) AS effectif,
+       AVG(note) AS moyenne,
+       MIN(note) AS note_min,
+       MAX(note) AS note_max
+FROM Etudiant;
+
+SELECT filiere, COUNT(*) AS effectif, AVG(note) AS moyenne
+FROM Etudiant
+GROUP BY filiere;
+::h WHERE et HAVING : deux filtrages différents
+::p
+WHERE filtre les lignes **avant** la constitution des groupes. HAVING filtre les groupes **après** le calcul des agrégats. Une condition portant sur une moyenne ou un nombre de lignes doit donc être placée dans HAVING. Les deux clauses peuvent être utilisées dans la même requête.
+::diagram Filtrage avant et après le regroupement
+flowchart TB
+  A["Toutes les inscriptions"] --> W["WHERE<br/>garder les lignes de 2025"]
+  W --> G["GROUP BY filière<br/>calculer effectif et moyenne"]
+  G --> H["HAVING<br/>garder les filières avec effectif ≥ 2"]
+  H --> R["Groupes affichés"]
+::example Calculer les effectifs par filière
+::p
+Une faculté veut connaître l'effectif des étudiants inscrits en 2025 dans chaque filière, mais n'afficher que les filières ayant au moins deux étudiants. La table Inscription contient matricule, filiere et annee.
+::code sql
+SELECT filiere, COUNT(*) AS effectif
+FROM Inscription
+WHERE annee = 2025
+GROUP BY filiere
+HAVING COUNT(*) >= 2
+ORDER BY effectif DESC;
+::p
+WHERE écarte les inscriptions des autres années ; GROUP BY rassemble les lignes par filière ; COUNT(*) calcule chaque effectif ; HAVING retire les groupes trop petits ; ORDER BY classe les groupes retenus. Le filtre sur l'année porte sur chaque ligne et reste donc dans WHERE.
+::end
+::h Joindre plusieurs tables
+::p
+Une **jointure** associe les lignes de tables selon une condition de correspondance, souvent une clé primaire et une clé étrangère. INNER JOIN ne conserve que les correspondances. Une jointure externe conserve aussi certaines lignes sans correspondance : LEFT JOIN conserve toutes les lignes de gauche, RIGHT JOIN celles de droite et FULL OUTER JOIN celles des deux côtés. Les colonnes absentes du côté sans correspondance prennent la valeur NULL.
+::def Auto-jointure
+Jointure d'une table avec elle-même, en utilisant deux alias pour représenter deux rôles différents de ses lignes.
+::diagram Résultats des jointures selon les correspondances
+flowchart LR
+  L["Table gauche<br/>A, B, C"] --> I["INNER<br/>B"]
+  R["Table droite<br/>B, C, D"] --> I
+  L --> LE["LEFT<br/>A, B, C"]
+  R --> RE["RIGHT<br/>B, C, D"]
+  L --> FU["FULL<br/>A, B, C, D"]
+  R --> FU
+::p
+La condition de jointure s'écrit après ON. Qualifiez les colonnes avec leur alias lorsqu'elles portent le même nom dans plusieurs tables. Une jointure peut produire plusieurs lignes pour une même ligne de départ si plusieurs correspondances existent.
+::code sql | Jointure interne explicite
+SELECT e.nom, f.nom AS filiere
+FROM Etudiant AS e
+INNER JOIN Filiere AS f
+  ON e.filiere_id = f.id;
+::code sql | Jointure externe et auto-jointure
+SELECT e.nom, i.date_inscription
+FROM Etudiant AS e
+LEFT JOIN Inscription AS i
+  ON i.matricule = e.matricule;
+
+SELECT e.nom AS employe, r.nom AS responsable
+FROM Employe AS e
+LEFT JOIN Employe AS r
+  ON e.responsable_id = r.id;
+::note
+Le support de cours présente aussi la jointure en écrivant plusieurs tables dans FROM puis leur égalité dans WHERE. Cette écriture reste rencontrée, mais JOIN ... ON rend les relations plus lisibles et sépare les conditions de jointure des filtres.
+::h Sous-requêtes : interroger le résultat d'une autre requête
+::p
+Une **sous-requête** est un SELECT placé à l'intérieur d'une autre instruction. Une sous-requête scalaire renvoie une seule valeur et peut être utilisée dans une comparaison. Une sous-requête avec IN teste l'appartenance à un ensemble. EXISTS teste si la sous-requête renvoie au moins une ligne. Une sous-requête est **corrélée** lorsqu'elle fait référence à une colonne de la requête externe.
+::code sql | Sous-requête scalaire
+SELECT nom, note
+FROM Etudiant
+WHERE note > (SELECT AVG(note) FROM Etudiant);
+::code sql | IN et EXISTS
+SELECT nom
+FROM Etudiant
+WHERE filiere_id IN (
+  SELECT id FROM Filiere WHERE departement = 'Informatique'
+);
+
+SELECT e.nom
+FROM Etudiant AS e
+WHERE EXISTS (
+  SELECT 1
+  FROM Inscription AS i
+  WHERE i.matricule = e.matricule
+);
+::p
+ANY (ou SOME) compare une valeur à au moins une valeur produite par la sous-requête ; ALL exige que la comparaison soit vraie pour toutes les valeurs produites. Par exemple, note > ALL (sous-requête) signifie que la note dépasse chacune des valeurs retournées. Attention aux ensembles vides et aux valeurs NULL, qui influencent la logique des comparaisons.
+::example Étudiants au-dessus de la moyenne
+::p
+On veut afficher les étudiants dont la note dépasse la moyenne générale. La moyenne est d'abord calculée par une requête interne, puis utilisée par la requête externe.
+::code sql
+SELECT nom, note
+FROM Etudiant
+WHERE note > (
+  SELECT AVG(note)
+  FROM Etudiant
+);
+::p
+Si les notes sont 8, 10, 12 et 18, la moyenne est 12.5 ; la requête retourne uniquement l'étudiant ayant 18. La sous-requête est scalaire car AVG renvoie une seule valeur.
+::end
+::h Opérateurs ensemblistes et ordre logique
+::p
+Les opérateurs ensemblistes combinent les résultats de plusieurs SELECT. UNION réunit les lignes et élimine les doublons ; UNION ALL les conserve. INTERSECT conserve les lignes communes et EXCEPT les lignes du premier résultat absentes du second. Sous Oracle, l'opérateur correspondant à EXCEPT se nomme MINUS. Les SELECT combinés doivent fournir le même nombre de colonnes, dans le même ordre, avec des types compatibles.
+::code sql | Opérateurs ensemblistes
+SELECT ville FROM Etudiant
+UNION
+SELECT ville FROM Enseignant;
+
+SELECT ville FROM Etudiant
+INTERSECT
+SELECT ville FROM Enseignant;
+
+SELECT ville FROM Etudiant
+EXCEPT
+SELECT ville FROM Enseignant;
+::p
+L'ordre logique aide à comprendre une requête : les sources et jointures sont formées, WHERE filtre les lignes, GROUP BY regroupe, HAVING filtre les groupes, SELECT calcule les expressions, DISTINCT élimine les doublons, puis ORDER BY trie. Cet ordre logique n'impose pas l'ordre physique choisi par l'optimiseur du SGBD.
+::p
+Un plan d'exécution simple décrit comment le SGBD prévoit d'obtenir le résultat : lecture d'une table ou d'un index, filtrage, jointure, regroupement et tri. Il sert à repérer les opérations coûteuses. Le plan choisi dépend du SGBD, des index, des statistiques et du volume des données ; les commandes d'affichage varient selon le produit.
+::exercise 1
+Écrivez une requête qui affiche les noms et les notes des étudiants ayant une note comprise entre 12 et 16 inclus, classés de la meilleure à la moins bonne note.
+::hint
+Utilisez BETWEEN puis ORDER BY avec DESC.
+::solution
+::code sql
+SELECT nom, note
+FROM Etudiant
+WHERE note BETWEEN 12 AND 16
+ORDER BY note DESC;
+::p
+BETWEEN inclut les deux bornes : les notes 12 et 16 sont retenues.
+::end
+::exercise 2
+La table Inscription contient matricule, filiere et annee. Affichez le nombre d'inscriptions par filière pour l'année 2025, uniquement pour les filières ayant au moins 10 inscriptions.
+::hint
+Filtrez d'abord les lignes avec WHERE, puis regroupez et filtrez les groupes.
+::solution
+::code sql
+SELECT filiere, COUNT(*) AS effectif
+FROM Inscription
+WHERE annee = 2025
+GROUP BY filiere
+HAVING COUNT(*) >= 10
+ORDER BY effectif DESC;
+::p
+WHERE porte sur l'année de chaque inscription ; HAVING porte sur le nombre calculé pour chaque filière.
+::end
+::exercise 2
+Les tables Etudiant(matricule, nom, filiere_id) et Filiere(id, nom) sont liées par filiere_id. Écrivez une requête qui affiche tous les étudiants, même ceux dont la filière n'est pas renseignée ou ne correspond à aucune ligne de Filiere.
+::hint
+La table Etudiant doit être placée à gauche d'une jointure externe gauche.
+::solution
+::code sql
+SELECT e.matricule, e.nom, f.nom AS filiere
+FROM Etudiant AS e
+LEFT JOIN Filiere AS f
+  ON e.filiere_id = f.id;
+::p
+LEFT JOIN conserve chaque étudiant. Si aucune filière ne correspond, f.nom vaut NULL dans le résultat.
+::end
+::exercise 3
+Écrivez une requête qui affiche les étudiants dont la note est supérieure à la moyenne générale. Expliquez le rôle de la requête interne.
+::hint
+La fonction AVG renvoie une valeur unique.
+::solution
+::code sql
+SELECT nom, note
+FROM Etudiant
+WHERE note > (SELECT AVG(note) FROM Etudiant);
+::p
+La sous-requête calcule la moyenne de toutes les notes. La requête externe compare chaque note à cette valeur.
+::end
+::exercise 3
+On souhaite trouver les filières qui possèdent au moins un étudiant inscrit. Écrivez une requête avec EXISTS et expliquez pourquoi elle est corrélée.
+::hint
+Reliez l'identifiant de la filière externe à la clé étrangère de la sous-requête.
+::solution
+::code sql
+SELECT f.nom
+FROM Filiere AS f
+WHERE EXISTS (
+  SELECT 1
+  FROM Etudiant AS e
+  WHERE e.filiere_id = f.id
+);
+::p
+La sous-requête référence f.id, qui appartient à la requête externe. Elle teste l'existence d'au moins un étudiant pour chaque filière.
+::end
+::recap
+- SELECT projette les colonnes et FROM indique les sources.
+- WHERE filtre les lignes ; HAVING filtre les groupes.
+- BETWEEN, IN, LIKE et IS NULL servent à exprimer des prédicats fréquents.
+- COUNT, SUM, AVG, MIN et MAX résument des valeurs.
+- GROUP BY construit les groupes ; ORDER BY trie le résultat.
+- INNER, LEFT, RIGHT et FULL JOIN associent les tables selon leurs correspondances.
+- Les sous-requêtes peuvent être scalaires, avec IN, EXISTS, ANY ou ALL, et corrélées.
+- UNION, INTERSECT et EXCEPT combinent des résultats compatibles.
+
+@en
+::objectives
+- Build a SELECT query with FROM, WHERE, GROUP BY, HAVING and ORDER BY
+- Use DISTINCT and comparison, BETWEEN, IN, LIKE and IS NULL predicates
+- Compute aggregates with COUNT, SUM, AVG, MIN and MAX
+- Distinguish row filtering with WHERE from group filtering with HAVING
+- Link tables using inner joins, outer joins and self-joins
+- Write subqueries and combine results with UNION, INTERSECT and EXCEPT
+
+::h Querying a database with SELECT
+::p
+The **SELECT** statement retrieves information without changing stored data. A query specifies the columns to display, the tables to read and the conditions that determine which rows are retained. The course material illustrates these operations with the SOMMET, LOCALISATION, PREMIERE and CONQUETE tables. Exercises also use a simple university schema.
+::def Query
+An SQL statement that asks the DBMS to produce a result from one or more tables or views.
+::def Projection
+The choice of columns to display, specified in the list after SELECT.
+::code sql | General query structure
+=
+::p
+The clauses are optional except SELECT and FROM in an ordinary query. The asterisk requests every column; in an application, it is better to name only the columns you need. DISTINCT removes duplicate rows from the result. AS assigns an alias to a column or table.
+::note
+The written order of clauses matters: WHERE comes before GROUP BY, and HAVING follows grouping.
+::diagram Logical processing order of a query
+flowchart TB
+  F["FROM and JOIN<br/>build rows"] --> W["WHERE<br/>filter rows"]
+  W --> G["GROUP BY<br/>form groups"]
+  G --> H["HAVING<br/>filter groups"]
+  H --> S["SELECT<br/>compute columns"]
+  S --> D["DISTINCT<br/>remove duplicates"]
+  D --> O["ORDER BY<br/>sort the result"]
+  O --> R["Returned result"]
+::h Filtering and sorting rows
+::p
+The WHERE clause keeps only rows for which the condition is TRUE. Common comparisons are =, <>, <, <=, > and >=. Conditions can be combined with AND, OR and NOT; use parentheses to make precedence explicit.
+::list
+- **BETWEEN min AND max**: tests an inclusive interval, including both endpoints.
+- **IN (values)**: tests membership in a list or in a subquery result.
+- **LIKE pattern**: matches a pattern; % represents zero or more characters and _ exactly one character.
+- **IS NULL / IS NOT NULL**: tests whether a value is absent or present.
+- **ORDER BY**: sorts the result; ASC is the default and DESC sorts in descending order.
+::p
+A comparison with NULL does not produce TRUE or FALSE: it produces UNKNOWN. Therefore, write IS NULL, never = NULL. In WHERE, only rows whose condition is TRUE are kept.
+::code sql | Predicate examples
+=
+::h Aggregate functions and grouping
+::p
+An **aggregate function** computes a value from several rows. COUNT(*) counts rows; COUNT(column) counts non-NULL values in that column; COUNT(DISTINCT column) counts distinct non-NULL values. SUM, AVG, MIN and MAX respectively compute the sum, average, minimum and maximum of non-NULL values.
+::def Aggregate
+An SQL function that summarizes several rows into one value, such as an average or a record count.
+::p
+Without GROUP BY, aggregates summarize all retained rows. With GROUP BY, they are computed separately for each group. Any selected expression that is not aggregated should generally appear in GROUP BY; functional-dependency extensions differ between DBMS products.
+::code sql | Aggregates and groups
+=
+::h WHERE and HAVING: two different filters
+::p
+WHERE filters rows **before** groups are formed. HAVING filters groups **after** aggregate calculations. A condition involving an average or a row count therefore belongs in HAVING. Both clauses can be used in the same query.
+::diagram Filtering before and after grouping
+flowchart TB
+  A["All registrations"] --> W["WHERE<br/>keep 2025 rows"]
+  W --> G["GROUP BY programme<br/>compute count and average"]
+  G --> H["HAVING<br/>keep programmes with count ≥ 2"]
+  H --> R["Displayed groups"]
+::example Counting students by programme
+::p
+A faculty wants the number of students registered in 2025 for each programme, but only wants to display programmes with at least two students. The Inscription table contains matricule, filiere and annee.
+::code sql
+=
+::p
+WHERE removes registrations from other years; GROUP BY collects rows by programme; COUNT(*) computes each count; HAVING removes groups that are too small; ORDER BY sorts the remaining groups. The year filter applies to individual rows and therefore stays in WHERE.
+::end
+::h Joining multiple tables
+::p
+A **join** combines rows from tables according to a matching condition, often a primary key and a foreign key. INNER JOIN keeps only matching rows. An outer join also keeps selected unmatched rows: LEFT JOIN keeps every left-side row, RIGHT JOIN every right-side row and FULL OUTER JOIN rows from both sides. Columns missing on the unmatched side are set to NULL.
+::def Self-join
+A join of a table to itself, using two aliases to represent two different roles played by its rows.
+::diagram Join results according to matching rows
+flowchart LR
+  L["Left table<br/>A, B, C"] --> I["INNER<br/>B"]
+  R["Right table<br/>B, C, D"] --> I
+  L --> LE["LEFT<br/>A, B, C"]
+  R --> RE["RIGHT<br/>B, C, D"]
+  L --> FU["FULL<br/>A, B, C, D"]
+  R --> FU
+::p
+The join condition follows ON. Qualify columns with their aliases when the same name appears in more than one table. A join may produce several rows for one starting row if several matches exist.
+::code sql | Explicit inner join
+=
+::code sql | Outer join and self-join
+=
+::note
+The course material also presents joins by listing several tables in FROM and putting their equality condition in WHERE. This form is still encountered, but JOIN ... ON is easier to read and separates join conditions from filters.
+::h Subqueries: querying the result of another query
+::p
+A **subquery** is a SELECT placed inside another statement. A scalar subquery returns one value and can be used in a comparison. A subquery with IN tests membership in a set. EXISTS tests whether the subquery returns at least one row. A subquery is **correlated** when it refers to a column from the outer query.
+::code sql | Scalar subquery
+=
+::code sql | IN and EXISTS
+=
+::p
+ANY (or SOME) compares a value with at least one value returned by the subquery; ALL requires the comparison to be true for every returned value. For example, note > ALL (subquery) means the grade is greater than each returned value. Be careful with empty sets and NULL values, which affect comparison logic.
+::example Students above the average
+::p
+We want to display students whose grade is above the overall average. The inner query first calculates the average, then the outer query uses that value.
+::code sql
+=
+::p
+If the grades are 8, 10, 12 and 18, the average is 12.5; the query returns only the student with 18. The subquery is scalar because AVG returns one value.
+::end
+::h Set operators and logical processing order
+::p
+Set operators combine the results of several SELECT statements. UNION combines rows and removes duplicates; UNION ALL keeps them. INTERSECT keeps rows common to both results, and EXCEPT keeps rows from the first result that are absent from the second. In Oracle, the corresponding operator for EXCEPT is named MINUS. Combined SELECT statements must return the same number of columns, in the same order, with compatible data types.
+::code sql | Set operators
+=
+::p
+The logical processing order helps explain query behaviour: sources and joins are formed, WHERE filters rows, GROUP BY creates groups, HAVING filters groups, SELECT computes expressions, DISTINCT removes duplicates, and ORDER BY sorts the result. This logical order does not dictate the physical order chosen by the DBMS optimizer.
+::p
+A simple execution plan describes how the DBMS expects to obtain the result: reading a table or index, filtering, joining, grouping and sorting. It helps identify expensive operations. The actual plan depends on the DBMS, indexes, statistics and data volume; commands for displaying it vary by product.
+::exercise 1
+Write a query that displays student names and grades for grades between 12 and 16 inclusive, sorted from highest to lowest grade.
+::hint
+Use BETWEEN followed by ORDER BY with DESC.
+::solution
+::code sql
+=
+::p
+BETWEEN includes both endpoints, so grades 12 and 16 are retained.
+::end
+::exercise 2
+The Inscription table contains matricule, filiere and annee. Display the number of registrations per programme for 2025, keeping only programmes with at least 10 registrations.
+::hint
+First filter rows with WHERE, then group and filter the groups.
+::solution
+::code sql
+=
+::p
+WHERE applies to each registration year; HAVING applies to the count calculated for each programme.
+::end
+::exercise 2
+The Etudiant(matricule, nom, filiere_id) and Filiere(id, nom) tables are linked by filiere_id. Write a query that displays every student, including those whose programme is missing or does not match a row in Filiere.
+::hint
+Place Etudiant on the left side of a left outer join.
+::solution
+::code sql
+=
+::p
+LEFT JOIN preserves every student. If no programme matches, f.nom is NULL in the result.
+::end
+::exercise 3
+Write a query that displays students whose grade is above the overall average. Explain the role of the inner query.
+::hint
+The AVG function returns a single value.
+::solution
+::code sql
+=
+::p
+The subquery calculates the average of all grades. The outer query compares each grade with that value.
+::end
+::exercise 3
+We want to find programmes that have at least one registered student. Write a query using EXISTS and explain why it is correlated.
+::hint
+Match the outer programme identifier with the foreign key in the subquery.
+::solution
+::code sql
+=
+::p
+The subquery refers to f.id, which belongs to the outer query. It tests whether at least one student exists for each programme.
+::end
+::recap
+- SELECT projects columns and FROM identifies the data sources.
+- WHERE filters rows; HAVING filters groups.
+- BETWEEN, IN, LIKE and IS NULL express common predicates.
+- COUNT, SUM, AVG, MIN and MAX summarize values.
+- GROUP BY creates groups; ORDER BY sorts the result.
+- INNER, LEFT, RIGHT and FULL JOIN combine tables according to matching rows.
+- Subqueries can be scalar, use IN, EXISTS, ANY or ALL, and be correlated.
+- UNION, INTERSECT and EXCEPT combine compatible query results.
