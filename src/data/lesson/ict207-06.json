@@ -1,62 +1,161 @@
 {
  "objectives": [
   {
-   "fr": "Distinguer une classe d’un objet",
-   "en": "Tell a class from an object"
+   "fr": "Distinguer une classe, un objet, ses attributs et ses méthodes",
+   "en": "Distinguish a class, an object, its fields and its methods"
   },
   {
-   "fr": "Écrire une classe avec attributs, constructeur et méthodes",
-   "en": "Write a class with attributes, a constructor and methods"
+   "fr": "Créer des objets avec new et initialiser leur état avec des constructeurs",
+   "en": "Create objects with new and initialize their state with constructors"
   },
   {
-   "fr": "Lire un diagramme de classes UML",
-   "en": "Read a UML class diagram"
+   "fr": "Appliquer l'encapsulation avec private, getters et setters",
+   "en": "Apply encapsulation with private, getters and setters"
+  },
+  {
+   "fr": "Utiliser les membres static et redéfinir toString, equals et hashCode",
+   "en": "Use static members and override toString, equals and hashCode"
+  },
+  {
+   "fr": "Expliquer les paquetages, les niveaux d'accès et les références en mémoire",
+   "en": "Explain packages, access levels and references in memory"
+  },
+  {
+   "fr": "Représenter une classe et une association avec un diagramme UML",
+   "en": "Represent a class and an association with a UML diagram"
   }
  ],
  "blocks": [
   {
    "t": "h",
    "text": {
-    "fr": "Une classe est un plan, un objet est une réalisation",
-    "en": "A class is a blueprint, an object is a realization"
+    "fr": "Classe, objet et instance",
+    "en": "Classes, objects and instances"
    }
   },
   {
    "t": "p",
    "text": {
-    "fr": "Une **classe** décrit les attributs et les méthodes communs à une famille d’objets. Chaque **objet** (ou instance) est créé avec `new` et possède ses propres valeurs.",
-    "en": "A **class** describes the attributes and methods shared by a family of objects. Each **object** (or instance) is created with `new` and has its own values."
+    "fr": "Une **classe** est un plan qui décrit les données et les opérations communes à une famille d'objets. Un **objet** est une instance concrète de cette classe. Par exemple, la classe Etudiant décrit les informations que possède chaque étudiant ; un objet peut représenter un étudiant inscrit en L2 ICT4D. Les données sont appelées **attributs** ou champs, tandis que les opérations sont des **méthodes**.",
+    "en": "A **class** is a blueprint that describes the data and operations shared by a family of objects. An **object** is a concrete instance of that class. For example, the Etudiant class describes information held by each student; an object may represent a student enrolled in the second year of ICT4D. The data is called **fields** or attributes, while the operations are **methods**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Classe",
+    "en": "Class"
+   },
+   "text": {
+    "fr": "Une **classe** est un type défini par le programmeur qui regroupe des champs et des méthodes. Elle décrit la structure et le comportement de ses instances.",
+    "en": "A **class** is a programmer-defined type that groups fields and methods. It describes the structure and behaviour of its instances."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Objet",
+    "en": "Object"
+   },
+   "text": {
+    "fr": "Un **objet** est une instance d'une classe, créée pendant l'exécution. Il possède son propre état et peut utiliser les méthodes définies par sa classe.",
+    "en": "An **object** is an instance of a class created at run time. It has its own state and can use the methods defined by its class."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Deux objets créés à partir de la même classe ont la même structure, mais des états indépendants. Deux étudiants peuvent donc avoir des matricules et des noms différents, tout en utilisant les mêmes méthodes calculerMoyenne et afficherProfil.",
+    "en": "Two objects created from the same class have the same structure but independent states. Two students can therefore have different student IDs and names while using the same calculateAverage and displayProfile methods."
    }
   },
   {
    "t": "diagram",
    "src": {
-    "fr": "classDiagram\n  class Compte {\n    -String titulaire\n    -double solde\n    +Compte(String titulaire)\n    +deposer(double montant) void\n    +retirer(double montant) boolean\n    +getSolde() double\n  }",
-    "en": "classDiagram\n  class Compte {\n    -String titulaire\n    -double solde\n    +Compte(String titulaire)\n    +deposer(double montant) void\n    +retirer(double montant) boolean\n    +getSolde() double\n  }"
+    "fr": "flowchart TB\n  C[\"Classe Etudiant<br/>nom, matricule, moyenne\"] --> A[\"Objet étudiant A<br/>Awa, ICT2401, 14.5\"]\n  C --> B[\"Objet étudiant B<br/>Paul, ICT2402, 12.0\"]\n  A --> M[\"Méthodes communes<br/>afficherProfil(), reussite()\"]\n  B --> M",
+    "en": "flowchart TB\n  C[\"Etudiant class<br/>name, studentId, average\"] --> A[\"Student object A<br/>Awa, ICT2401, 14.5\"]\n  C --> B[\"Student object B<br/>Paul, ICT2402, 12.0\"]\n  A --> M[\"Shared methods<br/>displayProfile(), passes()\"]\n  B --> M"
    },
    "caption": {
-    "fr": "Diagramme de classes UML : nom, attributs (− privé) et méthodes (+ public).",
-    "en": "UML class diagram: name, attributes (− private) and methods (+ public)."
+    "fr": "Une classe produit plusieurs objets",
+    "en": "One class produces several objects"
    }
   },
   {
-   "t": "diagram",
-   "src": {
-    "fr": "flowchart LR\n  K[\"Classe Compte<br/>(le plan)\"] --> A[\"a : Compte<br/>titulaire = Awa<br/>solde = 5000\"]\n  K --> B[\"b : Compte<br/>titulaire = Paul<br/>solde = 0\"]",
-    "en": "flowchart LR\n  K[\"Class Compte<br/>(the blueprint)\"] --> A[\"a : Compte<br/>titulaire = Awa<br/>solde = 5000\"]\n  K --> B[\"b : Compte<br/>titulaire = Paul<br/>solde = 0\"]"
-   },
-   "caption": {
-    "fr": "Deux objets issus de la même classe, chacun avec son propre état.",
-    "en": "Two objects built from the same class, each with its own state."
+   "t": "p",
+   "text": {
+    "fr": "Une classe est déclarée avec le mot-clé class. Les champs d'instance sont déclarés dans la classe, mais chaque objet reçoit ses propres valeurs. Une méthode d'instance peut lire ou modifier ces champs.",
+    "en": "A class is declared with the class keyword. Instance fields are declared in the class, but each object receives its own values. An instance method can read or modify these fields."
    }
   },
   {
    "t": "code",
    "lang": "java",
-   "code": "public class Compte {\n    private String titulaire;\n    private double solde;\n\n    public Compte(String titulaire) {\n        this.titulaire = titulaire;\n        this.solde = 0;\n    }\n\n    public void deposer(double montant) {\n        if (montant > 0) solde += montant;\n    }\n\n    public boolean retirer(double montant) {\n        if (montant > 0 && montant <= solde) {\n            solde -= montant;\n            return true;\n        }\n        return false;\n    }\n\n    public double getSolde() { return solde; }\n}",
+   "code": "public class Etudiant {\n    String nom;\n    String matricule;\n    double moyenne;\n\n    void afficherProfil() {\n        System.out.println(nom + \" (\" + matricule + \")\");\n    }\n}",
    "caption": {
-    "fr": "Compte.java",
-    "en": "Compte.java"
+    "fr": "Déclarer une classe simple",
+    "en": "Declaring a simple class"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Créer des objets et appeler leurs méthodes",
+    "en": "Creating objects and calling methods"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'opérateur **new** demande la création d'un objet et appelle un constructeur. La variable déclarée à gauche stocke une référence vers cet objet. Le point permet d'accéder à un membre accessible : etudiant.nom ou etudiant.afficherProfil(). Chaque appel de new crée normalement un nouvel objet.",
+    "en": "The **new** operator requests the creation of an object and calls a constructor. The variable declared on the left stores a reference to that object. The dot operator accesses an accessible member: student.name or student.displayProfile(). Each use of new normally creates a new object."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Référence",
+    "en": "Reference"
+   },
+   "text": {
+    "fr": "Une **référence** est une valeur qui permet de désigner un objet. Une variable de type classe contient une référence, et non une copie complète de l'objet.",
+    "en": "A **reference** is a value that designates an object. A variable of a class type contains a reference, not a complete copy of the object."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class TestEtudiant {\n    public static void main(String[] args) {\n        Etudiant awa = new Etudiant();\n        awa.nom = \"Awa\";\n        awa.matricule = \"ICT2401\";\n        awa.moyenne = 14.5;\n\n        Etudiant paul = new Etudiant();\n        paul.nom = \"Paul\";\n        paul.matricule = \"ICT2402\";\n        paul.moyenne = 12.0;\n\n        awa.afficherProfil();\n        paul.afficherProfil();\n    }\n}",
+   "caption": {
+    "fr": "Instanciation et appels",
+    "en": "Instantiation and method calls"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La variable awa désigne un objet et paul en désigne un autre. Modifier le nom de awa ne change pas celui de paul. Dans cet exemple, les champs sont volontairement accessibles pour montrer le mécanisme ; en pratique, ils seront généralement privés afin de protéger l'état de l'objet.",
+    "en": "The variable awa designates one object and paul designates another. Changing awa's name does not change paul's name. In this introductory example, the fields are deliberately accessible to demonstrate the mechanism; in practice, they are usually private to protect the object's state."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une déclaration comme Etudiant e; ne crée pas d'objet. Elle déclare seulement une variable de référence. Pour obtenir un objet, il faut l'initialiser, par exemple avec new Etudiant(...). Une référence locale non initialisée ne peut pas être utilisée.",
+    "en": "A declaration such as Etudiant e; does not create an object. It only declares a reference variable. To obtain an object, initialize it, for example with new Etudiant(...). An uninitialized local reference cannot be used."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Constructeurs et mot-clé this",
+    "en": "Constructors and the this keyword"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **constructeur** initialise un nouvel objet. Il porte exactement le nom de la classe et ne déclare aucun type de retour, pas même void. Si aucun constructeur n'est écrit, Java fournit un constructeur sans argument par défaut. Dès qu'un constructeur est déclaré par le programmeur, ce constructeur automatique n'est plus fourni.",
+    "en": "A **constructor** initializes a new object. It has exactly the same name as the class and declares no return type, not even void. If no constructor is written, Java provides a default no-argument constructor. As soon as the programmer declares a constructor, that automatic constructor is no longer supplied."
    }
   },
   {
@@ -66,8 +165,52 @@
     "en": "Constructor"
    },
    "text": {
-    "fr": "méthode spéciale, du même nom que la classe et sans type de retour, appelée par `new` pour initialiser l’objet.",
-    "en": "special method, named like the class and with no return type, called by `new` to initialize the object."
+    "fr": "Un **constructeur** est un bloc spécial exécuté lors de la création d'un objet. Il initialise les champs et peut vérifier les valeurs reçues.",
+    "en": "A **constructor** is a special block executed when an object is created. It initializes fields and can validate the received values."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un constructeur peut recevoir des paramètres. Plusieurs constructeurs peuvent coexister s'ils ont des listes de paramètres différentes : c'est une surcharge. Le mot-clé this désigne l'objet courant. Il permet de distinguer un champ d'un paramètre portant le même nom, avec this.nom = nom. Un constructeur peut appeler un autre constructeur de la même classe avec this(...), obligatoirement comme première instruction.",
+    "en": "A constructor can receive parameters. Several constructors can coexist if their parameter lists differ; this is overloading. The this keyword refers to the current object. It distinguishes a field from a parameter with the same name, as in this.name = name. A constructor can call another constructor in the same class with this(...), which must be its first statement."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Etudiant {\n    private String nom;\n    private double moyenne;\n\n    public Etudiant() {\n        this(\"Non renseigné\", 0.0);\n    }\n\n    public Etudiant(String nom, double moyenne) {\n        this.nom = nom;\n        setMoyenne(moyenne);\n    }\n\n    public String getNom() {\n        return nom;\n    }\n\n    public void setMoyenne(double moyenne) {\n        if (moyenne < 0 || moyenne > 20) {\n            throw new IllegalArgumentException(\"Moyenne hors limites\");\n        }\n        this.moyenne = moyenne;\n    }\n}",
+   "caption": {
+    "fr": "Constructeurs surchargés",
+    "en": "Overloaded constructors"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le premier constructeur délègue au second au lieu de répéter l'initialisation. Le second utilise this.nom pour désigner le champ et nom pour désigner le paramètre. Il valide la moyenne avant de l'enregistrer. Un constructeur ne peut pas être appelé comme une méthode ordinaire après la création de l'objet.",
+    "en": "The first constructor delegates to the second instead of repeating initialization. The second uses this.nom for the field and nom for the parameter. It validates the average before storing it. A constructor cannot be called like an ordinary method after an object has been created."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "N'écrivez pas void Etudiant(...). Ce serait une méthode appelée Etudiant, pas un constructeur. Un constructeur n'a aucun type de retour.",
+    "en": "Do not write void Etudiant(...). That would be a method named Etudiant, not a constructor. A constructor has no return type."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Encapsulation, getters et setters",
+    "en": "Encapsulation, getters and setters"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'**encapsulation** consiste à protéger l'état interne d'un objet et à contrôler les opérations qui le modifient. On déclare souvent les champs private, puis on expose des méthodes publiques adaptées. Un **getter** renvoie une information ; un **setter** modifie un champ après vérification éventuelle. Il n'est pas obligatoire de fournir un setter pour chaque champ : certaines données doivent rester immuables après la construction.",
+    "en": "**Encapsulation** means protecting an object's internal state and controlling the operations that modify it. Fields are often declared private, then suitable public methods are exposed. A **getter** returns information; a **setter** changes a field, possibly after validation. You do not have to provide a setter for every field: some data should remain immutable after construction."
    }
   },
   {
@@ -77,27 +220,330 @@
     "en": "Encapsulation"
    },
    "text": {
-    "fr": "les attributs sont `private` ; on n’y accède que par des méthodes (`deposer`, `retirer`, `getSolde`) qui protègent les règles de l’objet.",
-    "en": "attributes are `private`; they are reached only through methods (`deposer`, `retirer`, `getSolde`) that protect the object’s rules."
+    "fr": "L'**encapsulation** est le principe qui consiste à cacher les détails internes d'une classe et à contrôler l'accès à son état par une interface définie.",
+    "en": "**Encapsulation** is the principle of hiding a class's internal details and controlling access to its state through a defined interface."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Compte {\n    private String titulaire;\n    private long solde;\n\n    public Compte(String titulaire, long soldeInitial) {\n        if (soldeInitial < 0) {\n            throw new IllegalArgumentException(\"Solde négatif\");\n        }\n        this.titulaire = titulaire;\n        this.solde = soldeInitial;\n    }\n\n    public long getSolde() {\n        return solde;\n    }\n\n    public void deposer(long montant) {\n        if (montant <= 0) {\n            throw new IllegalArgumentException(\"Montant invalide\");\n        }\n        solde += montant;\n    }\n}",
+   "caption": {
+    "fr": "Contrôler l'accès au solde",
+    "en": "Controlling access to an account balance"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le champ solde est privé : le code extérieur ne peut pas écrire compte.solde = -5000. Il doit passer par deposer, qui impose un montant strictement positif. Pour un compte initialisé à 10 000 FCFA, un dépôt de 2 500 FCFA donne 12 500 FCFA. Le getter permet de consulter le solde sans autoriser sa modification directe.",
+    "en": "The balance field is private: external code cannot write account.balance = -5000. It must use deposit, which requires a strictly positive amount. For an account initialized with 10,000 FCFA, a deposit of 2,500 FCFA produces 12,500 FCFA. The getter allows the balance to be read without allowing direct modification."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Des getters et setters automatiques ne garantissent pas une bonne encapsulation. Si un setter accepte n'importe quelle valeur, il peut rendre l'objet incohérent. Définissez les règles métier au plus près des données qu'elles protègent.",
+    "en": "Automatically generating getters and setters does not guarantee good encapsulation. If a setter accepts any value, it may make the object inconsistent. Put business rules close to the data they protect."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Membres static et constantes de classe",
+    "en": "Static members and class constants"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un champ d'instance appartient à chaque objet. Un champ **static** appartient à la classe et est partagé par ses instances. Une méthode static s'appelle avec le nom de la classe, sans créer d'objet, par exemple Math.max(4, 9). Elle ne peut pas accéder directement à this ni aux champs d'instance, car aucun objet courant n'est associé à son exécution.",
+    "en": "An instance field belongs to each object. A **static** field belongs to the class and is shared by its instances. A static method is called through the class name, without creating an object, for example Math.max(4, 9). It cannot directly access this or instance fields because no current object is associated with its execution."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Session {\n    private static int nombreSessions = 0;\n    private final int numero;\n\n    public Session() {\n        nombreSessions++;\n        numero = nombreSessions;\n    }\n\n    public int getNumero() {\n        return numero;\n    }\n\n    public static int getNombreSessions() {\n        return nombreSessions;\n    }\n\n    public static final int DUREE_MAX_MINUTES = 90;\n}",
+   "caption": {
+    "fr": "Compter les objets créés",
+    "en": "Counting created objects"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après la création de trois objets Session, Session.getNombreSessions() renvoie 3. Chaque objet possède son propre numero, alors que nombreSessions est partagé. La constante DUREE_MAX_MINUTES est déclarée static final : une seule valeur appartient à la classe et ne peut pas être réaffectée après son initialisation.",
+    "en": "After three Session objects have been created, Session.getNombreSessions() returns 3. Each object has its own numero, while nombreSessions is shared. The DUREE_MAX_MINUTES constant is declared static final: one value belongs to the class and cannot be reassigned after initialization."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une méthode static ne doit pas être confondue avec une méthode d'instance. Utilisez static pour une opération qui ne dépend pas de l'état d'un objet, et une méthode d'instance lorsque le comportement dépend des champs de cet objet.",
+    "en": "A static method should not be confused with an instance method. Use static for an operation that does not depend on an object's state, and an instance method when behaviour depends on that object's fields."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "toString, equals et hashCode",
+    "en": "toString, equals and hashCode"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Toutes les classes Java héritent de la classe Object. Elles peuvent redéfinir certaines de ses méthodes. **toString()** fournit une représentation textuelle utile pour le débogage et l'affichage. **equals(Object)** définit l'égalité logique entre deux objets. **hashCode()** fournit un entier utilisé notamment par les tables de hachage. Si deux objets sont égaux selon equals, ils doivent produire le même hashCode.",
+    "en": "All Java classes inherit from Object. They can override some of its methods. **toString()** provides a text representation useful for debugging and display. **equals(Object)** defines logical equality between two objects. **hashCode()** provides an integer used notably by hash tables. If two objects are equal according to equals, they must produce the same hashCode."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Contrat equals/hashCode",
+    "en": "The equals/hashCode contract"
+   },
+   "text": {
+    "fr": "Le contrat impose que si a.equals(b) vaut true, alors a.hashCode() et b.hashCode() soient égaux. L'inverse n'est pas obligatoire : deux objets différents peuvent avoir le même hashCode.",
+    "en": "The contract requires that if a.equals(b) is true, then a.hashCode() and b.hashCode() must be equal. The reverse is not required: two different objects may have the same hashCode."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "import java.util.Objects;\n\npublic class Etudiant {\n    private final String matricule;\n    private final String nom;\n\n    public Etudiant(String matricule, String nom) {\n        this.matricule = Objects.requireNonNull(matricule);\n        this.nom = Objects.requireNonNull(nom);\n    }\n\n    @Override\n    public String toString() {\n        return nom + \" [\" + matricule + \"]\";\n    }\n\n    @Override\n    public boolean equals(Object autre) {\n        if (this == autre) return true;\n        if (!(autre instanceof Etudiant)) return false;\n        Etudiant e = (Etudiant) autre;\n        return matricule.equals(e.matricule);\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(matricule);\n    }\n}",
+   "caption": {
+    "fr": "Redéfinir les méthodes héritées",
+    "en": "Overriding inherited methods"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Ici, deux étudiants sont considérés égaux lorsqu'ils ont le même matricule, même si leurs noms diffèrent. Le même critère est utilisé dans equals et hashCode. L'annotation @Override demande au compilateur de vérifier que la méthode redéfinit bien une méthode héritée. Les champs final évitent de modifier l'identité après la construction.",
+    "en": "Here, two students are considered equal when they have the same student ID, even if their names differ. The same criterion is used in equals and hashCode. The @Override annotation asks the compiler to check that the method really overrides an inherited method. The final fields prevent identity from being changed after construction."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne comparez pas deux chaînes avec == pour tester leur contenu : utilisez equals. Ne redéfinissez pas equals sans réfléchir à hashCode, car HashSet et HashMap s'appuient sur leur contrat.",
+    "en": "Do not compare two strings with == to test their contents: use equals. Do not override equals without considering hashCode, because HashSet and HashMap rely on their contract."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Paquetages et modificateurs d'accès",
+    "en": "Packages and access modifiers"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **paquetage** (package) organise les classes sous un espace de noms. Il évite les collisions de noms et facilite la structuration du projet. La déclaration package apparaît au début du fichier, avant les imports et la classe. Par convention, les noms de paquetages sont en minuscules, par exemple cm.univ.campus.model. Les répertoires suivent généralement cette hiérarchie.",
+    "en": "A **package** organizes classes under a namespace. It prevents name collisions and makes project structure easier to manage. The package declaration appears at the beginning of the file, before imports and the class. By convention, package names are lowercase, for example cm.univ.campus.model. Directories usually follow this hierarchy."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Paquetage",
+    "en": "Package"
+   },
+   "text": {
+    "fr": "Un **paquetage** est un regroupement logique de types Java qui organise le code et contrôle certains niveaux d'accès.",
+    "en": "A **package** is a logical grouping of Java types that organizes code and controls certain access levels."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les modificateurs déterminent où un membre est accessible. public est accessible depuis les autres paquetages si la classe est visible. private limite l'accès à la classe qui déclare le membre. protected autorise l'accès dans le même paquetage et dans certaines sous-classes. Sans modificateur, l'accès est limité au paquetage : on parle d'accès de paquetage.",
+    "en": "Modifiers determine where a member can be accessed. public is accessible from other packages if the class is visible. private restricts access to the declaring class. protected allows access within the same package and, under inheritance rules, in certain subclasses. With no modifier, access is restricted to the package; this is called package-private access."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**public** : accessible depuis tout code qui peut voir le type.",
+     "en": "**public**: accessible from any code that can see the type."
+    },
+    {
+     "fr": "**protected** : accessible dans le même paquetage et selon les règles d'héritage.",
+     "en": "**protected**: accessible in the same package and according to inheritance rules."
+    },
+    {
+     "fr": "**sans modificateur** : accessible uniquement dans le même paquetage.",
+     "en": "**No modifier**: accessible only within the same package."
+    },
+    {
+     "fr": "**private** : accessible uniquement dans la classe déclarante.",
+     "en": "**private**: accessible only inside the declaring class."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "package cm.univ.campus.model;\n\npublic class Cours {\n    private String code;\n    public String getCode() {\n        return code;\n    }\n}",
+   "caption": {
+    "fr": "Exemple de déclaration de paquetage",
+    "en": "Package declaration example"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une classe publique de premier niveau doit être placée dans un fichier portant son nom, par exemple Cours.java. Les imports permettent d'utiliser des types d'autres paquetages sans écrire leur nom complet à chaque fois. Les paquetages organisent les fichiers, mais ne remplacent pas l'encapsulation : les champs restent généralement privés.",
+    "en": "A public top-level class must be placed in a file bearing its name, for example Cours.java. Imports let you use types from other packages without writing their fully qualified names every time. Packages organize files, but do not replace encapsulation: fields should generally remain private."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "protected ne signifie pas simplement « public pour toutes les sous-classes » : les règles dépendent aussi du paquetage et du contexte d'accès. Pour débuter, retenez qu'il est plus restrictif que public et plus ouvert que private.",
+    "en": "protected does not simply mean \"public to all subclasses\": the rules also depend on the package and the access context. For now, remember that it is more restrictive than public and more open than private."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Mémoire : pile, tas, null et ramasse-miettes",
+    "en": "Memory: stack, heap, null and garbage collection"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pendant l'exécution, les objets sont généralement alloués dans le **tas** (heap). Les variables locales et les paramètres d'une méthode sont associés à son cadre d'exécution sur la **pile** (stack). Une variable de type classe contient une référence vers un objet ; plusieurs références peuvent désigner le même objet. La référence null ne désigne aucun objet : appeler une méthode à travers null provoque une NullPointerException.",
+    "en": "During execution, objects are generally allocated on the **heap**. Local variables and method parameters are associated with their execution frame on the **stack**. A class-type variable contains a reference to an object; several references may designate the same object. The null reference designates no object: calling a method through null causes a NullPointerException."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Ramasse-miettes",
+    "en": "Garbage collector"
+   },
+   "text": {
+    "fr": "Le **ramasse-miettes** (garbage collector) est le mécanisme de la JVM qui récupère automatiquement la mémoire des objets qui ne sont plus accessibles depuis les références actives du programme.",
+    "en": "The **garbage collector** is the JVM mechanism that reclaims memory occupied by objects that are no longer reachable from the program's active references."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  S[\"Pile<br/>a, b, c\"] --> A[\"Objet Etudiant A<br/>tas\"]\n  S --> B[\"Objet Cours B<br/>tas\"]\n  A -->|\"inscription\"| B\n  S -->|\"c = null\"| N[\"Aucune cible<br/>pour c\"]",
+    "en": "flowchart LR\n  S[\"Stack<br/>a, b, c\"] --> A[\"Etudiant object A<br/>heap\"]\n  S --> B[\"Cours object B<br/>heap\"]\n  A -->|\"enrolment\"| B\n  S -->|\"c = null\"| N[\"No target<br/>for c\"]"
+   },
+   "caption": {
+    "fr": "Références de la pile vers les objets du tas",
+    "en": "Stack references point to heap objects"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Si a et b désignent le même étudiant, modifier cet objet par a sera visible lorsqu'on le consulte par b. Affecter c = null supprime la référence stockée dans c, mais ne détruit pas immédiatement l'objet. Le ramasse-miettes peut récupérer un objet lorsqu'il n'est plus atteignable ; le moment exact de cette récupération n'est pas garanti.",
+    "en": "If a and b designate the same student, modifying that object through a will be visible when it is accessed through b. Assigning c = null removes the reference stored in c, but does not immediately destroy the object. The garbage collector may reclaim an object when it is no longer reachable; the exact collection time is not guaranteed."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "La pile et le tas sont des modèles pédagogiques utiles, mais les détails d'implémentation et d'optimisation de la JVM peuvent varier. N'essayez pas de libérer manuellement un objet Java avec delete : ce mécanisme n'existe pas en Java.",
+    "en": "Stack and heap are useful teaching models, but JVM implementation and optimization details may vary. Do not try to manually free a Java object with delete: Java has no such mechanism."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Modélisation UML : classes et associations",
+    "en": "UML modelling: classes and associations"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "UML (Unified Modeling Language) fournit une notation graphique pour représenter la structure d'un système. Un diagramme de classes présente le nom d'une classe, ses attributs et ses méthodes. La visibilité est indiquée par + pour public, - pour private et # pour protected. Une association représente un lien entre des objets de deux classes. La multiplicité précise combien d'objets peuvent participer au lien.",
+    "en": "UML (Unified Modeling Language) provides a graphical notation for representing a system. A class diagram shows a class name, its fields and its methods. Visibility is indicated by + for public, - for private and # for protected. An association represents a link between objects of two classes. Multiplicity specifies how many objects can participate in the link."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "classDiagram\n  class Etudiant {\n    -String matricule\n    -String nom\n    +getNom() String\n    +s_inscrire(c) void\n  }\n  class Cours {\n    -String code\n    -String titre\n    +getCode() String\n  }\n  Etudiant \"0..*\" --> \"0..*\" Cours : \"inscription\"",
+    "en": "classDiagram\n  class Etudiant {\n    -String matricule\n    -String nom\n    +getNom() String\n    +s_inscrire(c) void\n  }\n  class Cours {\n    -String code\n    -String titre\n    +getCode() String\n  }\n  Etudiant \"0..*\" --> \"0..*\" Cours : \"enrolment\""
+   },
+   "caption": {
+    "fr": "Diagramme UML de deux classes associées",
+    "en": "UML class diagram of two associated classes"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans cet exemple, un étudiant peut suivre plusieurs cours et un cours peut accueillir plusieurs étudiants. La multiplicité 0..* signifie zéro ou plusieurs. Une association ne signifie pas nécessairement qu'une classe possède l'autre : elle indique seulement une relation. Pour une inscription réelle, une classe intermédiaire Inscription pourrait porter la date et la note.",
+    "en": "In this example, a student can take several courses and a course can have several students. The multiplicity 0..* means zero or more. An association does not necessarily mean that one class owns the other: it only indicates a relationship. For an actual enrolment record, an intermediate Inscription class could store the date and grade."
    }
   },
   {
    "t": "example",
    "title": {
-    "fr": "Utiliser la classe Compte",
-    "en": "Using the Compte class"
+    "fr": "Modéliser l'inscription à un cours",
+    "en": "Modelling course enrolment"
    },
    "body": [
     {
+     "t": "p",
+     "text": {
+      "fr": "Une application universitaire doit représenter un étudiant qui suit un cours. On identifie les données propres à chaque classe, puis on définit une opération qui établit le lien. Les attributs restent privés et l'identifiant étudiant est immuable.",
+      "en": "A university application must represent a student taking a course. Identify the data belonging to each class, then define an operation that establishes the link. Fields remain private and the student identifier is immutable."
+     }
+    },
+    {
      "t": "code",
      "lang": "java",
-     "code": "Compte a = new Compte(\"Awa\");\na.deposer(5000);\na.retirer(2000);\nSystem.out.println(a.getSolde());   // 3000.0"
+     "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Cours {\n    private final String code;\n    private final String titre;\n\n    Cours(String code, String titre) {\n        this.code = code;\n        this.titre = titre;\n    }\n\n    public String getCode() {\n        return code;\n    }\n}\n\nclass Etudiant {\n    private final String matricule;\n    private final String nom;\n    private final List<Cours> cours = new ArrayList<>();\n\n    Etudiant(String matricule, String nom) {\n        this.matricule = matricule;\n        this.nom = nom;\n    }\n\n    public void inscrire(Cours c) {\n        if (c == null) throw new IllegalArgumentException(\"Cours requis\");\n        cours.add(c);\n    }\n\n    public int nombreCours() {\n        return cours.size();\n    }\n}\n\npublic class DemoInscription {\n    public static void main(String[] args) {\n        Etudiant e = new Etudiant(\"ICT2401\", \"Awa\");\n        e.inscrire(new Cours(\"ICT207\", \"Programmation Java\"));\n        e.inscrire(new Cours(\"ICT205\", \"Programmation Python\"));\n        System.out.println(e.nombreCours()); // 2\n    }\n}"
     },
     {
      "t": "p",
      "text": {
-      "fr": "La variable `a` ne contient pas l’objet lui-même mais une **référence** vers lui.",
-      "en": "The variable `a` does not hold the object itself but a **reference** to it."
+      "fr": "La liste cours matérialise l'association du côté de l'étudiant. Après deux inscriptions, nombreCours renvoie 2. Dans une application complète, il faudrait aussi empêcher les doublons et décider si la relation doit être navigable depuis Cours vers Etudiant.",
+      "en": "The cours list represents the association from the student's side. After two enrolments, nombreCours returns 2. In a complete application, duplicate enrolments should be prevented and you should decide whether the relationship must also be navigable from Cours to Etudiant."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Comparer deux objets étudiants",
+    "en": "Comparing two student objects"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Deux objets peuvent être distincts en mémoire tout en représentant le même étudiant. La règle retenue est l'égalité des matricules.",
+      "en": "Two objects can be distinct in memory while representing the same student. The chosen rule is equality of student IDs."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "Etudiant a = new Etudiant(\"ICT2401\", \"Awa\");\nEtudiant b = new Etudiant(\"ICT2401\", \"Awa N.\");\nSystem.out.println(a == b);      // false : références différentes\nSystem.out.println(a.equals(b)); // true : même matricule",
+     "code_en": "Etudiant a = new Etudiant(\"ICT2401\", \"Awa\");\nEtudiant b = new Etudiant(\"ICT2401\", \"Awa N.\");\nSystem.out.println(a == b);      // false: different references\nSystem.out.println(a.equals(b)); // true: same student ID"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L'opérateur == compare ici les références, tandis que equals applique la règle métier définie dans la classe. Pour que les objets fonctionnent correctement dans un HashSet ou comme clés d'une HashMap, hashCode doit respecter le contrat présenté plus haut.",
+      "en": "The == operator compares references here, whereas equals applies the business rule defined in the class. For objects to work correctly in a HashSet or as HashMap keys, hashCode must respect the contract explained above."
      }
     }
    ]
@@ -106,21 +552,54 @@
    "t": "exercise",
    "level": 1,
    "prompt": {
-    "fr": "Que vaut `b.getSolde()` après `Compte b = new Compte(\"Paul\"); b.retirer(100);` ?",
-    "en": "What is `b.getSolde()` after `Compte b = new Compte(\"Paul\"); b.retirer(100);`?"
+    "fr": "Créez une classe Livre avec les champs titre et pages, puis créez deux objets différents. Affichez le titre du premier.",
+    "en": "Create a Livre class with title and pages fields, then create two different objects. Display the first object's title."
    },
    "hints": [
     {
-     "fr": "Le solde de départ est 0. Le retrait est-il autorisé ?",
-     "en": "The starting balance is 0. Is the withdrawal allowed?"
+     "fr": "Déclarez la classe, instanciez deux fois avec new, puis utilisez le point pour accéder au champ dans cet exercice introductif.",
+     "en": "Declare the class, instantiate it twice with new, then use the dot operator to access the field in this introductory exercise."
     }
    ],
    "solution": [
     {
+     "t": "code",
+     "lang": "java",
+     "code": "class Livre {\n    String titre;\n    int pages;\n}\n\npublic class TestLivre {\n    public static void main(String[] args) {\n        Livre a = new Livre();\n        a.titre = \"Algorithmique\";\n        a.pages = 240;\n\n        Livre b = new Livre();\n        b.titre = \"Réseaux\";\n        b.pages = 180;\n\n        System.out.println(a.titre); // Algorithmique\n    }\n}"
+    },
+    {
      "t": "p",
      "text": {
-      "fr": "**0.0** : le retrait est refusé (100 > 0), `retirer` renvoie `false` et le solde ne change pas.",
-      "en": "**0.0**: the withdrawal is refused (100 > 0), `retirer` returns `false` and the balance does not change."
+      "fr": "Les deux appels à new créent deux objets distincts. Le champ titre de a vaut Algorithmique ; celui de b vaut Réseaux.",
+      "en": "The two uses of new create two distinct objects. The title field of a is Algorithmique; the title field of b is Réseaux."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez un constructeur de Compte qui reçoit un titulaire et un solde initial. Refusez un solde négatif et fournissez un getter pour le solde.",
+    "en": "Write a Compte constructor that receives an account holder and an initial balance. Reject a negative balance and provide a getter for the balance."
+   },
+   "hints": [
+    {
+     "fr": "Initialisez les champs avec this et utilisez IllegalArgumentException si la valeur est invalide.",
+     "en": "Initialize the fields with this and use IllegalArgumentException if the value is invalid."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "class Compte {\n    private final String titulaire;\n    private final long solde;\n\n    Compte(String titulaire, long solde) {\n        if (solde < 0) throw new IllegalArgumentException(\"Solde négatif\");\n        this.titulaire = titulaire;\n        this.solde = solde;\n    }\n\n    public long getSolde() {\n        return solde;\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le constructeur valide le solde avant d'initialiser les champs. Le getter autorise la lecture sans exposer le champ privé.",
+      "en": "The constructor validates the balance before initializing the fields. The getter allows reading without exposing the private field."
      }
     }
    ]
@@ -129,20 +608,50 @@
    "t": "exercise",
    "level": 2,
    "prompt": {
-    "fr": "Ajoute à `Compte` une méthode `virer(Compte autre, double montant)` qui transfère l’argent vers `autre` si le solde le permet.",
-    "en": "Add to `Compte` a method `virer(Compte autre, double montant)` that transfers money to `autre` if the balance allows it."
+    "fr": "Une classe Compteur possède un champ static total et un champ numero propre à chaque objet. Après trois créations, quelle valeur doit renvoyer Compteur.getTotal() ? Écrivez le code correspondant.",
+    "en": "A Compteur class has a static total field and a numero field belonging to each object. After three objects are created, what value should Compteur.getTotal() return? Write the corresponding code."
    },
    "hints": [
     {
-     "fr": "Réutilise `retirer` et `deposer`.",
-     "en": "Reuse `retirer` and `deposer`."
+     "fr": "Le champ static est partagé par tous les objets ; augmentez-le dans chaque constructeur.",
+     "en": "The static field is shared by all objects; increment it in each constructor."
     }
    ],
    "solution": [
     {
      "t": "code",
      "lang": "java",
-     "code": "public boolean virer(Compte autre, double montant) {\n    if (retirer(montant)) {\n        autre.deposer(montant);\n        return true;\n    }\n    return false;\n}"
+     "code": "class Compteur {\n    private static int total = 0;\n    private final int numero;\n\n    Compteur() {\n        total++;\n        numero = total;\n    }\n\n    static int getTotal() {\n        return total;\n    }\n}\n\npublic class TestCompteur {\n    public static void main(String[] args) {\n        new Compteur();\n        new Compteur();\n        new Compteur();\n        System.out.println(Compteur.getTotal()); // 3\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le constructeur est exécuté trois fois et incrémente le même champ static. La méthode de classe renvoie donc 3.",
+      "en": "The constructor runs three times and increments the same static field. The class method therefore returns 3."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Expliquez la différence entre a == b et a.equals(b) pour deux objets Etudiant ayant le même matricule. Indiquez pourquoi hashCode doit être cohérent avec equals.",
+    "en": "Explain the difference between a == b and a.equals(b) for two Etudiant objects with the same student ID. Explain why hashCode must be consistent with equals."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez identité des références et égalité logique ; pensez aux collections fondées sur le hachage.",
+     "en": "Distinguish reference identity from logical equality; think about hash-based collections."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "a == b vérifie si les deux variables désignent exactement le même objet. Si les objets ont été créés séparément, le résultat est normalement false. a.equals(b) peut renvoyer true si la classe définit l'égalité par le matricule. hashCode doit alors renvoyer la même valeur pour les deux objets, afin que HashSet et HashMap puissent les retrouver correctement.",
+      "en": "a == b checks whether the two variables designate exactly the same object. If the objects were created separately, the result is normally false. a.equals(b) may return true if the class defines equality by student ID. hashCode must then return the same value for both objects so that HashSet and HashMap can find them correctly."
+     }
     }
    ]
   },
@@ -150,21 +659,26 @@
    "t": "exercise",
    "level": 3,
    "prompt": {
-    "fr": "Pourquoi `solde` est-il `private` ? Que pourrait-on faire de dangereux s’il était `public` ?",
-    "en": "Why is `solde` `private`? What dangerous thing could be done if it were `public`?"
+    "fr": "Analysez ce code et corrigez-le : il provoque une NullPointerException. Expliquez aussi pourquoi le ramasse-miettes ne détruit pas nécessairement un objet dès qu'une variable reçoit null.",
+    "en": "Analyse this code and correct it: it causes a NullPointerException. Also explain why the garbage collector does not necessarily destroy an object as soon as a variable is assigned null."
    },
    "hints": [
     {
-     "fr": "Pense aux règles que `retirer` vérifie.",
-     "en": "Think of the rules that `retirer` checks."
+     "fr": "Une référence null ne désigne aucun objet. Créez l'objet avant d'appeler sa méthode.",
+     "en": "A null reference does not designate an object. Create the object before calling its method."
     }
    ],
    "solution": [
     {
+     "t": "code",
+     "lang": "java",
+     "code": "class Message {\n    void afficher() {\n        System.out.println(\"Bienvenue\");\n    }\n}\n\npublic class TestNull {\n    public static void main(String[] args) {\n        Message m = null;\n        // m.afficher(); // erreur à l'exécution\n        m = new Message();\n        m.afficher(); // Bienvenue\n        m = null;\n    }\n}"
+    },
+    {
      "t": "p",
      "text": {
-      "fr": "Si `solde` était public, n’importe quel code pourrait écrire `a.solde = -1000000` et contourner les règles de `deposer` et `retirer`. L’encapsulation garantit que l’état de l’objet reste cohérent.",
-      "en": "If `solde` were public, any code could write `a.solde = -1000000` and bypass the rules of `deposer` and `retirer`. Encapsulation guarantees that the object’s state stays consistent."
+      "fr": "L'appel m.afficher() échoue lorsque m vaut null. Il faut d'abord créer un objet, puis appeler sa méthode. Après m = null, l'objet peut devenir éligible au ramasse-miettes s'il n'existe plus aucune autre référence accessible ; sa récupération n'est toutefois pas immédiate ni garantie à un instant précis.",
+      "en": "The call m.afficher() fails while m is null. Create an object first, then call its method. After m = null, the object may become eligible for garbage collection if no other reachable reference exists; however, collection is neither immediate nor guaranteed at a precise time."
      }
     }
    ]
@@ -173,20 +687,36 @@
    "t": "recap",
    "items": [
     {
-     "fr": "Classe = plan ; objet = instance créée avec `new`.",
-     "en": "Class = blueprint; object = instance created with `new`."
+     "fr": "Une classe décrit des champs et des méthodes ; un objet est une instance avec son propre état.",
+     "en": "A class describes fields and methods; an object is an instance with its own state."
     },
     {
-     "fr": "Le constructeur initialise l’objet.",
-     "en": "The constructor initializes the object."
+     "fr": "new crée un objet et appelle un constructeur ; this désigne l'objet courant et this(...) délègue à un autre constructeur.",
+     "en": "new creates an object and calls a constructor; this refers to the current object and this(...) delegates to another constructor."
     },
     {
-     "fr": "Attributs privés, méthodes publiques : c’est l’encapsulation.",
-     "en": "Private attributes, public methods: that is encapsulation."
+     "fr": "L'encapsulation protège les champs avec private et expose des opérations contrôlées.",
+     "en": "Encapsulation protects fields with private and exposes controlled operations."
     },
     {
-     "fr": "Une variable d’objet contient une référence.",
-     "en": "An object variable holds a reference."
+     "fr": "static appartient à la classe ; final permet notamment de déclarer des constantes ou des champs immuables.",
+     "en": "static belongs to the class; final is used for constants and immutable fields."
+    },
+    {
+     "fr": "toString facilite l'affichage ; equals définit l'égalité logique et hashCode doit respecter son contrat.",
+     "en": "toString helps with display; equals defines logical equality and hashCode must respect its contract."
+    },
+    {
+     "fr": "Les paquetages organisent les types ; public, protected, l'accès de paquetage et private définissent la visibilité.",
+     "en": "Packages organize types; public, protected, package-private access and private define visibility."
+    },
+    {
+     "fr": "Les références désignent des objets du tas ; null ne désigne rien et le ramasse-miettes récupère les objets inaccessibles.",
+     "en": "References designate heap objects; null designates nothing and the garbage collector reclaims unreachable objects."
+    },
+    {
+     "fr": "UML représente les classes, leur visibilité, leurs attributs, leurs méthodes et leurs associations.",
+     "en": "UML represents classes, visibility, fields, methods and associations."
     }
    ]
   }
