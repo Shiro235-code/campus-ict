@@ -150,6 +150,8 @@ Pour une bibliothèque, la demande « un étudiant emprunte un livre » conduit 
 Ces vues se complètent sans se substituer les unes aux autres. Le cas d'utilisation décrit l'objectif, les classes structurent les données, la séquence montre les échanges et les états décrivent les transitions autorisées.
 
 ::h Exercices corrigés
+::end
+
 ::exercise 1
 Dans un système de bibliothèque, identifiez deux acteurs et trois cas d'utilisation pertinents.
 ::hint
@@ -157,6 +159,8 @@ Un acteur est externe au système et représente un rôle.
 ::solution
 ::p
 Acteurs : Étudiant et Bibliothécaire. Cas : consulter catalogue, demander emprunt, enregistrer retour. L'étudiant consulte et demande ; le bibliothécaire valide et enregistre le retour.
+
+::end
 
 ::exercise 1
 Choisissez une multiplicité : un client peut passer plusieurs commandes ; chaque commande appartient à un seul client.
@@ -166,6 +170,8 @@ Lisez le nombre de commandes pour un client, puis le nombre de clients pour une 
 ::p
 Client 1 — 0..* Commande ; chaque Commande est associée à exactement 1 Client. Le zéro signifie qu'un client peut n'avoir encore passé aucune commande.
 
+::end
+
 ::exercise 2
 Expliquez la différence entre composition et agrégation avec un exemple de commande.
 ::hint
@@ -174,6 +180,8 @@ Demandez-vous si la partie peut exister indépendamment du tout.
 ::p
 Une LigneCommande dépend de sa Commande : la composition est adaptée. Un Produit existe indépendamment de chaque commande : on utilise une association, pas une composition. Une équipe et ses membres peuvent illustrer l'agrégation si les membres existent sans l'équipe.
 
+::end
+
 ::exercise 3
 Un diagramme de séquence montre un paiement accepté, mais le diagramme d'états permet aussi à une commande annulée de devenir expédiée. Analysez l'erreur.
 ::hint
@@ -181,6 +189,8 @@ Vérifiez les transitions autorisées et la cohérence entre les vues.
 ::solution
 ::p
 La transition Annulée vers Expédiée est invalide dans le cycle de vie défini. Il faut la supprimer ou préciser une règle métier exceptionnelle avec un événement explicite. Les diagrammes de séquence et d'états doivent rester cohérents ; ajoutez un test qui interdit l'expédition d'une commande annulée.
+
+::end
 
 ::recap
 - UML est un langage de modélisation, pas un langage de programmation.
@@ -344,6 +354,8 @@ For a library, “a student borrows a book” first leads to a Request loan use 
 These views complement one another without replacing one another. The use case describes the goal, classes structure data, the sequence shows exchanges and states describe allowed transitions.
 
 ::h Worked exercises
+::end
+
 ::exercise 1
 For a library system, identify two actors and three relevant use cases.
 ::hint
@@ -351,6 +363,8 @@ An actor is external to the system and represents a role.
 ::solution
 ::p
 Actors: Student and Librarian. Use cases: browse catalogue, request a loan, record return. The student browses and requests; the librarian approves and records returns.
+
+::end
 
 ::exercise 1
 Choose a multiplicity: a customer may place several orders; each order belongs to one customer.
@@ -360,6 +374,8 @@ Read the number of orders per customer, then the number of customers per order.
 ::p
 Customer 1 — 0..* Order; each Order is associated with exactly 1 Customer. Zero means a customer may not have placed an order yet.
 
+::end
+
 ::exercise 2
 Explain composition versus aggregation using an order example.
 ::hint
@@ -368,6 +384,8 @@ Ask whether the part can exist independently of the whole.
 ::p
 An OrderLine depends on its Order, so composition is suitable. A Product exists independently of each order, so use an association, not composition. A team and its members may illustrate aggregation if members exist without the team.
 
+::end
+
 ::exercise 3
 A sequence diagram shows successful payment, but the state diagram also allows a cancelled order to become shipped. Analyse the error.
 ::hint
@@ -375,6 +393,8 @@ Check allowed transitions and consistency between views.
 ::solution
 ::p
 The Cancelled-to-Shipped transition is invalid in the defined life cycle. Remove it or specify an explicit exceptional business rule. Sequence and state diagrams must remain consistent; add a test preventing shipment of a cancelled order.
+
+::end
 
 ::recap
 - UML is a modeling language, not a programming language.
