@@ -1,0 +1,638 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer le rôle du DNS et l’organisation hiérarchique des noms",
+   "en": "Explain the role of DNS and the hierarchical organization of names"
+  },
+  {
+   "fr": "Décrire la résolution récursive et itérative ainsi que le cache et le TTL",
+   "en": "Describe recursive and iterative resolution, caching and TTL"
+  },
+  {
+   "fr": "Identifier les principaux types d’enregistrements DNS",
+   "en": "Identify the main DNS record types"
+  },
+  {
+   "fr": "Distinguer zones directes et inverses, serveurs primaire et secondaire",
+   "en": "Distinguish forward and reverse zones, primary and secondary servers"
+  },
+  {
+   "fr": "Organiser un DNS d’entreprise avec redirecteurs et vues interne/externe",
+   "en": "Organize enterprise DNS with forwarders and internal/external views"
+  },
+  {
+   "fr": "Diagnostiquer une réponse avec nslookup et dig et expliquer DNSSEC",
+   "en": "Diagnose a reply with nslookup and dig and explain DNSSEC"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Rôle du DNS et espace de noms hiérarchique",
+    "en": "The role of DNS and the hierarchical namespace"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le DNS (Domain Name System) traduit les noms de domaine lisibles par les humains en informations réseau, notamment des adresses IP. Il permet d’utiliser un nom comme www.campus.example plutôt que de mémoriser une adresse numérique. La résolution inverse permet de retrouver un nom à partir d’une adresse IP lorsqu’un enregistrement PTR existe.",
+    "en": "DNS (Domain Name System) translates human-readable domain names into network information, especially IP addresses. It allows users to enter a name such as www.campus.example instead of memorizing a numeric address. Reverse resolution can find a name from an IP address when a PTR record exists."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "DNS",
+    "en": "DNS"
+   },
+   "text": {
+    "fr": "Système distribué et hiérarchique qui stocke et fournit des informations associées aux noms de domaine, notamment les adresses IP et les serveurs responsables d’une zone.",
+    "en": "A distributed and hierarchical system that stores and provides information associated with domain names, especially IP addresses and the servers responsible for a zone."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’espace de noms est organisé en arbre. À son sommet se trouve la racine, représentée par un point. Sous la racine se trouvent les domaines de premier niveau (TLD), comme .com, .org ou les domaines nationaux. Les domaines de second niveau et leurs sous-domaines sont délégués à des serveurs faisant autorité.",
+    "en": "The namespace is organized as a tree. At its top is the root, represented by a dot. Below the root are top-level domains (TLDs), such as .com, .org and country-code domains. Second-level domains and their subdomains are delegated to authoritative servers."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  R[\"Racine · .\"] --> T[\"TLD · .example\"]\n  R --> C[\"TLD national · .cm\"]\n  T --> D[\"campus.example\"]\n  D --> S[\"Sous-domaine · services\"]\n  S --> H[\"Hôte · www\"]",
+    "en": "flowchart TB\n  R[\"Root · .\"] --> T[\"TLD · .example\"]\n  R --> C[\"Country TLD · .cm\"]\n  T --> D[\"campus.example\"]\n  D --> S[\"Subdomain · services\"]\n  S --> H[\"Host · www\"]"
+   },
+   "caption": {
+    "fr": "Arbre hiérarchique de noms DNS",
+    "en": "Hierarchical DNS name tree"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un nom de domaine complet (FQDN) identifie un nom dans cet arbre, par exemple www.campus.example. Chaque partie est séparée par un point. La délégation permet à une organisation de gérer ses sous-domaines sans administrer les serveurs de la racine ou du TLD.",
+    "en": "A fully qualified domain name (FQDN) identifies a name in this tree, for example www.campus.example. Each part is separated by a dot. Delegation allows an organization to manage its subdomains without administering root or TLD servers."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Résolution récursive, itérative et cache",
+    "en": "Recursive resolution, iterative resolution and caching"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **résolveur client** (stub resolver) transmet généralement une demande à un serveur DNS récursif configuré sur le poste. Si la réponse n’est pas déjà en cache, le serveur récursif effectue les recherches nécessaires et renvoie au client une réponse finale ou une erreur.",
+    "en": "The **client resolver** (stub resolver) generally sends a request to a recursive DNS server configured on the workstation. If the answer is not already cached, the recursive server performs the required lookups and returns a final answer or an error to the client."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Résolveur récursif",
+    "en": "Recursive resolver"
+   },
+   "text": {
+    "fr": "Serveur DNS qui prend en charge la recherche complète pour le client, en interrogeant d’autres serveurs jusqu’à obtenir une réponse ou une erreur.",
+    "en": "A DNS server that performs the complete lookup on behalf of a client by querying other servers until it obtains an answer or an error."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans une résolution itérative, un serveur interrogé fournit la meilleure réponse qu’il connaît, souvent une référence vers un autre serveur. Le résolveur poursuit alors la recherche. La résolution classique d’un nom public suit généralement cette chaîne :",
+    "en": "In iterative resolution, a queried server provides the best answer it knows, often a referral to another server. The resolver then continues the lookup. A typical public-name lookup follows this chain:"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "sequenceDiagram\n  participant C as Client\n  participant R as Résolveur récursif\n  participant Root as Serveur racine\n  participant T as Serveur TLD\n  participant A as Serveur faisant autorité\n  C->>R: Requête www.campus.example\n  R->>Root: Où trouver .example ?\n  Root-->>R: Référence vers le TLD\n  R->>T: Où trouver campus.example ?\n  T-->>R: Référence vers le serveur autoritaire\n  R->>A: Adresse de www.campus.example ?\n  A-->>R: Réponse A\n  R-->>C: Réponse mise en cache",
+    "en": "sequenceDiagram\n  participant C as Client\n  participant R as Recursive resolver\n  participant Root as Root server\n  participant T as TLD server\n  participant A as Authoritative server\n  C->>R: Query www.campus.example\n  R->>Root: Where is .example?\n  Root-->>R: Referral to TLD\n  R->>T: Where is campus.example?\n  T-->>R: Referral to authoritative server\n  R->>A: Address of www.campus.example?\n  A-->>R: A record answer\n  R-->>C: Cached answer"
+   },
+   "caption": {
+    "fr": "Séquence de résolution DNS",
+    "en": "DNS resolution sequence"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le résolveur conserve les réponses dans un **cache** pendant la durée de vie (TTL, Time To Live). Le TTL est exprimé en secondes et indique combien de temps une réponse peut être réutilisée sans nouvelle consultation de la zone faisant autorité. Un TTL long réduit les requêtes mais ralentit la propagation d’un changement ; un TTL court accélère les changements mais augmente le trafic DNS.",
+    "en": "The resolver stores answers in a **cache** for their time to live (TTL). TTL is measured in seconds and indicates how long an answer may be reused without querying the authoritative zone again. A long TTL reduces queries but slows the propagation of changes; a short TTL speeds up changes but increases DNS traffic."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "TTL (Time To Live)",
+    "en": "TTL (Time To Live)"
+   },
+   "text": {
+    "fr": "Durée, en secondes, pendant laquelle un enregistrement DNS peut rester dans un cache avant de devoir être vérifié à nouveau.",
+    "en": "The duration, in seconds, for which a DNS record may remain in a cache before it must be checked again."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Résoudre www.campus.example",
+    "en": "Resolving www.campus.example"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un utilisateur demande www.campus.example. Le résolveur ne possède pas la réponse en cache. Il interroge la racine, qui lui indique les serveurs du TLD .example ; le TLD lui indique les serveurs faisant autorité pour campus.example ; le serveur autoritaire fournit ensuite l’adresse A 192.0.2.10.",
+      "en": "A user requests www.campus.example. The resolver does not have the answer in its cache. It queries the root, which identifies the .example TLD servers; the TLD identifies the authoritative servers for campus.example; the authoritative server then returns the A address 192.0.2.10."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le résolveur retourne l’adresse au client et la conserve, par exemple pendant 3600 secondes si le TTL de l’enregistrement est 3600. L’adresse 192.0.2.10 appartient à une plage réservée à la documentation : elle sert ici d’exemple et ne désigne pas un serveur public réel.",
+      "en": "The resolver returns the address to the client and stores it, for example for 3600 seconds if the record TTL is 3600. The address 192.0.2.10 belongs to a documentation-only range: it is used here as an example and does not identify a real public server."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Types d’enregistrements DNS",
+    "en": "DNS record types"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une zone DNS contient des enregistrements de ressources. Un enregistrement associe un nom à un type, une valeur et un TTL. Les types suivants sont particulièrement courants :",
+    "en": "A DNS zone contains resource records. A record associates a name with a type, a value and a TTL. The following types are especially common:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**A** : associe un nom à une adresse IPv4.",
+     "en": "**A**: maps a name to an IPv4 address."
+    },
+    {
+     "fr": "**AAAA** : associe un nom à une adresse IPv6.",
+     "en": "**AAAA**: maps a name to an IPv6 address."
+    },
+    {
+     "fr": "**CNAME** : crée un alias vers un autre nom canonique ; il ne contient pas directement une adresse IP.",
+     "en": "**CNAME**: creates an alias for another canonical name; it does not directly contain an IP address."
+    },
+    {
+     "fr": "**MX** : indique les serveurs de messagerie d’un domaine, avec une priorité.",
+     "en": "**MX**: identifies a domain’s mail servers, with a priority."
+    },
+    {
+     "fr": "**NS** : indique les serveurs faisant autorité pour une zone.",
+     "en": "**NS**: identifies the authoritative name servers for a zone."
+    },
+    {
+     "fr": "**PTR** : associe une adresse IP à un nom dans une zone inverse.",
+     "en": "**PTR**: maps an IP address to a name in a reverse zone."
+    },
+    {
+     "fr": "**TXT** : stocke du texte, souvent utilisé pour des politiques comme SPF ou des vérifications de domaine.",
+     "en": "**TXT**: stores text, often used for policies such as SPF or domain verification."
+    },
+    {
+     "fr": "**SOA** : décrit les paramètres d’autorité d’une zone, notamment son numéro de série et ses temporisations.",
+     "en": "**SOA**: describes zone authority settings, including its serial number and timers."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "www       IN A      192.0.2.10\nwww       IN AAAA   2001:db8:10::10\nportal    IN CNAME  www\n@         IN MX 10  mail.campus.example.\n@         IN NS     ns1.campus.example.\n@         IN TXT    \"v=spf1 mx -all\"\n@         IN SOA    ns1.campus.example. hostmaster.campus.example. (\n                    2026121201 3600 900 1209600 300 )",
+   "caption": {
+    "fr": "Exemples d’enregistrements",
+    "en": "Record examples"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un CNAME ne doit pas être utilisé à la place d’un enregistrement A ou AAAA sur le sommet d’une zone dans une zone DNS classique, car le sommet doit aussi contenir des enregistrements SOA et NS. Les règles exactes dépendent du service DNS utilisé.",
+    "en": "A CNAME should not be used instead of an A or AAAA record at the apex of a zone in a traditional DNS zone, because the apex must also contain SOA and NS records. Exact rules depend on the DNS service in use."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Zones directes, inverses et transferts",
+    "en": "Forward zones, reverse zones and zone transfers"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **zone directe** (forward lookup zone) permet de retrouver une adresse IP à partir d’un nom. Une **zone inverse** permet de retrouver un nom à partir d’une adresse IP. Pour IPv4, les zones inverses utilisent in-addr.arpa ; pour IPv6, elles utilisent ip6.arpa.",
+    "en": "A **forward lookup zone** resolves a name to an IP address. A **reverse zone** resolves an IP address to a name. For IPv4, reverse zones use in-addr.arpa; for IPv6, they use ip6.arpa."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Zone DNS",
+    "en": "DNS zone"
+   },
+   "text": {
+    "fr": "Partie de l’espace de noms dont les enregistrements sont administrés par un ensemble de serveurs faisant autorité.",
+    "en": "A part of the namespace whose records are administered by a set of authoritative servers."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un serveur primaire conserve la copie modifiable de la zone. Un serveur secondaire conserve une copie en lecture seule reçue du primaire par transfert de zone. Cette redondance améliore la disponibilité et répartit les requêtes.",
+    "en": "A primary server stores the editable copy of the zone. A secondary server stores a read-only copy received from the primary through a zone transfer. This redundancy improves availability and distributes queries."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**AXFR** : transfert complet d’une zone.",
+     "en": "**AXFR**: full zone transfer."
+    },
+    {
+     "fr": "**IXFR** : transfert incrémental des changements, lorsqu’il est pris en charge.",
+     "en": "**IXFR**: incremental transfer of changes, when supported."
+    },
+    {
+     "fr": "Le numéro de série SOA permet aux serveurs secondaires de savoir si la zone a été modifiée.",
+     "en": "The SOA serial number allows secondary servers to detect whether the zone has changed."
+    },
+    {
+     "fr": "Les transferts doivent être autorisés uniquement aux serveurs secondaires prévus.",
+     "en": "Transfers should be authorized only for the intended secondary servers."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Définir une zone directe et une zone inverse",
+    "en": "Defining a forward zone and a reverse zone"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Voici un extrait simplifié de zone directe pour campus.example. Le serveur ns1 est autoritaire, www possède une adresse de documentation et mail est déclaré comme serveur de messagerie.",
+      "en": "Here is a simplified forward-zone excerpt for campus.example. The ns1 server is authoritative, www has a documentation address and mail is declared as the mail server."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "$ORIGIN campus.example.\n$TTL 3600\n@ IN SOA ns1.campus.example. hostmaster.campus.example. (\n  2026121201 3600 900 1209600 300 )\n@    IN NS  ns1.campus.example.\nns1  IN A   192.0.2.53\nwww  IN A   192.0.2.10\nmail IN A   192.0.2.25\n@    IN MX 10 mail.campus.example."
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Pour le réseau de documentation 192.0.2.0/24, la zone inverse est 2.0.192.in-addr.arpa. Un enregistrement PTR pour 192.0.2.10 peut être écrit ainsi :",
+      "en": "For the documentation network 192.0.2.0/24, the reverse zone is 2.0.192.in-addr.arpa. A PTR record for 192.0.2.10 can be written as follows:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "$ORIGIN 2.0.192.in-addr.arpa.\n10 IN PTR www.campus.example."
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le fichier de zone est un exemple de syntaxe de type BIND. Les noms, numéros de série, adresses et temporisations doivent être adaptés au domaine réellement administré.",
+      "en": "The zone file is an example of BIND-style syntax. Names, serial numbers, addresses and timers must be adapted to the domain actually being administered."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "DNS d’entreprise : serveurs internes, redirecteurs et vues",
+    "en": "Enterprise DNS: internal servers, forwarders and views"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans un réseau d’entreprise, un serveur DNS interne peut résoudre les noms privés des serveurs, imprimantes et applications. Il peut aussi agir comme résolveur récursif pour les clients internes. Pour les noms externes, il peut utiliser des **redirecteurs** (forwarders) qui transmettent les requêtes à un résolveur amont.",
+    "en": "In an enterprise network, an internal DNS server can resolve private names for servers, printers and applications. It may also act as a recursive resolver for internal clients. For external names, it can use **forwarders** that send queries to an upstream resolver."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  C[\"Clients internes\"] --> I[\"DNS interne<br/>zones privées\"]\n  I --> P[\"Zone campus.example<br/>vue interne\"]\n  I --> F[\"Redirecteur\"]\n  F --> E[\"DNS externe<br/>Internet\"]\n  X[\"Clients externes\"] --> E\n  E --> Z[\"Zone publique<br/>vue externe\"]",
+    "en": "flowchart LR\n  C[\"Internal clients\"] --> I[\"Internal DNS<br/>private zones\"]\n  I --> P[\"campus.example zone<br/>internal view\"]\n  I --> F[\"Forwarder\"]\n  F --> E[\"External DNS<br/>Internet\"]\n  X[\"External clients\"] --> E\n  E --> Z[\"Public zone<br/>external view\"]"
+   },
+   "caption": {
+    "fr": "Organisation DNS interne et externe",
+    "en": "Internal and external DNS layout"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le DNS à vues séparées (split-horizon) fournit des réponses différentes selon l’origine de la requête. Un nom de serveur peut pointer vers une adresse privée pour les utilisateurs internes et vers une adresse publique ou une passerelle applicative pour les utilisateurs externes. Les zones internes ne doivent pas révéler inutilement les noms et adresses des équipements privés.",
+    "en": "Split-horizon DNS provides different answers depending on the query source. A server name may resolve to a private address for internal users and to a public address or application gateway for external users. Internal zones should not unnecessarily expose the names and addresses of private devices."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’organisation doit prévoir la redondance des résolveurs, la sauvegarde des fichiers de zone, la synchronisation des serveurs secondaires et la cohérence des enregistrements entre les vues internes et externes.",
+    "en": "The design should provide resolver redundancy, zone-file backups, synchronization of secondary servers and consistency between internal and external views."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Outils de diagnostic : nslookup et dig",
+    "en": "Diagnostic tools: nslookup and dig"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "nslookup et dig interrogent un serveur DNS et affichent les réponses. Ils permettent de vérifier un type d’enregistrement, de choisir un serveur, d’examiner le TTL et de distinguer une erreur de résolution d’un problème de connectivité.",
+    "en": "nslookup and dig query a DNS server and display the answers. They help check a record type, select a server, inspect TTL and distinguish a name-resolution error from a connectivity problem."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "dig www.example.com A\ndig www.example.com AAAA\ndig example.com MX\ndig @192.168.100.53 campus.example SOA\ndig +trace www.example.com\n\nnslookup www.example.com\nnslookup -type=MX example.com 192.168.100.53",
+   "caption": {
+    "fr": "Exemples avec dig",
+    "en": "Examples with dig"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans une réponse dig, examinez notamment :",
+    "en": "In a dig response, inspect in particular:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**status** : NOERROR indique une réponse sans erreur DNS ; NXDOMAIN indique que le nom n’existe pas ; SERVFAIL signale un échec de résolution ; REFUSED indique un refus du serveur.",
+     "en": "**status**: NOERROR indicates no DNS error; NXDOMAIN means the name does not exist; SERVFAIL indicates a resolution failure; REFUSED means the server refused the query."
+    },
+    {
+     "fr": "**flags** : QR indique une réponse ; RD la récursion demandée ; RA la récursion disponible ; AA une réponse faisant autorité.",
+     "en": "**flags**: QR indicates a response; RD the requested recursion; RA recursion available; AA an authoritative answer."
+    },
+    {
+     "fr": "**ANSWER SECTION** : enregistrements retournés et TTL restant.",
+     "en": "**ANSWER SECTION**: returned records and remaining TTL."
+    },
+    {
+     "fr": "**AUTHORITY SECTION** : informations sur la zone ou serveurs faisant autorité.",
+     "en": "**AUTHORITY SECTION**: zone information or authoritative servers."
+    },
+    {
+     "fr": "**SERVER** : serveur qui a répondu et port utilisé.",
+     "en": "**SERVER**: the server that replied and the port used."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une requête peut réussir sur un serveur et échouer sur un autre à cause du cache, d’une vue DNS différente ou d’une configuration différente. Précisez toujours le serveur interrogé et le type d’enregistrement testé.",
+    "en": "A query may succeed on one server and fail on another because of caching, a different DNS view or a different configuration. Always specify the queried server and the record type being tested."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Sécurité DNS : cache poisoning et DNSSEC",
+    "en": "DNS security: cache poisoning and DNSSEC"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’**empoisonnement de cache** (cache poisoning) consiste à faire accepter au résolveur une réponse falsifiée. Un utilisateur peut alors être dirigé vers une adresse contrôlée par un attaquant au lieu du serveur légitime. Des réponses non authentifiées, des résolveurs mal configurés et des transferts de zone ouverts augmentent les risques.",
+    "en": "**Cache poisoning** attempts to make a resolver accept a forged answer. A user may then be directed to an attacker-controlled address instead of the legitimate server. Unauthenticated responses, poorly configured resolvers and open zone transfers increase the risk."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "DNSSEC",
+    "en": "DNSSEC"
+   },
+   "text": {
+    "fr": "Ensemble d’extensions de sécurité qui permet de vérifier l’authenticité et l’intégrité des données DNS au moyen de signatures cryptographiques et d’une chaîne de confiance.",
+    "en": "A set of security extensions that allows DNS data authenticity and integrity to be verified using cryptographic signatures and a chain of trust."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "DNSSEC permet au résolveur validant de vérifier les signatures des données DNS et leur chaîne de confiance depuis la zone parente. DNSSEC n’effectue pas de chiffrement : il ne cache pas le contenu des requêtes et des réponses. Le chiffrement du transport DNS relève d’autres mécanismes.",
+    "en": "DNSSEC allows a validating resolver to check DNS data signatures and their chain of trust from the parent zone. DNSSEC does not encrypt data: it does not hide the content of queries and responses. DNS transport encryption uses other mechanisms."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Activez la validation DNSSEC sur les résolveurs qui la prennent en charge.",
+     "en": "Enable DNSSEC validation on resolvers that support it."
+    },
+    {
+     "fr": "Restreignez les transferts AXFR/IXFR aux serveurs secondaires autorisés.",
+     "en": "Restrict AXFR/IXFR transfers to authorized secondary servers."
+    },
+    {
+     "fr": "Utilisez des mécanismes d’authentification des transferts, par exemple TSIG lorsque le serveur le permet.",
+     "en": "Use transfer authentication mechanisms, such as TSIG when supported by the server."
+    },
+    {
+     "fr": "Limitez la récursion aux clients autorisés et évitez d’exposer un résolveur ouvert.",
+     "en": "Limit recursion to authorized clients and avoid exposing an open resolver."
+    },
+    {
+     "fr": "Maintenez les serveurs DNS à jour et surveillez les changements d’enregistrements.",
+     "en": "Keep DNS servers updated and monitor record changes."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Associez chaque besoin au type d’enregistrement adapté : adresse IPv4 d’un serveur web, adresse IPv6, serveur de messagerie, alias, serveur autoritaire et résolution inverse.",
+    "en": "Match each requirement to the appropriate record type: a web server’s IPv4 address, an IPv6 address, a mail server, an alias, an authoritative server and reverse resolution."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez A et AAAA, MX, CNAME, NS et PTR.",
+     "en": "Distinguish A and AAAA, MX, CNAME, NS and PTR."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Adresse IPv4 : A. Adresse IPv6 : AAAA. Serveur de messagerie : MX. Alias : CNAME. Serveur autoritaire : NS. Résolution inverse : PTR. Chaque type répond à une fonction précise ; un CNAME désigne un autre nom, tandis que A et AAAA contiennent des adresses.",
+      "en": "IPv4 address: A. IPv6 address: AAAA. Mail server: MX. Alias: CNAME. Authoritative server: NS. Reverse resolution: PTR. Each type has a specific purpose; CNAME points to another name, while A and AAAA contain addresses."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Expliquez la différence entre une requête récursive envoyée par un client et les requêtes itératives effectuées par un résolveur auprès de la racine, du TLD et du serveur autoritaire.",
+    "en": "Explain the difference between a recursive query sent by a client and the iterative queries made by a resolver to the root, TLD and authoritative servers."
+   },
+   "hints": [
+    {
+     "fr": "Le client attend une réponse finale ; un serveur itératif peut renvoyer une référence.",
+     "en": "The client expects a final answer; an iterative server may return a referral."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le client demande généralement une résolution récursive à son résolveur : celui-ci doit fournir une réponse finale ou une erreur. Pour l’obtenir, le résolveur effectue des requêtes itératives. La racine lui indique le serveur du TLD, le TLD lui indique les serveurs autoritaires du domaine, puis le serveur autoritaire fournit l’enregistrement demandé.",
+      "en": "The client generally requests recursive resolution from its resolver: the resolver must provide a final answer or an error. To obtain it, the resolver makes iterative queries. The root identifies the TLD server, the TLD identifies the domain’s authoritative servers, and the authoritative server provides the requested record."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un enregistrement A possède un TTL de 1800 secondes. Un résolveur l’a mis en cache il y a 12 minutes. Combien de temps environ reste-t-il avant l’expiration de cette entrée ?",
+    "en": "An A record has a TTL of 1800 seconds. A resolver cached it 12 minutes ago. Approximately how much time remains before the cache entry expires?"
+   },
+   "hints": [
+    {
+     "fr": "Convertissez le TTL en minutes puis soustrayez le temps déjà écoulé.",
+     "en": "Convert the TTL to minutes, then subtract the elapsed time."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "1800 secondes correspondent à 30 minutes. Douze minutes se sont écoulées ; il reste donc environ 18 minutes avant expiration du cache, en supposant que le TTL initial était bien de 1800 secondes et qu’aucune actualisation n’a eu lieu.",
+      "en": "1800 seconds is 30 minutes. Twelve minutes have elapsed, so about 18 minutes remain before the cache entry expires, assuming the initial TTL was 1800 seconds and no refresh has occurred."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un serveur secondaire ne reçoit plus les mises à jour de sa zone depuis le serveur primaire. Donnez quatre vérifications à effectuer.",
+    "en": "A secondary server no longer receives zone updates from the primary server. Give four checks to perform."
+   },
+   "hints": [
+    {
+     "fr": "Pensez au SOA, au transfert de zone et à la connectivité entre serveurs.",
+     "en": "Consider the SOA, zone transfer and connectivity between servers."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Vérifiez que le numéro de série SOA du primaire a été incrémenté, que le secondaire peut joindre le primaire, que le transfert AXFR ou IXFR est autorisé depuis l’adresse du secondaire et que les règles réseau permettent les échanges DNS nécessaires, notamment TCP 53 pour le transfert. Vérifiez aussi les journaux du primaire et du secondaire ainsi que l’authentification TSIG si elle est utilisée.",
+      "en": "Check that the primary SOA serial number has been incremented, that the secondary can reach the primary, that AXFR or IXFR is allowed from the secondary’s address and that network rules permit the required DNS exchanges, including TCP 53 for the transfer. Also check primary and secondary logs and TSIG authentication if used."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un utilisateur interne résout intranet.campus.example vers une adresse privée, mais un utilisateur externe obtient une adresse publique différente. Est-ce nécessairement une erreur ? Expliquez le mécanisme et une précaution de sécurité.",
+    "en": "An internal user resolves intranet.campus.example to a private address, but an external user receives a different public address. Is this necessarily an error? Explain the mechanism and one security precaution."
+   },
+   "hints": [
+    {
+     "fr": "Considérez les vues DNS internes et externes.",
+     "en": "Consider internal and external DNS views."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Ce comportement peut être voulu avec le split-horizon DNS : les clients internes reçoivent l’adresse privée du serveur interne, tandis que les clients externes reçoivent une adresse publique ou celle d’une passerelle. Vérifiez que les vues sont cohérentes avec la politique réseau et que les enregistrements internes ne révèlent pas inutilement les adresses privées à l’extérieur.",
+      "en": "This may be intentional with split-horizon DNS: internal clients receive the server’s private address, while external clients receive a public address or gateway. Check that the views comply with the network policy and that internal records do not unnecessarily reveal private addresses externally."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "DNS traduit les noms en adresses et organise les domaines dans un espace hiérarchique.",
+     "en": "DNS translates names into addresses and organizes domains in a hierarchical namespace."
+    },
+    {
+     "fr": "Le résolveur récursif effectue les recherches ; les réponses itératives orientent vers les serveurs suivants.",
+     "en": "A recursive resolver performs lookups; iterative replies refer it to the next servers."
+    },
+    {
+     "fr": "Le cache et le TTL réduisent les requêtes mais influencent la propagation des changements.",
+     "en": "Caching and TTL reduce queries but affect the propagation of changes."
+    },
+    {
+     "fr": "A, AAAA, CNAME, MX, NS, PTR, TXT et SOA répondent à des usages différents.",
+     "en": "A, AAAA, CNAME, MX, NS, PTR, TXT and SOA serve different purposes."
+    },
+    {
+     "fr": "Les zones directes et inverses peuvent être répliquées entre serveurs primaire et secondaire.",
+     "en": "Forward and reverse zones can be replicated between primary and secondary servers."
+    },
+    {
+     "fr": "Les redirecteurs et le split-horizon structurent le DNS d’entreprise.",
+     "en": "Forwarders and split-horizon DNS organize enterprise name resolution."
+    },
+    {
+     "fr": "nslookup et dig permettent d’examiner les réponses, les statuts, les flags et les TTL.",
+     "en": "nslookup and dig inspect answers, statuses, flags and TTLs."
+    },
+    {
+     "fr": "DNSSEC vérifie l’authenticité des données ; les transferts de zone et la récursion doivent être restreints.",
+     "en": "DNSSEC verifies data authenticity; zone transfers and recursion must be restricted."
+    }
+   ]
+  }
+ ]
+}
