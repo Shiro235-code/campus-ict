@@ -1,0 +1,116 @@
+{
+  "objectives": [
+    {
+      "fr": "Former des phrases affirmatives, négatives et interrogatives.",
+      "en": "Form affirmative, negative and question sentences."
+    },
+    {
+      "fr": "Utiliser le présent simple et les mots interrogatifs.",
+      "en": "Use the present simple and question words."
+    },
+    {
+      "fr": "Décrire le matériel informatique et comparer des appareils.",
+      "en": "Describe computer hardware and compare devices."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Le présent simple",
+        "en": "The present simple"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le présent simple décrit les habitudes, les faits généraux et les caractéristiques stables : *I study ICT; A processor executes instructions.* À la troisième personne du singulier, le verbe prend généralement **-s/-es** : *she works, he watches*. À la négation, utiliser **do not/don't + base verbale** ou **does not/doesn't + base verbale**. Dans une question, placer **Do/Does** avant le sujet : *Does the server respond?* Après *does*, le verbe ne prend pas -s.",
+        "en": "The present simple describes habits, general facts and stable features: *I study ICT; A processor executes instructions.* In the third-person singular, verbs usually take **-s/-es**: *she works, he watches*. For negatives, use **do not/don't + base verb** or **does not/doesn't + base verb**. In questions, put **Do/Does** before the subject: *Does the server respond?* After *does*, the verb has no -s."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Questions et adverbes de fréquence",
+        "en": "Questions and frequency adverbs"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Les mots interrogatifs sont **who, what, where, when, why, which, whose, how**. Structure : *Where does the technician work?* Avec BE : *Where is the router?* Les adverbes *always, usually, often, sometimes, rarely, never* se placent généralement avant le verbe principal (*I often use Linux*) mais après BE (*The network is usually stable*).",
+        "en": "Question words include **who, what, where, when, why, which, whose, how**. Structure: *Where does the technician work?* With BE: *Where is the router?* Frequency adverbs such as *always, usually, often, sometimes, rarely, never* usually come before the main verb (*I often use Linux*) but after BE (*The network is usually stable*)."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Vocabulaire du matériel et comparatifs",
+        "en": "Hardware vocabulary and comparisons"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "*Processor/CPU* = processeur ; *RAM* = mémoire vive ; *motherboard* = carte mère ; *storage drive* = support de stockage ; *keyboard/mouse* = clavier/souris ; *screen/monitor* = écran ; *printer* = imprimante ; *SSD* = disque à mémoire flash. Pour comparer deux appareils, utiliser **-er than** avec les adjectifs courts (*faster than*) ou **more + adjective + than** (*more reliable than*). Superlatif : *the fastest / the most reliable*.",
+        "en": "*Processor/CPU; RAM; motherboard; storage drive; keyboard/mouse; screen/monitor; printer; SSD.* To compare two devices, use **-er than** with short adjectives (*faster than*) or **more + adjective + than** (*more reliable than*). Superlatives: *the fastest / the most reliable*."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Comparer deux ordinateurs",
+        "en": "Comparing two computers"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Computer A has 8 GB of RAM and a hard disk drive. Computer B has 16 GB of RAM and an SSD. Computer B has more RAM than Computer A. Its SSD is generally faster than a traditional hard disk. A keyboard is used for typing; a screen is used to display information.",
+            "en": "Computer A has 8 GB of RAM and a hard disk drive. Computer B has 16 GB of RAM and an SSD. Computer B has more RAM than Computer A. Its SSD is generally faster than a traditional hard disk. A keyboard is used for typing; a screen is used to display information."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Transforme en question et négation : *The technician checks the network.*",
+        "en": "Change into a question and a negative: *The technician checks the network.*"
+      },
+      "hints": [
+        {
+          "fr": "Utilise DOES et remets le verbe à sa forme de base.",
+          "en": "Use DOES and return the verb to its base form."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Question: Does the technician check the network? Negative: The technician does not check the network.",
+            "en": "Question: Does the technician check the network? Negative: The technician does not check the network."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Do/does construisent les questions et négations au présent simple.",
+          "en": "Do/does form present-simple questions and negatives."
+        },
+        {
+          "fr": "La troisième personne prend -s uniquement à l’affirmatif.",
+          "en": "The third person takes -s only in affirmative statements."
+        },
+        {
+          "fr": "Un comparatif utilise -er than ou more… than.",
+          "en": "A comparative uses -er than or more… than."
+        }
+      ]
+    }
+  ]
+}
