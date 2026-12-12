@@ -1,0 +1,693 @@
+{
+ "objectives": [
+  {
+   "fr": "Choisir entre while, do-while et for selon la situation",
+   "en": "Choose between while, do-while and for according to the task"
+  },
+  {
+   "fr": "Contrôler une boucle avec break et continue, y compris dans des boucles imbriquées",
+   "en": "Control loops with break and continue, including nested loops"
+  },
+  {
+   "fr": "Éviter les boucles infinies et les erreurs de bornes",
+   "en": "Avoid infinite loops and off-by-one errors"
+  },
+  {
+   "fr": "Déclarer, initialiser et parcourir des tableaux à une ou deux dimensions",
+   "en": "Declare, initialize and traverse one-dimensional and two-dimensional arrays"
+  },
+  {
+   "fr": "Utiliser les méthodes courantes de la classe Arrays",
+   "en": "Use common methods from the Arrays class"
+  },
+  {
+   "fr": "Réaliser une recherche et un tri simples dans un tableau",
+   "en": "Implement a simple search and sort on an array"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Répéter une action avec une boucle",
+    "en": "Repeating an action with a loop"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **boucle** exécute plusieurs fois un bloc d'instructions tant qu'une condition le permet. Elle évite de recopier le même code et permet de traiter une quantité de données qui peut varier. Une boucle bien conçue comporte généralement trois éléments : une initialisation, une condition d'arrêt et une mise à jour qui rapproche l'exécution de cette condition.",
+    "en": "A **loop** executes a block of statements repeatedly while a condition allows it. It avoids copying the same code and makes it possible to process an amount of data that may vary. A well-designed loop generally has three elements: initialization, a stopping condition and an update that moves execution towards that condition."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Itération",
+    "en": "Iteration"
+   },
+   "text": {
+    "fr": "Une **itération** est un passage complet dans le corps d'une boucle. Une boucle peut effectuer zéro, une ou plusieurs itérations selon sa condition et les instructions exécutées.",
+    "en": "An **iteration** is one complete pass through a loop body. Depending on its condition and the statements executed, a loop may perform zero, one or several iterations."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Java propose trois structures principales. while teste la condition avant chaque passage ; do-while exécute le corps avant le premier test ; for regroupe souvent l'initialisation, la condition et la mise à jour sur une seule ligne. Le choix dépend surtout de la lisibilité et du moment où le test doit avoir lieu.",
+    "en": "Java provides three main loop structures. while tests the condition before each pass; do-while executes the body before the first test; for often groups initialization, condition and update on one line. The choice mainly depends on readability and on when the test must take place."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Début de la répétition\"] --> B{\"Le bloc doit-il<br/>s'exécuter au moins une fois ?\"}\n  B -->|\"Oui\"| C[\"do-while\"]\n  B -->|\"Non\"| D{\"Le nombre de tours<br/>est-il connu ?\"}\n  D -->|\"Oui\"| E[\"for\"]\n  D -->|\"Non\"| F[\"while\"]",
+    "en": "flowchart TB\n  A[\"Start repetition\"] --> B{\"Must the body<br/>run at least once?\"}\n  B -->|\"Yes\"| C[\"do-while\"]\n  B -->|\"No\"| D{\"Is the number of passes<br/>known?\"}\n  D -->|\"Yes\"| E[\"for\"]\n  D -->|\"No\"| F[\"while\"]"
+   },
+   "caption": {
+    "fr": "Choisir une structure de répétition",
+    "en": "Choosing a repetition structure"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "while : tester avant d'exécuter",
+    "en": "while: test before execution"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La boucle **while** évalue sa condition avant le corps. Si la condition est fausse dès le départ, aucune instruction du corps n'est exécutée. Elle convient lorsque le nombre de répétitions dépend d'un événement ou d'une valeur qui évolue pendant le programme, par exemple attendre qu'un solde atteigne un seuil.",
+    "en": "The **while** loop evaluates its condition before entering the body. If the condition is false from the start, none of the body statements run. It is suitable when the number of repetitions depends on an event or a value that changes while the program runs, for example waiting for a balance to reach a threshold."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class CompterWhile {\n    public static void main(String[] args) {\n        int compteur = 1;\n        while (compteur <= 5) {\n            System.out.println(compteur);\n            compteur++;\n        }\n    }\n}",
+   "caption": {
+    "fr": "Compter de 1 à 5 avec while",
+    "en": "Counting from 1 to 5 with while"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "À chaque tour, le programme affiche compteur puis l'incrémente. Lorsque compteur vaut 6, le test devient faux et la boucle s'arrête. Si compteur n'était jamais modifié, la condition resterait vraie : le programme tournerait sans fin.",
+    "en": "On each pass, the program prints compteur and then increments it. When compteur becomes 6, the test is false and the loop stops. If compteur were never changed, the condition would remain true and the program would run forever."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Condition de continuation",
+    "en": "Continuation condition"
+   },
+   "text": {
+    "fr": "La **condition de continuation** est l'expression booléenne qui doit rester vraie pour commencer une nouvelle itération. Pour éviter une boucle infinie, vérifiez que le corps peut la rendre fausse, ou qu'une sortie alternative est prévue.",
+    "en": "The **continuation condition** is the Boolean expression that must remain true for a new iteration to begin. To avoid an infinite loop, check that the body can make it false or that an alternative exit is provided."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une boucle while peut légitimement effectuer zéro tour. Ne placez pas une lecture ou une mise à jour indispensable uniquement dans son corps si la condition initiale peut être fausse.",
+    "en": "A while loop may legitimately perform zero iterations. Do not place an essential read or update only inside its body if the initial condition may be false."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "do-while : exécuter au moins une fois",
+    "en": "do-while: execute at least once"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La boucle **do-while** exécute d'abord son corps, puis vérifie la condition. Elle effectue donc toujours au moins une itération. Elle est adaptée à un menu qui doit être affiché avant de demander à l'utilisateur s'il souhaite recommencer. N'oubliez pas le point-virgule après la condition.",
+    "en": "The **do-while** loop executes its body first and checks the condition afterwards. It therefore always performs at least one iteration. It is suitable for a menu that must be displayed before asking the user whether to repeat. Remember the semicolon after the condition."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Menu {\n    public static void main(String[] args) {\n        int choix = 0;\n        do {\n            System.out.println(\"1. Consulter\");\n            System.out.println(\"2. Quitter\");\n            choix = 2; // simulation d'un choix\n        } while (choix != 2);\n        System.out.println(\"Fin du menu\");\n    }\n}",
+   "caption": {
+    "fr": "Répéter un menu au moins une fois",
+    "en": "Displaying a menu at least once"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans cet exemple, le menu s'affiche une fois. Le choix simulé vaut 2 ; la condition choix != 2 est donc fausse et le programme sort. Dans une application réelle, la valeur de choix serait lue au clavier et contrôlée avant de poursuivre.",
+    "en": "In this example, the menu is displayed once. The simulated choice is 2, so the condition choix != 2 is false and the program exits. In a real application, the choice would be read from the keyboard and checked before continuing."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "La syntaxe complète est do { instructions } while (condition);. Le point-virgule final fait partie de l'instruction.",
+    "en": "The complete syntax is do { statements } while (condition);. The final semicolon is part of the statement."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "for : maîtriser le compteur",
+    "en": "for: managing a counter"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La boucle **for** est pratique lorsque le nombre de tours est connu ou dépend d'un compteur. Sa forme classique est for (initialisation; condition; mise à jour). L'initialisation est exécutée une seule fois ; la condition est testée avant chaque tour ; la mise à jour intervient après le corps.",
+    "en": "The **for** loop is convenient when the number of passes is known or depends on a counter. Its classic form is for (initialization; condition; update). Initialization runs once; the condition is checked before each pass; the update runs after the body."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  A[\"Initialisation\"] --> B{\"Condition vraie ?\"}\n  B -->|\"Non\"| F[\"Sortie de boucle\"]\n  B -->|\"Oui\"| C[\"Exécuter le corps\"]\n  C --> D[\"Mise à jour\"]\n  D --> B",
+    "en": "flowchart TB\n  A[\"Initialization\"] --> B{\"Condition true?\"}\n  B -->|\"No\"| F[\"Exit loop\"]\n  B -->|\"Yes\"| C[\"Execute the body\"]\n  C --> D[\"Update\"]\n  D --> B"
+   },
+   "caption": {
+    "fr": "Déroulement d'une boucle for",
+    "en": "Execution of a for loop"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Somme {\n    public static void main(String[] args) {\n        int somme = 0;\n        for (int i = 1; i <= 100; i++) {\n            somme += i;\n        }\n        System.out.println(somme); // 5050\n    }\n}",
+   "caption": {
+    "fr": "Somme des entiers de 1 à 100",
+    "en": "Sum of integers from 1 to 100"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La variable i est déclarée dans l'en-tête : sa portée se limite à la boucle. Le test i <= 100 inclut 100. Si vous écriviez i < 100, la dernière valeur ajoutée serait 99. Cette différence illustre l'erreur dite **off-by-one**, ou erreur d'un cran.",
+    "en": "The variable i is declared in the header, so its scope is limited to the loop. The test i <= 100 includes 100. If you wrote i < 100, the last value added would be 99. This difference illustrates an **off-by-one error**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Erreur off-by-one",
+    "en": "Off-by-one error"
+   },
+   "text": {
+    "fr": "Une **erreur off-by-one** survient lorsqu'une limite est décalée d'une unité, par exemple en effectuant 9 tours au lieu de 10 ou en tentant d'accéder à l'indice 10 d'un tableau de 10 éléments.",
+    "en": "An **off-by-one error** occurs when a boundary is shifted by one unit, for example performing 9 iterations instead of 10 or attempting to access index 10 in an array of 10 elements."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les boucles peuvent être imbriquées : une boucle interne s'exécute entièrement pour chaque itération de la boucle externe. Deux boucles de 3 tours produisent ainsi 3 × 3 passages du corps interne. Cette technique sert notamment à parcourir les lignes et les colonnes d'une matrice.",
+    "en": "Loops can be nested: an inner loop runs completely for each iteration of the outer loop. Two loops of three iterations therefore produce 3 × 3 passes through the inner body. This technique is commonly used to traverse matrix rows and columns."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Grille {\n    public static void main(String[] args) {\n        for (int ligne = 1; ligne <= 3; ligne++) {\n            for (int colonne = 1; colonne <= 3; colonne++) {\n                System.out.print(\"(\" + ligne + \",\" + colonne + \") \");\n            }\n            System.out.println();\n        }\n    }\n}",
+   "caption": {
+    "fr": "Boucles imbriquées",
+    "en": "Nested loops"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Contrôler une boucle avec break et continue",
+    "en": "Controlling a loop with break and continue"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'instruction **break** termine immédiatement la boucle la plus proche qui la contient. Elle est utile lorsqu'une recherche a trouvé son résultat ou lorsqu'un menu reçoit une commande de sortie. L'instruction **continue** abandonne le reste du corps courant et passe directement à l'itération suivante, après la mise à jour prévue pour une boucle for.",
+    "en": "The **break** statement immediately terminates the nearest enclosing loop. It is useful when a search has found its result or when a menu receives an exit command. The **continue** statement skips the rest of the current body and moves directly to the next iteration, after the update scheduled for a for loop."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Impairs {\n    public static void main(String[] args) {\n        for (int n = 1; n <= 10; n++) {\n            if (n % 2 == 0) {\n                continue;\n            }\n            System.out.print(n + \" \");\n        }\n    }\n}",
+   "caption": {
+    "fr": "Ignorer les nombres pairs",
+    "en": "Skipping even numbers"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le programme affiche 1 3 5 7 9. Lorsque n est pair, continue évite l'affichage, mais le mécanisme de la boucle for effectue quand même n++. Dans une boucle while, vérifiez que continue ne saute pas une mise à jour indispensable placée à la fin du corps : cela pourrait créer une boucle infinie.",
+    "en": "The program prints 1 3 5 7 9. When n is even, continue skips the print statement, but the for loop still performs n++. In a while loop, make sure continue does not skip an essential update placed at the end of the body: that could create an infinite loop."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "break et continue concernent la boucle la plus proche. Dans des boucles imbriquées, un break intérieur ne termine pas automatiquement la boucle extérieure. Évitez les sorties multiples difficiles à suivre ; une condition explicite ou une méthode dédiée peut rendre le code plus clair.",
+    "en": "break and continue apply to the nearest loop. In nested loops, an inner break does not automatically terminate the outer loop. Avoid multiple exits that are difficult to follow; an explicit condition or a dedicated method may make the code clearer."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Déclarer et parcourir un tableau à une dimension",
+    "en": "Declaring and traversing a one-dimensional array"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **tableau** est un objet qui contient un nombre fixé d'éléments du même type. Il est utile pour conserver une série de notes, de températures ou de mesures. Les indices commencent à zéro : le premier élément est à l'indice 0 et le dernier à l'indice length - 1. La propriété length donne le nombre d'éléments.",
+    "en": "An **array** is an object that stores a fixed number of elements of the same type. It is useful for keeping a series of grades, temperatures or measurements. Indices start at zero: the first element is at index 0 and the last is at index length - 1. The length property gives the number of elements."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Indice",
+    "en": "Index"
+   },
+   "text": {
+    "fr": "Un **indice** est la position numérique utilisée pour accéder à un élément du tableau. Pour un tableau de longueur n, les indices valides vont de 0 à n - 1.",
+    "en": "An **index** is the numeric position used to access an array element. For an array of length n, valid indices range from 0 to n - 1."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "import java.util.Arrays;\n\npublic class Notes {\n    public static void main(String[] args) {\n        int[] notes = {12, 15, 9, 17};\n        for (int i = 0; i < notes.length; i++) {\n            System.out.println(\"Indice \" + i + \" : \" + notes[i]);\n        }\n        System.out.println(Arrays.toString(notes));\n    }\n}",
+   "caption": {
+    "fr": "Déclarer, créer et parcourir un tableau",
+    "en": "Declaring, creating and traversing an array"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La déclaration int[] notes indique le type du tableau. Les accolades initialisent ici quatre valeurs. Il est aussi possible d'écrire int[] mesures = new int[5]; : Java crée alors cinq cases initialisées à zéro. Pour un tableau de références, les cases sont initialisées à null ; pour boolean, à false.",
+    "en": "The declaration int[] notes specifies the array type. The braces initialize four values here. You can also write int[] measurements = new int[5];: Java then creates five cells initialized to zero. For an array of references, cells are initialized to null; for boolean, to false."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le parcours classique avec for donne accès à l'indice, ce qui permet de modifier une case ou de comparer des positions. Le **for-each** est plus concis lorsqu'on a seulement besoin de lire chaque valeur :",
+    "en": "A classic for traversal gives access to the index, which makes it possible to modify a cell or compare positions. The **for-each** loop is shorter when you only need to read each value:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int[] mesures = {18, 21, 19};\nfor (int valeur : mesures) {\n    System.out.println(valeur);\n}",
+   "code_en": "int[] measurements = {18, 21, 19};\nfor (int value : measurements) {\n    System.out.println(value);\n}",
+   "caption": {
+    "fr": "Parcours avec for-each",
+    "en": "Traversal with for-each"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le for-each fournit la valeur de chaque élément, pas son indice. Affecter une nouvelle valeur à la variable valeur ne remplace pas l'élément du tableau. Pour modifier les cases, utilisez généralement un for classique avec un indice.",
+    "en": "for-each provides the value of each element, not its index. Assigning a new value to the variable value does not replace the array element. To modify cells, generally use a classic for loop with an index."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Tableaux à deux dimensions et tableaux irréguliers",
+    "en": "Two-dimensional and jagged arrays"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un tableau à deux dimensions représente des données organisées en lignes et colonnes, par exemple les notes de plusieurs étudiants dans plusieurs matières. En Java, il s'agit d'un tableau dont chaque élément est lui-même un tableau. On accède à une case avec deux indices : matrice[ligne][colonne]. Chaque dimension commence à zéro.",
+    "en": "A two-dimensional array represents data arranged in rows and columns, such as the grades of several students in several subjects. In Java, it is an array whose elements are themselves arrays. A cell is accessed with two indices: matrix[row][column]. Each dimension starts at zero."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  M[\"matrice\"] --> R0[\"Ligne 0\"]\n  M --> R1[\"Ligne 1\"]\n  M --> R2[\"Ligne 2\"]\n  R0 --> A[\"[0][0]  [0][1]  [0][2]\"]\n  R1 --> B[\"[1][0]  [1][1]  [1][2]\"]\n  R2 --> C[\"[2][0]  [2][1]  [2][2]\"]",
+    "en": "flowchart TB\n  M[\"matrix\"] --> R0[\"Row 0\"]\n  M --> R1[\"Row 1\"]\n  M --> R2[\"Row 2\"]\n  R0 --> A[\"[0][0]  [0][1]  [0][2]\"]\n  R1 --> B[\"[1][0]  [1][1]  [1][2]\"]\n  R2 --> C[\"[2][0]  [2][1]  [2][2]\"]"
+   },
+   "caption": {
+    "fr": "Lire une matrice 3 par 3",
+    "en": "Reading a 3-by-3 matrix"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Matrice {\n    public static void main(String[] args) {\n        int[][] ventes = {\n            {12, 15, 10},\n            {8, 11, 14},\n            {16, 9, 13}\n        };\n        for (int i = 0; i < ventes.length; i++) {\n            for (int j = 0; j < ventes[i].length; j++) {\n                System.out.print(ventes[i][j] + \" \");\n            }\n            System.out.println();\n        }\n    }\n}",
+   "caption": {
+    "fr": "Construire et parcourir une matrice",
+    "en": "Creating and traversing a matrix"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "ventes.length donne le nombre de lignes. ventes[i].length donne le nombre de colonnes de la ligne i. Cette seconde forme est importante, car Java autorise les **tableaux irréguliers** : chaque ligne peut avoir une longueur différente. Par exemple, int[][] triangle = {{1}, {2, 3}, {4, 5, 6}}; contient trois lignes de longueurs 1, 2 et 3.",
+    "en": "ventes.length gives the number of rows. ventes[i].length gives the number of columns in row i. This second form matters because Java allows **jagged arrays**: each row may have a different length. For example, int[][] triangle = {{1}, {2, 3}, {4, 5, 6}}; contains three rows of lengths 1, 2 and 3."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Tableau irrégulier",
+    "en": "Jagged array"
+   },
+   "text": {
+    "fr": "Un **tableau irrégulier** est un tableau à deux dimensions dont les lignes n'ont pas toutes le même nombre d'éléments. Il est possible de créer chaque ligne séparément et de parcourir chaque ligne avec sa propre propriété length.",
+    "en": "A **jagged array** is a two-dimensional array whose rows do not all have the same number of elements. Each row can be created separately and traversed using its own length property."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Utiliser Arrays, rechercher et trier",
+    "en": "Using Arrays, searching and sorting"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La classe utilitaire **Arrays**, dans java.util, fournit des opérations courantes sur les tableaux. Importez-la avec import java.util.Arrays;. sort trie en place les éléments d'un tableau ; toString produit une représentation lisible ; copyOf crée une copie de la longueur demandée ; fill remplit toutes les cases avec une valeur. Pour un tableau d'objets, l'ordre de tri dépend de l'ordre naturel ou d'un comparateur.",
+    "en": "The **Arrays** utility class, in java.util, provides common array operations. Import it with import java.util.Arrays;. sort sorts an array in place; toString produces a readable representation; copyOf creates a copy of the requested length; fill fills all cells with a value. For an object array, the sorting order depends on natural ordering or a comparator."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "import java.util.Arrays;\n\npublic class OutilsTableau {\n    public static void main(String[] args) {\n        int[] valeurs = {7, 2, 9, 4};\n        Arrays.sort(valeurs);\n        System.out.println(Arrays.toString(valeurs));\n        int[] copie = Arrays.copyOf(valeurs, 6);\n        Arrays.fill(copie, 4, 6, 0);\n        System.out.println(Arrays.toString(copie));\n    }\n}",
+   "caption": {
+    "fr": "Méthodes de Arrays",
+    "en": "Arrays methods"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après sort, valeurs contient 2, 4, 7, 9. copyOf(valeurs, 6) crée un nouveau tableau de six cases ; les quatre premières reprennent les valeurs et les deux dernières valent zéro. fill(copie, 4, 6, 0) remplit l'intervalle dont le début est inclus et la fin exclue.",
+    "en": "After sort, valeurs contains 2, 4, 7, 9. copyOf(valeurs, 6) creates a new six-cell array; the first four cells contain the original values and the last two are zero. fill(copie, 4, 6, 0) fills the interval whose start is included and whose end is excluded."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **recherche linéaire** examine les éléments un par un jusqu'à trouver la valeur ou atteindre la fin. Elle fonctionne même si le tableau n'est pas trié. Pour un tableau trié, Arrays.binarySearch peut rechercher plus rapidement, mais le résultat doit être interprété correctement : une valeur absente produit un indice négatif. La recherche binaire exige que le tableau soit trié selon le même ordre.",
+    "en": "A **linear search** examines elements one by one until it finds the value or reaches the end. It also works when the array is not sorted. For a sorted array, Arrays.binarySearch can search faster, but its result must be interpreted correctly: a missing value produces a negative index. Binary search requires the array to be sorted using the same ordering."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Rechercher une note dans une liste",
+    "en": "Searching for a grade in a list"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un enseignant veut savoir si la note 14 figure dans un tableau. La recherche linéaire compare successivement chaque valeur. On mémorise l'indice trouvé ; -1 signifie que la valeur est absente.",
+      "en": "A teacher wants to know whether grade 14 appears in an array. Linear search compares each value in turn. The program stores the index found; -1 means the value is absent."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public class RechercheNote {\n    public static void main(String[] args) {\n        int[] notes = {11, 14, 8, 16, 13};\n        int cible = 14;\n        int position = -1;\n        for (int i = 0; i < notes.length; i++) {\n            if (notes[i] == cible) {\n                position = i;\n                break;\n            }\n        }\n        System.out.println(position); // 1\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La valeur 14 se trouve à l'indice 1. break arrête la boucle dès que la première occurrence est trouvée. Si plusieurs occurrences existent et que vous voulez toutes les positions, ne quittez pas la boucle au premier résultat.",
+      "en": "The value 14 is at index 1. break stops the loop as soon as the first occurrence is found. If several occurrences exist and you want every position, do not exit the loop after the first result."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer une moyenne et repérer les valeurs extrêmes",
+    "en": "Calculating an average and finding extreme values"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une coopérative relève les quantités de riz vendues pendant quatre jours : 120, 95, 140 et 105 kg. Le programme calcule la moyenne, puis repère la plus grande quantité. Le tableau évite de créer une variable distincte pour chaque journée.",
+      "en": "A cooperative records the quantities of rice sold over four days: 120, 95, 140 and 105 kg. The program calculates the average and then finds the largest quantity. The array avoids creating a separate variable for each day."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public class BilanVentes {\n    public static void main(String[] args) {\n        int[] ventes = {120, 95, 140, 105};\n        int total = 0;\n        int maximum = ventes[0];\n        for (int valeur : ventes) {\n            total += valeur;\n            if (valeur > maximum) {\n                maximum = valeur;\n            }\n        }\n        double moyenne = (double) total / ventes.length;\n        System.out.println(\"Moyenne : \" + moyenne); // 115.0\n        System.out.println(\"Maximum : \" + maximum); // 140\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le total vaut 460 kg. La division par 4 donne une moyenne de 115 kg ; le maximum est 140 kg. Le cast (double) est placé avant la division pour éviter une division entière si la moyenne n'est pas exacte.",
+      "en": "The total is 460 kg. Dividing by 4 gives an average of 115 kg; the maximum is 140 kg. The cast (double) is placed before division to avoid integer division if the average is not exact."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Prévenir les erreurs de boucle et de tableau",
+    "en": "Preventing loop and array errors"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L'exception **ArrayIndexOutOfBoundsException** apparaît lorsqu'un programme utilise un indice négatif ou supérieur ou égal à la longueur du tableau. Pour un tableau de longueur 4, notes[4] est invalide : les indices autorisés sont 0, 1, 2 et 3. Une boucle de parcours sûre utilise généralement i < notes.length, et non i <= notes.length.",
+    "en": "The **ArrayIndexOutOfBoundsException** exception occurs when a program uses a negative index or an index greater than or equal to the array length. For an array of length 4, notes[4] is invalid: the allowed indices are 0, 1, 2 and 3. A safe traversal loop generally uses i < notes.length, not i <= notes.length."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Dépassement d'indice",
+    "en": "Index out of bounds"
+   },
+   "text": {
+    "fr": "Un **dépassement d'indice** est un accès à une position qui n'existe pas dans le tableau. Contrôlez toujours les limites avant un accès calculé, particulièrement dans les boucles imbriquées et les matrices irrégulières.",
+    "en": "An **index out of bounds** error is an access to a position that does not exist in the array. Always check the limits before a calculated access, especially in nested loops and jagged matrices."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour diagnostiquer une boucle, écrivez les premières valeurs du compteur, vérifiez la condition avant chaque tour et repérez l'instruction qui modifie le compteur. Pour un tableau, notez sa longueur et les indices effectivement utilisés. Les tests sur un tableau vide, un tableau d'un seul élément et le dernier indice valide révèlent souvent les erreurs de bornes.",
+    "en": "To diagnose a loop, write down the first counter values, check the condition before each pass and identify the statement that changes the counter. For an array, note its length and the indices actually used. Tests with an empty array, a one-element array and the last valid index often reveal boundary errors."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un tableau Java ne change pas automatiquement de taille. Arrays.copyOf peut produire un nouveau tableau, mais la variable doit ensuite référencer cette copie. Pour une collection de taille variable, les classes comme ArrayList seront étudiées dans un chapitre ultérieur.",
+    "en": "A Java array does not automatically change size. Arrays.copyOf can create a new array, but the variable must then refer to that copy. For a variable-size collection, classes such as ArrayList will be studied in a later chapter."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez une boucle while qui affiche les entiers de 5 à 1 dans l'ordre décroissant. Expliquez pourquoi elle s'arrête.",
+    "en": "Write a while loop that displays the integers from 5 down to 1. Explain why it stops."
+   },
+   "hints": [
+    {
+     "fr": "Initialisez le compteur à 5 et continuez tant qu'il est supérieur ou égal à 1.",
+     "en": "Initialize the counter to 5 and continue while it is greater than or equal to 1."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public class Exercice1 {\n    public static void main(String[] args) {\n        int n = 5;\n        while (n >= 1) {\n            System.out.print(n + \" \");\n            n--;\n        }\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le compteur diminue d'une unité à chaque tour. Après l'affichage de 1, il vaut 0 ; la condition 0 >= 1 est fausse. La boucle s'arrête donc après cinq itérations.",
+      "en": "The counter decreases by one on each pass. After printing 1, it becomes 0; the condition 0 >= 1 is false. The loop therefore stops after five iterations."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Déclarez un tableau de six températures entières, puis affichez chaque valeur avec for-each. Calculez également le nombre de valeurs strictement supérieures à 30.",
+    "en": "Declare an array of six integer temperatures, then print each value with for-each. Also calculate how many values are strictly greater than 30."
+   },
+   "hints": [
+    {
+     "fr": "Initialisez un compteur à zéro et incrémentez-le dans le for-each lorsque la température dépasse 30.",
+     "en": "Initialize a counter to zero and increment it in the for-each loop when the temperature is greater than 30."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public class Exercice2 {\n    public static void main(String[] args) {\n        int[] temperatures = {28, 31, 34, 29, 32, 30};\n        int nombre = 0;\n        for (int t : temperatures) {\n            System.out.print(t + \" \");\n            if (t > 30) {\n                nombre++;\n            }\n        }\n        System.out.println(\"\\nNombre supérieur à 30 : \" + nombre);\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les valeurs supérieures à 30 sont 31, 34 et 32. Le compteur final vaut donc 3. La valeur 30 n'est pas comptée, car la condition est strictement supérieure.",
+      "en": "The values greater than 30 are 31, 34 and 32. The final counter is therefore 3. The value 30 is not counted because the condition is strictly greater."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "On dispose du tableau int[] scores = {9, 15, 12, 7, 18}. Écrivez un programme qui copie le tableau, trie la copie avec Arrays.sort, puis affiche le tableau initial et la copie triée.",
+    "en": "Given int[] scores = {9, 15, 12, 7, 18}, write a program that copies the array, sorts the copy with Arrays.sort, then prints the original array and the sorted copy."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez Arrays.copyOf(scores, scores.length) avant d'appeler sort sur la copie.",
+     "en": "Use Arrays.copyOf(scores, scores.length) before calling sort on the copy."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "import java.util.Arrays;\n\npublic class Exercice3 {\n    public static void main(String[] args) {\n        int[] scores = {9, 15, 12, 7, 18};\n        int[] tries = Arrays.copyOf(scores, scores.length);\n        Arrays.sort(tries);\n        System.out.println(Arrays.toString(scores));\n        System.out.println(Arrays.toString(tries));\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le tableau initial conserve l'ordre 9, 15, 12, 7, 18. La copie contient 7, 9, 12, 15, 18. sort modifie le tableau reçu : trier la copie permet de préserver les données d'origine.",
+      "en": "The original array keeps the order 9, 15, 12, 7, 18. The copy contains 7, 9, 12, 15, 18. sort modifies the array it receives: sorting the copy preserves the original data."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une matrice contient les présences de trois étudiants sur quatre jours : int[][] presences = {{1, 1, 0, 1}, {1, 0, 1, 1}, {1, 1, 1, 1}}. Calculez le total des présences de chaque étudiant avec deux boucles.",
+    "en": "A matrix stores the attendance of three students over four days: int[][] attendance = {{1, 1, 0, 1}, {1, 0, 1, 1}, {1, 1, 1, 1}}. Calculate the total attendance for each student using two loops."
+   },
+   "hints": [
+    {
+     "fr": "La boucle externe parcourt les lignes ; la boucle interne additionne les cases de la ligne courante.",
+     "en": "The outer loop traverses rows; the inner loop adds the cells in the current row."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public class Exercice4 {\n    public static void main(String[] args) {\n        int[][] presences = {\n            {1, 1, 0, 1},\n            {1, 0, 1, 1},\n            {1, 1, 1, 1}\n        };\n        for (int i = 0; i < presences.length; i++) {\n            int total = 0;\n            for (int j = 0; j < presences[i].length; j++) {\n                total += presences[i][j];\n            }\n            System.out.println(\"Étudiant \" + i + \" : \" + total);\n        }\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les totaux sont respectivement 3, 3 et 4. La longueur de chaque ligne est lue avec presences[i].length ; cette pratique reste correcte même si les lignes ont des tailles différentes.",
+      "en": "The totals are 3, 3 and 4 respectively. The length of each row is read with presences[i].length; this remains correct even if the rows have different sizes."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un programme doit rechercher une valeur dans un tableau et afficher son indice, ou -1 si elle est absente. Un étudiant propose une boucle for avec la condition i <= valeurs.length. Identifiez le défaut, corrigez-le et expliquez pourquoi break est utile après une correspondance.",
+    "en": "A program must search for a value in an array and print its index, or -1 if it is absent. A student suggests a for loop with the condition i <= values.length. Identify the defect, correct it and explain why break is useful after a match."
+   },
+   "hints": [
+    {
+     "fr": "Le dernier indice valide est length - 1. La condition de parcours doit exclure length.",
+     "en": "The last valid index is length - 1. The traversal condition must exclude length."
+    },
+    {
+     "fr": "Initialisez la position à -1 et ne la modifiez que lorsque la valeur est trouvée.",
+     "en": "Initialize the position to -1 and change it only when the value is found."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public class Exercice5 {\n    public static void main(String[] args) {\n        int[] valeurs = {6, 3, 11, 8};\n        int cible = 11;\n        int position = -1;\n        for (int i = 0; i < valeurs.length; i++) {\n            if (valeurs[i] == cible) {\n                position = i;\n                break;\n            }\n        }\n        System.out.println(position);\n    }\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La condition i <= valeurs.length autoriserait i à atteindre length et provoquerait un accès invalide. La condition correcte est i < valeurs.length. break évite les comparaisons inutiles après la première occurrence. Si la valeur est absente, position reste à -1.",
+      "en": "The condition i <= values.length would allow i to reach length and cause an invalid access. The correct condition is i < values.length. break avoids unnecessary comparisons after the first occurrence. If the value is absent, position remains -1."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "while teste avant le corps ; do-while exécute au moins une fois ; for regroupe compteur, condition et mise à jour.",
+     "en": "while tests before the body; do-while executes at least once; for groups counter, condition and update."
+    },
+    {
+     "fr": "break termine la boucle la plus proche ; continue passe à l'itération suivante.",
+     "en": "break terminates the nearest loop; continue moves to the next iteration."
+    },
+    {
+     "fr": "Une boucle doit faire évoluer son état vers une condition d'arrêt ; contrôlez les limites pour éviter les erreurs off-by-one.",
+     "en": "A loop must move its state towards a stopping condition; check boundaries to avoid off-by-one errors."
+    },
+    {
+     "fr": "Un tableau contient des éléments de même type et de taille fixe ; ses indices vont de 0 à length - 1.",
+     "en": "An array stores elements of the same type and has a fixed size; its indices range from 0 to length - 1."
+    },
+    {
+     "fr": "for convient lorsque l'indice est nécessaire ; for-each simplifie le parcours en lecture.",
+     "en": "for is suitable when the index is needed; for-each simplifies read-only traversal."
+    },
+    {
+     "fr": "Un tableau à deux dimensions est un tableau de tableaux ; chaque ligne peut avoir sa propre longueur.",
+     "en": "A two-dimensional array is an array of arrays; each row may have its own length."
+    },
+    {
+     "fr": "Arrays.sort, toString, copyOf et fill facilitent le traitement des tableaux ; la recherche linéaire fonctionne sans tri préalable.",
+     "en": "Arrays.sort, toString, copyOf and fill simplify array processing; linear search does not require prior sorting."
+    },
+    {
+     "fr": "ArrayIndexOutOfBoundsException signale un indice invalide : vérifiez les limites avant chaque accès.",
+     "en": "ArrayIndexOutOfBoundsException indicates an invalid index: check boundaries before every access."
+    }
+   ]
+  }
+ ]
+}
