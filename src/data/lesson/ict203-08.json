@@ -1,0 +1,640 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer pourquoi les transactions concurrentes peuvent améliorer le débit tout en créant des anomalies",
+   "en": "Explain why concurrent transactions can improve throughput while creating anomalies"
+  },
+  {
+   "fr": "Reconnaître les lectures sales, lectures non répétables, lectures fantômes et mises à jour perdues",
+   "en": "Recognize dirty reads, non-repeatable reads, phantom reads and lost updates"
+  },
+  {
+   "fr": "Analyser un ordonnancement et tester sa sérialisabilité avec un graphe de précédence",
+   "en": "Analyse a schedule and test its serializability with a precedence graph"
+  },
+  {
+   "fr": "Utiliser les verrous partagés et exclusifs et expliquer le protocole 2PL",
+   "en": "Use shared and exclusive locks and explain the 2PL protocol"
+  },
+  {
+   "fr": "Détecter un interblocage à l’aide d’un graphe d’attente et proposer un traitement",
+   "en": "Detect a deadlock using a wait-for graph and propose a resolution"
+  },
+  {
+   "fr": "Comparer les niveaux d’isolation, l’estampillage, MVCC et le contrôle optimiste",
+   "en": "Compare isolation levels, timestamp ordering, MVCC and optimistic control"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Pourquoi contrôler la concurrence ?",
+    "en": "Why control concurrency?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un SGBD doit servir plusieurs utilisateurs simultanément. Si chaque transaction attendait que toutes les autres soient terminées, la base serait simple à raisonner mais le temps d’attente serait élevé. L’exécution concurrente permet de chevaucher les opérations d’entrées-sorties et d’augmenter le débit. Elle devient dangereuse lorsque deux transactions lisent ou modifient les mêmes données sans coordination.",
+    "en": "A DBMS must serve several users at the same time. If every transaction had to wait until all others finished, the database would be easy to reason about but response times would be high. Concurrent execution overlaps I/O operations and increases throughput. It becomes dangerous when two transactions read or modify the same data without coordination."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Contrôle de concurrence",
+    "en": "Concurrency control"
+   },
+   "text": {
+    "fr": "Ensemble de mécanismes qui coordonnent les transactions simultanées afin de préserver l’isolation et la cohérence des résultats.",
+    "en": "A set of mechanisms that coordinate simultaneous transactions in order to preserve isolation and consistent results."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le but n’est pas d’interdire toute simultanéité. Il s’agit d’autoriser les opérations compatibles et de retarder, annuler ou recommencer celles dont l’entrelacement pourrait produire un résultat incorrect.",
+    "en": "The goal is not to forbid all simultaneous activity. It is to allow compatible operations and delay, abort or restart operations whose interleaving could produce an incorrect result."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Anomalies d’accès concurrent",
+    "en": "Concurrent-access anomalies"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les anomalies apparaissent lorsque l’ordre des lectures et des écritures modifie le résultat attendu. Le support de cours distingue notamment la perte de mise à jour, la lecture impropre et la lecture non reproductible. Les lectures fantômes complètent cette liste au niveau des ensembles de lignes.",
+    "en": "Anomalies occur when the order of reads and writes changes the expected result. The course material identifies lost updates, dirty reads and non-repeatable reads. Phantom reads complete this list at the level of row sets."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Mise à jour perdue** : deux transactions lisent la même valeur, calculent chacune une nouvelle valeur et la dernière écriture écrase le résultat de l’autre.",
+     "en": "**Lost update**: two transactions read the same value, each computes a new value, and the last write overwrites the other result."
+    },
+    {
+     "fr": "**Lecture sale (dirty read)** : une transaction lit une valeur écrite par une autre transaction qui n’a pas encore validé ; si cette dernière annule, la première a lu une donnée qui n’a jamais été validée.",
+     "en": "**Dirty read**: a transaction reads a value written by another transaction that has not committed; if the writer rolls back, the first transaction has read data that was never committed."
+    },
+    {
+     "fr": "**Lecture non répétable** : une transaction relit une ligne et obtient une valeur différente parce qu’une autre transaction l’a modifiée et validée entre les deux lectures.",
+     "en": "**Non-repeatable read**: a transaction reads a row again and obtains a different value because another transaction changed and committed it between the reads."
+    },
+    {
+     "fr": "**Lecture fantôme** : une même requête de recherche retourne un ensemble de lignes différent parce qu’une autre transaction a inséré ou supprimé des lignes qui satisfont le prédicat.",
+     "en": "**Phantom read**: the same search query returns a different set of rows because another transaction inserted or deleted rows that satisfy the predicate."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "sequenceDiagram\n  participant T1 as Transaction T1\n  participant DB as Database\n  participant T2 as Transaction T2\n  T1->>DB: Read balance = 100\n  T2->>DB: Read balance = 100\n  T1->>DB: Write balance = 110\n  T2->>DB: Write balance = 120\n  Note over DB: Le résultat 110 est écrasé",
+    "en": "sequenceDiagram\n  participant T1 as Transaction T1\n  participant DB as Database\n  participant T2 as Transaction T2\n  T1->>DB: Read balance = 100\n  T2->>DB: Read balance = 100\n  T1->>DB: Write balance = 110\n  T2->>DB: Write balance = 120\n  Note over DB: The value 110 is overwritten"
+   },
+   "caption": {
+    "fr": "Entrelacement provoquant une mise à jour perdue",
+    "en": "Interleaving that causes a lost update"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Deux achats simultanés sur un même stock",
+    "en": "Two simultaneous purchases from the same stock"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un magasin possède 10 unités d’un produit. T1 prépare une vente de 3 unités et T2 une vente de 4 unités. Les deux transactions lisent 10 avant d’écrire. T1 calcule 7 et T2 calcule 6. Si T1 écrit 7 puis T2 écrit 6, la base indique 6 unités restantes alors que 7 unités ont été vendues : une mise à jour a été perdue.",
+      "en": "A shop has 10 units of a product. T1 prepares a sale of 3 units and T2 a sale of 4 units. Both transactions read 10 before writing. T1 computes 7 and T2 computes 6. If T1 writes 7 and then T2 writes 6, the database reports 6 units remaining even though 7 units were sold: one update has been lost."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un verrou exclusif sur la ligne, une mise à jour atomique telle que quantity = quantity - 3 avec contrôle du stock, ou une validation optimiste par version peuvent empêcher ce résultat. La stratégie doit aussi vérifier que le stock ne devient jamais négatif.",
+      "en": "An exclusive row lock, an atomic update such as quantity = quantity - 3 with a stock check, or optimistic version validation can prevent this result. The strategy must also ensure that stock never becomes negative."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Ordonnancements et sérialisabilité",
+    "en": "Schedules and serializability"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **ordonnancement** (schedule) décrit l’ordre dans lequel les opérations de plusieurs transactions sont exécutées. Un ordonnancement série exécute chaque transaction entièrement avant de commencer la suivante. Un ordonnancement entrelacé alterne leurs opérations. Il est correct s’il est équivalent à un ordonnancement série admissible.",
+    "en": "A **schedule** describes the order in which operations from several transactions are executed. A serial schedule executes each transaction completely before starting the next one. An interleaved schedule alternates their operations. It is correct if it is equivalent to an admissible serial schedule."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Sérialisabilité par conflits",
+    "en": "Conflict serializability"
+   },
+   "text": {
+    "fr": "Propriété d’un ordonnancement qui peut être transformé en un ordonnancement série équivalent en échangeant uniquement des opérations non conflictuelles.",
+    "en": "A property of a schedule that can be transformed into an equivalent serial schedule by swapping only non-conflicting operations."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Deux opérations de transactions différentes sont en conflit si elles portent sur le même objet et si au moins l’une est une écriture. Lecture-lecture ne crée pas de conflit ; lecture-écriture, écriture-lecture et écriture-écriture sont conflictuelles. Le graphe de précédence représente ces conflits : un sommet par transaction et une arête Ti → Tj si une opération de Ti doit précéder une opération conflictuelle de Tj.",
+    "en": "Two operations from different transactions conflict if they access the same object and at least one is a write. Read-read creates no conflict; read-write, write-read and write-write do. A precedence graph represents these conflicts: one vertex per transaction and an edge Ti → Tj when an operation of Ti must precede a conflicting operation of Tj."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Construisez un sommet pour chaque transaction.",
+     "en": "Create one vertex for each transaction."
+    },
+    {
+     "fr": "Pour chaque paire d’opérations conflictuelles sur le même objet, ajoutez une arête de la transaction de la première opération vers celle de la seconde.",
+     "en": "For every pair of conflicting operations on the same object, add an edge from the transaction of the first operation to that of the second."
+    },
+    {
+     "fr": "Si le graphe est acyclique, l’ordonnancement est sérialisable par conflits.",
+     "en": "If the graph is acyclic, the schedule is conflict-serializable."
+    },
+    {
+     "fr": "Si le graphe contient un cycle, il n’est pas sérialisable par conflits.",
+     "en": "If the graph contains a cycle, it is not conflict-serializable."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "La sérialisabilité par conflits est une méthode d’analyse. Elle ne signifie pas que le SGBD exécute physiquement les transactions une par une ; il garantit un résultat équivalent à un ordre série.",
+    "en": "Conflict serializability is an analysis method. It does not mean that the DBMS physically runs transactions one at a time; it guarantees a result equivalent to a serial order."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Verrous partagés et exclusifs",
+    "en": "Shared and exclusive locks"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **verrou** limite les opérations autorisées sur un objet pendant une période. Un verrou partagé S autorise la lecture et peut être détenu par plusieurs transactions. Un verrou exclusif X autorise l’écriture et doit être exclusif : une transaction qui détient X empêche les autres transactions d’obtenir S ou X sur le même objet.",
+    "en": "A **lock** restricts the operations allowed on an object for a period of time. A shared lock S allows reading and may be held by several transactions. An exclusive lock X allows writing and must be exclusive: a transaction holding X prevents other transactions from obtaining S or X on the same object."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Verrou partagé (S)",
+    "en": "Shared lock (S)"
+   },
+   "text": {
+    "fr": "Verrou de lecture qui permet à plusieurs transactions de consulter simultanément un même objet, tant qu’aucun verrou exclusif ne le bloque.",
+    "en": "A read lock that allows several transactions to consult the same object at the same time, as long as no exclusive lock blocks it."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Verrou exclusif (X)",
+    "en": "Exclusive lock (X)"
+   },
+   "text": {
+    "fr": "Verrou qui réserve un objet à une transaction pour une modification et empêche les autres transactions de le lire ou de le modifier sous verrou.",
+    "en": "A lock that reserves an object for modification by one transaction and prevents other transactions from reading or modifying it under a lock."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Demande / Verrou détenu     S           X\nS                          Oui         Non\nX                          Non         Non\n\nS avec S : compatible\nS avec X : incompatible\nX avec X : incompatible",
+   "code_en": "Request / Held lock       S           X\nS                         Yes         No\nX                         No          No\n\nS with S: compatible\nS with X: incompatible\nX with X: incompatible",
+   "caption": {
+    "fr": "Matrice de compatibilité des verrous",
+    "en": "Lock compatibility matrix"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Avant de lire, une transaction demande généralement un verrou S ; avant d’écrire, elle demande un verrou X. Si le verrou demandé est incompatible avec un verrou déjà détenu, la transaction attend ou le SGBD choisit de l’annuler selon sa politique. Les verrous peuvent porter sur une ligne, une page, une table ou un autre objet ; une granularité fine augmente la concurrence mais demande davantage de ressources.",
+    "en": "Before reading, a transaction generally requests an S lock; before writing, it requests an X lock. If the requested lock is incompatible with a lock already held, the transaction waits or the DBMS chooses to abort it according to its policy. Locks may apply to a row, page, table or another object; fine granularity increases concurrency but requires more resources."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Verrouillage à deux phases (2PL)",
+    "en": "Two-phase locking (2PL)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le protocole de **verrouillage à deux phases** (2PL) sépare la transaction en deux phases. Pendant la phase de croissance, elle peut acquérir des verrous mais ne les libère pas. Dès qu’elle libère un verrou, elle entre dans la phase de décroissance : elle peut libérer d’autres verrous, mais ne peut plus en acquérir de nouveaux. Cette règle garantit la sérialisabilité par conflits.",
+    "en": "The **two-phase locking** (2PL) protocol separates a transaction into two phases. During the growing phase, it may acquire locks but does not release them. Once it releases a lock, it enters the shrinking phase: it may release more locks but cannot acquire new ones. This rule guarantees conflict serializability."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Début de transaction\"] --> G[\"Croissance<br/>acquérir S ou X\"]\n  G --> P[\"Point de verrouillage\"]\n  P --> D[\"Décroissance<br/>libérer les verrous\"]\n  D --> F[\"COMMIT ou ROLLBACK\"]",
+    "en": "flowchart LR\n  A[\"Transaction begins\"] --> G[\"Growing<br/>acquire S or X\"]\n  G --> P[\"Lock point\"]\n  P --> D[\"Shrinking<br/>release locks\"]\n  D --> F[\"COMMIT or ROLLBACK\"]"
+   },
+   "caption": {
+    "fr": "Les deux phases du protocole 2PL",
+    "en": "The two phases of 2PL"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Deux variantes sont importantes. Le **2PL strict** conserve les verrous exclusifs jusqu’au COMMIT ou ROLLBACK ; il évite qu’une autre transaction lise des écritures non validées et simplifie la reprise. Le **2PL conservatif** demande tous les verrous nécessaires avant de commencer ; s’ils ne sont pas tous disponibles, la transaction attend sans en détenir, ce qui évite les interblocages mais réduit la concurrence.",
+    "en": "Two variants are important. **Strict 2PL** keeps exclusive locks until COMMIT or ROLLBACK; it prevents another transaction from reading uncommitted writes and simplifies recovery. **Conservative 2PL** requests all required locks before starting; if they are not all available, the transaction waits without holding any, which avoids deadlocks but reduces concurrency."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le 2PL classique garantit la sérialisabilité par conflits, mais n’élimine pas à lui seul tous les interblocages. Le 2PL strict est fréquent dans les moteurs relationnels, avec des variations propres à chaque SGBD.",
+    "en": "Classic 2PL guarantees conflict serializability, but it does not by itself eliminate all deadlocks. Strict 2PL is common in relational engines, with DBMS-specific variations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Interblocages : détection et prévention",
+    "en": "Deadlocks: detection and prevention"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **interblocage** (deadlock) apparaît lorsque des transactions s’attendent mutuellement. T1 détient A et attend B ; T2 détient B et attend A. Aucune ne peut continuer. Le graphe d’attente utilise un sommet par transaction et une arête Ti → Tj lorsque Ti attend un verrou détenu par Tj. Un cycle signale un interblocage.",
+    "en": "A **deadlock** occurs when transactions wait for one another. T1 holds A and waits for B; T2 holds B and waits for A. Neither can continue. A wait-for graph uses one vertex per transaction and an edge Ti → Tj when Ti waits for a lock held by Tj. A cycle indicates a deadlock."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Interblocage",
+    "en": "Deadlock"
+   },
+   "text": {
+    "fr": "Situation dans laquelle un ensemble de transactions attend indéfiniment des ressources détenues par les autres transactions du même ensemble.",
+    "en": "A situation in which a set of transactions waits indefinitely for resources held by other transactions in the same set."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  T1[\"T1 détient A<br/>attend B\"] --> T2[\"T2 détient B<br/>attend A\"]\n  T2 --> T1",
+    "en": "flowchart LR\n  T1[\"T1 holds A<br/>waits for B\"] --> T2[\"T2 holds B<br/>waits for A\"]\n  T2 --> T1"
+   },
+   "caption": {
+    "fr": "Graphe d’attente avec un cycle",
+    "en": "Wait-for graph with a cycle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le SGBD peut détecter les cycles périodiquement ou lorsqu’une attente se prolonge. Il choisit une transaction victime, l’annule, libère ses verrous et permet aux autres de continuer. La victime est souvent choisie selon le coût de l’annulation, le travail déjà réalisé ou une priorité.",
+    "en": "The DBMS can detect cycles periodically or when a wait lasts too long. It chooses a victim transaction, rolls it back, releases its locks and allows the others to continue. The victim may be selected according to rollback cost, work already completed or priority."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Prévention** : imposer un ordre global d’acquisition des ressources, ou utiliser une politique fondée sur l’âge des transactions.",
+     "en": "**Prevention**: impose a global order for acquiring resources, or use a policy based on transaction age."
+    },
+    {
+     "fr": "**Détection** : construire le graphe d’attente et rechercher un cycle.",
+     "en": "**Detection**: build the wait-for graph and search for a cycle."
+    },
+    {
+     "fr": "**Résolution** : choisir une victime, effectuer ROLLBACK et éventuellement relancer la transaction.",
+     "en": "**Resolution**: choose a victim, issue ROLLBACK and optionally restart the transaction."
+    },
+    {
+     "fr": "**Réduction du risque** : transactions courtes, ordre de verrouillage cohérent, index adaptés et gestion des erreurs de deadlock.",
+     "en": "**Risk reduction**: short transactions, consistent lock order, suitable indexes and deadlock-error handling."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Éviter un interblocage par ordre d’accès",
+    "en": "Avoiding a deadlock with a consistent access order"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Deux opérations doivent modifier les comptes A et B. T1 doit transférer de A vers B ; T2 doit transférer de B vers A. Si chaque transaction verrouille d’abord son compte source, elles peuvent chacune détenir un verrou et attendre l’autre. Une règle commune — verrouiller toujours le compte dont l’identifiant est le plus petit, puis le plus grand — impose le même ordre et réduit ce risque.",
+      "en": "Two operations must modify accounts A and B. T1 transfers from A to B; T2 transfers from B to A. If each transaction locks its source account first, they may each hold one lock and wait for the other. A common rule — always lock the account with the smaller identifier first, then the larger one — imposes the same order and reduces this risk."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Cette règle doit être appliquée par toutes les opérations qui touchent les mêmes comptes. Elle ne remplace pas la détection d’interblocage, car d’autres tables ou ressources peuvent encore créer un cycle.",
+      "en": "This rule must be followed by every operation that touches the same accounts. It does not replace deadlock detection, because other tables or resources may still create a cycle."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Niveaux d’isolation SQL",
+    "en": "SQL isolation levels"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le niveau d’isolation définit les anomalies qu’une transaction peut observer. Les quatre niveaux SQL courants sont READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ et SERIALIZABLE. Les garanties exactes et les mécanismes internes varient selon le moteur ; le tableau donne le comportement général du standard SQL.",
+    "en": "The isolation level defines which anomalies a transaction may observe. The four common SQL levels are READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ and SERIALIZABLE. Exact guarantees and internal mechanisms vary by engine; the table gives the general behaviour of the SQL standard."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**READ UNCOMMITTED** : peut autoriser les lectures sales, les lectures non répétables et les lectures fantômes.",
+     "en": "**READ UNCOMMITTED**: may allow dirty reads, non-repeatable reads and phantom reads."
+    },
+    {
+     "fr": "**READ COMMITTED** : empêche les lectures sales ; une même ligne peut changer entre deux lectures et de nouveaux résultats peuvent apparaître.",
+     "en": "**READ COMMITTED**: prevents dirty reads; the same row may change between reads and new matching rows may appear."
+    },
+    {
+     "fr": "**REPEATABLE READ** : empêche les lectures sales et non répétables ; le traitement des lectures fantômes dépend du standard et de l’implémentation.",
+     "en": "**REPEATABLE READ**: prevents dirty and non-repeatable reads; phantom handling depends on the standard and implementation."
+    },
+    {
+     "fr": "**SERIALIZABLE** : vise un résultat équivalent à une exécution série ; le SGBD peut bloquer ou annuler une transaction pour préserver cette garantie.",
+     "en": "**SERIALIZABLE**: aims for a result equivalent to serial execution; the DBMS may block or abort a transaction to preserve this guarantee."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une lecture répétable ne garantit pas automatiquement l’absence de mise à jour perdue dans toutes les applications. Pour un stock ou un solde, combinez le niveau d’isolation avec une écriture conditionnelle, SELECT ... FOR UPDATE ou un contrôle de version. Le choix le plus élevé n’est pas toujours le meilleur : il peut réduire le débit et augmenter les annulations.",
+    "en": "A repeatable read does not automatically prevent lost updates in every application. For stock or balance changes, combine the isolation level with a conditional write, SELECT ... FOR UPDATE or version checking. The highest level is not always best: it may reduce throughput and increase rollbacks."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Niveau             Lecture sale   Non répétable   Fantôme\nREAD UNCOMMITTED   Possible       Possible        Possible\nREAD COMMITTED     Non            Possible        Possible\nREPEATABLE READ    Non            Non             Selon moteur\nSERIALIZABLE       Non            Non             Non",
+   "code_en": "Level              Dirty read    Non-repeatable   Phantom\nREAD UNCOMMITTED   Possible      Possible         Possible\nREAD COMMITTED     No            Possible         Possible\nREPEATABLE READ    No            No               Engine-dependent\nSERIALIZABLE       No            No               No",
+   "caption": {
+    "fr": "Résumé indicatif des anomalies",
+    "en": "Indicative anomaly summary"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "MySQL/InnoDB, PostgreSQL et Oracle ne mettent pas en œuvre tous les niveaux de la même façon. PostgreSQL traite READ UNCOMMITTED comme READ COMMITTED ; InnoDB utilise notamment des lectures cohérentes et des verrous next-key selon le type de requête. Vérifiez la documentation du moteur avant de déduire un comportement précis.",
+    "en": "MySQL/InnoDB, PostgreSQL and Oracle do not implement every level in exactly the same way. PostgreSQL treats READ UNCOMMITTED as READ COMMITTED; InnoDB uses consistent reads and next-key locks in some cases. Check the engine documentation before relying on a specific behaviour."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Estampillage, MVCC et contrôle optimiste",
+    "en": "Timestamp ordering, MVCC and optimistic control"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **contrôle par estampillage** attribue un horodatage logique à chaque transaction. Le SGBD vérifie que les lectures et écritures respectent cet ordre ; une opération qui violerait l’ordre est refusée et la transaction peut être relancée. Cette méthode évite certains blocages, mais peut provoquer des annulations répétées.",
+    "en": "**Timestamp ordering** assigns a logical timestamp to each transaction. The DBMS checks that reads and writes respect that order; an operation that would violate it is rejected and the transaction may be restarted. This approach avoids some blocking but can cause repeated rollbacks."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **contrôle multiversion** (MVCC) conserve plusieurs versions d’une ligne. Une lecture peut consulter une version cohérente avec son instantané sans attendre certaines écritures concurrentes. Les écritures concurrentes restent contrôlées ; MVCC ne signifie pas que les conflits ont disparu.",
+    "en": "**Multiversion concurrency control** (MVCC) keeps several versions of a row. A read can access a version consistent with its snapshot without waiting for some concurrent writes. Concurrent writes are still controlled; MVCC does not mean that conflicts have disappeared."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "MVCC",
+    "en": "MVCC"
+   },
+   "text": {
+    "fr": "Mécanisme de contrôle de concurrence qui conserve plusieurs versions des données afin que les lectures puissent consulter une version cohérente sans bloquer systématiquement les écritures.",
+    "en": "A concurrency-control mechanism that keeps several data versions so that reads can access a consistent version without systematically blocking writes."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **contrôle optimiste** suppose que les conflits sont relativement rares. Une transaction lit les données et leur numéro de version, calcule son résultat, puis vérifie au moment de l’écriture que la version n’a pas changé. Si elle a changé, l’écriture est refusée et le traitement doit être recommencé.",
+    "en": "**Optimistic control** assumes that conflicts are relatively rare. A transaction reads data and its version number, computes its result, then checks at write time that the version has not changed. If it has changed, the write is rejected and the process must be restarted."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "UPDATE Product\n   SET quantity = 7,\n       version = version + 1\n WHERE product_id = 42\n   AND version = 5;\n\n-- Si aucune ligne n’est modifiée, une autre transaction a changé la version.",
+   "caption": {
+    "fr": "Mise à jour optimiste avec une colonne version",
+    "en": "Optimistic update with a version column"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Cette méthode est adaptée aux modifications courtes et peu conflictuelles, notamment dans les applications web. Les verrous pessimistes conviennent mieux lorsque le conflit est probable ou que le coût d’un recalcul est élevé.",
+    "en": "This approach suits short, low-conflict changes, especially in web applications. Pessimistic locks are more suitable when conflicts are likely or recalculation is expensive."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Deux transactions lisent un solde égal à 100. T1 ajoute 10 et T2 ajoute 20. T1 écrit 110 puis T2 écrit 120. Quelle anomalie se produit et quel aurait dû être le solde final si les deux opérations étaient appliquées ?",
+    "en": "Two transactions read a balance of 100. T1 adds 10 and T2 adds 20. T1 writes 110 and then T2 writes 120. Which anomaly occurs, and what should the final balance be if both operations were applied?"
+   },
+   "hints": [
+    {
+     "fr": "Comparez le résultat des deux augmentations à partir de la valeur initiale.",
+     "en": "Compare the result of both increases starting from the initial value."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Il s’agit d’une mise à jour perdue. Le solde correct est 100 + 10 + 20 = 130. La dernière écriture de T2 a écrasé le résultat de T1 et la base affiche 120.",
+      "en": "This is a lost update. The correct balance is 100 + 10 + 20 = 130. T2’s last write overwrote T1’s result and the database displays 120."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "T1 lit une ligne, T2 modifie cette ligne et valide, puis T1 relit la même ligne et obtient une nouvelle valeur. Nommez l’anomalie et indiquez le niveau d’isolation minimal qui l’empêche généralement.",
+    "en": "T1 reads a row, T2 updates that row and commits, then T1 reads the same row again and obtains a new value. Name the anomaly and state the minimum isolation level that generally prevents it."
+   },
+   "hints": [
+    {
+     "fr": "La ligne existe toujours, mais sa valeur a changé entre les deux lectures.",
+     "en": "The row still exists, but its value changed between the two reads."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "C’est une lecture non répétable. READ COMMITTED peut l’autoriser. REPEATABLE READ empêche généralement cette anomalie en garantissant une lecture stable de la ligne pendant la transaction ; SERIALIZABLE la prévient également.",
+      "en": "This is a non-repeatable read. READ COMMITTED may allow it. REPEATABLE READ generally prevents it by guaranteeing a stable read of the row during the transaction; SERIALIZABLE also prevents it."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une transaction détient un verrou S sur A et une autre transaction demande un verrou X sur A. La demande peut-elle être accordée immédiatement ? Justifiez à l’aide de la matrice de compatibilité.",
+    "en": "A transaction holds an S lock on A and another transaction requests an X lock on A. Can the request be granted immediately? Justify using the compatibility matrix."
+   },
+   "hints": [
+    {
+     "fr": "Un verrou X est exclusif, y compris vis-à-vis d’un verrou S.",
+     "en": "An X lock is exclusive, including with respect to an S lock."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Non. S et X sont incompatibles. La seconde transaction doit attendre la libération du verrou S ou être annulée selon la politique du SGBD. Elle ne peut pas modifier A pendant qu’une autre transaction le détient en lecture partagée.",
+      "en": "No. S and X are incompatible. The second transaction must wait for the S lock to be released or be aborted according to the DBMS policy. It cannot modify A while another transaction holds a shared read lock."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "T1 détient un verrou sur A et attend B. T2 détient un verrou sur B et attend A. Construisez le graphe d’attente et expliquez la résolution.",
+    "en": "T1 holds a lock on A and waits for B. T2 holds a lock on B and waits for A. Build the wait-for graph and explain the resolution."
+   },
+   "hints": [
+    {
+     "fr": "Une arête part de la transaction qui attend vers celle qui détient le verrou demandé.",
+     "en": "An edge goes from the transaction that is waiting to the transaction holding the requested lock."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le graphe contient T1 → T2 car T1 attend B détenu par T2, et T2 → T1 car T2 attend A détenu par T1. Le cycle T1 → T2 → T1 révèle un interblocage. Le SGBD choisit une victime, effectue son ROLLBACK et libère ses verrous ; l’autre transaction peut alors continuer.",
+      "en": "The graph contains T1 → T2 because T1 waits for B held by T2, and T2 → T1 because T2 waits for A held by T1. The cycle T1 → T2 → T1 reveals a deadlock. The DBMS chooses a victim, rolls it back and releases its locks; the other transaction can then continue."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une application mobile modifie rarement le même produit simultanément. Proposez un mécanisme de contrôle optimiste et décrivez ce qui se passe si deux utilisateurs modifient la même version.",
+    "en": "A mobile application rarely modifies the same product simultaneously. Propose an optimistic-control mechanism and describe what happens if two users modify the same version."
+   },
+   "hints": [
+    {
+     "fr": "Ajoutez un numéro de version et vérifiez-le dans la clause WHERE.",
+     "en": "Add a version number and check it in the WHERE clause."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Ajoutez une colonne version. Chaque lecture récupère la version courante. L’UPDATE inclut WHERE product_id = ... AND version = version_lue et incrémente version. Si deux utilisateurs ont lu la version 5, le premier UPDATE fait passer la version à 6 ; le second UPDATE ne trouve plus de ligne à la version 5. L’application détecte zéro ligne modifiée, informe l’utilisateur du conflit et recharge ou recommence le calcul.",
+      "en": "Add a version column. Each read retrieves the current version. The UPDATE includes WHERE product_id = ... AND version = version_read and increments version. If two users read version 5, the first UPDATE changes it to 6; the second UPDATE no longer finds a row at version 5. The application detects zero rows changed, informs the user about the conflict and reloads or recomputes the change."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Le contrôle de concurrence coordonne les transactions simultanées sans interdire toute exécution parallèle.",
+     "en": "Concurrency control coordinates simultaneous transactions without forbidding all parallel execution."
+    },
+    {
+     "fr": "Les anomalies principales sont la mise à jour perdue, la lecture sale, la lecture non répétable et la lecture fantôme.",
+     "en": "Main anomalies are lost updates, dirty reads, non-repeatable reads and phantom reads."
+    },
+    {
+     "fr": "Un ordonnancement sérialisable par conflits est équivalent à un ordre série ; son graphe de précédence est acyclique.",
+     "en": "A conflict-serializable schedule is equivalent to a serial order; its precedence graph is acyclic."
+    },
+    {
+     "fr": "S autorise les lectures partagées ; X est incompatible avec S et X.",
+     "en": "S allows shared reads; X is incompatible with S and X."
+    },
+    {
+     "fr": "Le 2PL sépare croissance et décroissance des verrous ; le 2PL strict conserve les verrous d’écriture jusqu’à la fin.",
+     "en": "2PL separates growing and shrinking phases; strict 2PL holds write locks until the end."
+    },
+    {
+     "fr": "Un cycle dans le graphe d’attente révèle un interblocage ; le SGBD peut annuler une transaction victime.",
+     "en": "A cycle in a wait-for graph reveals a deadlock; the DBMS may roll back a victim transaction."
+    },
+    {
+     "fr": "Les niveaux d’isolation offrent des garanties différentes et varient selon le moteur.",
+     "en": "Isolation levels provide different guarantees and vary by engine."
+    },
+    {
+     "fr": "L’estampillage, MVCC et le contrôle optimiste sont des techniques complémentaires aux verrous.",
+     "en": "Timestamp ordering, MVCC and optimistic control complement locking."
+    }
+   ]
+  }
+ ]
+}
