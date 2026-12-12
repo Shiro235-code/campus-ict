@@ -131,6 +131,8 @@ La **refactorisation** améliore la structure interne sans changer le comporteme
 ::p
 Procédez par petites étapes : établissez les tests de référence, modifiez un élément, exécutez les tests, examinez le diff et recommencez. Ne combinez pas une refactorisation importante avec une modification fonctionnelle non testée. La couverture de tests aide mais ne prouve pas à elle seule l'absence de régression.
 ::h Exercices corrigés
+::end
+
 ::exercise 1
 Expliquez la différence entre classe et objet, puis donnez un exemple avec Etudiant.
 ::hint
@@ -138,6 +140,8 @@ La classe décrit un type ; l'objet est une instance.
 ::solution
 ::p
 Etudiant est une classe définissant matricule, nom et consulterNotes. Un objet est l'étudiant concret dont le matricule vaut ICT24001 et le nom est une valeur donnée. Plusieurs objets peuvent être créés à partir de la même classe.
+
+::end
 
 ::exercise 1
 Une classe calcule les notes, envoie des SMS et génère des PDF. Quel principe est fragilisé ?
@@ -147,6 +151,8 @@ Comptez les raisons indépendantes de modifier la classe.
 ::p
 Le principe de responsabilité unique est fragilisé. Séparez calcul métier, notification et génération de document derrière des composants spécialisés.
 
+::end
+
 ::exercise 2
 Un service dépend directement de OrangeSmsClient. Proposez une conception respectant l'inversion des dépendances.
 ::hint
@@ -155,6 +161,8 @@ Introduisez un contrat stable entre le service et le fournisseur.
 ::p
 Définissez une interface NotificationPort avec envoyer(message, destinataire). Le service dépend de cette interface ; OrangeSmsAdapter l'implémente. Un autre adaptateur peut être injecté sans modifier le service.
 
+::end
+
 ::exercise 3
 Choisissez un patron pour ajouter plusieurs algorithmes de calcul de frais de livraison sans modifier le panier à chaque ajout.
 ::hint
@@ -162,6 +170,8 @@ Cherchez un patron qui rend les algorithmes interchangeables.
 ::solution
 ::p
 Strategy convient : définissez LivraisonStrategy avec calculerPrix, puis Standard, Express et Locale l'implémentent. Le panier reçoit la stratégie et l'utilise par contrat. Testez chaque stratégie et le comportement du panier avec une stratégie simulée.
+
+::end
 
 ::recap
 - Les objets associent état et comportement ; les classes définissent leur structure.
@@ -306,6 +316,8 @@ Strategy avoids long chains of conditions scattered throughout the code. However
 ::p
 Proceed in small steps: establish baseline tests, change one element, run tests, inspect the diff and repeat. Do not combine a major refactoring with an untested functional change. Test coverage helps but does not by itself prove the absence of regressions.
 ::h Worked exercises
+::end
+
 ::exercise 1
 Explain the difference between a class and an object, using Student as an example.
 ::hint
@@ -313,6 +325,8 @@ A class defines a type; an object is an instance.
 ::solution
 ::p
 Student is a class defining studentId, name and viewGrades. An object is a specific student with a given ID and name. Several objects can be created from the same class.
+
+::end
 
 ::exercise 1
 A class calculates grades, sends SMS messages and generates PDFs. Which principle is weakened?
@@ -322,6 +336,8 @@ Count the independent reasons for changing the class.
 ::p
 The Single Responsibility Principle is weakened. Separate business calculation, notification and document generation into specialized components.
 
+::end
+
 ::exercise 2
 A service directly depends on OrangeSmsClient. Suggest a design that follows dependency inversion.
 ::hint
@@ -330,6 +346,8 @@ Introduce a stable contract between the service and provider.
 ::p
 Define a NotificationPort interface with send(message, recipient). The service depends on this interface; OrangeSmsAdapter implements it. Another adapter can be injected without changing the service.
 
+::end
+
 ::exercise 3
 Choose a pattern to add several delivery-fee algorithms without changing the cart each time.
 ::hint
@@ -337,6 +355,8 @@ Look for a pattern that makes algorithms interchangeable.
 ::solution
 ::p
 Strategy fits: define DeliveryStrategy with calculatePrice, then Standard, Express and Local implement it. The cart receives and uses a strategy through the contract. Test each strategy and the cart with a test double.
+
+::end
 
 ::recap
 - Objects combine state and behaviour; classes define their structure.
