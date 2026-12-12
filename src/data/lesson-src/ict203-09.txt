@@ -115,6 +115,12 @@ flowchart LR
   V --> D
 ::p
 La restauration doit être documentée : emplacement des sauvegardes, clés de déchiffrement, ordre de restauration, versions du moteur et contrôles après import. Pour une restauration à un instant précis, certaines architectures combinent une sauvegarde complète avec les journaux binaires ou journaux de transactions.
+::example Tester une restauration avant un incident
+::p
+Après une sauvegarde nocturne, restaurez le fichier dans une base de test isolée plutôt que sur la base de production. Vérifiez le schéma, le nombre de lignes, les contraintes et quelques requêtes métier avant de considérer la sauvegarde comme exploitable.
+::code bash
+mysql --database=campus_test < campus_backup.sql
+::end
 ::h Injection SQL et requêtes paramétrées
 ::p
 Une **injection SQL** survient lorsqu’une entrée non fiable modifie la structure d’une requête construite par concaténation. Un attaquant peut alors contourner une vérification, lire des données non autorisées ou modifier des enregistrements. Le problème vient du mélange entre le code SQL et les valeurs fournies par l’utilisateur.
@@ -323,6 +329,12 @@ flowchart LR
   V --> D
 ::p
 The restore procedure must be documented: backup location, decryption keys, restore order, engine versions and post-import checks. For point-in-time recovery, some architectures combine a full backup with binary logs or transaction logs.
+::example Test a restore before an incident
+::p
+After a nightly backup, restore the file into an isolated test database rather than the production database. Check the schema, row counts, constraints and a few business queries before considering the backup usable.
+::code bash
+=
+::end
 ::h SQL injection and parameterized queries
 ::p
 **SQL injection** occurs when untrusted input changes the structure of a query built through concatenation. An attacker may bypass a check, read unauthorized data or modify records. The problem comes from mixing SQL code with values supplied by the user.
