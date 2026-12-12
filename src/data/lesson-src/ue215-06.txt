@@ -183,11 +183,10 @@ Zone réseau intermédiaire isolée du réseau interne, dans laquelle sont plac�
 ::diagram Architecture de publication avec DMZ
 flowchart LR
   I["Internet"] --> F1["Pare-feu externe"]
-  F1 --> P["DMZ<br/>Proxy inverse et Web"]
-  P --> F2["Pare-feu interne"]
-  F2 --> A["Réseau interne<br/>Applications et bases"]
-  P --> L["Équilibreur de charge"]
-  L --> W["Serveurs Web"]
+  F1 --> D["DMZ<br/>Proxy inverse et équilibreur"]
+  D --> F2["Pare-feu interne"]
+  F2 --> W["Serveurs applicatifs internes"]
+  W --> A["Serveurs de bases de données"]
 ::p
 La DMZ limite l’impact d’une compromission d’un serveur public. Les flux doivent être explicitement autorisés : Internet vers le proxy sur les ports publiés, proxy vers les serveurs applicatifs sur les ports nécessaires, et accès d’administration depuis un réseau de gestion. Un serveur Web public ne doit pas recevoir un accès direct et illimité à la base de données interne.
 ::example Publier une application Web dans une DMZ
@@ -203,20 +202,12 @@ Une université souhaite publier un portail Web hébergé sur deux serveurs appl
 Si un serveur applicatif tombe en panne, le contrôle de santé le retire du pool et l’autre serveur continue à répondre. La DMZ n’est efficace que si les règles de filtrage et les comptes restent limités.
 ::end
 ::exercise 1
-Associez chaque service à son port par défaut : HTTPS, SSH, DNS, SMTP entre serveurs, IMAP sécurisé, NTP et SNMP trap.
+Associez chaque service à son port par défaut : HTTPS, SSH, DNS, SMTP entre serveurs, IMAP sécurisé, NTP et SNMP trap. Expliquez aussi la différence entre HTTP et HTTPS et indiquez deux vérifications à effectuer lorsqu’un navigateur affiche une erreur de certificat.
 ::hint
-Distinguez les ports de service Web, d’accès distant, de courrier et de supervision.
+Distinguez les ports Web, d’accès distant, de courrier et de supervision ; HTTPS ajoute TLS.
 ::solution
 ::p
-HTTPS : TCP 443. SSH : TCP 22. DNS : TCP/UDP 53. SMTP entre serveurs : TCP 25. IMAPS : TCP 993. NTP : UDP 123. SNMP trap : UDP 162. Ces valeurs sont les ports courants par défaut et peuvent être modifiées.
-::end
-::exercise 2
-Expliquez la différence entre HTTP et HTTPS et indiquez deux vérifications à effectuer lorsqu’un navigateur affiche une erreur de certificat.
-::hint
-HTTPS ajoute TLS ; vérifiez le nom et la chaîne de certification.
-::solution
-::p
-HTTPS transporte HTTP dans une connexion TLS qui protège la confidentialité et l’intégrité et authentifie le serveur par certificat. Vérifiez que le nom de domaine correspond au certificat, que la chaîne mène à une autorité de confiance, que le certificat n’est pas expiré et que l’horloge du poste est correcte.
+HTTPS : TCP 443. SSH : TCP 22. DNS : TCP/UDP 53. SMTP entre serveurs : TCP 25. IMAPS : TCP 993. NTP : UDP 123. SNMP trap : UDP 162. Ces valeurs sont les ports courants par défaut et peuvent être modifiées. HTTPS transporte HTTP dans une connexion TLS qui protège la confidentialité et l’intégrité et authentifie le serveur par certificat. Vérifiez que le nom de domaine correspond au certificat, que la chaîne mène à une autorité de confiance, que le certificat n’est pas expiré et que l’horloge du poste est correcte.
 ::end
 ::exercise 2
 Un domaine possède deux enregistrements MX : mail1 avec priorité 10 et mail2 avec priorité 20. Quel serveur est normalement essayé en premier ? Quel protocole transporte le message entre les serveurs ?
@@ -418,11 +409,10 @@ An intermediate network zone isolated from the internal network, where externall
 ::diagram Publishing architecture with a DMZ
 flowchart LR
   I["Internet"] --> F1["External firewall"]
-  F1 --> P["DMZ<br/>Reverse proxy and Web"]
-  P --> F2["Internal firewall"]
-  F2 --> A["Internal network<br/>Applications and databases"]
-  P --> L["Load balancer"]
-  L --> W["Web servers"]
+  F1 --> D["DMZ<br/>Reverse proxy and load balancer"]
+  D --> F2["Internal firewall"]
+  F2 --> W["Internal application servers"]
+  W --> A["Database servers"]
 ::p
 A DMZ limits the impact of a compromised public server. Flows must be explicitly allowed: Internet to the proxy on published ports, proxy to application servers on required ports, and administration from a management network. A public web server should not receive unlimited direct access to the internal database.
 ::example Publishing a Web application in a DMZ
@@ -438,20 +428,12 @@ A university wants to publish a Web portal hosted on two internal application se
 If one application server fails, the health check removes it from the pool and the other server continues responding. The DMZ is effective only if filtering rules and accounts remain restricted.
 ::end
 ::exercise 1
-Match each service to its default port: HTTPS, SSH, DNS, server-to-server SMTP, secure IMAP, NTP and SNMP trap.
+Match each service to its default port: HTTPS, SSH, DNS, server-to-server SMTP, secure IMAP, NTP and SNMP trap. Also explain the difference between HTTP and HTTPS and give two checks to perform when a browser displays a certificate error.
 ::hint
-Distinguish Web, remote access, email and monitoring ports.
+Distinguish Web, remote access, email and monitoring ports; HTTPS adds TLS.
 ::solution
 ::p
-HTTPS: TCP 443. SSH: TCP 22. DNS: TCP/UDP 53. Server-to-server SMTP: TCP 25. IMAPS: TCP 993. NTP: UDP 123. SNMP trap: UDP 162. These are common default ports and may be changed.
-::end
-::exercise 2
-Explain the difference between HTTP and HTTPS and give two checks to perform when a browser displays a certificate error.
-::hint
-HTTPS adds TLS; check the name and certificate chain.
-::solution
-::p
-HTTPS carries HTTP over TLS, which protects confidentiality and integrity and authenticates the server through a certificate. Check that the domain name matches the certificate, that the chain leads to a trusted authority, that the certificate has not expired and that the workstation clock is correct.
+HTTPS: TCP 443. SSH: TCP 22. DNS: TCP/UDP 53. Server-to-server SMTP: TCP 25. IMAPS: TCP 993. NTP: UDP 123. SNMP trap: UDP 162. These are common default ports and may be changed. HTTPS carries HTTP over TLS, which protects confidentiality and integrity and authenticates the server through a certificate. Check that the domain name matches the certificate, that the chain leads to a trusted authority, that the certificate has not expired and that the workstation clock is correct.
 ::end
 ::exercise 2
 A domain has two MX records: mail1 with priority 10 and mail2 with priority 20. Which server is normally tried first? Which protocol carries the message between servers?
