@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Définir un système d’information et ses composantes.",
+      "en": "Define an information system and its components."
+    },
+    {
+      "fr": "Distinguer les sous-systèmes d’une organisation.",
+      "en": "Distinguish an organisation's subsystems."
+    },
+    {
+      "fr": "Comparer les modèles de cycle de vie logiciel.",
+      "en": "Compare software life-cycle models."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Système d’information : définition et finalité",
+        "en": "Information system: definition and purpose"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Un **système d’information (SI)** est un ensemble organisé de personnes, de données, de procédures et de technologies qui permet de collecter, traiter, stocker et diffuser l’information utile à une organisation. Il ne se réduit pas à un ordinateur ou à un logiciel : les utilisateurs, les règles de travail et les données sont aussi essentiels. Dans une université, le SI peut gérer les inscriptions, les notes, les emplois du temps, les paiements et les ressources pédagogiques.",
+        "en": "An **information system (IS)** is an organised set of people, data, procedures and technologies used to collect, process, store and distribute information needed by an organisation. It is not just a computer or an application: users, work rules and data are essential too. At a university, an IS may manage registration, grades, timetables, payments and learning resources."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Les trois sous-systèmes",
+        "en": "The three subsystems"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le **système opérant** réalise les activités quotidiennes : inscrire un étudiant, enregistrer un paiement ou prêter un livre. Le **système de pilotage** fixe les objectifs, prend les décisions et contrôle les résultats. Le **système d’information** fait circuler les informations entre les deux : il transforme les événements du terrain en données exploitables pour décider. Les composantes techniques comprennent matériel, logiciels, bases de données et réseaux ; les composantes humaines comprennent utilisateurs, administrateurs et responsables.",
+        "en": "The **operating subsystem** performs daily activities: registering a student, recording a payment or lending a book. The **management subsystem** sets objectives, makes decisions and monitors results. The **information subsystem** circulates information between them: it turns real-world events into data that supports decisions. Technical components include hardware, software, databases and networks; human components include users, administrators and managers."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Cycle de vie et modèles de développement",
+        "en": "Life cycle and development models"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le cycle de vie comprend généralement expression des besoins, analyse, conception, réalisation, tests, déploiement et maintenance. En **cascade**, les phases se succèdent ; cette approche est lisible mais supporte mal les changements tardifs. Le **cycle en V** associe chaque niveau de conception à un niveau de test correspondant. Les modèles **itératifs** répètent les activités pour améliorer progressivement le produit ; les modèles **incrémentaux** livrent des fonctionnalités par lots. Les méthodes agiles organisent le travail en cycles courts avec retours fréquents.",
+        "en": "A life cycle usually includes requirements, analysis, design, implementation, testing, deployment and maintenance. In the **waterfall** model, phases follow one another; it is clear but handles late changes poorly. The **V-model** links each design level to a corresponding test level. **Iterative** models repeat activities to improve the product; **incremental** models deliver features in batches. Agile methods organise work in short cycles with frequent feedback."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Une université veut créer une application de gestion des inscriptions. Les règles administratives sont stables, mais l’interface doit être testée avec les étudiants. Propose une démarche et justifie-la.",
+        "en": "A university wants to build a registration application. Administrative rules are stable, but the interface must be tested with students. Suggest an approach and justify it."
+      },
+      "hints": [
+        {
+          "fr": "Distingue les parties stables du projet et celles qui nécessitent des retours utilisateurs.",
+          "en": "Separate the stable parts of the project from those requiring user feedback."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Une démarche hybride est pertinente : formaliser d’abord les règles et exigences stables, puis développer l’interface par itérations avec prototypes et tests utilisateurs. Cela sécurise les règles tout en permettant d’améliorer l’expérience.",
+            "en": "A hybrid approach is suitable: specify stable rules and requirements first, then develop the interface iteratively with prototypes and user tests. This secures the rules while improving user experience."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Un SI combine personnes, données, procédures et technologies.",
+          "en": "An IS combines people, data, procedures and technologies."
+        },
+        {
+          "fr": "Le système opérant agit ; le pilotage décide ; le SI relie les deux.",
+          "en": "The operating subsystem acts; management decides; the IS connects them."
+        },
+        {
+          "fr": "Le cycle de vie doit être choisi selon les exigences et les risques.",
+          "en": "The life cycle should be selected according to requirements and risks."
+        }
+      ]
+    }
+  ]
+}
