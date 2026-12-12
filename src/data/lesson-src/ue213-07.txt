@@ -301,7 +301,7 @@ The **GDPR** applies to personal-data processing within its scope, including cer
 ::def Compliance
 The state in which activities and controls meet the legal, regulatory, contractual and internal requirements that apply to them.
 ::p
-A compliance register may include the requirement, its source, the affected process, the owner, the related control, expected evidence, review frequency and compliance status. An unmet requirement should be assessed, assigned to an owner and tracked until it is resolved.
+A compliance register may include the requirement, its source, the affected process, the owner, the related control, expected evidence, review frequency and compliance status. An unmet requirement should be assessed, assigned to an owner and tracked until it is resolved. Record the date and source of the applicability decision so that it can be reviewed when the organization, its services or the legal context changes.
 ::note
 Do not confuse compliance with absolute security. An organization may meet an obligation and still face risk; conversely, a technically useful measure does not replace a legal obligation.
 ::diagram From obligation to compliance evidence
