@@ -1,0 +1,391 @@
+@fr
+::objectives
+- Expliquer les quatre valeurs et les douze principes du Manifeste agile
+- Décrire les responsabilités, événements, artefacts et engagements de Scrum
+- Rédiger un récit utilisateur avec des critères d’acceptation et estimer son effort
+- Organiser un flux de travail avec Kanban et une limite de travail en cours
+- Expliquer les pratiques essentielles d’Extreme Programming
+- Interpréter la vélocité et un burndown chart, puis choisir une approche adaptée au contexte
+
+::h Agilité : valeurs et principes
+::p
+L’**agilité** est une manière de développer un produit en livrant fréquemment des éléments utiles, en recueillant les retours des utilisateurs et en adaptant le travail lorsque les besoins évoluent. Elle ne signifie ni travailler sans plan, ni supprimer la documentation, ni accepter toutes les demandes sans arbitrage. Elle cherche plutôt à réduire le délai entre une idée, une réalisation vérifiable et l’apprentissage obtenu.
+::def Manifeste agile
+Texte fondateur publié en 2001 par des praticiens du développement logiciel. Il exprime quatre valeurs et douze principes qui privilégient la collaboration, les résultats opérationnels et l’adaptation, sans nier l’utilité des processus, des outils, des contrats ou des plans.
+::p
+Les quatre valeurs établissent des préférences :
+::list
+- **Les individus et leurs interactions** plutôt que les processus et les outils : les outils aident, mais la communication et la coopération font avancer le travail.
+- **Un logiciel opérationnel** plutôt qu’une documentation exhaustive : la documentation reste utile, mais le résultat exécutable apporte une preuve concrète.
+- **La collaboration avec les clients** plutôt que la seule négociation contractuelle : les décisions se prennent avec les personnes qui connaissent le besoin.
+- **L’adaptation au changement** plutôt que le suivi strict d’un plan : le plan guide l’action, mais peut être révisé à partir de faits nouveaux.
+::p
+Les douze principes développent ces valeurs : satisfaire le client par des livraisons précoces et continues ; accueillir les changements utiles ; livrer fréquemment ; faire collaborer métier et développeurs ; construire autour de personnes motivées ; privilégier la communication directe ; mesurer l’avancement par le logiciel opérationnel ; maintenir un rythme soutenable ; rechercher l’excellence technique et une bonne conception ; privilégier la simplicité ; laisser les équipes s’organiser ; et réfléchir régulièrement à la manière de mieux travailler.
+::note
+Agile n’est pas une méthode unique. Scrum, Kanban et Extreme Programming (XP) sont des approches différentes qui peuvent appliquer plusieurs valeurs agiles. Une équipe peut être agile sans utiliser Scrum, et utiliser les mots « Sprint » ou « daily » sans réellement travailler de façon agile.
+::h Les rôles et l’équipe Scrum
+::p
+**Scrum** est un cadre de travail léger qui aide une équipe à produire de la valeur dans un environnement complexe. L’équipe Scrum est composée d’un Product Owner, d’un Scrum Master et des Developers. Elle est auto-managée : elle décide en interne de la manière d’organiser le travail nécessaire à l’objectif du produit. Il ne s’agit pas de trois services hiérarchiques.
+::def Product Owner
+Personne responsable de maximiser la valeur du produit et de gérer efficacement le Product Backlog, notamment en clarifiant les éléments et leur ordre de priorité.
+::def Scrum Master
+Personne responsable d’établir Scrum tel qu’il est défini, d’aider l’équipe et l’organisation à comprendre le cadre et de favoriser l’efficacité de l’équipe.
+::def Developers
+Membres de l’équipe qui créent chaque Sprint un Incrément utilisable et de qualité, en élaborant le plan du Sprint et en adaptant leur travail pour atteindre l’objectif.
+::p
+Le Product Owner rend visibles les priorités et les arbitrages. Il ne distribue pas nécessairement les tâches individuellement. Le Scrum Master accompagne l’équipe, facilite l’amélioration et aide à lever les obstacles ; il n’est pas un chef de projet qui commande les Developers. Les Developers possèdent les compétences nécessaires pour produire l’Incrément et se répartissent le travail.
+::p
+Une équipe efficace est suffisamment petite pour communiquer facilement, mais possède les compétences nécessaires pour livrer sans dépendre constamment d’une autre équipe. Les responsabilités restent distinctes, même si les membres collaborent au quotidien. Le dialogue avec les utilisateurs et les parties prenantes apporte les informations nécessaires au Product Owner.
+::h Les événements et le déroulement d’un Sprint
+::p
+Un **Sprint** est une période fixe d’un mois au maximum, souvent de deux semaines dans les équipes étudiantes ou les petites équipes produit. Un nouveau Sprint commence immédiatement après le précédent. Tous les événements Scrum ont lieu pendant le Sprint et servent à inspecter le travail ou à l’adapter.
+::diagram Cycle Scrum et livraisons
+flowchart LR
+  PB["Product Backlog<br/>Objectif produit"] --> SP["Sprint Planning<br/>Objectif de Sprint"]
+  SP --> SB["Sprint Backlog"]
+  SB --> S["Sprint<br/>1 à 4 semaines"]
+  S --> D["Daily Scrum<br/>15 minutes"]
+  D --> I["Incrément<br/>Definition of Done"]
+  I --> R["Sprint Review<br/>retours et adaptation"]
+  R --> P["Rétrospective<br/>amélioration"]
+  P --> PB
+::p
+Les événements ont des finalités précises :
+::olist
+- **Sprint Planning** : l’équipe explique pourquoi le Sprint est utile, sélectionne les éléments qu’elle pense pouvoir réaliser et planifie comment produire le résultat.
+- **Daily Scrum** : rencontre de 15 minutes au maximum destinée aux Developers pour inspecter la progression vers l’objectif du Sprint et adapter le plan du jour. Ce n’est pas un rapport hiérarchique au Scrum Master.
+- **Sprint Review** : l’équipe et les parties prenantes inspectent le résultat et discutent des changements à apporter au Product Backlog. Il s’agit d’une séance de travail, pas seulement d’une démonstration.
+- **Sprint Retrospective** : l’équipe inspecte sa manière de travailler, identifie les difficultés et choisit des améliorations concrètes à appliquer.
+::p
+Le Sprint lui-même est l’événement conteneur. Il possède un objectif cohérent ; les changements ne doivent pas le mettre en danger. La portée peut être clarifiée et renégociée avec le Product Owner à mesure que l’équipe apprend. La qualité ne doit pas être diminuée pour terminer artificiellement davantage de tâches.
+::h Artefacts et engagements Scrum
+::p
+Scrum définit trois artefacts, chacun associé à un engagement qui rend l’information vérifiable et oriente les décisions.
+::def Product Backlog
+Liste ordonnée et évolutive de ce qui est nécessaire pour améliorer le produit. Son engagement associé est le **Product Goal**, objectif à long terme qui donne une direction au produit.
+::def Sprint Backlog
+Ensemble constitué de l’objectif du Sprint, des éléments du Product Backlog sélectionnés et du plan de réalisation. Son engagement est le **Sprint Goal**, résultat unique recherché pendant le Sprint.
+::def Incrément
+Résultat concret qui ajoute de la valeur aux Incréments précédents. Son engagement est la **Definition of Done**, description formelle de l’état de qualité requis pour considérer le travail comme terminé.
+::p
+Un élément du Product Backlog peut être détaillé, estimé et réordonné au fil du temps. Le Sprint Backlog est mis à jour par les Developers pendant le Sprint. Plusieurs Incréments peuvent être créés au cours d’un Sprint ; ils doivent respecter la Definition of Done. Un travail qui ne satisfait pas cette définition ne doit pas être présenté comme terminé.
+::note
+Ne confondez pas les trois engagements : Product Goal pour la direction du produit, Sprint Goal pour le résultat du Sprint, Definition of Done pour le niveau de qualité de l’Incrément.
+::h Récits utilisateur, critères d’acceptation et estimation
+::p
+Un **récit utilisateur** exprime une fonctionnalité du point de vue de la personne qui en bénéficiera. Un format courant est : « En tant que [type d’utilisateur], je veux [capacité], afin de [bénéfice] ». Il décrit le besoin et sa valeur, sans imposer prématurément une solution technique.
+::def Critère d’acceptation
+Condition observable et vérifiable qui doit être satisfaite pour qu’une fonctionnalité réponde au besoin exprimé. Les critères précisent les comportements attendus et réduisent les interprétations différentes.
+::example Récit pour une inscription universitaire
+::p
+Récit : « En tant qu’étudiant inscrit, je veux consulter les unités d’enseignement ouvertes afin de choisir mon programme du semestre. »
+::list
+- Le système affiche uniquement les unités ouvertes pour le niveau et le semestre de l’étudiant.
+- Chaque unité présente son code, son intitulé et le nombre de crédits.
+- Une unité fermée ou déjà complète ne peut pas être sélectionnée.
+- Après confirmation, le choix est enregistré et un récapitulatif est affiché.
+::p
+Ces critères peuvent devenir des scénarios de test. Ils permettent au Product Owner, aux Developers et aux utilisateurs de vérifier la même attente.
+::end
+::p
+L’estimation en **points de récit** compare l’effort relatif, la complexité et l’incertitude entre éléments. Une équipe peut utiliser une échelle telle que 1, 2, 3, 5, 8 et 13. Un élément estimé à 8 n’exige pas nécessairement deux fois le temps d’un élément à 4 : les points ne sont ni des heures, ni une mesure universelle de productivité. L’équipe estime collectivement à partir de sa compréhension du travail.
+::p
+Une technique possible est le Planning Poker : chacun choisit une estimation, les écarts sont discutés, puis l’équipe estime à nouveau. Un écart important révèle souvent une hypothèse différente, une dépendance oubliée ou un besoin insuffisamment clarifié. Les récits trop grands sont découpés en éléments plus petits qui apportent chacun une valeur cohérente.
+::h Kanban : visualiser et maîtriser le flux
+::p
+**Kanban** est une méthode de gestion du travail qui rend le flux visible et cherche à améliorer sa fluidité. Le tableau représente les étapes réellement suivies par les éléments de travail. Une carte correspond à une tâche, une demande ou une fonctionnalité ; elle se déplace lorsque les conditions de passage sont remplies.
+::def Travail en cours (WIP)
+Nombre d’éléments commencés mais pas encore terminés. Une limite WIP plafonne ce nombre dans une étape ou dans un ensemble d’étapes afin d’éviter la surcharge et de favoriser la finition.
+::diagram Tableau Kanban et limite WIP
+flowchart LR
+  A["À faire"] --> B["En cours<br/>WIP ≤ 2"]
+  B --> C["Test<br/>WIP ≤ 2"]
+  C --> D["Terminé"]
+  B -.-> E["Bloqué<br/>à traiter"]
+  E --> B
+::p
+Exemple : une équipe de quatre personnes limite à deux le nombre de tâches en cours de développement et à deux celui des tâches en test. Si la colonne « Test » atteint sa limite, l’équipe évite de démarrer de nouvelles fonctionnalités et aide plutôt à terminer les tests ou à résoudre les défauts. La limite encourage la coopération et révèle les goulots d’étranglement.
+::p
+Kanban favorise un flux continu : les éléments sont tirés vers l’étape suivante lorsqu’une capacité est disponible. Il n’impose pas de Sprint ni de rôles Scrum. Une équipe peut commencer par visualiser son processus existant, définir des règles explicites, fixer des limites WIP, mesurer le flux puis expérimenter des améliorations.
+::h Extreme Programming : qualité technique et feedback rapide
+::p
+**Extreme Programming (XP)** est une approche agile qui met l’accent sur les pratiques techniques et la capacité à modifier le logiciel sans accumuler une dette de qualité. Elle est particulièrement pertinente lorsque les besoins évoluent et que l’équipe peut automatiser ses vérifications.
+::list
+- **Programmation en binôme** : deux développeurs travaillent ensemble sur un même poste ; l’un écrit le code tandis que l’autre examine le raisonnement, puis les rôles alternent.
+- **Développement piloté par les tests (TDD)** : écrire d’abord un test qui échoue, produire le code minimal pour le faire réussir, puis refactoriser.
+- **Refactorisation** : améliorer la structure interne du code sans changer son comportement observable.
+- **Intégration fréquente** : fusionner régulièrement les changements dans une base commune et exécuter les tests pour détecter rapidement les conflits.
+::p
+XP encourage également une conception simple, des retours rapides, une responsabilité collective du code et un rythme de travail soutenable. Le TDD ne consiste pas à écrire quelques tests à la fin : les tests guident les petits cycles de conception et de réalisation.
+::diagram Cycle TDD : rouge, vert, refactoriser
+flowchart LR
+  R["Rouge<br/>test qui échoue"] --> G["Vert<br/>code minimal"]
+  G --> F["Refactoriser<br/>sans changer le résultat"]
+  F --> T["Relancer les tests"]
+  T --> R
+::p
+La refactorisation doit préserver le comportement ; les tests automatisés apportent une sécurité, mais ne remplacent pas les tests d’acceptation ni l’analyse de sécurité. La programmation en binôme facilite la revue continue, mais demande une bonne organisation et ne signifie pas que deux personnes doivent travailler ensemble sur chaque tâche.
+::h Mesurer l’avancement et choisir son approche
+::p
+La **vélocité** d’une équipe Scrum est la somme des points des éléments réellement terminés selon la Definition of Done pendant un Sprint. Elle aide l’équipe à prévoir sa capacité future à partir de son historique. Elle n’est pas une note individuelle, un objectif à maximiser ou un moyen fiable de comparer deux équipes qui utilisent des échelles différentes.
+::def Burndown chart
+Graphique qui représente le travail restant au cours du temps dans un Sprint ou une période donnée. Il aide à voir si le travail restant diminue comme prévu et à discuter des écarts.
+::diagram Exemple de burndown chart sur cinq jours
+xychart-beta
+  x-axis ["J1", "J2", "J3", "J4", "J5"]
+  y-axis "Points restants" 0 --> 20
+  line [18, 15, 12, 8, 4]
+  line [18, 14, 10, 6, 2]
+::p
+Dans cet exemple, la première courbe peut représenter le travail réellement restant (18, 15, 12, 8, 4) et la seconde une trajectoire idéale (18, 14, 10, 6, 2). L’écart à la fin du quatrième jour invite à examiner les causes : tâche plus complexe, blocage, estimation imprécise ou ajout de travail. Le graphique n’explique pas à lui seul la cause et ne doit pas pousser à masquer les difficultés.
+::p
+Les approches agiles et prédictives répondent à des contextes différents. Une démarche prédictive définit tôt une grande partie du périmètre et du calendrier ; elle facilite certains engagements lorsque les besoins et contraintes sont stables. Une démarche agile planifie par étapes courtes et adapte les priorités grâce aux retours ; elle est utile lorsque l’incertitude est importante. Les projets réels combinent souvent planification globale, livraisons incrémentales et contrôles formels.
+::note
+L’agilité ne supprime pas les contraintes locales : accès irrégulier à Internet, disponibilité limitée des utilisateurs, équipement partagé, financement par étapes ou exigences administratives. Il faut adapter la fréquence des réunions, prévoir des tests hors ligne si nécessaire, conserver les décisions importantes et choisir des livraisons utiles même avec une connectivité limitée.
+::p
+Pour choisir, évaluez la stabilité des besoins, le coût d’un défaut, la disponibilité des parties prenantes, la taille de l’équipe, les obligations de preuve et la possibilité de livrer progressivement. Une petite équipe qui développe un portail universitaire peut utiliser Scrum pour planifier des objectifs de deux semaines, Kanban pour visualiser les demandes de support et XP pour sécuriser le code par des tests automatisés. Les pratiques doivent résoudre un problème réel, pas seulement suivre une mode.
+::exercise 1
+Citez les quatre valeurs du Manifeste agile et expliquez pourquoi « adaptation au changement » ne signifie pas « absence de plan ».
+::hint
+Distinguez une préférence de méthode d’une interdiction absolue.
+::solution
+::p
+Les quatre valeurs privilégient les individus et leurs interactions, un logiciel opérationnel, la collaboration avec le client et l’adaptation au changement. Elles ne déclarent pas les processus, la documentation, les contrats ou les plans inutiles : elles indiquent ce qui doit primer lorsque des choix sont nécessaires. Un plan sert de repère et peut être révisé lorsque les retours ou les faits nouveaux le justifient.
+::end
+::exercise 2
+Dans une équipe Scrum, attribuez chaque responsabilité au rôle approprié : ordonner le Product Backlog, aider à comprendre Scrum et améliorer son efficacité, créer un Incrément utilisable et adapter le plan de travail.
+::hint
+Il existe trois responsabilités complémentaires, pas trois niveaux hiérarchiques.
+::solution
+::p
+Le Product Owner est responsable de la gestion efficace et de l’ordre du Product Backlog. Le Scrum Master aide l’équipe et l’organisation à comprendre Scrum et à améliorer l’efficacité. Les Developers créent l’Incrément utilisable et adaptent leur plan de travail pour atteindre l’objectif du Sprint.
+::end
+::exercise 3
+Rédigez un récit utilisateur pour permettre à un étudiant de télécharger son reçu d’inscription. Donnez trois critères d’acceptation vérifiables.
+::hint
+Commencez par « En tant que… je veux… afin de… ». Les critères doivent décrire des résultats observables.
+::solution
+::p
+Récit : « En tant qu’étudiant dont l’inscription est confirmée, je veux télécharger mon reçu afin de conserver une preuve de mon inscription. » Critères : 1) le reçu n’est disponible que si l’inscription est confirmée ; 2) le document contient l’identité de l’étudiant, le semestre, la date et la référence de l’inscription ; 3) le téléchargement fournit un fichier lisible et le système signale clairement toute erreur. Ces conditions peuvent être vérifiées par des tests.
+::end
+::exercise 4
+Un tableau Kanban possède les limites suivantes : En cours = 2, Test = 2. Deux cartes sont déjà en développement et deux autres en test. Une nouvelle demande arrive. Que doit faire l’équipe avant de commencer cette nouvelle demande ? Justifiez.
+::hint
+Une limite WIP porte sur le nombre d’éléments commencés, pas sur le nombre de personnes disponibles.
+::solution
+::p
+Les deux étapes sont à leur limite. L’équipe ne devrait pas tirer une nouvelle carte vers « En cours ». Elle doit d’abord aider à terminer ou débloquer une carte en test, ou terminer un élément déjà en développement pour libérer une capacité. Quand une place est disponible et que les règles de passage sont respectées, la nouvelle demande peut être prise. Cela évite d’augmenter le travail inachevé et de ralentir tout le flux.
+::end
+::exercise 5
+Une équipe termine trois Sprints avec respectivement 18, 21 et 15 points. Pour préparer le Sprint suivant, elle envisage 30 points parce que le Product Owner le demande. Calculez la vélocité moyenne observée et expliquez pourquoi 30 points ne constitue pas une prévision raisonnable à lui seul.
+::hint
+Additionnez les points terminés, puis divisez par le nombre de Sprints. Une moyenne historique aide à prévoir, mais ne garantit pas le futur.
+::solution
+::p
+La moyenne observée est (18 + 21 + 15) / 3 = 54 / 3 = **18 points par Sprint**. Prévoir 30 points représente une hausse de 66,7 % environ par rapport à cette moyenne. La demande du Product Owner ne crée pas de capacité supplémentaire. Les Developers doivent examiner les disponibilités, les absences, la complexité et les dépendances, puis sélectionner un volume cohérent avec l’objectif et leur expérience. La vélocité reste un indicateur de planification, pas une cible de performance.
+::end
+::recap
+- Le Manifeste agile présente quatre valeurs et douze principes ; l’agilité repose sur l’apprentissage et l’adaptation.
+- Scrum réunit Product Owner, Scrum Master et Developers dans une équipe auto-managée.
+- Le Sprint contient la planification, la mêlée quotidienne, la revue et la rétrospective.
+- Product Backlog, Sprint Backlog et Incrément ont chacun un engagement associé.
+- Les récits utilisateur expriment un besoin ; les critères d’acceptation le rendent vérifiable.
+- Kanban visualise le flux et limite le travail en cours pour favoriser la finition.
+- XP renforce la qualité par le binômage, le TDD, la refactorisation et l’intégration fréquente.
+- Vélocité et burndown aident à discuter de l’avancement sans mesurer la valeur individuelle.
+
+@en
+::objectives
+- Explain the four values and twelve principles of the Agile Manifesto
+- Describe Scrum accountabilities, events, artifacts and commitments
+- Write a user story with acceptance criteria and estimate its effort
+- Organize workflow with Kanban and a work-in-progress limit
+- Explain the essential practices of Extreme Programming
+- Interpret velocity and a burndown chart, then choose an approach for the context
+
+::h Agility: values and principles
+::p
+**Agility** is an approach to software development that delivers useful elements frequently, gathers user feedback and adapts the work when needs change. It does not mean working without a plan, abandoning documentation or accepting every request without prioritization. Instead, it reduces the time between an idea, a verifiable result and the learning gained from it.
+::def Agile Manifesto
+A foundational text published in 2001 by software practitioners. It expresses four values and twelve principles that favor collaboration, working results and adaptation, while recognizing that processes, tools, contracts and plans can still be useful.
+::p
+The four values express preferences:
+::list
+- **Individuals and interactions** over processes and tools: tools help, but communication and cooperation move the work forward.
+- **Working software** over comprehensive documentation: documentation remains useful, but an executable result provides concrete evidence.
+- **Customer collaboration** over contract negotiation alone: decisions are made with people who understand the need.
+- **Responding to change** over following a plan rigidly: the plan guides the work but can be revised when new facts emerge.
+::p
+The twelve principles expand these values: satisfy customers through early and continuous delivery; welcome useful changes; deliver frequently; bring business people and developers together; build around motivated people; favor direct communication; measure progress through working software; maintain a sustainable pace; pursue technical excellence and good design; favor simplicity; let teams organize their work; and regularly reflect on how to improve.
+::note
+Agile is not a single method. Scrum, Kanban and Extreme Programming (XP) are different approaches that apply several agile values. A team can be agile without using Scrum, and using words such as “Sprint” or “daily” does not by itself make its work agile.
+::h Scrum accountabilities and team
+::p
+**Scrum** is a lightweight framework that helps a team deliver value in a complex environment. The Scrum Team consists of a Product Owner, a Scrum Master and Developers. It is self-managing: it decides internally how to organize the work needed to achieve the product goal. These are not three hierarchical departments.
+::def Product Owner
+The person accountable for maximizing product value and managing the Product Backlog effectively, including clarifying its items and ordering them.
+::def Scrum Master
+The person accountable for establishing Scrum as defined, helping the team and organization understand the framework, and fostering team effectiveness.
+::def Developers
+Team members who create a usable, high-quality Increment every Sprint by developing the Sprint plan and adapting their work to achieve the goal.
+::p
+The Product Owner makes priorities and trade-offs visible. The role does not necessarily assign tasks to individuals. The Scrum Master supports the team, facilitates improvement and helps remove obstacles; this role is not a project manager who commands Developers. Developers have the skills needed to create the Increment and organize the work among themselves.
+::p
+An effective team is small enough to communicate easily but has the skills required to deliver without constant dependence on another team. Accountabilities remain distinct even though members collaborate every day. Dialogue with users and stakeholders provides the information the Product Owner needs.
+::h Scrum events and the Sprint
+::p
+A **Sprint** is a fixed-length period of one month or less, often two weeks in student teams or small product teams. A new Sprint starts immediately after the previous one. All Scrum events take place during the Sprint and provide opportunities to inspect work or adapt it.
+::diagram Scrum cycle and releases
+flowchart LR
+  PB["Product Backlog<br/>Product Goal"] --> SP["Sprint Planning<br/>Sprint Goal"]
+  SP --> SB["Sprint Backlog"]
+  SB --> S["Sprint<br/>1 to 4 weeks"]
+  S --> D["Daily Scrum<br/>15 minutes"]
+  D --> I["Increment<br/>Definition of Done"]
+  I --> R["Sprint Review<br/>feedback and adaptation"]
+  R --> P["Retrospective<br/>improvement"]
+  P --> PB
+::p
+Each event has a specific purpose:
+::olist
+- **Sprint Planning**: the team explains why the Sprint is valuable, selects the items it believes it can complete and plans how to produce the result.
+- **Daily Scrum**: a meeting of no more than 15 minutes for Developers to inspect progress toward the Sprint Goal and adapt the day's plan. It is not a hierarchical status report to the Scrum Master.
+- **Sprint Review**: the team and stakeholders inspect the result and discuss changes to the Product Backlog. It is a working session, not merely a demonstration.
+- **Sprint Retrospective**: the team inspects how it works, identifies difficulties and selects concrete improvements to apply.
+::p
+The Sprint itself is the containing event. It has a coherent goal; changes should not endanger that goal. Scope can be clarified and renegotiated with the Product Owner as the team learns. Quality must not be reduced just to artificially mark more tasks as complete.
+::h Scrum artifacts and commitments
+::p
+Scrum defines three artifacts, each associated with a commitment that makes information verifiable and guides decisions.
+::def Product Backlog
+An ordered, evolving list of what is needed to improve the product. Its associated commitment is the **Product Goal**, the long-term objective that gives the product direction.
+::def Sprint Backlog
+The combination of the Sprint Goal, the selected Product Backlog items and the delivery plan. Its commitment is the **Sprint Goal**, the single outcome sought during the Sprint.
+::def Increment
+A concrete result that adds value to previous Increments. Its commitment is the **Definition of Done**, a formal description of the quality state required for work to be considered complete.
+::p
+A Product Backlog item can be refined, estimated and reordered over time. Developers update the Sprint Backlog during the Sprint. Several Increments may be created during one Sprint; they must meet the Definition of Done. Work that does not meet this definition must not be presented as complete.
+::note
+Do not confuse the three commitments: Product Goal for product direction, Sprint Goal for the Sprint outcome, and Definition of Done for the Increment's quality level.
+::h User stories, acceptance criteria and estimation
+::p
+A **user story** expresses a feature from the perspective of the person who benefits from it. A common format is: “As a [type of user], I want [capability] so that [benefit].” It describes the need and its value without prematurely imposing a technical solution.
+::def Acceptance criterion
+An observable and verifiable condition that must be met for a feature to satisfy the stated need. Criteria describe expected behavior and reduce differing interpretations.
+::example A story for university registration
+::p
+Story: “As a registered student, I want to view the available courses so that I can choose my semester program.”
+::list
+- The system displays only courses open to the student's level and semester.
+- Each course shows its code, title and number of credits.
+- A closed or full course cannot be selected.
+- After confirmation, the selection is saved and a summary is displayed.
+::p
+These criteria can become test scenarios. They allow the Product Owner, Developers and users to verify the same expectation.
+::end
+::p
+**Story points** estimate relative effort, complexity and uncertainty across items. A team may use a scale such as 1, 2, 3, 5, 8 and 13. An item estimated at 8 does not necessarily take twice as long as an item estimated at 4: points are neither hours nor a universal productivity measure. The team estimates collectively based on its understanding of the work.
+::p
+One possible technique is Planning Poker: everyone selects an estimate, differences are discussed, and the team estimates again. A large difference often reveals a different assumption, a missing dependency or a need that has not been clarified. Oversized stories are split into smaller items that each provide coherent value.
+::h Kanban: visualize and manage flow
+::p
+**Kanban** is a work-management method that makes workflow visible and aims to improve its flow. The board represents the actual stages through which work items move. A card represents a task, request or feature; it moves when the conditions for entering the next stage are met.
+::def Work in progress (WIP)
+The number of items started but not yet completed. A WIP limit caps this number in a stage or across stages to prevent overload and encourage finishing work.
+::diagram Kanban board and WIP limit
+flowchart LR
+  A["To do"] --> B["In progress<br/>WIP ≤ 2"]
+  B --> C["Testing<br/>WIP ≤ 2"]
+  C --> D["Done"]
+  B -.-> E["Blocked<br/>to address"]
+  E --> B
+::p
+Example: a four-person team limits the number of items in development to two and the number in testing to two. If the Testing column reaches its limit, the team avoids starting new features and instead helps complete tests or fix defects. The limit encourages cooperation and exposes bottlenecks.
+::p
+Kanban favors continuous flow: items are pulled into the next stage when capacity is available. It does not require Sprints or Scrum roles. A team can start by visualizing its existing process, defining explicit policies, setting WIP limits, measuring flow and then experimenting with improvements.
+::h Extreme Programming: technical quality and fast feedback
+::p
+**Extreme Programming (XP)** is an agile approach that emphasizes technical practices and the ability to change software without accumulating quality debt. It is particularly useful when requirements evolve and the team can automate its checks.
+::list
+- **Pair programming**: two developers work together at one workstation; one writes code while the other reviews the reasoning, then they switch roles.
+- **Test-driven development (TDD)**: first write a failing test, produce the minimum code needed to make it pass, then refactor.
+- **Refactoring**: improve the internal structure of code without changing its observable behavior.
+- **Frequent integration**: regularly merge changes into a shared codebase and run tests to detect conflicts early.
+::p
+XP also encourages simple design, rapid feedback, collective code ownership and a sustainable pace. TDD is not about writing a few tests at the end: tests guide small design and implementation cycles.
+::diagram TDD cycle: red, green, refactor
+flowchart LR
+  R["Red<br/>failing test"] --> G["Green<br/>minimum code"]
+  G --> F["Refactor<br/>preserve behavior"]
+  F --> T["Run tests again"]
+  T --> R
+::p
+Refactoring must preserve behavior; automated tests provide safety, but they do not replace acceptance testing or security analysis. Pair programming supports continuous review, but it requires good organization and does not mean that two people must work together on every task.
+::h Measuring progress and choosing an approach
+::p
+A Scrum team's **velocity** is the sum of the points of items actually completed according to the Definition of Done during a Sprint. It helps the team forecast future capacity from its history. It is not an individual score, a target to maximize or a reliable way to compare two teams using different scales.
+::def Burndown chart
+A chart showing the amount of work remaining over time in a Sprint or another period. It helps reveal whether remaining work is decreasing as expected and supports discussion of differences.
+::diagram Example of a five-day Sprint burndown chart
+xychart-beta
+  x-axis ["D1", "D2", "D3", "D4", "D5"]
+  y-axis "Points remaining" 0 --> 20
+  line [18, 15, 12, 8, 4]
+  line [18, 14, 10, 6, 2]
+::p
+In this example, the first line may represent actual remaining work (18, 15, 12, 8, 4) and the second an ideal trajectory (18, 14, 10, 6, 2). The gap at the end of day four is an invitation to investigate causes: a more complex task, a blocker, an inaccurate estimate or added work. The chart alone does not explain the cause and must not encourage the team to hide difficulties.
+::p
+Agile and plan-driven approaches suit different contexts. A plan-driven approach defines much of the scope and schedule early; it can support certain commitments when requirements and constraints are stable. An agile approach plans in short stages and adapts priorities through feedback; it is useful when uncertainty is high. Real projects often combine overall planning, incremental releases and formal controls.
+::note
+Agility does not remove local constraints: unreliable Internet access, limited user availability, shared equipment, staged funding or administrative requirements. Teams should adapt meeting frequency, plan offline tests where needed, retain important decisions and choose useful releases even with limited connectivity.
+::p
+To choose an approach, assess requirement stability, the cost of failure, stakeholder availability, team size, evidence obligations and the ability to release value incrementally. A small team building a university portal might use Scrum to plan two-week goals, Kanban to visualize support requests and XP to protect code quality with automated tests. Practices should solve a real problem rather than follow a trend.
+::exercise 1
+Name the four values of the Agile Manifesto and explain why “responding to change” does not mean “having no plan”.
+::hint
+Distinguish a methodological preference from an absolute prohibition.
+::solution
+::p
+The four values favor individuals and interactions, working software, customer collaboration and responding to change. They do not declare processes, documentation, contracts or plans useless: they indicate what should take priority when choices must be made. A plan provides a reference and can be revised when feedback or new facts justify it.
+::end
+::exercise 2
+In a Scrum Team, assign each responsibility to the appropriate role: ordering the Product Backlog, helping people understand Scrum and improve its effectiveness, creating a usable Increment and adapting the work plan.
+::hint
+There are three complementary accountabilities, not three hierarchical levels.
+::solution
+::p
+The Product Owner is accountable for effective Product Backlog management and ordering. The Scrum Master helps the team and organization understand Scrum and improve effectiveness. Developers create the usable Increment and adapt their plan to achieve the Sprint Goal.
+::end
+::exercise 3
+Write a user story that allows a student to download a registration receipt. Give three verifiable acceptance criteria.
+::hint
+Start with “As a… I want… so that…”. Criteria should describe observable outcomes.
+::solution
+::p
+Story: “As a student whose registration is confirmed, I want to download my receipt so that I can keep proof of my registration.” Criteria: 1) the receipt is available only when registration is confirmed; 2) the document contains the student's identity, semester, date and registration reference; 3) the download provides a readable file and the system clearly reports any error. These conditions can be checked through tests.
+::end
+::exercise 4
+A Kanban board has these limits: In progress = 2, Testing = 2. Two cards are already in development and two others are being tested. A new request arrives. What should the team do before starting the new request? Explain.
+::hint
+A WIP limit counts started items, not the number of available people.
+::solution
+::p
+Both stages are at their limits. The team should not pull a new card into In progress. It should first help complete or unblock a card in Testing, or finish an item already in development to free capacity. Once a place is available and the entry policies are met, the new request can be started. This prevents unfinished work from growing and slowing the entire flow.
+::end
+::exercise 5
+A team completes three Sprints with 18, 21 and 15 points respectively. To prepare the next Sprint, it considers 30 points because the Product Owner requests it. Calculate the observed average velocity and explain why 30 points is not a reasonable forecast by itself.
+::hint
+Add the completed points and divide by the number of Sprints. Historical averages help forecasting but do not guarantee the future.
+::solution
+::p
+The observed average is (18 + 21 + 15) / 3 = 54 / 3 = **18 points per Sprint**. Planning 30 points is about a 66.7% increase over that average. The Product Owner's request does not create additional capacity. Developers should examine availability, absences, complexity and dependencies, then select a volume consistent with the goal and their experience. Velocity is a planning indicator, not a performance target.
+::end
+::recap
+- The Agile Manifesto presents four values and twelve principles; agility relies on learning and adaptation.
+- Scrum brings the Product Owner, Scrum Master and Developers together in a self-managing team.
+- A Sprint contains planning, the Daily Scrum, the Review and the Retrospective.
+- The Product Backlog, Sprint Backlog and Increment each have an associated commitment.
+- User stories express a need; acceptance criteria make it verifiable.
+- Kanban visualizes flow and limits work in progress to encourage finishing.
+- XP strengthens quality through pairing, TDD, refactoring and frequent integration.
+- Velocity and burndown support progress discussions without measuring individual performance.
