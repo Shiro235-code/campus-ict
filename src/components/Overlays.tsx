@@ -114,8 +114,8 @@ export function AuthModal() {
             {mode === 'up' && (
               <p className="muted small">
                 {tr(
-                  'Après inscription, confirme ton adresse e-mail depuis le message reçu pour activer ton compte.',
-                  'After signing up, confirm your email address using the message we send you to activate your account.',
+                  'Tu pourras te connecter immédiatement après la création du compte. Aucune confirmation par e-mail n’est demandée pour le moment.',
+                  'You can sign in immediately after creating your account. Email confirmation is not required for now.',
                 )}
               </p>
             )}
