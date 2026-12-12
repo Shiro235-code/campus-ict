@@ -1,0 +1,827 @@
+@fr
+::objectives
+- Expliquer la différence entre une classe, un objet et une instance
+- Définir des classes avec __init__, self, attributs et méthodes
+- Distinguer attributs de classe et attributs d’instance
+- Utiliser les méthodes spéciales, les propriétés et l’encapsulation
+- Construire des hiérarchies avec héritage, polymorphisme et classes abstraites
+- Choisir entre héritage et composition et utiliser les dataclasses
+
+::h De la programmation procédurale à la programmation orientée objet
+::p
+Dans un programme procédural, les données et les fonctions qui les manipulent sont souvent séparées. Cette organisation convient aux petits traitements, mais devient difficile à maintenir lorsque plusieurs fonctions doivent respecter les mêmes règles sur les mêmes données. La **programmation orientée objet (POO)** regroupe des données et les opérations associées dans des entités appelées objets. Elle aide à représenter un domaine : un étudiant possède un matricule et peut s’inscrire à un cours ; un compte possède un solde et peut recevoir un dépôt.
+::def Classe
+Modèle qui décrit les attributs (données) et les méthodes (comportements) communs à une famille d’objets. La classe définit une structure ; elle n’est pas elle-même une instance.
+::def Objet (instance)
+Entité créée à partir d’une classe. Chaque instance possède son propre état, c’est-à-dire les valeurs de ses attributs, et peut utiliser les méthodes définies par sa classe.
+::p
+Une classe peut être comparée au plan d’un bâtiment : le plan décrit les pièces, mais chaque bâtiment construit à partir de ce plan est un objet distinct. Deux instances d’une même classe partagent les mêmes méthodes, mais peuvent avoir des attributs différents. La POO ne consiste pas à transformer chaque variable en objet : elle sert à organiser un programme autour de concepts cohérents et de responsabilités clairement définies.
+::diagram Une classe et deux instances indépendantes
+flowchart TB
+  A["Classe Etudiant"] --> B["Instance etu_a"]
+  A --> C["Instance etu_b"]
+  B --> D["matricule = ICT2401"]
+  B --> E["nom = Amina"]
+  C --> F["matricule = ICT2402"]
+  C --> G["nom = Boris"]
+
+::h Définir une classe, son constructeur et ses méthodes
+::p
+Le mot-clé class déclare une classe. La méthode spéciale __init__ initialise une instance au moment de sa création. Son premier paramètre est conventionnellement nommé self : il désigne l’instance courante. Lorsque vous écrivez etu = Etudiant("ICT2401", "Amina"), Python crée l’objet puis appelle __init__ avec cette instance et les arguments fournis. Vous n’avez pas à transmettre self vous-même.
+::p
+Un **attribut d’instance** est généralement créé avec self.nom = valeur dans une méthode. Une **méthode d’instance** est une fonction définie dans la classe dont le premier paramètre est self. Elle peut lire ou modifier l’état de l’objet. Utilisez des noms explicites et vérifiez les valeurs reçues lorsque la validité des données est importante.
+::code python | Définir une classe Etudiant
+class Etudiant:
+    def __init__(self, matricule, nom):
+        self.matricule = matricule
+        self.nom = nom
+        self.notes = []
+
+    def ajouter_note(self, note):
+        if not 0 <= note <= 20:
+            raise ValueError("La note doit être entre 0 et 20.")
+        self.notes.append(note)
+
+    def moyenne(self):
+        if not self.notes:
+            return None
+        return sum(self.notes) / len(self.notes)
+
+amina = Etudiant("ICT2401", "Amina")
+amina.ajouter_note(15)
+amina.ajouter_note(17)
+print(amina.moyenne())  # 16.0
+::p
+Les deux instances amina et boris auront des listes notes distinctes. Si vous modifiez amina.notes, cela ne modifie pas boris.notes. Cette indépendance est essentielle : évitez de placer une liste ou un dictionnaire mutable comme valeur par défaut d’un paramètre de __init__, car cette même valeur pourrait être partagée entre plusieurs appels.
+::note
+self n’est pas un mot-clé réservé : c’est une convention Python suivie par tous les développeurs. Le nom peut techniquement être différent, mais utiliser self rend le code immédiatement compréhensible.
+
+::h Attributs de classe, attributs d’instance et méthodes
+::p
+Un attribut d’instance appartient à un objet particulier. Un attribut de classe est défini directement dans le corps de la classe et peut être consulté par toutes les instances. Il convient aux données réellement communes, par exemple un taux fixe ou un compteur partagé. Attention aux objets mutables : une liste définie au niveau de la classe est partagée par toutes les instances qui ne la remplacent pas.
+::code python | Observer les deux portées
+class Inscription:
+    frais = 5000  # attribut de classe, en FCFA
+
+    def __init__(self, etudiant):
+        self.etudiant = etudiant  # attribut d'instance
+
+a = Inscription("Amina")
+b = Inscription("Boris")
+print(a.frais, b.frais)  # 5000 5000
+a.frais = 6000
+print(a.frais, b.frais, Inscription.frais)
+# 6000 5000 5000
+::p
+L’affectation a.frais = 6000 crée un attribut d’instance qui masque l’attribut de classe pour a ; elle ne change pas Inscription.frais. Pour modifier une valeur commune, utilisez Inscription.frais = nouvelle_valeur. Une méthode de classe reçoit cls comme premier paramètre et agit sur la classe. Une méthode statique ne reçoit automatiquement ni self ni cls ; elle rassemble une fonction liée au domaine de la classe sans dépendre de l’état d’une instance.
+::code python | Méthodes de classe et statique
+class Etablissement:
+    nom = "Campus ICT4D"
+
+    @classmethod
+    def afficher_nom(cls):
+        return cls.nom
+
+    @staticmethod
+    def code_valide(code):
+        return isinstance(code, str) and code.startswith("ICT")
+
+print(Etablissement.afficher_nom())
+print(Etablissement.code_valide("ICT205"))
+::p
+
+::h Méthodes spéciales et représentation des objets
+::p
+Les méthodes spéciales, dont le nom commence et se termine par deux caractères de soulignement, permettent à vos objets de participer aux opérations habituelles de Python. __str__ fournit une représentation lisible destinée à l’utilisateur avec str(objet) et print(). __repr__ vise une représentation non ambiguë utile au débogage. __eq__ définit l’égalité entre deux objets ; __len__ permet d’utiliser len(objet) ; __lt__ peut définir l’ordre avec l’opérateur inférieur à. Ne confondez pas ces méthodes avec des méthodes ordinaires nommées librement.
+::code python | Personnaliser l'affichage et l'égalité
+class Cours:
+    def __init__(self, code, titre):
+        self.code = code
+        self.titre = titre
+
+    def __str__(self):
+        return f"{self.code} - {self.titre}"
+
+    def __repr__(self):
+        return f"Cours({self.code!r}, {self.titre!r})"
+
+    def __eq__(self, autre):
+        if not isinstance(autre, Cours):
+            return NotImplemented
+        return self.code == autre.code
+
+python = Cours("ICT205", "Programmation Python")
+autre = Cours("ICT205", "Python")
+print(python)                    # ICT205 - Programmation Python
+print(python == autre)           # True
+::p
+L’opérateur == appelle notamment __eq__, alors que is vérifie si deux références désignent le même objet. Deux objets différents peuvent donc être égaux sans être identiques. Retourner NotImplemented lorsqu’un autre type n’est pas pris en charge permet à Python d’essayer le mécanisme de comparaison approprié.
+::note
+Ne redéfinissez pas une méthode spéciale sans respecter son contrat. Par exemple, __len__ doit renvoyer un entier positif ou nul ; une implémentation incohérente rend les opérations intégrées surprenantes.
+
+::h Encapsulation et propriétés
+::p
+L’encapsulation consiste à protéger les invariants d’un objet en contrôlant la manière dont son état est consulté ou modifié. En Python, un nom commençant par un soulignement simple, comme _solde, signale une donnée interne par convention : le langage ne bloque pas son accès. Un nom commençant par deux soulignements, comme __solde, déclenche le *name mangling* : Python transforme le nom pour limiter les collisions accidentelles dans les classes dérivées. Ce mécanisme n’est pas un système de sécurité.
+::def Invariant
+Condition qui doit rester vraie pour tout état valide d’un objet. Pour un compte, l’invariant peut être que le solde ne devient jamais négatif.
+::p
+Le décorateur @property permet d’exposer une méthode comme un attribut en lecture. Un setter associé contrôle les affectations. Cette approche offre une interface simple tout en centralisant les validations. Ne créez pas de propriétés pour chaque attribut sans raison : elles sont utiles lorsqu’un accès doit calculer une valeur ou préserver une règle métier.
+::code python | Protéger le solde d'un compte
+class Compte:
+    def __init__(self, titulaire, solde_initial=0):
+        self.titulaire = titulaire
+        self.solde = solde_initial
+
+    @property
+    def solde(self):
+        return self._solde
+
+    @solde.setter
+    def solde(self, valeur):
+        if valeur < 0:
+            raise ValueError("Le solde ne peut pas être négatif.")
+        self._solde = valeur
+
+compte = Compte("Amina", 25000)
+compte.solde = 30000
+print(compte.solde)  # 30000
+::p
+L’affectation compte.solde = 30000 appelle le setter. La valeur réelle est conservée dans _solde, tandis que l’interface publique reste compte.solde. Si une règle métier devient plus complexe, vous pouvez la renforcer dans le setter sans modifier tous les appels qui utilisent la propriété.
+::diagram Contrôle d'une modification par une propriété
+flowchart TB
+  A["Affectation compte.solde"] --> B["Setter @solde.setter"]
+  B --> C{"Valeur >= 0 ?"}
+  C -->|"oui"| D["Mettre à jour _solde"]
+  C -->|"non"| E["Lever ValueError"]
+  D --> F["État valide conservé"]
+  E --> G["Ancien état inchangé"]
+
+::h Héritage, redéfinition et polymorphisme
+::p
+L’héritage crée une classe dérivée à partir d’une classe de base. La classe enfant récupère les attributs et méthodes accessibles de la classe parente et peut ajouter ou redéfinir des comportements. La fonction super() permet d’appeler une implémentation de la classe suivante dans l’ordre de résolution des méthodes. Elle est particulièrement utile pour étendre le constructeur parent sans recopier son code.
+::code python | Héritage et redéfinition
+class Utilisateur:
+    def __init__(self, nom):
+        self.nom = nom
+
+    def description(self):
+        return f"Utilisateur : {self.nom}"
+
+class Enseignant(Utilisateur):
+    def __init__(self, nom, specialite):
+        super().__init__(nom)
+        self.specialite = specialite
+
+    def description(self):
+        return f"Enseignant : {self.nom}, spécialité {self.specialite}"
+
+personne = Enseignant("Nadia", "Réseaux")
+print(personne.description())
+::p
+Le **polymorphisme** permet d’utiliser des objets de types différents à travers une même interface. Avec le *duck typing*, le programme s’intéresse aux opérations disponibles plutôt qu’à la classe exacte : si un objet possède la méthode attendue, il peut être utilisé. Les classes abstraites du module abc permettent, elles, de définir explicitement un contrat : une classe dérivée doit implémenter les méthodes abstraites avant de pouvoir être instanciée.
+::code python | Contrat abstrait et polymorphisme
+from abc import ABC, abstractmethod
+
+class Exporteur(ABC):
+    @abstractmethod
+    def exporter(self, donnees):
+        pass
+
+class ExportCSV(Exporteur):
+    def exporter(self, donnees):
+        return "CSV : " + ";".join(donnees)
+
+class ExportTexte(Exporteur):
+    def exporter(self, donnees):
+        return " | ".join(donnees)
+
+def produire(exporteur, donnees):
+    print(exporteur.exporter(donnees))
+
+produire(ExportCSV(), ["Amina", "Boris"])
+produire(ExportTexte(), ["Amina", "Boris"])
+::p
+Python autorise l’héritage multiple. Lorsqu’une méthode existe dans plusieurs classes parentes, l’ordre de résolution des méthodes (MRO) détermine celle qui sera utilisée. Consultez Classe.mro() ou Classe.__mro__ pour comprendre cet ordre. Les classes coopératives utilisent super() de façon cohérente afin que chaque classe de la chaîne puisse participer à l’initialisation.
+::diagram Héritage et appel polymorphe
+classDiagram
+  class Exporteur {
+    <<abstract>>
+    +exporter(donnees)
+  }
+  class ExportCSV {
+    +exporter(donnees)
+  }
+  class ExportTexte {
+    +exporter(donnees)
+  }
+  Exporteur <|-- ExportCSV
+  Exporteur <|-- ExportTexte
+
+::h Composition, dataclasses et choix de conception
+::p
+L’héritage exprime une relation « est un » : un enseignant est un utilisateur. La composition exprime une relation « possède un » ou « utilise un » : une voiture possède un moteur, un cours contient des ressources. La composition est souvent plus souple, car les composants peuvent être remplacés sans créer une hiérarchie profonde. Choisissez l’héritage lorsque la relation de spécialisation est réelle et que l’enfant respecte le contrat du parent ; choisissez la composition lorsque vous assemblez des responsabilités indépendantes.
+::code python | Composer des objets
+class Moteur:
+    def demarrer(self):
+        return "Moteur démarré"
+
+class Voiture:
+    def __init__(self, moteur):
+        self.moteur = moteur
+
+    def demarrer(self):
+        return self.moteur.demarrer()
+
+voiture = Voiture(Moteur())
+print(voiture.demarrer())
+::p
+Le décorateur @dataclass, disponible dans le module dataclasses, génère automatiquement des méthodes courantes pour les classes qui stockent principalement des données, notamment __init__ et __repr__, ainsi que __eq__ par défaut. Il réduit le code répétitif. Utilisez field(default_factory=...) pour créer une liste ou un dictionnaire distinct pour chaque instance.
+::code python | Déclarer une classe de données
+from dataclasses import dataclass, field
+
+@dataclass
+class Groupe:
+    nom: str
+    membres: list[str] = field(default_factory=list)
+
+groupe_a = Groupe("L2 ICT4D")
+groupe_b = Groupe("L1 ICT4D")
+groupe_a.membres.append("Amina")
+
+print(groupe_a)
+print(groupe_b.membres)  # []
+::example Concevoir un petit système d'inscription
+::p
+Une association universitaire doit gérer des étudiants et des cours. Chaque étudiant possède un matricule et une liste de cours suivis. Un cours possède un code et un titre. L’inscription doit empêcher l’ajout deux fois du même cours. Il n’est pas nécessaire de créer une sous-classe différente pour chaque étudiant : les objets représentent les données individuelles.
+::code python
+class Cours:
+    def __init__(self, code, titre):
+        self.code = code
+        self.titre = titre
+
+class Etudiant:
+    def __init__(self, matricule, nom):
+        self.matricule = matricule
+        self.nom = nom
+        self.cours = []
+
+    def inscrire(self, cours):
+        if any(c.code == cours.code for c in self.cours):
+            raise ValueError("Cours déjà suivi.")
+        self.cours.append(cours)
+
+    def afficher_cours(self):
+        return [cours.titre for cours in self.cours]
+
+reseaux = Cours("ICT206", "Réseaux")
+python = Cours("ICT205", "Python")
+etu = Etudiant("ICT2401", "Amina")
+etu.inscrire(reseaux)
+etu.inscrire(python)
+print(etu.afficher_cours())
+::p
+La classe Etudiant possède une liste de cours : c’est une composition. Les classes Cours et Etudiant ont des responsabilités distinctes. La vérification utilise le code du cours comme identifiant métier ; deux objets Cours différents avec le même code sont donc considérés comme un doublon dans cette règle.
+::end
+
+::h Exercices corrigés
+::exercise 1
+Créez une classe Livre avec les attributs titre et auteur. Instanciez deux livres différents et affichez leurs titres. Expliquez pourquoi les deux objets ne partagent pas leurs attributs d’instance.
+::hint
+Définissez __init__(self, titre, auteur), puis affectez les valeurs à self.titre et self.auteur.
+::solution
+::p
+Chaque appel à Livre(...) crée une instance distincte. Les valeurs affectées par self sont stockées dans chaque objet.
+::code python
+class Livre:
+    def __init__(self, titre, auteur):
+        self.titre = titre
+        self.auteur = auteur
+
+livre_a = Livre("Python pratique", "A. Ngu")
+livre_b = Livre("Réseaux", "M. Talla")
+print(livre_a.titre)
+print(livre_b.titre)
+::end
+
+::exercise 1
+Ajoutez à la classe Compte une propriété solde qui refuse toute valeur négative. Testez une création avec 10000 FCFA, une affectation à 7500, puis une affectation à -200.
+::hint
+Stockez la valeur dans _solde et utilisez @property avec un setter qui lève ValueError si la valeur est négative.
+::solution
+::p
+La création et l’affectation à 7500 réussissent. L’affectation à -200 déclenche ValueError ; le setter ne remplace pas le solde valide.
+::code python
+class Compte:
+    def __init__(self, solde):
+        self.solde = solde
+
+    @property
+    def solde(self):
+        return self._solde
+
+    @solde.setter
+    def solde(self, valeur):
+        if valeur < 0:
+            raise ValueError("Solde invalide")
+        self._solde = valeur
+
+c = Compte(10000)
+c.solde = 7500
+try:
+    c.solde = -200
+except ValueError as erreur:
+    print(erreur)
+print(c.solde)  # 7500
+::end
+
+::exercise 2
+Définissez une classe Vehicule avec une méthode description(). Créez une classe Moto qui hérite de Vehicule, ajoute un attribut cylindree et redéfinit description(). Utilisez super() pour initialiser l’attribut commun marque.
+::hint
+Le constructeur de Moto doit appeler super().__init__(marque), puis enregistrer cylindree dans self.
+::solution
+::p
+Moto est un Vehicule spécialisé. L’appel à super() évite de dupliquer l’initialisation de marque. La méthode redéfinie fournit une description adaptée à la sous-classe.
+::code python
+class Vehicule:
+    def __init__(self, marque):
+        self.marque = marque
+
+    def description(self):
+        return f"Véhicule {self.marque}"
+
+class Moto(Vehicule):
+    def __init__(self, marque, cylindree):
+        super().__init__(marque)
+        self.cylindree = cylindree
+
+    def description(self):
+        return f"Moto {self.marque}, {self.cylindree} cm3"
+
+print(Moto("Honda", 150).description())
+::end
+
+::exercise 2
+Deux classes PDF et CSV possèdent chacune une méthode exporter(lignes). Écrivez une fonction lancer_export(objet, lignes) qui appelle cette méthode sans tester explicitement le type. Expliquez le principe utilisé.
+::hint
+La fonction doit dépendre de l’interface attendue (la présence de exporter), et non d’une classe particulière.
+::solution
+::p
+Il s’agit du duck typing : tout objet qui fournit la méthode exporter compatible peut être transmis à la fonction. La fonction ne connaît pas les classes concrètes.
+::code python
+class CSV:
+    def exporter(self, lignes):
+        return ",".join(lignes)
+
+class PDF:
+    def exporter(self, lignes):
+        return "PDF : " + " / ".join(lignes)
+
+def lancer_export(objet, lignes):
+    return objet.exporter(lignes)
+
+print(lancer_export(CSV(), ["A", "B"]))
+print(lancer_export(PDF(), ["A", "B"]))
+::end
+
+::exercise 3
+Un développeur crée une classe Bibliotheque avec un attribut de classe livres = []. Chaque instance ajoute ses livres avec self.livres.append(titre). Expliquez pourquoi les livres d’une bibliothèque apparaissent dans les autres instances. Corrigez la conception et proposez un test qui démontre l’indépendance.
+::hint
+Une liste définie dans le corps de la classe est mutable et partagée. Créez une liste distincte lors de chaque initialisation.
+::solution
+::p
+L’attribut de classe livres est le même objet liste pour toutes les instances qui ne le masquent pas. Il faut créer self.livres = [] dans __init__. Le test ajoute un titre dans une instance et vérifie que l’autre reste vide.
+::code python
+class Bibliotheque:
+    def __init__(self, nom):
+        self.nom = nom
+        self.livres = []
+
+a = Bibliotheque("Centre")
+b = Bibliotheque("Annexe")
+a.livres.append("Python")
+assert b.livres == []
+print("Instances indépendantes")
+::end
+
+::recap
+- Une classe décrit une structure et des comportements ; une instance est un objet concret.
+- __init__ initialise l’objet et self désigne l’instance courante.
+- Les attributs de classe sont partagés ; les attributs d’instance appartiennent à chaque objet.
+- Les méthodes spéciales adaptent les opérations intégrées de Python.
+- Les propriétés et setters permettent de protéger les invariants.
+- L’héritage spécialise une classe ; le polymorphisme permet une interface commune.
+- La composition assemble des objets ; @dataclass réduit le code répétitif.
+
+@en
+::objectives
+- Explain the difference between a class, an object and an instance
+- Define classes with __init__, self, attributes and methods
+- Distinguish class attributes from instance attributes
+- Use special methods, properties and encapsulation
+- Build hierarchies with inheritance, polymorphism and abstract classes
+- Choose between inheritance and composition and use dataclasses
+
+::h From procedural programming to object-oriented programming
+::p
+In procedural programs, data and the functions that operate on it are often separated. This works for small tasks, but becomes harder to maintain when several functions must enforce the same rules on the same data. **Object-oriented programming (OOP)** groups data and related operations into entities called objects. It helps model a domain: a student has an ID and can enrol in a course; an account has a balance and can receive a deposit.
+::def Class
+A blueprint that describes the attributes (data) and methods (behaviours) shared by a family of objects. A class defines a structure; it is not itself an instance.
+::def Object (instance)
+An entity created from a class. Each instance has its own state, meaning the values of its attributes, and can use the methods defined by its class.
+::p
+A class is like a building plan: the plan describes the rooms, but each building constructed from it is a separate object. Two instances of the same class share methods but may have different attributes. OOP does not mean turning every variable into an object; it is a way to organise a program around coherent concepts and clearly defined responsibilities.
+::diagram A class and two independent instances
+flowchart TB
+  A["Class Student"] --> B["Instance student_a"]
+  A --> C["Instance student_b"]
+  B --> D["student_id = ICT2401"]
+  B --> E["name = Amina"]
+  C --> F["student_id = ICT2402"]
+  C --> G["name = Boris"]
+
+::h Defining a class, its constructor and methods
+::p
+The class keyword declares a class. The special __init__ method initialises an instance when it is created. Its first parameter is conventionally named self: it refers to the current instance. When you write student = Student("ICT2401", "Amina"), Python creates the object and then calls __init__ with that instance and the supplied arguments. You do not pass self yourself.
+::p
+An **instance attribute** is usually created with self.name = value inside a method. An **instance method** is a function defined in a class whose first parameter is self. It can read or change the object's state. Use meaningful names and validate incoming values whenever data correctness matters.
+::code python | Defining a Student class
+class Student:
+    def __init__(self, student_id, name):
+        self.student_id = student_id
+        self.name = name
+        self.grades = []
+
+    def add_grade(self, grade):
+        if not 0 <= grade <= 20:
+            raise ValueError("Grade must be between 0 and 20.")
+        self.grades.append(grade)
+
+    def average(self):
+        if not self.grades:
+            return None
+        return sum(self.grades) / len(self.grades)
+
+amina = Student("ICT2401", "Amina")
+amina.add_grade(15)
+amina.add_grade(17)
+print(amina.average())  # 16.0
+::p
+The amina and boris instances each have a separate grades list. Changing amina.grades does not change boris.grades. This independence is essential: avoid using a mutable list or dictionary as a default parameter value in __init__, because the same value could be shared across calls.
+::note
+self is not a reserved keyword; it is a Python convention followed by developers. The name could technically be different, but using self makes code immediately recognisable.
+
+::h Class attributes, instance attributes and methods
+::p
+An instance attribute belongs to one particular object. A class attribute is defined directly in the class body and can be accessed by all instances. It is suitable for genuinely shared data, such as a fixed fee or a shared counter. Be careful with mutable objects: a list defined at class level is shared by every instance that does not replace it.
+::code python | Observing the two scopes
+class Registration:
+    fee = 5000  # class attribute, in FCFA
+
+    def __init__(self, student):
+        self.student = student  # instance attribute
+
+a = Registration("Amina")
+b = Registration("Boris")
+print(a.fee, b.fee)  # 5000 5000
+a.fee = 6000
+print(a.fee, b.fee, Registration.fee)
+# 6000 5000 5000
+::p
+The assignment a.fee = 6000 creates an instance attribute that shadows the class attribute for a; it does not change Registration.fee. To change the shared value, use Registration.fee = new_value. A class method receives cls as its first parameter and operates on the class. A static method automatically receives neither self nor cls; it groups a domain-related function with the class without depending on an instance's state.
+::code python | Class and static methods
+class Institution:
+    name = "Campus ICT4D"
+
+    @classmethod
+    def display_name(cls):
+        return cls.name
+
+    @staticmethod
+    def valid_code(code):
+        return isinstance(code, str) and code.startswith("ICT")
+
+print(Institution.display_name())
+print(Institution.valid_code("ICT205"))
+::p
+
+::h Special methods and object representation
+::p
+Special methods, whose names begin and end with double underscores, allow your objects to take part in familiar Python operations. __str__ provides a readable representation for users through str(object) and print(). __repr__ aims for an unambiguous representation useful for debugging. __eq__ defines equality between two objects; __len__ enables len(object); __lt__ can define ordering with the less-than operator. Do not confuse these methods with ordinary methods that you name freely.
+::code python | Customising display and equality
+class Course:
+    def __init__(self, code, title):
+        self.code = code
+        self.title = title
+
+    def __str__(self):
+        return f"{self.code} - {self.title}"
+
+    def __repr__(self):
+        return f"Course({self.code!r}, {self.title!r})"
+
+    def __eq__(self, other):
+        if not isinstance(other, Course):
+            return NotImplemented
+        return self.code == other.code
+
+python = Course("ICT205", "Python programming")
+other = Course("ICT205", "Python")
+print(python)                    # ICT205 - Python programming
+print(python == other)           # True
+::p
+The == operator calls __eq__ among other mechanisms, whereas is checks whether two references point to the same object. Two different objects can therefore be equal without being identical. Returning NotImplemented when another type is unsupported lets Python try the appropriate comparison mechanism.
+::note
+Do not redefine a special method without respecting its contract. For example, __len__ must return a non-negative integer; an inconsistent implementation makes built-in operations surprising.
+
+::h Encapsulation and properties
+::p
+Encapsulation protects an object's invariants by controlling how its state is read or changed. In Python, a name beginning with one underscore, such as _balance, signals an internal value by convention: the language does not block access. A name beginning with two underscores, such as __balance, triggers *name mangling*: Python transforms the name to reduce accidental collisions in subclasses. This mechanism is not a security system.
+::def Invariant
+A condition that must remain true for every valid state of an object. For an account, an invariant may be that its balance never becomes negative.
+::p
+The @property decorator exposes a method as a read-like attribute. An associated setter controls assignments. This approach provides a simple interface while centralising validation. Do not create properties for every attribute without a reason: they are useful when access must compute a value or preserve a business rule.
+::code python | Protecting an account balance
+class Account:
+    def __init__(self, owner, opening_balance=0):
+        self.owner = owner
+        self.balance = opening_balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):
+        if value < 0:
+            raise ValueError("Balance cannot be negative.")
+        self._balance = value
+
+account = Account("Amina", 25000)
+account.balance = 30000
+print(account.balance)  # 30000
+::p
+The assignment account.balance = 30000 calls the setter. The actual value is stored in _balance, while the public interface remains account.balance. If the business rule becomes more complex, you can strengthen the setter without changing every caller that uses the property.
+::diagram How a property controls a change
+flowchart TB
+  A["Assign account.balance"] --> B["@balance.setter"]
+  B --> C{"Value >= 0 ?"}
+  C -->|"yes"| D["Update _balance"]
+  C -->|"no"| E["Raise ValueError"]
+  D --> F["Valid state preserved"]
+  E --> G["Previous state unchanged"]
+
+::h Inheritance, overriding and polymorphism
+::p
+Inheritance creates a derived class from a base class. The child class inherits accessible attributes and methods and can add or override behaviour. The super() function calls an implementation from the next class in the method resolution order. It is particularly useful for extending a parent constructor without copying its code.
+::code python | Inheritance and overriding
+class User:
+    def __init__(self, name):
+        self.name = name
+
+    def description(self):
+        return f"User: {self.name}"
+
+class Teacher(User):
+    def __init__(self, name, speciality):
+        super().__init__(name)
+        self.speciality = speciality
+
+    def description(self):
+        return f"Teacher: {self.name}, speciality {self.speciality}"
+
+person = Teacher("Nadia", "Networks")
+print(person.description())
+::p
+**Polymorphism** allows objects of different types to be used through the same interface. With *duck typing*, the program focuses on the available operations rather than the exact class: if an object provides the expected method, it can be used. Abstract classes from the abc module explicitly define a contract: a derived class must implement abstract methods before it can be instantiated.
+::code python | Abstract contract and polymorphism
+from abc import ABC, abstractmethod
+
+class Exporter(ABC):
+    @abstractmethod
+    def export(self, data):
+        pass
+
+class CSVExporter(Exporter):
+    def export(self, data):
+        return "CSV: " + ";".join(data)
+
+class TextExporter(Exporter):
+    def export(self, data):
+        return " | ".join(data)
+
+def produce(exporter, data):
+    print(exporter.export(data))
+
+produce(CSVExporter(), ["Amina", "Boris"])
+produce(TextExporter(), ["Amina", "Boris"])
+::p
+Python supports multiple inheritance. When a method exists in several parent classes, the method resolution order (MRO) determines which one is used. Inspect Class.mro() or Class.__mro__ to understand this order. Cooperative classes use super() consistently so that each class in the chain can participate in initialisation.
+::diagram Inheritance and a polymorphic call
+classDiagram
+  class Exporter {
+    <<abstract>>
+    +export(data)
+  }
+  class CSVExporter {
+    +export(data)
+  }
+  class TextExporter {
+    +export(data)
+  }
+  Exporter <|-- CSVExporter
+  Exporter <|-- TextExporter
+
+::h Composition, dataclasses and design choices
+::p
+Inheritance expresses an "is a" relationship: a teacher is a user. Composition expresses a "has a" or "uses a" relationship: a car has an engine, a course contains resources. Composition is often more flexible because components can be replaced without creating a deep hierarchy. Choose inheritance when specialisation is genuine and the child respects the parent's contract; choose composition when you assemble independent responsibilities.
+::code python | Composing objects
+class Engine:
+    def start(self):
+        return "Engine started"
+
+class Car:
+    def __init__(self, engine):
+        self.engine = engine
+
+    def start(self):
+        return self.engine.start()
+
+car = Car(Engine())
+print(car.start())
+::p
+The @dataclass decorator, available from the dataclasses module, automatically generates common methods for classes that mainly store data, including __init__ and __repr__, as well as __eq__ by default. It reduces repetitive code. Use field(default_factory=...) to create a separate list or dictionary for each instance.
+::code python | Declaring a data class
+from dataclasses import dataclass, field
+
+@dataclass
+class Group:
+    name: str
+    members: list[str] = field(default_factory=list)
+
+group_a = Group("L2 ICT4D")
+group_b = Group("L1 ICT4D")
+group_a.members.append("Amina")
+
+print(group_a)
+print(group_b.members)  # []
+::example Designing a small course registration system
+::p
+A university association needs to manage students and courses. Each student has an ID and a list of enrolled courses. A course has a code and a title. Enrolment must prevent the same course from being added twice. There is no need to create a different subclass for every student: objects represent individual data.
+::code python
+class Course:
+    def __init__(self, code, title):
+        self.code = code
+        self.title = title
+
+class Student:
+    def __init__(self, student_id, name):
+        self.student_id = student_id
+        self.name = name
+        self.courses = []
+
+    def enrol(self, course):
+        if any(c.code == course.code for c in self.courses):
+            raise ValueError("Course already enrolled.")
+        self.courses.append(course)
+
+    def list_courses(self):
+        return [course.title for course in self.courses]
+
+networks = Course("ICT206", "Networks")
+python = Course("ICT205", "Python")
+student = Student("ICT2401", "Amina")
+student.enrol(networks)
+student.enrol(python)
+print(student.list_courses())
+::p
+The Student class owns a list of courses: this is composition. The Course and Student classes have separate responsibilities. The check uses the course code as a business identifier; two different Course objects with the same code are therefore treated as duplicates under this rule.
+::end
+
+::h Worked exercises
+::exercise 1
+Create a Book class with title and author attributes. Instantiate two different books and display their titles. Explain why the two objects do not share their instance attributes.
+::hint
+Define __init__(self, title, author), then assign the values to self.title and self.author.
+::solution
+::p
+Each call to Book(...) creates a separate instance. Values assigned through self are stored in each object.
+::code python
+class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+book_a = Book("Practical Python", "A. Ngu")
+book_b = Book("Networks", "M. Talla")
+print(book_a.title)
+print(book_b.title)
+::end
+
+::exercise 1
+Add a balance property to the Account class that rejects negative values. Test creation with 10000 FCFA, an assignment to 7500, and then an assignment to -200.
+::hint
+Store the value in _balance and use @property with a setter that raises ValueError if the value is negative.
+::solution
+::p
+Creation and assignment to 7500 succeed. Assignment to -200 raises ValueError; the setter does not replace the valid balance.
+::code python
+class Account:
+    def __init__(self, balance):
+        self.balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):
+        if value < 0:
+            raise ValueError("Invalid balance")
+        self._balance = value
+
+account = Account(10000)
+account.balance = 7500
+try:
+    account.balance = -200
+except ValueError as error:
+    print(error)
+print(account.balance)  # 7500
+::end
+
+::exercise 2
+Define a Vehicle class with a description() method. Create a Motorcycle class that inherits from Vehicle, adds a displacement attribute and overrides description(). Use super() to initialise the shared brand attribute.
+::hint
+The Motorcycle constructor should call super().__init__(brand), then store displacement on self.
+::solution
+::p
+Motorcycle is a specialised Vehicle. Calling super() avoids duplicating the initialisation of brand. The overridden method provides a description adapted to the subclass.
+::code python
+class Vehicle:
+    def __init__(self, brand):
+        self.brand = brand
+
+    def description(self):
+        return f"Vehicle {self.brand}"
+
+class Motorcycle(Vehicle):
+    def __init__(self, brand, displacement):
+        super().__init__(brand)
+        self.displacement = displacement
+
+    def description(self):
+        return f"Motorcycle {self.brand}, {self.displacement} cc"
+
+print(Motorcycle("Honda", 150).description())
+::end
+
+::exercise 2
+Two classes PDF and CSV each have an export(rows) method. Write a run_export(object, rows) function that calls this method without explicitly checking the type. Explain the principle being used.
+::hint
+The function should depend on the expected interface (the presence of export), not on a particular class.
+::solution
+::p
+This is duck typing: any object that provides a compatible export method can be passed to the function. The function does not need to know the concrete classes.
+::code python
+class CSV:
+    def export(self, rows):
+        return ",".join(rows)
+
+class PDF:
+    def export(self, rows):
+        return "PDF: " + " / ".join(rows)
+
+def run_export(obj, rows):
+    return obj.export(rows)
+
+print(run_export(CSV(), ["A", "B"]))
+print(run_export(PDF(), ["A", "B"]))
+::end
+
+::exercise 3
+A developer creates a Library class with a class attribute books = []. Each instance adds books using self.books.append(title). Explain why books from one library appear in other instances. Correct the design and propose a test that demonstrates independence.
+::hint
+A list defined in the class body is mutable and shared. Create a separate list during each initialisation.
+::solution
+::p
+The class attribute books is the same list object for every instance that does not shadow it. Create self.books = [] in __init__. The test adds a title to one instance and checks that the other remains empty.
+::code python
+class Library:
+    def __init__(self, name):
+        self.name = name
+        self.books = []
+
+a = Library("Main")
+b = Library("Branch")
+a.books.append("Python")
+assert b.books == []
+print("Instances are independent")
+::end
+
+::recap
+- A class describes a structure and behaviours; an instance is a concrete object.
+- __init__ initialises the object and self refers to the current instance.
+- Class attributes are shared; instance attributes belong to each object.
+- Special methods adapt Python's built-in operations.
+- Properties and setters help protect invariants.
+- Inheritance specialises a class; polymorphism provides a common interface.
+- Composition combines objects; @dataclass reduces repetitive code.
