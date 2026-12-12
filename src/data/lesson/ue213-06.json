@@ -1,0 +1,687 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir le risque de projet et distinguer menaces et opportunités",
+   "en": "Define project risk and distinguish threats from opportunities"
+  },
+  {
+   "fr": "Planifier la gestion des risques avec des rôles, des seuils et un budget",
+   "en": "Plan risk management with roles, thresholds and budget"
+  },
+  {
+   "fr": "Identifier les risques par brainstorming, check-lists, SWOT et entretiens",
+   "en": "Identify risks using brainstorming, checklists, SWOT and interviews"
+  },
+  {
+   "fr": "Évaluer qualitativement les risques avec une matrice probabilité-impact",
+   "en": "Qualitatively assess risks with a probability-impact matrix"
+  },
+  {
+   "fr": "Utiliser la valeur monétaire attendue, les arbres de décision et Monte-Carlo",
+   "en": "Use expected monetary value, decision trees and Monte Carlo simulation"
+  },
+  {
+   "fr": "Choisir, mettre en œuvre et suivre les réponses aux menaces et aux opportunités",
+   "en": "Select, implement and monitor responses to threats and opportunities"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Risque de projet : menaces et opportunités",
+    "en": "Project risk: threats and opportunities"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un projet est une entreprise temporaire destinée à produire un résultat défini. Il comporte des objectifs de coût, de délai, de périmètre, de qualité, de sécurité et de satisfaction des parties prenantes. Un **risque de projet** est un événement ou une condition incertaine qui, s’il se produit, peut avoir un effet positif ou négatif sur un ou plusieurs objectifs.",
+    "en": "A project is a temporary endeavour intended to produce a defined result. It has objectives for cost, schedule, scope, quality, security and stakeholder satisfaction. A **project risk** is an uncertain event or condition that, if it occurs, may have a positive or negative effect on one or more objectives."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Risque de projet",
+    "en": "Project risk"
+   },
+   "text": {
+    "fr": "Événement ou condition incertaine pouvant affecter les objectifs d’un projet de manière négative (menace) ou positive (opportunité).",
+    "en": "An uncertain event or condition that may affect project objectives negatively (threat) or positively (opportunity)."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un risque négatif est une menace : retard d’un fournisseur, indisponibilité d’un expert, hausse de prix ou défaut technique. Un risque positif est une opportunité : remise fournisseur, disponibilité anticipée d’une ressource, réutilisation d’un composant ou amélioration de productivité.",
+    "en": "A negative risk is a threat: supplier delay, expert unavailability, price increase or technical defect. A positive risk is an opportunity: supplier discount, early resource availability, component reuse or productivity improvement."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un risque doit être distingué d’un problème (issue). Le risque est incertain et futur ; le problème est déjà survenu et nécessite une action immédiate. Un retard constaté est un problème, tandis que la possibilité qu’un fournisseur livre en retard est un risque.",
+    "en": "A risk must be distinguished from an issue. A risk is uncertain and future; an issue has already occurred and requires immediate action. An observed delay is an issue, while the possibility that a supplier will deliver late is a risk."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Planifier la gestion des risques du projet",
+    "en": "Planning project risk management"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Avant d’identifier les scénarios, l’équipe définit comment les risques seront gérés. Le plan de gestion des risques du projet décrit les méthodes, les responsabilités, les seuils et les moyens nécessaires.",
+    "en": "Before identifying scenarios, the team defines how risks will be managed. The project risk management plan describes methods, responsibilities, thresholds and required resources."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Méthode** : outils d’identification, échelles, matrices et techniques quantitatives.",
+     "en": "**Method**: identification tools, scales, matrices and quantitative techniques."
+    },
+    {
+     "fr": "**Rôles** : chef de projet, propriétaire du risque, responsable de la réponse, experts et comité de pilotage.",
+     "en": "**Roles**: project manager, risk owner, response owner, experts and steering committee."
+    },
+    {
+     "fr": "**Seuils** : niveau de risque acceptable, règles d’escalade et critères de priorité.",
+     "en": "**Thresholds**: acceptable risk level, escalation rules and priority criteria."
+    },
+    {
+     "fr": "**Budget et calendrier** : temps consacré aux ateliers, analyses, mesures et réserves.",
+     "en": "**Budget and schedule**: time for workshops, assessments, controls and reserves."
+    },
+    {
+     "fr": "**Fréquence et communication** : revues, rapports, réunions et mise à jour du registre.",
+     "en": "**Frequency and communication**: reviews, reports, meetings and register updates."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le propriétaire du risque suit le scénario et rend compte de son évolution. Le responsable de la réponse réalise les actions convenues. Ces rôles peuvent être tenus par la même personne dans un petit projet, mais ils doivent être clairement identifiés.",
+    "en": "The risk owner monitors the scenario and reports changes. The response owner performs the agreed actions. In a small project, the same person may hold both roles, but they must be clearly identified."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  P[\"Planifier\"] --> I[\"Identifier\"]\n  I --> Q[\"Analyser qualitativement\"]\n  Q --> N[\"Analyser quantitativement si utile\"]\n  N --> R[\"Planifier les réponses\"]\n  R --> M[\"Mettre en œuvre\"]\n  M --> S[\"Surveiller et réviser\"]\n  S --> I",
+    "en": "flowchart LR\n  P[\"Plan\"] --> I[\"Identify\"]\n  I --> Q[\"Qualitative analysis\"]\n  Q --> N[\"Quantitative analysis if useful\"]\n  N --> R[\"Plan responses\"]\n  R --> M[\"Implement\"]\n  M --> S[\"Monitor and review\"]\n  S --> I"
+   },
+   "caption": {
+    "fr": "Processus de gestion des risques d’un projet",
+    "en": "Project risk management process"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Identifier les risques : méthodes et sources",
+    "en": "Identifying risks: methods and sources"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’identification doit être continue : un risque peut apparaître après un changement de périmètre, une nouvelle dépendance ou une décision technique. Plusieurs techniques se complètent :",
+    "en": "Identification must be continuous: a risk may appear after a scope change, new dependency or technical decision. Several techniques complement each other:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Brainstorming** : recueillir les idées de l’équipe et des parties prenantes sans écarter trop tôt les propositions.",
+     "en": "**Brainstorming**: collect ideas from the team and stakeholders without dismissing suggestions too early."
+    },
+    {
+     "fr": "**Entretiens** : interroger les experts, fournisseurs, utilisateurs et responsables métier.",
+     "en": "**Interviews**: question experts, suppliers, users and business owners."
+    },
+    {
+     "fr": "**Check-lists** : partir des risques observés dans des projets comparables et des retours d’expérience.",
+     "en": "**Checklists**: start from risks observed in comparable projects and lessons learned."
+    },
+    {
+     "fr": "**Analyse SWOT** : étudier forces, faiblesses, opportunités et menaces liées au projet.",
+     "en": "**SWOT analysis**: examine strengths, weaknesses, opportunities and threats related to the project."
+    },
+    {
+     "fr": "**Analyse des hypothèses** : vérifier les hypothèses de budget, de disponibilité, de technologie et de calendrier.",
+     "en": "**Assumption analysis**: verify assumptions about budget, availability, technology and schedule."
+    },
+    {
+     "fr": "**Analyse des causes** : utiliser un diagramme causes-effets ou une analyse de dépendances.",
+     "en": "**Cause analysis**: use a cause-and-effect diagram or dependency analysis."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les risques peuvent être classés par catégories : technique, organisationnelle, externe, commerciale, juridique, environnementale ou liée à la gestion du projet. Une structure de découpage des risques (RBS) facilite le classement et évite d’oublier certaines familles.",
+    "en": "Risks may be classified into technical, organizational, external, commercial, legal, environmental or project-management categories. A Risk Breakdown Structure (RBS) helps organize them and avoid overlooking families of risk."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Formulez chaque risque sous une forme exploitable : « En raison de [cause], [événement incertain] pourrait se produire et entraîner [effet sur l’objectif] ». Cette formulation sépare la cause, l’événement et la conséquence.",
+    "en": "Write each risk in an actionable form: “Because of [cause], [uncertain event] may occur and lead to [effect on an objective].” This wording separates cause, event and consequence."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Formuler un risque de retard fournisseur",
+    "en": "Formulating a supplier delay risk"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un projet de déploiement dépend d’un fournisseur qui livre les équipements réseau. Le risque peut être formulé ainsi : « En raison d’une pénurie de composants, le fournisseur pourrait livrer les équipements trois semaines en retard, ce qui décalerait les tests et la mise en service. »",
+      "en": "A deployment project depends on a supplier delivering network equipment. The risk can be written as follows: “Because of a component shortage, the supplier may deliver the equipment three weeks late, delaying testing and commissioning.”"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La cause est la pénurie, l’événement incertain est le retard de livraison et la conséquence est le décalage du calendrier. Le propriétaire du risque peut être le responsable des achats ; le responsable de réponse peut préparer un fournisseur alternatif.",
+      "en": "The cause is the shortage, the uncertain event is the delivery delay and the consequence is schedule slippage. The risk owner may be the procurement manager; the response owner may prepare an alternative supplier."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Analyse qualitative et matrice probabilité-impact",
+    "en": "Qualitative analysis and probability-impact matrix"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’analyse qualitative classe les risques selon leur probabilité et leur impact sur les objectifs du projet. Une échelle de 1 à 5 permet une appréciation commune :",
+    "en": "Qualitative analysis ranks risks according to their probability and impact on project objectives. A 1-to-5 scale provides a shared assessment:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Note  Probabilité                 Impact\n1     Très faible                 Négligeable\n2     Faible                      Mineur\n3     Moyenne                     Modéré\n4     Élevée                      Majeur\n5     Très élevée                 Critique",
+   "caption": {
+    "fr": "Échelles illustratives",
+    "en": "Illustrative scales"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le score de priorité peut être calculé par probabilité × impact. Les seuils ci-dessous sont un exemple à adapter au projet :",
+    "en": "The priority score may be calculated as probability × impact. The thresholds below are an example to adapt to the project:"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Impact \\ Probabilité | 1 | 2 | 3 | 4 | 5\n1 Négligeable        | 1 | 2 | 3 | 4 | 5\n2 Mineur             | 2 | 4 | 6 | 8 | 10\n3 Modéré             | 3 | 6 | 9 | 12| 15\n4 Majeur             | 4 | 8 | 12| 16| 20\n5 Critique           | 5 | 10| 15| 20| 25",
+   "caption": {
+    "fr": "Matrice illustrative 5 × 5",
+    "en": "Illustrative 5 × 5 matrix"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  L[\"Faible<br/>1 à 4\"] --> M[\"Modéré<br/>5 à 9\"]\n  M --> H[\"Élevé<br/>10 à 16\"]\n  H --> C[\"Critique<br/>17 à 25\"]",
+    "en": "flowchart LR\n  L[\"Low<br/>1 to 4\"] --> M[\"Moderate<br/>5 to 9\"]\n  M --> H[\"High<br/>10 to 16\"]\n  H --> C[\"Critical<br/>17 to 25\"]"
+   },
+   "caption": {
+    "fr": "Zones de priorité d’une matrice projet",
+    "en": "Project matrix priority zones"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La note sert à prioriser, pas à prédire avec certitude. Un risque de sécurité des personnes, de conformité ou de réputation peut nécessiter une escalade même si le produit des notes reste moyen. Consignez la justification des notes et les hypothèses retenues.",
+    "en": "The rating helps prioritize; it does not predict with certainty. A risk involving personal safety, compliance or reputation may require escalation even if the product of ratings is moderate. Record the rationale for ratings and the assumptions used."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Analyse quantitative : valeur monétaire attendue",
+    "en": "Quantitative analysis: expected monetary value"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’analyse quantitative estime les effets numériques des risques, par exemple le coût ou la durée. La **valeur monétaire attendue** (EMV, Expected Monetary Value) multiplie la probabilité d’un résultat par sa conséquence financière. Pour une menace, la conséquence est généralement négative ; pour une opportunité, elle est positive.",
+    "en": "Quantitative analysis estimates numerical effects of risks, such as cost or duration. **Expected Monetary Value (EMV)** multiplies the probability of an outcome by its financial consequence. For a threat, the consequence is generally negative; for an opportunity, it is positive."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Valeur monétaire attendue (EMV)",
+    "en": "Expected Monetary Value (EMV)"
+   },
+   "text": {
+    "fr": "Estimation moyenne d’un résultat financier incertain, calculée en multipliant sa probabilité par sa valeur monétaire et en tenant compte du signe de la conséquence.",
+    "en": "The estimated average financial result of an uncertain outcome, calculated by multiplying its probability by its monetary value and accounting for the sign of the consequence."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Menace : 30 % de probabilité d'un surcoût de 8 000 000 FCFA\nEMV menace = 0,30 × (-8 000 000) = -2 400 000 FCFA\n\nOpportunité : 40 % de probabilité d'une économie de 3 000 000 FCFA\nEMV opportunité = 0,40 × 3 000 000 = +1 200 000 FCFA",
+   "caption": {
+    "fr": "Exemple de calcul EMV",
+    "en": "EMV calculation example"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’EMV permet de comparer des options sur une base financière commune, mais ne capture pas toujours les conséquences non financières, les obligations ou l’aversion au risque des décideurs.",
+    "en": "EMV allows options to be compared on a common financial basis, but it may not capture non-financial consequences, obligations or decision-makers’ risk aversion."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Arbres de décision et simulation de Monte-Carlo",
+    "en": "Decision trees and Monte Carlo simulation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un arbre de décision compare plusieurs choix en représentant les événements possibles, leurs probabilités et leurs conséquences. La valeur attendue de chaque option est calculée à partir des branches, puis comparée aux coûts et aux contraintes.",
+    "en": "A decision tree compares several choices by representing possible events, their probabilities and consequences. The expected value of each option is calculated from its branches, then compared with costs and constraints."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  D[\"Choix de réalisation\"] --> I[\"Développer en interne<br/>Coût 12 M FCFA\"]\n  D --> E[\"Externaliser<br/>Coût 9 M FCFA\"]\n  E --> P[\"Retard 30 %<br/>Pénalité 5 M\"]\n  E --> N[\"Pas de retard 70 %<br/>Pénalité 0\"]\n  I --> F[\"Coût estimé<br/>12 M\"]",
+    "en": "flowchart TB\n  D[\"Delivery choice\"] --> I[\"Build internally<br/>Cost 12 M XAF\"]\n  D --> E[\"Outsource<br/>Cost 9 M XAF\"]\n  E --> P[\"Delay 30%<br/>Penalty 5 M\"]\n  E --> N[\"No delay 70%<br/>Penalty 0\"]\n  I --> F[\"Estimated cost<br/>12 M\"]"
+   },
+   "caption": {
+    "fr": "Arbre de décision simplifié",
+    "en": "Simplified decision tree"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans cet exemple simplifié, le coût attendu de l’externalisation est 9 M + (0,30 × 5 M) = 10,5 M FCFA, inférieur au coût interne de 12 M FCFA. La décision doit néanmoins prendre en compte la qualité, la dépendance fournisseur, la sécurité, les délais et les obligations contractuelles.",
+    "en": "In this simplified example, the expected cost of outsourcing is 9 M + (0.30 × 5 M) = 10.5 M XAF, lower than the internal cost of 12 M XAF. The decision must nevertheless consider quality, supplier dependency, security, schedule and contractual obligations."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La simulation de **Monte-Carlo** répète un grand nombre de calculs en faisant varier les durées, coûts ou autres paramètres selon des distributions définies. Elle produit une distribution de résultats : par exemple, la probabilité de terminer avant une date ou de respecter un budget. P50 correspond au résultat atteint ou dépassé dans 50 % des simulations ; P80 dans 80 % des simulations.",
+    "en": "**Monte Carlo simulation** repeats a large number of calculations while varying durations, costs or other parameters according to defined distributions. It produces a distribution of results: for example, the probability of finishing before a date or staying within budget. P50 is the result achieved or bettered in 50% of simulations; P80 in 80% of simulations."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La simulation ne rend pas les hypothèses vraies. La qualité des résultats dépend des données d’entrée, des distributions choisies, des dépendances entre tâches et du nombre de simulations.",
+    "en": "Simulation does not make assumptions true. Result quality depends on input data, selected distributions, task dependencies and the number of simulations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Réponses aux menaces et aux opportunités",
+    "en": "Responses to threats and opportunities"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après l’analyse, l’équipe choisit une réponse adaptée à chaque risque :",
+    "en": "After analysis, the team selects a response suited to each risk:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Menace — éviter** : modifier le plan ou le périmètre pour supprimer la cause ou l’exposition.",
+     "en": "**Threat — avoid**: change the plan or scope to remove the cause or exposure."
+    },
+    {
+     "fr": "**Menace — transférer** : partager les conséquences avec un fournisseur ou un assureur par un accord approprié.",
+     "en": "**Threat — transfer**: share consequences with a supplier or insurer through an appropriate agreement."
+    },
+    {
+     "fr": "**Menace — atténuer** : réduire la probabilité ou l’impact par des actions préventives ou correctives.",
+     "en": "**Threat — mitigate**: reduce likelihood or impact through preventive or corrective actions."
+    },
+    {
+     "fr": "**Menace — accepter** : conserver le risque dans les limites autorisées, avec ou sans réserve de contingence.",
+     "en": "**Threat — accept**: retain the risk within authorized limits, with or without a contingency reserve."
+    },
+    {
+     "fr": "**Menace — escalader** : transmettre le risque à une autorité ou à un niveau de gouvernance qui peut agir.",
+     "en": "**Threat — escalate**: pass the risk to a governance level that can act."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour les opportunités :",
+    "en": "For opportunities:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Exploiter** : mettre en place les conditions pour que l’opportunité se réalise.",
+     "en": "**Exploit**: create the conditions for the opportunity to occur."
+    },
+    {
+     "fr": "**Améliorer** : augmenter sa probabilité ou son bénéfice.",
+     "en": "**Enhance**: increase its probability or benefit."
+    },
+    {
+     "fr": "**Partager** : s’associer à une partie qui peut mieux réaliser l’opportunité.",
+     "en": "**Share**: partner with a party that can better realize the opportunity."
+    },
+    {
+     "fr": "**Accepter** : ne pas engager d’action proactive, mais profiter du bénéfice s’il se produit.",
+     "en": "**Accept**: take no proactive action but benefit if it occurs."
+    },
+    {
+     "fr": "**Escalader** : transmettre l’opportunité à un niveau qui peut la saisir.",
+     "en": "**Escalate**: pass the opportunity to a level that can capture it."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une réponse peut créer un risque secondaire ou modifier un risque existant. Par exemple, externaliser un développement peut réduire le délai mais créer une dépendance fournisseur ou un risque de confidentialité.",
+    "en": "A response may create a secondary risk or change an existing one. For example, outsourcing development may reduce schedule risk but create supplier dependency or confidentiality risk."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Mise en œuvre, suivi et réserves",
+    "en": "Implementation, monitoring and reserves"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une réponse n’a de valeur que si elle est mise en œuvre et suivie. Pour chaque action, indiquez un responsable, une échéance, un budget, un indicateur de réussite, un déclencheur et une preuve de réalisation.",
+    "en": "A response has value only if it is implemented and monitored. For each action, specify an owner, deadline, budget, success indicator, trigger and evidence of completion."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Mettre à jour le registre des risques et le rapport de risques.",
+     "en": "Update the risk register and risk report."
+    },
+    {
+     "fr": "Surveiller les déclencheurs, les hypothèses et les risques résiduels.",
+     "en": "Monitor triggers, assumptions and residual risks."
+    },
+    {
+     "fr": "Identifier les risques secondaires créés par les réponses.",
+     "en": "Identify secondary risks created by responses."
+    },
+    {
+     "fr": "Vérifier l’efficacité des actions et corriger les écarts.",
+     "en": "Check action effectiveness and correct gaps."
+    },
+    {
+     "fr": "Réévaluer les risques lors des jalons, changements et réunions de projet.",
+     "en": "Reassess risks at milestones, changes and project meetings."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Réserve pour imprévus",
+    "en": "Contingency reserve"
+   },
+   "text": {
+    "fr": "Budget ou temps prévu pour financer les réponses aux risques identifiés et les actions nécessaires si ces risques se réalisent.",
+    "en": "Budget or time set aside to fund responses to identified risks and the actions required if those risks occur."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les **réserves pour imprévus** (contingency reserves) couvrent les risques identifiés pour lesquels une réponse ou une marge est prévue. Les **réserves de management** couvrent des travaux imprévus ou inconnus qui ne sont pas affectés à un risque identifié ; elles sont généralement contrôlées par la direction du projet ou l’organisation. Les règles d’utilisation doivent être définies dans la gouvernance du projet.",
+    "en": "**Contingency reserves** cover identified risks for which a response or allowance has been planned. **Management reserves** cover unforeseen or unknown work not assigned to an identified risk; they are generally controlled by project management or the organization. Usage rules must be defined in project governance."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Répondre à une opportunité d’automatisation",
+    "en": "Responding to an automation opportunity"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un projet de migration peut réutiliser un outil d’automatisation déjà disponible. L’opportunité pourrait réduire de deux semaines les tâches répétitives de configuration, mais elle dépend de la disponibilité d’un expert.",
+      "en": "A migration project may reuse an existing automation tool. The opportunity could save two weeks of repetitive configuration tasks, but it depends on an expert being available."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Exploiter : réserver le temps de l’expert et intégrer l’outil dans le plan.",
+       "en": "Exploit: reserve the expert’s time and integrate the tool into the plan."
+      },
+      {
+       "fr": "Améliorer : réaliser un prototype tôt pour augmenter la probabilité de succès.",
+       "en": "Enhance: build a prototype early to increase the likelihood of success."
+      },
+      {
+       "fr": "Suivre : mesurer les heures économisées et les erreurs de configuration.",
+       "en": "Monitor: measure hours saved and configuration errors."
+      },
+      {
+       "fr": "Prévoir : documenter une solution manuelle si l’outil ne fonctionne pas.",
+       "en": "Prepare: document a manual alternative if the tool does not work."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le chef de projet met à jour le registre, affecte un propriétaire à l’opportunité et vérifie le bénéfice réel au jalon prévu.",
+      "en": "The project manager updates the register, assigns an opportunity owner and checks the actual benefit at the planned milestone."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un fournisseur peut livrer un équipement en retard, ce qui pourrait repousser les tests. S’agit-il d’un risque ou d’un problème ? Formulez la cause, l’événement et l’effet.",
+    "en": "A supplier may deliver equipment late, which could delay testing. Is this a risk or an issue? Formulate the cause, event and effect."
+   },
+   "hints": [
+    {
+     "fr": "L’événement n’a pas encore eu lieu ; il reste incertain.",
+     "en": "The event has not happened yet; it remains uncertain."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Il s’agit d’un risque. Cause : dépendance au fournisseur ou pénurie de composants. Événement : livraison potentiellement tardive. Effet : report des tests et de la mise en service. Si le retard est déjà constaté, il devient un problème à traiter immédiatement.",
+      "en": "It is a risk. Cause: supplier dependency or component shortage. Event: potentially late delivery. Effect: delayed testing and commissioning. If the delay has already occurred, it becomes an issue requiring immediate action."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un projet évalue une menace avec une probabilité de 4 et un impact de 3. Calculez le score et la catégorie selon la matrice illustrative.",
+    "en": "A project rates a threat with probability 4 and impact 3. Calculate the score and category using the illustrative matrix."
+   },
+   "hints": [
+    {
+     "fr": "Multipliez probabilité et impact, puis comparez aux seuils.",
+     "en": "Multiply probability by impact, then compare with the thresholds."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le score est 4 × 3 = 12. Selon les seuils proposés, il appartient à la catégorie élevée (10 à 16) et doit faire l’objet d’une réponse prioritaire.",
+      "en": "The score is 4 × 3 = 12. Under the proposed thresholds, it belongs to the high category (10 to 16) and requires a priority response."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une menace a 25 % de probabilité de provoquer une perte de 10 000 000 FCFA. Une opportunité a 40 % de probabilité de générer un gain de 2 000 000 FCFA. Calculez les EMV.",
+    "en": "A threat has a 25% probability of causing a loss of 10,000,000 XAF. An opportunity has a 40% probability of generating a gain of 2,000,000 XAF. Calculate the EMVs."
+   },
+   "hints": [
+    {
+     "fr": "Multipliez la probabilité par la conséquence financière et conservez le signe.",
+     "en": "Multiply probability by the financial consequence and keep the sign."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "EMV de la menace = 0,25 × (−10 000 000) = −2 500 000 FCFA. EMV de l’opportunité = 0,40 × 2 000 000 = +800 000 FCFA. Ces valeurs sont des estimations moyennes, pas des montants garantis.",
+      "en": "Threat EMV = 0.25 × (−10,000,000) = −2,500,000 XAF. Opportunity EMV = 0.40 × 2,000,000 = +800,000 XAF. These are average estimates, not guaranteed amounts."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une option interne coûte 15 M FCFA. Une option externe coûte 11 M FCFA et comporte 20 % de probabilité d’une pénalité de 5 M FCFA. Calculez le coût attendu de l’option externe et comparez les deux options.",
+    "en": "An internal option costs 15 M XAF. An external option costs 11 M XAF and has a 20% probability of a 5 M XAF penalty. Calculate the expected cost of the external option and compare the two options."
+   },
+   "hints": [
+    {
+     "fr": "Ajoutez au coût externe la pénalité pondérée par sa probabilité.",
+     "en": "Add the penalty weighted by its probability to the external cost."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Coût attendu externe = 11 M + (0,20 × 5 M) = 12 M FCFA. Il est inférieur au coût interne de 15 M FCFA dans ce modèle simplifié. Il faut toutefois examiner les risques de qualité, de dépendance, de sécurité et les coûts qui ne sont pas inclus dans le calcul.",
+      "en": "Expected external cost = 11 M + (0.20 × 5 M) = 12 M XAF. It is lower than the internal cost of 15 M XAF in this simplified model. However, quality, dependency, security and costs not included in the calculation must also be considered."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Citez deux réponses adaptées à une menace et deux réponses adaptées à une opportunité. Donnez un exemple pour chacune.",
+    "en": "Name two suitable responses to a threat and two suitable responses to an opportunity. Give one example for each."
+   },
+   "hints": [
+    {
+     "fr": "Les menaces peuvent être évitées, transférées ou atténuées ; les opportunités peuvent être exploitées ou améliorées.",
+     "en": "Threats may be avoided, transferred or mitigated; opportunities may be exploited or enhanced."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Menace : atténuer en ajoutant une redondance ; transférer une partie des conséquences par une assurance. Opportunité : exploiter en réservant une ressource pour réaliser un gain ; améliorer en testant tôt une solution qui augmente la probabilité de succès.",
+      "en": "Threat: mitigate by adding redundancy; transfer some consequences through insurance. Opportunity: exploit by reserving a resource to realize a benefit; enhance by testing a solution early to increase its likelihood of success."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Un risque de projet est incertain et peut affecter négativement ou positivement les objectifs.",
+     "en": "Project risk is uncertain and may affect objectives negatively or positively."
+    },
+    {
+     "fr": "Le plan de gestion des risques fixe les méthodes, rôles, seuils, budget et communication.",
+     "en": "The risk management plan sets methods, roles, thresholds, budget and communication."
+    },
+    {
+     "fr": "Brainstorming, check-lists, SWOT et entretiens aident à identifier les risques.",
+     "en": "Brainstorming, checklists, SWOT and interviews help identify risks."
+    },
+    {
+     "fr": "L’analyse qualitative combine probabilité et impact dans une matrice définie par le projet.",
+     "en": "Qualitative analysis combines probability and impact in a project-defined matrix."
+    },
+    {
+     "fr": "L’EMV pondère une conséquence financière par sa probabilité ; Monte-Carlo explore une distribution de résultats.",
+     "en": "EMV weights a financial consequence by its probability; Monte Carlo explores a distribution of results."
+    },
+    {
+     "fr": "Les menaces peuvent être évitées, transférées, atténuées, acceptées ou escaladées.",
+     "en": "Threats may be avoided, transferred, mitigated, accepted or escalated."
+    },
+    {
+     "fr": "Les opportunités peuvent être exploitées, améliorées, partagées, acceptées ou escaladées.",
+     "en": "Opportunities may be exploited, enhanced, shared, accepted or escalated."
+    },
+    {
+     "fr": "Les réponses doivent être mises en œuvre, suivies et financées par des réserves adaptées.",
+     "en": "Responses must be implemented, monitored and funded through suitable reserves."
+    }
+   ]
+  }
+ ]
+}
