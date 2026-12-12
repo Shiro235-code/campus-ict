@@ -1,0 +1,689 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer pourquoi un SGBD est préférable à une gestion isolée par fichiers",
+   "en": "Explain why a DBMS is preferable to isolated file-based data management"
+  },
+  {
+   "fr": "Décrire une relation par son schéma, ses attributs, ses tuples et ses domaines",
+   "en": "Describe a relation through its schema, attributes, tuples and domains"
+  },
+  {
+   "fr": "Distinguer superclé, clé candidate, clé primaire et clé étrangère",
+   "en": "Distinguish superkeys, candidate keys, primary keys and foreign keys"
+  },
+  {
+   "fr": "Interpréter NULL et la logique à trois valeurs",
+   "en": "Interpret NULL and three-valued logic"
+  },
+  {
+   "fr": "Appliquer les opérateurs de l’algèbre relationnelle et composer une expression",
+   "en": "Apply relational-algebra operators and compose an expression"
+  },
+  {
+   "fr": "Relier les opérateurs relationnels aux clauses SQL correspondantes",
+   "en": "Relate relational operators to the corresponding SQL clauses"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Des fichiers aux bases de données",
+    "en": "From files to databases"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un système d’information rassemble des ressources humaines, matérielles et des procédures permettant à une organisation de traiter ses données. Une **donnée** est un fait brut ; une **information** est une donnée interprétée ; une **connaissance** est une information replacée dans son contexte pour décider ou agir. Exemple : « stock = 0 » est une donnée, « le produit est épuisé » une information, et « déclencher un réapprovisionnement » une décision.",
+    "en": "An information system brings together people, hardware and procedures that enable an organization to process data. **Data** are raw facts; **information** is data that has been interpreted; **knowledge** is information placed in context to support a decision or action. For example, “stock = 0” is data, “the product is out of stock” is information, and “place a replenishment order” is a decision."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Base de données",
+    "en": "Database"
+   },
+   "text": {
+    "fr": "Ensemble structuré de données apparentées qui représente un domaine réel et répond aux besoins d’information d’une organisation.",
+    "en": "A structured collection of related data that represents a real-world domain and meets an organization's information needs."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Système de gestion de base de données (SGBD)",
+    "en": "Database management system (DBMS)"
+   },
+   "text": {
+    "fr": "Logiciel qui permet de définir, créer, interroger, mettre à jour et administrer une base de données, tout en contrôlant les accès de plusieurs utilisateurs.",
+    "en": "Software that allows users to define, create, query, update and administer a database while controlling access by multiple users."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Avec des fichiers indépendants, chaque application peut conserver sa propre copie des mêmes informations. Cette **redondance** provoque des incohérences : une adresse peut être modifiée dans un fichier et rester ancienne dans un autre. Le partage devient difficile et les programmes dépendent du format des fichiers. Un SGBD centralise la description des données, facilite leur partage et contribue à leur sécurité, leur intégrité et leur disponibilité.",
+    "en": "With separate files, each application may keep its own copy of the same information. This **redundancy** can cause inconsistencies: an address may be changed in one file and remain outdated in another. Sharing becomes difficult, and programs become dependent on file formats. A DBMS centralizes the description of data, makes sharing easier and helps ensure security, integrity and availability."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Redondance et incohérence : limiter les copies contradictoires d’une même donnée.",
+     "en": "Redundancy and inconsistency: reduce conflicting copies of the same data."
+    },
+    {
+     "fr": "Partage : permettre à plusieurs applications et utilisateurs d’accéder aux données.",
+     "en": "Sharing: allow several applications and users to access the data."
+    },
+    {
+     "fr": "Indépendance : séparer les programmes de l’organisation physique des données.",
+     "en": "Independence: separate programs from the physical organization of data."
+    },
+    {
+     "fr": "Contrôle : gérer les droits, l’intégrité et les accès concurrents.",
+     "en": "Control: manage permissions, integrity and concurrent access."
+    },
+    {
+     "fr": "Performance : organiser les données et les accès pour répondre efficacement aux requêtes.",
+     "en": "Performance: organize data and access paths to answer queries efficiently."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le support « Cours ICT 203 : Database Systems » présente les objectifs du SGBD : décrire les données (LDD/DDL), les manipuler (LMD/DML), contrôler leur intégrité et partager les accès. Il rappelle aussi la sécurité, la performance et les indépendances physique et logique. L’architecture ANSI/SPARC distingue trois niveaux : externe (vues des utilisateurs), conceptuel (description logique globale) et interne (organisation physique).",
+    "en": "The handout “ICT 203: Database Systems” presents the DBMS objectives: define data (DDL), manipulate data (DML), control integrity and share access. It also mentions security, performance, and physical and logical independence. The ANSI/SPARC architecture distinguishes three levels: external (user views), conceptual (overall logical description) and internal (physical organization)."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  U1[\"Vue externe 1\"] --> C[\"Schéma conceptuel\"]\n  U2[\"Vue externe 2\"] --> C\n  C --> I[\"Schéma interne\"]\n  I --> D[\"Fichiers et structures physiques\"]",
+    "en": "flowchart TB\n  U1[\"External view 1\"] --> C[\"Conceptual schema\"]\n  U2[\"External view 2\"] --> C\n  C --> I[\"Internal schema\"]\n  I --> D[\"Files and physical structures\"]"
+   },
+   "caption": {
+    "fr": "Les trois niveaux de l’architecture ANSI/SPARC",
+    "en": "The three levels of the ANSI/SPARC architecture"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "La base contient les données ; le SGBD est le logiciel qui les gère. Les deux notions ne sont pas synonymes.",
+    "en": "The database stores the data; the DBMS is the software that manages them. These terms are not interchangeable."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Le modèle relationnel : schéma et instance",
+    "en": "The relational model: schema and instance"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le modèle relationnel représente les données sous forme de **relations**, généralement affichées comme des tables. Une relation possède un nom et des attributs. Chaque attribut décrit une propriété et possède un **domaine**, c’est-à-dire l’ensemble des valeurs autorisées. Une ligne est un **tuple** (ou n-uplet). Dans le modèle relationnel théorique, une relation est un ensemble de tuples : les doublons n’y existent pas et l’ordre des lignes ou des colonnes n’a pas de signification.",
+    "en": "The relational model represents data as **relations**, usually displayed as tables. A relation has a name and attributes. Each attribute describes a property and has a **domain**, the set of permitted values. A row is a **tuple**. In the theoretical relational model, a relation is a set of tuples: duplicates do not exist, and row or column order has no meaning."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Schéma de relation",
+    "en": "Relation schema"
+   },
+   "text": {
+    "fr": "Description de la structure d’une relation : son nom et ses attributs, chacun associé à un domaine. Exemple : ETUDIANT(Matricule, Nom, Ville).",
+    "en": "The description of a relation's structure: its name and attributes, each associated with a domain. Example: STUDENT(StudentId, Name, City)."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Instance de relation",
+    "en": "Relation instance"
+   },
+   "text": {
+    "fr": "Ensemble des tuples effectivement présents dans une relation à un instant donné. L’instance évolue avec les insertions, suppressions et mises à jour ; le schéma décrit sa structure.",
+    "en": "The set of tuples actually present in a relation at a given time. The instance changes through insertions, deletions and updates; the schema describes its structure."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour ETUDIANT(Matricule, Nom, Ville), le schéma indique trois attributs. Une instance possible contient (E01, « Amina », « Yaoundé ») et (E02, « David », « Douala »). La page 5 du support « Bases de données relationnelles – Généralités » illustre cette distinction avec les relations Livre, Personne et Auteur : les schémas sont d’abord écrits, puis leurs instances sont présentées sous forme de tableaux.",
+    "en": "For STUDENT(StudentId, Name, City), the schema lists three attributes. A possible instance contains (S01, “Amina”, “Yaounde”) and (S02, “David”, “Douala”). Page 5 of “Bases de données relationnelles – Généralités” illustrates this distinction with the BOOK, PERSON and AUTHOR relations: the schemas are written first, then their instances are shown as tables."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  R[\"ETUDIANT\"] --> A[\"Attributs : Matricule, Nom, Ville\"]\n  R --> T1[\"Tuple 1 : E01, Amina, Yaoundé\"]\n  R --> T2[\"Tuple 2 : E02, David, Douala\"]\n  A --> D[\"Domaines des attributs\"]",
+    "en": "flowchart TB\n  R[\"STUDENT\"] --> A[\"Attributes: StudentId, Name, City\"]\n  R --> T1[\"Tuple 1: S01, Amina, Yaounde\"]\n  R --> T2[\"Tuple 2: S02, David, Douala\"]\n  A --> D[\"Attribute domains\"]"
+   },
+   "caption": {
+    "fr": "Anatomie d’une relation ETUDIANT",
+    "en": "Anatomy of a STUDENT relation"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les clés et l’identification des tuples",
+    "en": "Keys and tuple identification"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **superclé** est un ensemble d’attributs qui identifie chaque tuple de façon unique ; elle peut contenir des attributs inutiles. Une **clé candidate** est une superclé minimale : aucun attribut ne peut être retiré sans perdre l’unicité. Le concepteur choisit une clé candidate comme **clé primaire**. Les autres clés candidates sont des clés alternatives.",
+    "en": "A **superkey** is a set of attributes that uniquely identifies each tuple; it may contain unnecessary attributes. A **candidate key** is a minimal superkey: no attribute can be removed without losing uniqueness. The designer chooses one candidate key as the **primary key**. The other candidate keys are alternate keys."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Clé étrangère",
+    "en": "Foreign key"
+   },
+   "text": {
+    "fr": "Attribut ou groupe d’attributs d’une relation dont les valeurs font référence à une clé candidate d’une autre relation. Elle matérialise un lien entre les relations.",
+    "en": "An attribute or group of attributes in a relation whose values refer to a candidate key in another relation. It represents a link between relations."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Exemple : ETUDIANT(Matricule, Nom, Email) et INSCRIPTION(IdInscription, Matricule, CodeUE). Si Matricule identifie un étudiant, il est clé primaire de ETUDIANT. Dans INSCRIPTION, Matricule est une clé étrangère qui référence ETUDIANT. Si un étudiant ne peut s’inscrire qu’une seule fois à une UE, le couple (Matricule, CodeUE) peut aussi être une clé candidate de INSCRIPTION.",
+    "en": "Example: STUDENT(StudentId, Name, Email) and ENROLMENT(EnrolmentId, StudentId, CourseCode). If StudentId identifies a student, it is the primary key of STUDENT. In ENROLMENT, StudentId is a foreign key referencing STUDENT. If a student can enrol in a course only once, the pair (StudentId, CourseCode) may also be a candidate key of ENROLMENT."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Superclé : {Matricule} et {Matricule, Nom}, si Matricule est unique.",
+     "en": "Superkey: {StudentId} and {StudentId, Name}, if StudentId is unique."
+    },
+    {
+     "fr": "Clé candidate : {Matricule}, car elle est minimale.",
+     "en": "Candidate key: {StudentId}, because it is minimal."
+    },
+    {
+     "fr": "Clé primaire : la clé candidate retenue pour identifier les lignes.",
+     "en": "Primary key: the candidate key selected to identify rows."
+    },
+    {
+     "fr": "Clé étrangère : Matricule dans INSCRIPTION, qui référence ETUDIANT.",
+     "en": "Foreign key: StudentId in ENROLMENT, referencing STUDENT."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une clé primaire est unique et ne peut pas être NULL. Une clé étrangère peut être NULL si les règles métier l’autorisent ; lorsqu’elle contient une valeur, celle-ci doit respecter la référence déclarée.",
+    "en": "A primary key is unique and cannot be NULL. A foreign key may be NULL if business rules allow it; when it contains a value, that value must satisfy the declared reference."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "NULL et logique à trois valeurs",
+    "en": "NULL and three-valued logic"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "NULL représente une information absente, inconnue ou non applicable. NULL n’est ni zéro, ni une chaîne vide, ni une valeur ordinaire. Une comparaison telle que Ville = 'Yaoundé' ne renvoie pas nécessairement TRUE ou FALSE si Ville vaut NULL : elle produit UNKNOWN (inconnu). SQL utilise donc trois valeurs logiques : TRUE, FALSE et UNKNOWN.",
+    "en": "NULL represents missing, unknown or inapplicable information. NULL is neither zero, an empty string nor an ordinary value. A comparison such as City = 'Yaounde' does not necessarily return TRUE or FALSE when City is NULL: it produces UNKNOWN. SQL therefore uses three logical values: TRUE, FALSE and UNKNOWN."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "NULL = NULL ne vaut pas TRUE : le résultat est UNKNOWN.",
+     "en": "NULL = NULL is not TRUE: the result is UNKNOWN."
+    },
+    {
+     "fr": "Pour tester l’absence d’une valeur, utilisez IS NULL ou IS NOT NULL, et non = NULL.",
+     "en": "To test for a missing value, use IS NULL or IS NOT NULL, not = NULL."
+    },
+    {
+     "fr": "Dans WHERE, seules les lignes dont la condition vaut TRUE sont retenues ; FALSE et UNKNOWN sont écartés.",
+     "en": "In WHERE, only rows for which the condition is TRUE are kept; FALSE and UNKNOWN are discarded."
+    },
+    {
+     "fr": "NOT UNKNOWN reste UNKNOWN ; TRUE AND UNKNOWN vaut UNKNOWN ; FALSE AND UNKNOWN vaut FALSE.",
+     "en": "NOT UNKNOWN remains UNKNOWN; TRUE AND UNKNOWN is UNKNOWN; FALSE AND UNKNOWN is FALSE."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT Matricule, Nom\nFROM ETUDIANT\nWHERE Ville IS NULL;\n\nSELECT Matricule, Nom\nFROM ETUDIANT\nWHERE Ville IS NOT NULL;",
+   "caption": {
+    "fr": "Tester les valeurs absentes",
+    "en": "Testing missing values"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Opérateurs unaires : sélection, projection et renommage",
+    "en": "Unary operators: selection, projection and renaming"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’algèbre relationnelle est un langage formel qui transforme des relations en nouvelles relations. La **sélection** filtre les tuples selon une condition ; elle se note σ (sigma). La **projection** choisit les attributs à conserver ; elle se note π (pi). Le **renommage** change le nom d’une relation ou de ses attributs ; il se note ρ (rhô).",
+    "en": "Relational algebra is a formal language that transforms relations into new relations. **Selection** filters tuples according to a condition; it is written σ (sigma). **Projection** chooses the attributes to keep; it is written π (pi). **Renaming** changes the name of a relation or its attributes; it is written ρ (rho)."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Sélection (σ)",
+    "en": "Selection (σ)"
+   },
+   "text": {
+    "fr": "Opérateur unaire qui conserve les tuples satisfaisant un prédicat. Exemple : σ Ville = 'Yaoundé' (ETUDIANT).",
+    "en": "A unary operator that keeps tuples satisfying a predicate. Example: σ City = 'Yaounde' (STUDENT)."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Projection (π)",
+    "en": "Projection (π)"
+   },
+   "text": {
+    "fr": "Opérateur unaire qui conserve uniquement les attributs demandés. Les doublons sont éliminés dans le résultat relationnel théorique.",
+    "en": "A unary operator that keeps only the requested attributes. Duplicates are removed in the theoretical relational result."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La sélection réduit le nombre de lignes ; la projection réduit le nombre de colonnes. On peut les composer : π Nom (σ Ville = 'Yaoundé' (ETUDIANT)) renvoie les noms des étudiants de Yaoundé. Le renommage est utile lorsqu’une relation intervient plusieurs fois ou lorsque des attributs doivent être distingués.",
+    "en": "Selection reduces the number of rows; projection reduces the number of columns. They can be composed: π Name (σ City = 'Yaounde' (STUDENT)) returns the names of students from Yaounde. Renaming is useful when a relation is used more than once or when attributes need to be distinguished."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "σ condition (R)          filtre les lignes de R\nπ A, B (R)               conserve les colonnes A et B\nρ NouveauNom (R)         renomme la relation R",
+   "caption": {
+    "fr": "Notation et effet",
+    "en": "Notation and effect"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Opérateurs ensemblistes et produit cartésien",
+    "en": "Set operators and Cartesian product"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour l’union, l’intersection et la différence, les relations doivent être compatibles : même nombre d’attributs correspondants et domaines compatibles. L’union ∪ rassemble les tuples présents dans l’une ou l’autre relation ; l’intersection ∩ conserve les tuples communs ; la différence − conserve ceux de la première relation absents de la seconde.",
+    "en": "For union, intersection and difference, relations must be compatible: they must have the same number of corresponding attributes and compatible domains. Union ∪ combines tuples found in either relation; intersection ∩ keeps tuples common to both; difference − keeps tuples from the first relation that are absent from the second."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **produit cartésien** R × S associe chaque tuple de R à chaque tuple de S. Si R contient m tuples et S en contient n, le résultat contient m × n tuples avant filtrage. Il sert de base à la construction des jointures, mais peut produire un résultat volumineux.",
+    "en": "The **Cartesian product** R × S pairs every tuple in R with every tuple in S. If R contains m tuples and S contains n, the result contains m × n tuples before filtering. It is the basis for constructing joins, but it can produce a large result."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Relation R\"] --> U[\"Union R ∪ S\"]\n  B[\"Relation S\"] --> U\n  A --> I[\"Intersection R ∩ S\"]\n  B --> I\n  A --> D[\"Différence R − S\"]\n  B --> D",
+    "en": "flowchart LR\n  A[\"Relation R\"] --> U[\"Union R ∪ S\"]\n  B[\"Relation S\"] --> U\n  A --> I[\"Intersection R ∩ S\"]\n  B[\"Relation S\"] --> I\n  A --> D[\"Difference R − S\"]\n  B --> D"
+   },
+   "caption": {
+    "fr": "Opérations ensemblistes",
+    "en": "Set operations"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Jointures et division relationnelle",
+    "en": "Joins and relational division"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **jointure** combine les tuples de deux relations qui satisfont une condition. La thêta-jointure R ⋈θ S équivaut à une sélection sur le produit cartésien : σθ(R × S). Une équi-jointure utilise une égalité. Une jointure naturelle rapproche automatiquement les attributs de même nom et ne conserve qu’une seule copie de chaque attribut de jointure. Vérifiez que les attributs de même nom représentent réellement la même information avant d’utiliser une jointure naturelle.",
+    "en": "A **join** combines tuples from two relations that satisfy a condition. A theta join R ⋈θ S is equivalent to a selection on the Cartesian product: σθ(R × S). An equijoin uses equality. A natural join automatically matches attributes with the same name and keeps only one copy of each join attribute. Check that same-named attributes represent the same information before using a natural join."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **division** répond à une question de type « quels éléments sont associés à tous les éléments d’un ensemble ? ». Si INSCRIPTION(Etudiant, UE) et UE_OBLIGATOIRE(UE) sont compatibles, INSCRIPTION ÷ UE_OBLIGATOIRE renvoie les étudiants inscrits à toutes les UE obligatoires. Elle exprime ainsi une condition universelle.",
+    "en": "**Division** answers questions such as “which items are associated with every item in a set?”. If ENROLMENT(Student, Course) and REQUIRED_COURSE(Course) are compatible, ENROLMENT ÷ REQUIRED_COURSE returns students enrolled in every required course. It expresses a universal condition."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le support « Bases de données relationnelles – Généralités » illustre la sélection et la projection aux pages 45–46, puis les jointures et la division aux pages 47–50. Les notations et résultats tabulaires de ces pages montrent concrètement la transformation des relations.",
+    "en": "“Bases de données relationnelles – Généralités” illustrates selection and projection on pages 45–46, then joins and division on pages 47–50. The notations and tabular results on these pages show how the operators transform relations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Composer une expression et passer à SQL",
+    "en": "Composing an expression and moving to SQL"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une expression d’algèbre relationnelle se lit de l’intérieur vers l’extérieur. Chaque sous-expression produit une relation intermédiaire qui devient l’entrée de l’opérateur suivant. Dans un arbre, les feuilles sont les relations de départ et les nœuds internes sont les opérateurs.",
+    "en": "A relational-algebra expression is read from the inside out. Each subexpression produces an intermediate relation that becomes the input to the next operator. In an expression tree, leaves are the source relations and internal nodes are operators."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  P[\"π Nom\"] --> S[\"σ Ville = Yaoundé\"]\n  S --> J[\"⋈ Matricule\"]\n  J --> E[\"ETUDIANT\"]\n  J --> I[\"INSCRIPTION\"]",
+    "en": "flowchart TB\n  P[\"π Name\"] --> S[\"σ City = Yaounde\"]\n  S --> J[\"⋈ StudentId\"]\n  J --> E[\"STUDENT\"]\n  J --> I[\"ENROLMENT\"]"
+   },
+   "caption": {
+    "fr": "Arbre d’une requête relationnelle",
+    "en": "Tree of a relational query"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La correspondance avec SQL est conceptuelle : σ correspond généralement à WHERE, π à SELECT, le produit cartésien à CROSS JOIN et une jointure à JOIN ... ON. Union, intersection et différence correspondent à UNION, INTERSECT et EXCEPT (MINUS sous Oracle). SQL conserve souvent les doublons, sauf indication contraire : il n’est donc pas strictement identique à l’algèbre relationnelle classique.",
+    "en": "The mapping to SQL is conceptual: σ generally corresponds to WHERE, π to SELECT, the Cartesian product to CROSS JOIN, and a join to JOIN ... ON. Union, intersection and difference correspond to UNION, INTERSECT and EXCEPT (MINUS in Oracle). SQL often preserves duplicates unless told otherwise; it is therefore not strictly identical to classical relational algebra."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Étudiants de Yaoundé inscrits à ICT203",
+    "en": "Students from Yaounde enrolled in ICT203"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Objectif : obtenir les noms des étudiants de Yaoundé qui possèdent une inscription à ICT203. On filtre les relations, on les joint sur Matricule, puis on projette le nom.",
+      "en": "Goal: retrieve the names of students from Yaounde who have an enrolment in ICT203. Filter the relations, join them on StudentId, then project the name."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "π Nom (\n  σ Ville = 'Yaoundé' AND CodeUE = 'ICT203'\n  (ETUDIANT ⋈ Matricule INSCRIPTION)\n)",
+     "code_en": "π Name (\n  σ City = 'Yaounde' AND CourseCode = 'ICT203'\n  (STUDENT ⋈ StudentId ENROLMENT)\n)",
+     "caption": {
+      "fr": "Expression relationnelle",
+      "en": "Relational expression"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT DISTINCT e.Nom\nFROM ETUDIANT AS e\nJOIN INSCRIPTION AS i ON i.Matricule = e.Matricule\nWHERE e.Ville = 'Yaoundé'\n  AND i.CodeUE = 'ICT203';",
+     "code_en": "SELECT DISTINCT s.Name\nFROM STUDENT AS s\nJOIN ENROLMENT AS e ON e.StudentId = s.StudentId\nWHERE s.City = 'Yaounde'\n  AND e.CourseCode = 'ICT203';",
+     "caption": {
+      "fr": "Requête SQL correspondante",
+      "en": "Corresponding SQL query"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "DISTINCT rend explicite l’élimination des doublons attendue par la projection relationnelle. En SQL, sans DISTINCT, plusieurs inscriptions correspondantes peuvent produire plusieurs fois le même nom.",
+      "en": "DISTINCT makes explicit the duplicate elimination expected from relational projection. In SQL, without DISTINCT, several matching enrolments may produce the same name more than once."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Étudiants inscrits à toutes les UE obligatoires",
+    "en": "Students enrolled in every required course"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Supposons que UE_OBLIGATOIRE contient les codes des UE exigées. La division entre les couples (étudiant, UE) et l’ensemble des UE obligatoires renvoie les étudiants qui possèdent chaque inscription requise.",
+      "en": "Assume REQUIRED_COURSE contains the required course codes. Dividing the pairs (student, course) by the set of required courses returns students who have every required enrolment."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "π Matricule, CodeUE (INSCRIPTION) ÷ π CodeUE (UE_OBLIGATOIRE)",
+     "code_en": "π StudentId, CourseCode (ENROLMENT) ÷ π CourseCode (REQUIRED_COURSE)",
+     "caption": {
+      "fr": "Division relationnelle",
+      "en": "Relational division"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "En SQL, on peut compter les UE obligatoires de chaque étudiant et comparer ce nombre au nombre total d’UE obligatoires.",
+      "en": "In SQL, we can count each student's required courses and compare that number with the total number of required courses."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT i.Matricule\nFROM INSCRIPTION AS i\nJOIN UE_OBLIGATOIRE AS u ON u.CodeUE = i.CodeUE\nGROUP BY i.Matricule\nHAVING COUNT(DISTINCT i.CodeUE) =\n       (SELECT COUNT(*) FROM UE_OBLIGATOIRE);",
+     "code_en": "SELECT e.StudentId\nFROM ENROLMENT AS e\nJOIN REQUIRED_COURSE AS r ON r.CourseCode = e.CourseCode\nGROUP BY e.StudentId\nHAVING COUNT(DISTINCT e.CourseCode) =\n       (SELECT COUNT(*) FROM REQUIRED_COURSE);",
+     "caption": {
+      "fr": "Traduction SQL par agrégation",
+      "en": "SQL translation using aggregation"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Cette traduction suppose que CodeUE est unique dans UE_OBLIGATOIRE. Le cas où cette table est vide doit être traité explicitement dans une application réelle.",
+      "en": "This translation assumes CourseCode is unique in REQUIRED_COURSE. The case where this table is empty should be handled explicitly in a real application."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une relation PRODUIT(NoProduit, Libelle, Prix) contient (P01, Riz, 18000), (P02, Huile, 12500) et (P03, Savon, 700). Identifiez les attributs, donnez un tuple et distinguez le schéma de l’instance.",
+    "en": "A PRODUCT relation (ProductId, Label, Price) contains (P01, Rice, 18000), (P02, Oil, 12500) and (P03, Soap, 700). Identify the attributes, give one tuple, and distinguish the schema from the instance."
+   },
+   "hints": [
+    {
+     "fr": "Le schéma décrit les colonnes et leurs domaines ; l’instance contient les lignes présentes.",
+     "en": "The schema describes columns and their domains; the instance contains the rows currently present."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Attributs : NoProduit, Libelle et Prix. Un tuple est (P02, Huile, 12500). Le schéma est PRODUIT(NoProduit, Libelle, Prix), avec des domaines textuels pour NoProduit et Libelle et numérique pour Prix. L’instance est l’ensemble des trois tuples fournis.",
+      "en": "Attributes: ProductId, Label and Price. One tuple is (P02, Oil, 12500). The schema is PRODUCT(ProductId, Label, Price), with text domains for ProductId and Label and a numeric domain for Price. The instance is the set of the three supplied tuples."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Dans ETUDIANT(Matricule, Nom, Email), Matricule et Email sont chacun uniques. Citez les clés candidates et proposez une clé primaire. Dans INSCRIPTION(Id, Matricule, CodeUE), quel rôle joue Matricule ?",
+    "en": "In STUDENT(StudentId, Name, Email), StudentId and Email are each unique. List the candidate keys and propose a primary key. In ENROLMENT(Id, StudentId, CourseCode), what is the role of StudentId?"
+   },
+   "hints": [
+    {
+     "fr": "Une clé candidate est une superclé minimale. Une seule clé candidate est choisie comme clé primaire.",
+     "en": "A candidate key is a minimal superkey. Only one candidate key is selected as the primary key."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les clés candidates sont {Matricule} et {Email}. On peut choisir {Matricule} comme clé primaire ; Email devient une clé alternative. Dans INSCRIPTION, Matricule est une clé étrangère s’il référence ETUDIANT(Matricule).",
+      "en": "The candidate keys are {StudentId} and {Email}. We can choose {StudentId} as the primary key; Email becomes an alternate key. In ENROLMENT, StudentId is a foreign key if it references STUDENT(StudentId)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Soit ETUDIANT(Matricule, Nom, Ville). Écrivez une expression qui renvoie uniquement les noms des étudiants vivant à Douala.",
+    "en": "Given STUDENT(StudentId, Name, City), write an expression that returns only the names of students who live in Douala."
+   },
+   "hints": [
+    {
+     "fr": "Appliquez d’abord la sélection sur Ville, puis la projection sur Nom.",
+     "en": "First select rows by City, then project the Name attribute."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "π Nom (σ Ville = 'Douala' (ETUDIANT))"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La sélection conserve les lignes de Douala ; la projection ne garde ensuite que l’attribut Nom.",
+      "en": "Selection keeps the Douala rows; projection then retains only the Name attribute."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "R = {1, 2, 3, 4} et S = {3, 4, 5}. Calculez R ∪ S, R ∩ S et R − S.",
+    "en": "R = {1, 2, 3, 4} and S = {3, 4, 5}. Compute R ∪ S, R ∩ S and R − S."
+   },
+   "hints": [
+    {
+     "fr": "L’union rassemble les valeurs ; l’intersection conserve les valeurs communes ; la différence conserve celles de R absentes de S.",
+     "en": "Union combines values; intersection keeps common values; difference keeps values in R that are absent from S."
+    }
+   ],
+   "solution": [
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "R ∪ S = {1, 2, 3, 4, 5}",
+       "en": "R ∪ S = {1, 2, 3, 4, 5}"
+      },
+      {
+       "fr": "R ∩ S = {3, 4}",
+       "en": "R ∩ S = {3, 4}"
+      },
+      {
+       "fr": "R − S = {1, 2}",
+       "en": "R − S = {1, 2}"
+      }
+     ],
+     "ordered": false
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "PARTICIPATION(Etudiant, Atelier) contient (A, Réseau), (A, Linux), (B, Réseau), (C, Réseau), (C, Linux). ATELIER_REQUIS(Atelier) contient Réseau et Linux. Calculez PARTICIPATION ÷ ATELIER_REQUIS et justifiez.",
+    "en": "PARTICIPATION(Student, Workshop) contains (A, Network), (A, Linux), (B, Network), (C, Network), (C, Linux). REQUIRED_WORKSHOP(Workshop) contains Network and Linux. Compute PARTICIPATION ÷ REQUIRED_WORKSHOP and justify your answer."
+   },
+   "hints": [
+    {
+     "fr": "La division recherche les étudiants associés à chaque atelier requis, pas seulement à l’un d’eux.",
+     "en": "Division looks for students associated with every required workshop, not just one of them."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le résultat est {A, C}. A et C participent aux deux ateliers. B ne participe qu’à Réseau et ne satisfait donc pas la condition « tous les ateliers requis ».",
+      "en": "The result is {A, C}. A and C attend both workshops. B attends only Network and therefore does not satisfy the “all required workshops” condition."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Un SGBD réduit les problèmes de redondance, d’incohérence et de partage propres aux fichiers isolés.",
+     "en": "A DBMS reduces redundancy, inconsistency and sharing problems found in isolated files."
+    },
+    {
+     "fr": "L’architecture ANSI/SPARC distingue les niveaux externe, conceptuel et interne.",
+     "en": "The ANSI/SPARC architecture distinguishes external, conceptual and internal levels."
+    },
+    {
+     "fr": "Une relation possède un schéma ; son instance est l’ensemble des tuples présents à un instant donné.",
+     "en": "A relation has a schema; its instance is the set of tuples present at a given time."
+    },
+    {
+     "fr": "Superclé, clé candidate, clé primaire et clé étrangère ont des rôles distincts.",
+     "en": "Superkeys, candidate keys, primary keys and foreign keys have distinct roles."
+    },
+    {
+     "fr": "NULL représente une valeur inconnue ou absente et introduit UNKNOWN dans les conditions SQL.",
+     "en": "NULL represents unknown or missing information and introduces UNKNOWN into SQL conditions."
+    },
+    {
+     "fr": "Sélection, projection et renommage sont unaires ; union, intersection, différence et produit cartésien combinent des relations.",
+     "en": "Selection, projection and renaming are unary; union, intersection, difference and Cartesian product combine relations."
+    },
+    {
+     "fr": "Jointure et division répondent à des besoins différents ; la division exprime notamment « pour tous ».",
+     "en": "Joins and division serve different purposes; division can express “for every”."
+    },
+    {
+     "fr": "L’algèbre relationnelle aide à comprendre SQL, mais les deux langages ne sont pas strictement identiques.",
+     "en": "Relational algebra helps understand SQL, but the two are not strictly identical."
+    }
+   ]
+  }
+ ]
+}
