@@ -1,0 +1,414 @@
+@fr
+::objectives
+- Expliquer les raisons du passage à IPv6 et la structure d’une adresse de 128 bits
+- Appliquer les règles de notation et de compression des adresses IPv6
+- Identifier les types d’adresses et leurs portées
+- Expliquer EUI-64, SLAAC, les annonces de routeur et les drapeaux M/O
+- Distinguer DHCPv6 avec état, DHCPv6 sans état et NDP
+- Comparer double pile, tunnels IPv6 sur IPv4, NAT64 et DNS64
+
+::h Pourquoi IPv6 ?
+::p
+IPv4 utilise des adresses de 32 bits, soit environ 4,3 milliards de valeurs théoriques. La croissance du nombre d’équipements connectés, les besoins de mobilité et la fragmentation de l’espace d’adressage ont rendu l’attribution IPv4 plus difficile. IPv6 utilise des adresses de 128 bits, simplifie certains aspects de l’en-tête et permet un espace d’adressage considérablement plus vaste.
+::p
+Une adresse IPv6 est écrite en hexadécimal, avec huit groupes de 16 bits séparés par des deux-points. Le préfixe identifie le réseau ; la partie restante identifie généralement une interface. Dans un réseau local classique, un préfixe /64 est couramment utilisé, mais les préfixes ne sont pas tous obligatoirement de cette longueur.
+::h Notation et compression des adresses
+::p
+Trois règles facilitent l’écriture :
+::olist
+- Chaque groupe contient de 1 à 4 chiffres hexadécimaux ; les zéros initiaux d’un groupe peuvent être supprimés.
+- Une suite contiguë de groupes entièrement nuls peut être remplacée par le symbole double deux-points.
+- Le symbole double deux-points ne peut apparaître qu’une seule fois dans une adresse, afin de permettre de retrouver sans ambiguïté les groupes omis.
+::example Compresser une adresse IPv6
+::p
+L’adresse complète suivante contient plusieurs groupes nuls :
+::code text
+2001:0db8:0000:0000:0000:ff00:0042:8329
+::p
+On supprime les zéros initiaux de chaque groupe, puis on remplace la plus longue suite de groupes nuls par le symbole double deux-points :
+::code text
+2001:db8::ff00:42:8329
+::p
+L’adresse compressée représente toujours huit groupes de 16 bits. Une écriture contenant deux fois le symbole double deux-points est invalide.
+::end
+::h Structure d’une adresse et préfixes
+::p
+Une adresse IPv6 comprend 128 bits, soit huit groupes de 16 bits. Le préfixe indique la partie réseau et la longueur du préfixe est notée après une barre oblique. Une allocation d’entreprise peut recevoir un /48 puis créer plusieurs sous-réseaux /64, par exemple un /64 par VLAN.
+::diagram Découpage courant d’un préfixe IPv6
+flowchart LR
+  G["Préfixe global<br/>48 bits"] --> S["Identifiant de sous-réseau<br/>16 bits"]
+  S --> I["Identifiant d’interface<br/>64 bits"]
+::p
+Pour l’exemple 2001:db8:1234:0010::/64, les 64 premiers bits forment le préfixe du sous-réseau. Le bloc 2001:db8:1234::/48 peut représenter l’allocation globale de l’organisation ; le groupe 0010 identifie un sous-réseau parmi les 16 bits disponibles à cet emplacement.
+::h Types et portées des adresses IPv6
+::p
+Les principales catégories sont :
+::list
+- **Global unicast (2000::/3)** : adresse unicast globalement routable, selon les politiques de routage.
+- **Link-local (fe80::/10)** : adresse valable uniquement sur le lien local ; elle est utilisée notamment par NDP et les annonces de routeur.
+- **Unique local (fc00::/7)** : adresse privée destinée aux communications internes ; les préfixes fd00::/8 sont couramment utilisés pour les allocations locales.
+- **Loopback (::1/128)** : adresse de test de la pile locale.
+- **Unspecified (::/128)** : adresse non spécifiée, utilisée notamment avant qu’un hôte possède une adresse.
+- **Multicast (ff00::/8)** : adresse de groupe à laquelle plusieurs interfaces peuvent s’abonner.
+::p
+IPv6 ne possède pas de diffusion générale (broadcast). Les fonctions de diffusion sont remplacées par des groupes multicast. ff02::1 désigne tous les nœuds du lien local et ff02::2 tous les routeurs du lien local. Une adresse anycast peut aussi être attribuée à plusieurs interfaces ; le routage dirige le paquet vers l’instance jugée la plus proche.
+::code text | Exemples de catégories
+2001:db8:10:20::10/64     Global unicast de documentation
+fe80::1                  Link-local
+fd12:3456:789a:1::10     Unique local
+::1                      Loopback
+::                       Unspecified
+ff02::1                  Tous les nœuds du lien
+ff02::2                  Tous les routeurs du lien
+::h Identifiant d’interface et EUI-64
+::p
+L’identifiant d’interface peut être généré de plusieurs façons. La méthode EUI-64 transforme une adresse MAC de 48 bits en identifiant de 64 bits. Elle insère les octets ff:fe au milieu de l’adresse MAC et inverse le bit U/L (Universal/Local) du premier octet. Cette méthode est historique ; les systèmes récents peuvent utiliser des identifiants aléatoires ou stables pour améliorer la confidentialité.
+::diagram Construction d’un identifiant EUI-64
+flowchart TB
+  M["MAC 48 bits<br/>00:1A:2B:3C:4D:5E"] --> I["Insertion ff:fe<br/>00:1A:2B:FF:FE:3C:4D:5E"]
+  I --> U["Inversion du bit U/L<br/>02:1A:2B:FF:FE:3C:4D:5E"]
+  U --> H["IID 64 bits<br/>021a:2bff:fe3c:4d5e"]
+::p
+Pour le premier octet 00 en hexadécimal, l’inversion du bit U/L revient à effectuer 00 XOR 02, ce qui donne 02. L’identifiant obtenu est ensuite combiné au préfixe /64 pour former l’adresse complète.
+::example Former une adresse à partir d’une MAC
+::p
+Avec la MAC 00:1A:2B:3C:4D:5E et le préfixe 2001:db8:10:20::/64 :
+::olist
+- Séparez les trois premiers octets des trois derniers : 00:1A:2B et 3C:4D:5E.
+- Insérez ff:fe : 00:1A:2B:FF:FE:3C:4D:5E.
+- Inversez le bit U/L du premier octet : 02:1A:2B:FF:FE:3C:4D:5E.
+- Convertissez en groupes hexadécimaux : 021a:2bff:fe3c:4d5e.
+- Ajoutez le préfixe : 2001:db8:10:20:021a:2bff:fe3c:4d5e.
+::p
+L’adresse EUI-64 peut révéler une information stable liée à la carte réseau. Les adresses temporaires ou les identifiants stables opaques évitent généralement d’exposer directement la MAC dans l’adresse IPv6.
+::end
+::h SLAAC et annonces de routeur
+::p
+SLAAC (Stateless Address Autoconfiguration) permet à un hôte de construire automatiquement une adresse IPv6 à partir des informations fournies par un routeur. Le routeur annonce un préfixe et des paramètres dans un Router Advertisement (RA). Le client peut utiliser ce préfixe avec un identifiant d’interface pour former une adresse.
+::def SLAAC
+Mécanisme d’autoconfiguration IPv6 dans lequel un hôte construit une adresse à partir d’un préfixe annoncé par un routeur, sans attribution d’adresse centralisée par DHCPv6.
+::p
+Le client peut envoyer un Router Solicitation (RS) à ff02::2 pour demander rapidement une annonce. Le routeur répond par RA, généralement à ff02::1 ou en unicast. L’hôte forme une adresse, puis effectue la détection d’adresse dupliquée (DAD) avant de l’utiliser.
+::diagram Séquence simplifiée SLAAC et DAD
+sequenceDiagram
+  participant H as Hôte IPv6
+  participant R as Routeur
+  H->>H: Créer une adresse link-local
+  H->>R: Router Solicitation (RS)
+  R-->>H: Router Advertisement (RA)
+  H->>H: Construire une adresse globale
+  H->>R: Neighbor Solicitation pour DAD
+  R-->>H: Aucune réponse en cas d'adresse libre
+  H->>H: Utiliser l'adresse
+::p
+Les annonces RA contiennent des drapeaux importants :
+::list
+- **M (Managed)** : indique que les adresses peuvent être obtenues par DHCPv6 avec état.
+- **O (Other)** : indique que d’autres paramètres peuvent être obtenus par DHCPv6, par exemple des informations DNS.
+- L’indicateur autonome du préfixe (A) précise si ce préfixe peut être utilisé pour SLAAC.
+::p
+Les drapeaux M et O ne remplacent pas l’indicateur A du préfixe. Un hôte peut utiliser SLAAC pour son adresse et DHCPv6 sans état pour obtenir d’autres paramètres, selon les annonces et la configuration du réseau.
+::h DHCPv6 et Neighbor Discovery Protocol
+::p
+DHCPv6 complète SLAAC ou fournit une attribution d’adresse avec état. Le client utilise UDP 546 et le serveur UDP 547. Dans le mode avec état, l’échange typique est Solicit, Advertise, Request et Reply. Dans le mode sans état, le client peut demander uniquement des paramètres supplémentaires.
+::list
+- **DHCPv6 avec état** : le serveur attribue et suit les adresses et les baux.
+- **DHCPv6 sans état** : l’adresse est construite par SLAAC ; DHCPv6 fournit des options complémentaires, selon le serveur.
+- **Passerelle par défaut** : elle est annoncée par le routeur dans RA ; DHCPv6 ne fournit pas à lui seul la route par défaut IPv6.
+::p
+NDP (Neighbor Discovery Protocol) remplace ARP en IPv6. Il utilise ICMPv6 et des messages multicast pour découvrir les voisins, résoudre les adresses de couche 2, découvrir les routeurs, rediriger certains chemins et détecter les adresses dupliquées. DAD envoie une Neighbor Solicitation pour vérifier qu’une adresse candidate n’est pas déjà utilisée sur le lien.
+::note
+Les fonctions IPv6 dépendent de ICMPv6. Bloquer tout ICMPv6 avec un pare-feu peut casser NDP, la découverte de routeur et le fonctionnement normal d’IPv6. Filtrez les types de messages selon une politique maîtrisée plutôt que de désactiver ICMPv6 globalement.
+::h Coexistence avec IPv4 : double pile, tunnels et NAT64
+::p
+La migration vers IPv6 se fait progressivement. Plusieurs mécanismes permettent aux réseaux IPv4 et IPv6 de coexister :
+::list
+- **Double pile (dual stack)** : les hôtes et routeurs disposent d’IPv4 et d’IPv6 ; chaque application utilise la famille d’adresses disponible et appropriée.
+- **Tunnels IPv6 sur IPv4** : les paquets IPv6 sont encapsulés dans IPv4 pour traverser une infrastructure qui ne route pas IPv6. 6in4 est configuré explicitement ; 6to4 et Teredo sont des mécanismes historiques qui ne sont généralement pas recommandés pour de nouveaux déploiements.
+- **NAT64** : traduit des communications entre des clients IPv6 et des serveurs IPv4.
+- **DNS64** : synthétise des réponses AAAA à partir d’enregistrements A lorsque le client IPv6 doit atteindre un serveur IPv4 uniquement.
+::diagram Coexistence double pile et passerelle NAT64
+flowchart LR
+  C["Client IPv6"] --> D["DNS64"]
+  D --> N["NAT64"]
+  N --> S["Serveur IPv4"]
+  C --> V["Service IPv6 natif"]
+::p
+Le double pile est souvent la méthode la plus simple lorsque les équipements et applications le prennent en charge, mais il exige de sécuriser et de superviser deux piles. NAT64/DNS64 facilite les réseaux IPv6 uniquement qui doivent joindre des services IPv4. Les tunnels peuvent dépanner une transition, mais ajoutent de la complexité et des dépendances.
+::h Configuration et diagnostic IPv6
+::p
+Sur un routeur Cisco, ipv6 unicast-routing active le routage IPv6. Une interface reçoit ensuite une adresse et un préfixe. L’adresse link-local peut être générée automatiquement ou définie explicitement selon la politique.
+::code bash | Exemple de configuration IPv6 Cisco IOS
+configure terminal
+ipv6 unicast-routing
+
+interface gigabitethernet 0/0
+ ipv6 address 2001:db8:10:20::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+end
+
+show ipv6 interface brief
+show ipv6 route
+::p
+Pour diagnostiquer, vérifiez d’abord l’adresse et le préfixe du poste, son adresse link-local, la présence d’une route par défaut, les annonces RA et la table de voisins. Utilisez ping -6, traceroute6 ou les commandes équivalentes de la plateforme. Un échec de ping peut aussi provenir d’un filtrage ICMPv6.
+::code bash | Commandes Linux de vérification
+ip -6 address
+ip -6 route
+ip -6 neigh
+ping -6 2001:db8:10:20::1
+::exercise 1
+Compressez l’adresse 2001:0db8:0000:0000:0000:ff00:0042:8329 en appliquant les règles IPv6.
+::hint
+Supprimez les zéros initiaux puis remplacez la plus longue suite de groupes nuls par le symbole double deux-points.
+::solution
+::p
+L’adresse compressée est 2001:db8::ff00:42:8329. Les zéros initiaux de chaque groupe sont supprimés et la suite contiguë de groupes nuls est remplacée par le symbole double deux-points, utilisé une seule fois.
+::end
+::exercise 2
+Classez les adresses suivantes : 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 et ff02::1.
+::hint
+Repérez les préfixes global unicast, link-local, unique local, loopback et multicast.
+::solution
+::p
+2001:db8:10::1 est une adresse unicast de documentation appartenant à l’espace global unicast. fe80::1 est link-local. fd12:3456:789a::1 est unique local. ::1 est loopback. ff02::1 est multicast à tous les nœuds du lien local.
+::end
+::exercise 2
+Une entreprise reçoit le préfixe 2001:db8:1234::/48 et souhaite créer un sous-réseau /64 pour le VLAN 20. Proposez un préfixe /64 et identifiez la partie utilisée comme identifiant de sous-réseau.
+::hint
+Un /64 contient 64 bits de préfixe et 64 bits d’identifiant d’interface.
+::solution
+::p
+Un choix possible est 2001:db8:1234:0020::/64. Le préfixe global /48 est 2001:db8:1234::/48 et le groupe 0020 occupe les 16 bits suivants, utilisés ici comme identifiant de sous-réseau. Les 64 derniers bits sont réservés à l’identifiant d’interface.
+::end
+::exercise 3
+Une MAC vaut 00:1A:2B:3C:4D:5E. Construisez son identifiant EUI-64 en insérant ff:fe et en inversant le bit U/L.
+::hint
+Le premier octet 00 devient 02 après inversion du bit U/L.
+::solution
+::p
+Après insertion, on obtient 00:1A:2B:FF:FE:3C:4D:5E. L’inversion du bit U/L transforme le premier octet 00 en 02. L’identifiant de 64 bits est donc 021a:2bff:fe3c:4d5e.
+::end
+::exercise 3
+Un hôte reçoit une annonce RA avec M=0, O=1 et un préfixe dont le drapeau A est activé. Expliquez comment il peut obtenir son adresse et ses paramètres DNS.
+::hint
+Le préfixe permet SLAAC ; O signale d’autres paramètres via DHCPv6.
+::solution
+::p
+L’hôte peut construire son adresse à partir du préfixe grâce à SLAAC, puis effectuer DAD. Le drapeau O indique qu’il peut utiliser DHCPv6 sans état pour obtenir d’autres paramètres, tels que DNS. La route par défaut est fournie par l’annonce RA du routeur.
+::end
+::exercise 3
+Un réseau IPv6 uniquement doit accéder à un serveur qui ne possède qu’une adresse IPv4. Expliquez le rôle de DNS64 et NAT64.
+::hint
+L’un synthétise une réponse DNS ; l’autre traduit les paquets.
+::solution
+::p
+DNS64 synthétise un enregistrement AAAA à partir de l’enregistrement A du serveur IPv4. Le client IPv6 envoie alors son trafic vers l’adresse synthétisée. NAT64 traduit les paquets IPv6 vers IPv4 et permet la communication avec le serveur qui ne prend en charge qu’IPv4.
+::end
+::recap
+- IPv6 utilise des adresses de 128 bits et une notation hexadécimale en huit groupes.
+- Les zéros initiaux peuvent être supprimés et le symbole double deux-points ne peut apparaître qu’une fois.
+- Les types principaux comprennent global unicast, link-local, unique local, loopback et multicast ; IPv6 n’utilise pas le broadcast.
+- Un préfixe /64 est courant sur les réseaux locaux ; l’identifiant d’interface occupe les 64 derniers bits.
+- EUI-64 insère ff:fe et inverse le bit U/L, mais des identifiants de confidentialité sont aussi utilisés.
+- SLAAC s’appuie sur RS/RA, les drapeaux M/O et la détection d’adresse dupliquée.
+- DHCPv6 peut attribuer les adresses avec état ou fournir des paramètres sans état ; NDP remplace ARP.
+- Double pile, tunnels, NAT64 et DNS64 permettent la coexistence avec IPv4.
+
+@en
+::objectives
+- Explain the reasons for moving to IPv6 and the structure of a 128-bit address
+- Apply IPv6 notation and address-compression rules
+- Identify IPv6 address types and their scopes
+- Explain EUI-64, SLAAC, router advertisements and M/O flags
+- Distinguish stateful DHCPv6, stateless DHCPv6 and NDP
+- Compare dual stack, IPv6-over-IPv4 tunnels, NAT64 and DNS64
+
+::h Why IPv6?
+::p
+IPv4 uses 32-bit addresses, providing about 4.3 billion theoretical values. The growth in connected devices, mobility requirements and fragmentation of the address space have made IPv4 allocation more difficult. IPv6 uses 128-bit addresses, simplifies some aspects of the header and provides a much larger address space.
+::p
+An IPv6 address is written in hexadecimal, with eight 16-bit groups separated by colons. The prefix identifies the network; the remaining part generally identifies an interface. A /64 prefix is commonly used on a traditional local network, but not every prefix is required to have this length.
+::h Address notation and compression
+::p
+Three rules make addresses easier to write:
+::olist
+- Each group contains 1 to 4 hexadecimal digits; leading zeros in a group may be omitted.
+- A contiguous sequence of all-zero groups may be replaced by the double-colon symbol.
+- The double-colon symbol may appear only once in an address so that the omitted groups can be restored unambiguously.
+::example Compressing an IPv6 address
+::p
+The following full address contains several zero groups:
+::code text
+=
+::p
+Leading zeros are removed from each group, then the longest sequence of zero groups is replaced with the double-colon symbol:
+::code text
+=
+::p
+The compressed address still represents eight 16-bit groups. A notation containing the double-colon symbol twice is invalid.
+::end
+::h Address structure and prefixes
+::p
+An IPv6 address contains 128 bits, or eight 16-bit groups. The prefix identifies the network part and its length is written after a slash. An enterprise allocation may receive a /48 and create several /64 subnets, for example one /64 per VLAN.
+::diagram Common IPv6 prefix breakdown
+flowchart LR
+  G["Global prefix<br/>48 bits"] --> S["Subnet identifier<br/>16 bits"]
+  S --> I["Interface identifier<br/>64 bits"]
+::p
+For the example 2001:db8:1234:0010::/64, the first 64 bits form the subnet prefix. The 2001:db8:1234::/48 block may represent the organization’s global allocation; the 0010 group identifies one subnet among the 16 bits available at that position.
+::h IPv6 address types and scopes
+::p
+The main categories are:
+::list
+- **Global unicast (2000::/3)**: globally routable unicast address, subject to routing policy.
+- **Link-local (fe80::/10)**: address valid only on the local link; used in particular by NDP and router advertisements.
+- **Unique local (fc00::/7)**: private address for internal communication; fd00::/8 prefixes are commonly used for local allocations.
+- **Loopback (::1/128)**: address for testing the local stack.
+- **Unspecified (::/128)**: unspecified address, used in particular before a host has an address.
+- **Multicast (ff00::/8)**: group address to which several interfaces may subscribe.
+::p
+IPv6 does not have general broadcast. Broadcast functions are replaced by multicast groups. ff02::1 identifies all nodes on the local link and ff02::2 all routers on the local link. An anycast address may also be assigned to several interfaces; routing sends the packet to the instance considered nearest.
+::code text | Address category examples
+=
+::h Interface identifier and EUI-64
+::p
+The interface identifier can be generated in several ways. The EUI-64 method converts a 48-bit MAC address into a 64-bit identifier. It inserts the bytes ff:fe in the middle of the MAC address and flips the Universal/Local (U/L) bit in the first byte. This method is historical; modern systems may use random or stable identifiers to improve privacy.
+::diagram Building an EUI-64 identifier
+flowchart TB
+  M["48-bit MAC<br/>00:1A:2B:3C:4D:5E"] --> I["Insert ff:fe<br/>00:1A:2B:FF:FE:3C:4D:5E"]
+  I --> U["Flip U/L bit<br/>02:1A:2B:FF:FE:3C:4D:5E"]
+  U --> H["64-bit IID<br/>021a:2bff:fe3c:4d5e"]
+::p
+For the first octet 00 in hexadecimal, flipping the U/L bit is equivalent to 00 XOR 02, which produces 02. The resulting identifier is then combined with the /64 prefix to form the full address.
+::example Building an address from a MAC address
+::p
+Given MAC 00:1A:2B:3C:4D:5E and prefix 2001:db8:10:20::/64:
+::olist
+- Split the first three octets from the last three: 00:1A:2B and 3C:4D:5E.
+- Insert ff:fe: 00:1A:2B:FF:FE:3C:4D:5E.
+- Flip the U/L bit in the first octet: 02:1A:2B:FF:FE:3C:4D:5E.
+- Convert to hexadecimal groups: 021a:2bff:fe3c:4d5e.
+- Add the prefix: 2001:db8:10:20:021a:2bff:fe3c:4d5e.
+::p
+An EUI-64 address can reveal stable information linked to the network card. Temporary addresses or opaque stable identifiers generally avoid directly exposing the MAC address in the IPv6 address.
+::end
+::h SLAAC and router advertisements
+::p
+SLAAC (Stateless Address Autoconfiguration) allows a host to build an IPv6 address automatically from information supplied by a router. The router advertises a prefix and settings in a Router Advertisement (RA). The client can use this prefix with an interface identifier to form an address.
+::def SLAAC
+An IPv6 autoconfiguration mechanism in which a host builds an address from a prefix advertised by a router, without centralized address assignment through DHCPv6.
+::p
+The client may send a Router Solicitation (RS) to ff02::2 to request an advertisement promptly. The router replies with an RA, generally to ff02::1 or by unicast. The host forms an address and then performs Duplicate Address Detection (DAD) before using it.
+::diagram Simplified SLAAC and DAD sequence
+sequenceDiagram
+  participant H as IPv6 Host
+  participant R as Router
+  H->>H: Create a link-local address
+  H->>R: Router Solicitation (RS)
+  R-->>H: Router Advertisement (RA)
+  H->>H: Build a global address
+  H->>R: Neighbor Solicitation for DAD
+  R-->>H: No reply if address is free
+  H->>H: Use the address
+::p
+RA messages contain important flags:
+::list
+- **M (Managed)**: indicates that addresses may be obtained through stateful DHCPv6.
+- **O (Other)**: indicates that other settings may be obtained through DHCPv6, for example DNS information.
+- The prefix autonomous flag (A) specifies whether the prefix may be used for SLAAC.
+::p
+M and O flags do not replace the prefix A flag. A host may use SLAAC for its address and stateless DHCPv6 for other settings, depending on the advertisements and network configuration.
+::h DHCPv6 and Neighbor Discovery Protocol
+::p
+DHCPv6 complements SLAAC or provides stateful address assignment. The client uses UDP 546 and the server UDP 547. In stateful mode, the typical exchange is Solicit, Advertise, Request and Reply. In stateless mode, the client may request only additional settings.
+::list
+- **Stateful DHCPv6**: the server assigns and tracks addresses and leases.
+- **Stateless DHCPv6**: the address is built with SLAAC; DHCPv6 provides additional options, depending on the server.
+- **Default gateway**: it is advertised by the router in RA; DHCPv6 alone does not provide the IPv6 default route.
+::p
+NDP (Neighbor Discovery Protocol) replaces ARP in IPv6. It uses ICMPv6 and multicast messages to discover neighbours, resolve Layer 2 addresses, discover routers, redirect some paths and detect duplicate addresses. DAD sends a Neighbor Solicitation to check that a candidate address is not already in use on the link.
+::note
+IPv6 functions depend on ICMPv6. Blocking all ICMPv6 with a firewall can break NDP, router discovery and normal IPv6 operation. Filter message types according to a controlled policy rather than disabling ICMPv6 globally.
+::h Coexistence with IPv4: dual stack, tunnels and NAT64
+::p
+The move to IPv6 happens gradually. Several mechanisms allow IPv4 and IPv6 networks to coexist:
+::list
+- **Dual stack**: hosts and routers have both IPv4 and IPv6; each application uses the available and appropriate address family.
+- **IPv6-over-IPv4 tunnels**: IPv6 packets are encapsulated in IPv4 to cross infrastructure that does not route IPv6. 6in4 is explicitly configured; 6to4 and Teredo are historical mechanisms generally not recommended for new deployments.
+- **NAT64**: translates communication between IPv6 clients and IPv4 servers.
+- **DNS64**: synthesizes AAAA answers from A records when an IPv6 client must reach an IPv4-only server.
+::diagram Dual-stack coexistence and NAT64 gateway
+flowchart LR
+  C["IPv6 client"] --> D["DNS64"]
+  D --> N["NAT64"]
+  N --> S["IPv4 server"]
+  C --> V["Native IPv6 service"]
+::p
+Dual stack is often the simplest method when devices and applications support it, but it requires securing and monitoring two stacks. NAT64/DNS64 helps IPv6-only networks reach IPv4 services. Tunnels can help during a transition, but add complexity and dependencies.
+::h IPv6 configuration and troubleshooting
+::p
+On a Cisco router, ipv6 unicast-routing enables IPv6 routing. An interface then receives an address and prefix. The link-local address may be generated automatically or set explicitly according to policy.
+::code bash | Cisco IOS IPv6 configuration example
+=
+::p
+For troubleshooting, first check the workstation address and prefix, its link-local address, the default route, RA messages and the neighbour table. Use ping -6, traceroute6 or platform equivalents. A failed ping may also be caused by ICMPv6 filtering.
+::code bash | Linux verification commands
+=
+::exercise 1
+Compress the address 2001:0db8:0000:0000:0000:ff00:0042:8329 using IPv6 rules.
+::hint
+Remove leading zeros, then replace the longest sequence of zero groups with the double-colon symbol.
+::solution
+::p
+The compressed address is 2001:db8::ff00:42:8329. Leading zeros are removed from each group and the contiguous sequence of zero groups is replaced with the double-colon symbol, used only once.
+::end
+::exercise 2
+Classify the following addresses: 2001:db8:10::1, fe80::1, fd12:3456:789a::1, ::1 and ff02::1.
+::hint
+Identify the global unicast, link-local, unique local, loopback and multicast prefixes.
+::solution
+::p
+2001:db8:10::1 is a documentation unicast address in the global unicast space. fe80::1 is link-local. fd12:3456:789a::1 is unique local. ::1 is loopback. ff02::1 is multicast to all nodes on the local link.
+::end
+::exercise 2
+An organization receives the prefix 2001:db8:1234::/48 and wants to create a /64 subnet for VLAN 20. Propose a /64 prefix and identify the part used as the subnet identifier.
+::hint
+A /64 contains 64 prefix bits and a 64-bit interface identifier.
+::solution
+::p
+One possible choice is 2001:db8:1234:0020::/64. The global /48 prefix is 2001:db8:1234::/48 and the 0020 group occupies the next 16 bits, used here as the subnet identifier. The final 64 bits are reserved for the interface identifier.
+::end
+::exercise 3
+A MAC address is 00:1A:2B:3C:4D:5E. Build its EUI-64 identifier by inserting ff:fe and flipping the U/L bit.
+::hint
+The first octet 00 becomes 02 after the U/L bit is flipped.
+::solution
+::p
+After insertion, the result is 00:1A:2B:FF:FE:3C:4D:5E. Flipping the U/L bit changes the first octet from 00 to 02. The 64-bit identifier is therefore 021a:2bff:fe3c:4d5e.
+::end
+::exercise 3
+A host receives an RA with M=0, O=1 and a prefix whose A flag is enabled. Explain how it can obtain its address and DNS settings.
+::hint
+The prefix enables SLAAC; O indicates other settings through DHCPv6.
+::solution
+::p
+The host can build its address from the prefix using SLAAC, then perform DAD. The O flag indicates that it may use stateless DHCPv6 to obtain other settings, such as DNS. The router’s RA provides the default route.
+::end
+::exercise 3
+An IPv6-only network must access a server that has only an IPv4 address. Explain the roles of DNS64 and NAT64.
+::hint
+One synthesizes a DNS answer; the other translates packets.
+::solution
+::p
+DNS64 synthesizes an AAAA record from the IPv4 server’s A record. The IPv6 client then sends traffic to the synthesized address. NAT64 translates IPv6 packets to IPv4 and allows communication with the IPv4-only server.
+::end
+::recap
+- IPv6 uses 128-bit addresses and hexadecimal notation in eight groups.
+- Leading zeros may be removed and the double-colon symbol can appear only once.
+- Main types include global unicast, link-local, unique local, loopback and multicast; IPv6 has no broadcast.
+- A /64 prefix is common on local networks; the interface identifier uses the final 64 bits.
+- EUI-64 inserts ff:fe and flips the U/L bit, but privacy identifiers are also used.
+- SLAAC relies on RS/RA, M/O flags and duplicate address detection.
+- DHCPv6 can assign addresses statefully or provide stateless settings; NDP replaces ARP.
+- Dual stack, tunnels, NAT64 and DNS64 enable coexistence with IPv4.
