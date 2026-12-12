@@ -1,0 +1,34 @@
+{
+  "name": "campus-ict4d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Plateforme éducative ICT4D L2 — Université de Yaoundé I",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:preview": "VITE_ROUTER=hash vite build --base=./ --outDir dist-preview",
+    "preview": "vite preview",
+    "seed": "tsx scripts/gen-seed.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "framer-motion": "^15.0.1",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.88.0",
+    "mermaid": "^12.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.65.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
