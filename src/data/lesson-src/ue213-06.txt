@@ -202,7 +202,7 @@ Menace : atténuer en ajoutant une redondance ; transférer une partie des cons�
 - L’EMV pondère une conséquence financière par sa probabilité ; Monte-Carlo explore une distribution de résultats.
 - Les menaces peuvent être évitées, transférées, atténuées, acceptées ou escaladées.
 - Les opportunités peuvent être exploitées, améliorées, partagées, acceptées ou escaladées.
-- Les réponses doivent être mises en œuvre, suivies et financées par des réserves adaptées.
+- Les réponses doivent être mises en œuvre, suivies et financées par des réserves adaptées. Chaque utilisation d’une réserve doit être reliée à un risque identifié ou à un changement approuvé.
 
 @en
 ::objectives

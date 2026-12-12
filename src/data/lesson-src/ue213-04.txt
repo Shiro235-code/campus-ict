@@ -187,7 +187,7 @@ Le propriétaire doit examiner les options supplémentaires, réduire davantage 
 - Le transfert ne supprime pas la responsabilité de l’organisation ni tous les risques résiduels.
 - L’analyse coût-bénéfice compare la réduction de perte attendue au coût annuel de la mesure.
 - Le plan de traitement précise actions, responsables, échéances, budget, dépendances et preuves.
-- Le risque résiduel doit être réévalué et son acceptation formalisée par le propriétaire autorisé.
+- Le risque résiduel doit être réévalué et son acceptation formalisée par le propriétaire autorisé. Une nouvelle menace ou un changement important doit déclencher un réexamen de cette acceptation.
 - La SoA documente les contrôles applicables ; les KPI, KRI et revues assurent le suivi.
 
 @en
