@@ -246,7 +246,7 @@ The compressed address still represents eight 16-bit groups. A notation containi
 ::end
 ::h Address structure and prefixes
 ::p
-An IPv6 address contains 128 bits, or eight 16-bit groups. The prefix identifies the network part and its length is written after a slash. An enterprise allocation may receive a /48 and create several /64 subnets, for example one /64 per VLAN.
+An IPv6 address contains 128 bits, or eight 16-bit groups. The prefix identifies the network part and its length is written after a slash. An enterprise allocation may receive a /48 and create several /64 subnets, for example one /64 per VLAN. The /48 and /64 values are examples of common allocation practices, not a rule that every IPv6 network must follow.
 ::def IPv6 prefix
 The initial part of an IPv6 address, indicated by a bit length, that identifies the network or subnet to which the interface belongs.
 ::diagram Common IPv6 prefix breakdown
