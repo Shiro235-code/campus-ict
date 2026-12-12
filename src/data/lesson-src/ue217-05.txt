@@ -1,0 +1,349 @@
+@fr
+::objectives
+- Expliquer classe, objet, encapsulation, abstraction, héritage et polymorphisme.
+- Découper un système en classes à responsabilités cohérentes.
+- Appliquer les cinq principes SOLID.
+- Choisir composition, interfaces et classes abstraites.
+- Reconnaître les patrons créateurs, structurels et comportementaux.
+- Repérer les mauvaises conceptions et planifier une refactorisation.
+
+::h Fondements de la conception orientée objet
+::p
+La conception orientée objet organise un logiciel autour d'objets qui associent un état et des comportements. Une **classe** définit une catégorie d'objets ; un **objet** est une instance concrète. L'encapsulation protège l'état en contrôlant les accès. L'abstraction expose les opérations utiles sans imposer à l'utilisateur les détails internes. L'héritage permet de spécialiser une classe ; le polymorphisme permet d'utiliser plusieurs implémentations derrière un même contrat.
+::def Encapsulation
+Principe qui regroupe données et opérations et protège l'état interne par une interface contrôlée.
+::def Polymorphisme
+Capacité à traiter des objets de types différents au travers d'une même interface, chaque objet fournissant son comportement.
+::p
+Une classe CompteBancaire peut conserver un solde privé et proposer deposer et retirer. Le client ne modifie pas directement le solde : les opérations vérifient les règles métier. L'abstraction cache la représentation du solde ; l'encapsulation empêche les modifications arbitraires. Le polymorphisme apparaît lorsqu'un service traite Carte, Virement et PaiementMobile via une interface Paiement.
+::note
+L'orientation objet n'oblige pas à transformer chaque nom du domaine en classe. Créez une classe lorsqu'elle porte un état, une responsabilité ou une abstraction utile.
+
+::h Responsabilités, cohésion et couplage
+::p
+Une classe doit avoir une responsabilité compréhensible. La **cohésion** mesure le degré de lien entre les éléments d'un même module : une forte cohésion signifie que ses méthodes contribuent à un objectif commun. Le **couplage** mesure les dépendances entre modules : un faible couplage limite l'effet d'un changement. Une classe qui gère les comptes, envoie les courriels, produit les rapports et dialogue avec la base cumule trop de responsabilités.
+::list
+- Regroupez les données et opérations qui changent pour la même raison.
+- Faites dépendre les modules de contrats stables plutôt que de détails concrets.
+- Évitez les dépendances circulaires.
+- Injectez les services nécessaires au lieu de les construire partout.
+- Placez les règles métier dans le domaine, pas dans les écrans.
+::diagram Dépendance forte et dépendance faible
+flowchart LR
+ A["Écran"] --> B["Service concret"]
+ B --> C["Base de données"]
+ X["Écran"] --> I["Interface dépôt"]
+ Y["Service métier"] --> I
+ I --> Z["Adaptateur base"]
+
+::h Principes SOLID
+::p
+SOLID rassemble cinq principes qui aident à construire des composants faciles à faire évoluer. Ils ne sont pas des lois absolues : appliquez-les avec discernement, sans multiplier inutilement les interfaces ou les classes.
+::list
+- **S — responsabilité unique** : une classe doit avoir une seule raison principale de changer.
+- **O — ouvert/fermé** : un composant doit pouvoir être étendu sans modifier continuellement son code stable.
+- **L — substitution de Liskov** : un sous-type doit pouvoir remplacer son type parent sans casser les attentes du programme.
+- **I — ségrégation des interfaces** : préférez plusieurs interfaces ciblées à une interface générale imposant des méthodes inutiles.
+- **D — inversion des dépendances** : les modules de haut niveau dépendent d'abstractions, non de détails concrets.
+::p
+Exemple : un service de facturation dépend de l'interface Notification, pas directement de GmailService. Un adaptateur courriel et un adaptateur SMS peuvent implémenter ce contrat. Le service métier reste indépendant du fournisseur. Le principe de substitution impose que chaque adaptateur respecte le contrat, notamment les erreurs et garanties annoncées.
+::example Corriger une classe trop chargée
+::p
+Une classe InscriptionService valide les prérequis, écrit en base, génère un PDF et envoie un SMS. Une panne SMS fait échouer toute l'inscription, même si celle-ci est déjà enregistrée. Séparez les responsabilités : InscriptionService orchestre la règle métier, InscriptionRepository persiste, ReceiptGenerator crée le document et NotificationPort définit l'envoi.
+::list
+- Le service métier dépend d'interfaces.
+- Le reçu peut être généré indépendamment.
+- La notification peut être mise en file et réessayée.
+- Chaque composant se teste avec des doublures adaptées.
+::p
+Le découpage réduit le couplage et permet de tester la validation sans appeler réellement le fournisseur SMS.
+
+::h Composition, interfaces et classes abstraites
+::p
+La composition construit un objet à partir de collaborateurs : une Commande possède des LignesCommande et utilise un ServicePaiement. Elle est souvent plus flexible que l'héritage, car le comportement peut être remplacé sans créer une hiérarchie rigide. Une **interface** définit un contrat de méthodes sans imposer leur représentation. Une **classe abstraite** peut partager du code et de l'état tout en laissant certaines opérations aux sous-classes.
+::p
+Choisissez l'héritage lorsque la relation « est un » est durable et respecte la substitution. Choisissez la composition lorsque l'objet « possède » ou « utilise » un autre objet. Ne créez pas une sous-classe uniquement pour modifier un paramètre ou réutiliser quelques lignes.
+::diagram Composition avec stratégie de paiement
+classDiagram
+ class Paiement {
+  +payer(montant)
+ }
+ class Carte {
+  +payer(montant)
+ }
+ class MobileMoney {
+  +payer(montant)
+ }
+ class Commande {
+  -methodePaiement: Paiement
+  +confirmer()
+ }
+ Paiement <|.. Carte
+ Paiement <|.. MobileMoney
+ Commande --> Paiement : "utilise"
+
+::h Patrons créateurs et structurels
+::p
+Un **patron de conception** est une solution réutilisable à un problème récurrent, pas un morceau de code à recopier sans analyse. Les patrons créateurs organisent l'instanciation. Singleton limite une classe à une instance partagée ; Factory délègue le choix du type concret ; Builder construit progressivement un objet complexe. Singleton peut compliquer les tests et introduire un état global : ne l'utilisez que si l'unicité est réellement nécessaire.
+::p
+Les patrons structurels organisent les collaborations. Adapter convertit une interface incompatible ; Decorator ajoute une responsabilité sans modifier la classe d'origine ; Facade fournit une interface simplifiée à un sous-système complexe. Exemple : une façade InscriptionFacade coordonne vérification, paiement et génération de reçu sans exposer tous les services à l'interface.
+::list
+- Factory : choisir un moyen de paiement à partir d'un type demandé.
+- Builder : construire une requête ou un rapport avec des options.
+- Adapter : connecter un ancien service de paiement à une nouvelle interface.
+- Decorator : ajouter journalisation ou cache à un service.
+- Facade : offrir une opération simple au-dessus de plusieurs composants.
+
+::h Patrons comportementaux
+::p
+Les patrons comportementaux organisent la communication et la répartition des responsabilités. **Observer** notifie plusieurs abonnés lorsqu'un sujet change. **Strategy** rend interchangeables plusieurs algorithmes. **Command** encapsule une demande sous forme d'objet, ce qui facilite mise en file, journalisation, annulation ou répétition.
+::diagram Patron Observateur
+classDiagram
+ class Sujet {
+  +abonner()
+  +notifier()
+ }
+ class Observateur {
+  <<interface>>
+  +mettreAJour()
+ }
+ class Etudiant
+ class TableauBord
+ Observateur <|.. Etudiant
+ Observateur <|.. TableauBord
+ Sujet --> Observateur : "notifie"
+
+::example Choisir une stratégie de livraison
+::p
+Une boutique propose livraison standard et express. L'interface Livraison définit calculerPrix et delaiEstime. StandardLivraison et ExpressLivraison fournissent des calculs distincts. Le panier utilise une stratégie reçue en paramètre ; il n'a pas besoin de connaître les formules concrètes. Ajouter une livraison locale consiste à ajouter une implémentation et à la sélectionner selon les règles métier.
+::p
+Le patron Strategy évite une longue chaîne de conditions dispersées. Vérifiez cependant que les stratégies respectent le même contrat et que leurs résultats sont comparables.
+
+::h Refactorisation et signes de mauvaise conception
+::p
+La **refactorisation** améliore la structure interne sans changer le comportement observable. Les code smells sont des indices de dette de conception : classe trop volumineuse, méthode longue, duplication, dépendances excessives, paramètres nombreux, noms vagues ou logique conditionnelle répétée. Un smell n'est pas automatiquement un défaut fonctionnel ; il indique un coût futur possible.
+::list
+- Extraire une méthode pour nommer une opération cohérente.
+- Extraire une classe lorsque plusieurs responsabilités sont mélangées.
+- Remplacer une condition répétée par une stratégie lorsque les variantes se multiplient.
+- Supprimer une duplication après avoir identifié les règles réellement communes.
+- Ajouter ou exécuter des tests avant et après chaque changement.
+::p
+Procédez par petites étapes : établissez les tests de référence, modifiez un élément, exécutez les tests, examinez le diff et recommencez. Ne combinez pas une refactorisation importante avec une modification fonctionnelle non testée. La couverture de tests aide mais ne prouve pas à elle seule l'absence de régression.
+::h Exercices corrigés
+::exercise 1
+Expliquez la différence entre classe et objet, puis donnez un exemple avec Etudiant.
+::hint
+La classe décrit un type ; l'objet est une instance.
+::solution
+::p
+Etudiant est une classe définissant matricule, nom et consulterNotes. Un objet est l'étudiant concret dont le matricule vaut ICT24001 et le nom est une valeur donnée. Plusieurs objets peuvent être créés à partir de la même classe.
+
+::exercise 1
+Une classe calcule les notes, envoie des SMS et génère des PDF. Quel principe est fragilisé ?
+::hint
+Comptez les raisons indépendantes de modifier la classe.
+::solution
+::p
+Le principe de responsabilité unique est fragilisé. Séparez calcul métier, notification et génération de document derrière des composants spécialisés.
+
+::exercise 2
+Un service dépend directement de OrangeSmsClient. Proposez une conception respectant l'inversion des dépendances.
+::hint
+Introduisez un contrat stable entre le service et le fournisseur.
+::solution
+::p
+Définissez une interface NotificationPort avec envoyer(message, destinataire). Le service dépend de cette interface ; OrangeSmsAdapter l'implémente. Un autre adaptateur peut être injecté sans modifier le service.
+
+::exercise 3
+Choisissez un patron pour ajouter plusieurs algorithmes de calcul de frais de livraison sans modifier le panier à chaque ajout.
+::hint
+Cherchez un patron qui rend les algorithmes interchangeables.
+::solution
+::p
+Strategy convient : définissez LivraisonStrategy avec calculerPrix, puis Standard, Express et Locale l'implémentent. Le panier reçoit la stratégie et l'utilise par contrat. Testez chaque stratégie et le comportement du panier avec une stratégie simulée.
+
+::recap
+- Les objets associent état et comportement ; les classes définissent leur structure.
+- Encapsulation et abstraction protègent et simplifient les interfaces.
+- Une forte cohésion et un faible couplage facilitent l'évolution.
+- SOLID guide la répartition des responsabilités et des dépendances.
+- La composition et les interfaces limitent les hiérarchies rigides.
+- Les patrons créateurs, structurels et comportementaux répondent à des problèmes distincts.
+- La refactorisation améliore la structure sans changer le comportement observable.
+- Les tests réduisent le risque de régression.
+
+@en
+::objectives
+- Explain class, object, encapsulation, abstraction, inheritance and polymorphism.
+- Split a system into classes with coherent responsibilities.
+- Apply the five SOLID principles.
+- Choose composition, interfaces and abstract classes.
+- Recognize creational, structural and behavioural patterns.
+- Identify poor designs and plan refactoring.
+
+::h Object-oriented design foundations
+::p
+Object-oriented design organizes software around objects that combine state and behaviour. A **class** defines a category of objects; an **object** is a concrete instance. Encapsulation protects state by controlling access. Abstraction exposes useful operations without requiring users to know internal details. Inheritance specializes a class; polymorphism allows several implementations to be used behind one contract.
+::def Encapsulation
+A principle that groups data and operations and protects internal state through a controlled interface.
+::def Polymorphism
+The ability to handle objects of different types through the same interface, with each object providing its own behaviour.
+::p
+A BankAccount class may keep a private balance and provide deposit and withdraw operations. The client does not directly change the balance: operations enforce business rules. Abstraction hides how the balance is represented; encapsulation prevents arbitrary changes. Polymorphism appears when a service handles Card, Transfer and MobilePayment through a Payment interface.
+::note
+Object orientation does not require turning every domain noun into a class. Create a class when it carries useful state, responsibility or abstraction.
+
+::h Responsibilities, cohesion and coupling
+::p
+A class should have an understandable responsibility. **Cohesion** measures how closely the elements within a module relate: high cohesion means its methods contribute to a common purpose. **Coupling** measures dependencies between modules: low coupling limits the impact of change. A class managing accounts, sending emails, producing reports and accessing the database has too many responsibilities.
+::list
+- Group data and operations that change for the same reason.
+- Make modules depend on stable contracts rather than concrete details.
+- Avoid circular dependencies.
+- Inject required services instead of constructing them everywhere.
+- Keep business rules in the domain, not in screens.
+::diagram Strong and weak dependencies
+flowchart LR
+ A["Screen"] --> B["Concrete service"]
+ B --> C["Database"]
+ X["Screen"] --> I["Repository interface"]
+ Y["Business service"] --> I
+ I --> Z["Database adapter"]
+
+::h SOLID principles
+::p
+SOLID brings together five principles that help build components that are easier to evolve. They are not absolute laws: apply them carefully without creating unnecessary interfaces or classes.
+::list
+- **S — Single Responsibility**: a class should have one main reason to change.
+- **O — Open/Closed**: a component should be extendable without continually changing stable code.
+- **L — Liskov Substitution**: a subtype must replace its parent without breaking program expectations.
+- **I — Interface Segregation**: prefer focused interfaces over a large interface that forces unused methods.
+- **D — Dependency Inversion**: high-level modules depend on abstractions, not concrete details.
+::p
+Example: a billing service depends on a Notification interface, not directly on GmailService. Email and SMS adapters can implement this contract. The business service remains independent of the provider. Substitution requires each adapter to honour the contract, including its stated errors and guarantees.
+::example Refactoring an overloaded class
+::p
+An RegistrationService validates prerequisites, writes to the database, generates a PDF and sends an SMS. An SMS outage makes the whole registration fail even if it has already been stored. Separate responsibilities: RegistrationService orchestrates the business rule, RegistrationRepository persists, ReceiptGenerator creates the document and NotificationPort defines sending.
+::list
+- The business service depends on interfaces.
+- The receipt can be generated independently.
+- Notification can be queued and retried.
+- Each component can be tested with suitable doubles.
+::p
+This split reduces coupling and allows validation to be tested without actually calling the SMS provider.
+
+::h Composition, interfaces and abstract classes
+::p
+Composition builds an object from collaborators: an Order owns OrderLines and uses a PaymentService. It is often more flexible than inheritance because behaviour can be replaced without creating a rigid hierarchy. An **interface** defines a method contract without imposing its representation. An **abstract class** may share code and state while leaving some operations to subclasses.
+::p
+Choose inheritance when the “is a” relationship is durable and respects substitution. Choose composition when an object “owns” or “uses” another object. Do not create a subclass merely to change a parameter or reuse a few lines.
+::diagram Composition with payment strategy
+classDiagram
+ class Payment {
+  +pay(amount)
+ }
+ class Card {
+  +pay(amount)
+ }
+ class MobileMoney {
+  +pay(amount)
+ }
+ class Order {
+  -paymentMethod: Payment
+  +confirm()
+ }
+ Payment <|.. Card
+ Payment <|.. MobileMoney
+ Order --> Payment : "uses"
+
+::h Creational and structural patterns
+::p
+A **design pattern** is a reusable solution to a recurring problem, not code to copy without analysis. Creational patterns organize object creation. Singleton limits a class to one shared instance; Factory delegates the choice of concrete type; Builder constructs a complex object progressively. Singleton can complicate tests and introduce global state: use it only when uniqueness is genuinely required.
+::p
+Structural patterns organize collaborations. Adapter converts an incompatible interface; Decorator adds responsibility without modifying the original class; Facade provides a simplified interface to a complex subsystem. Example: an RegistrationFacade coordinates validation, payment and receipt generation without exposing every service to the user interface.
+::list
+- Factory: select a payment method from a requested type.
+- Builder: construct a query or report with options.
+- Adapter: connect an old payment service to a new interface.
+- Decorator: add logging or caching to a service.
+- Facade: provide one simple operation over several components.
+
+::h Behavioural patterns
+::p
+Behavioural patterns organize communication and responsibility. **Observer** notifies subscribers when a subject changes. **Strategy** makes several algorithms interchangeable. **Command** encapsulates a request as an object, supporting queuing, logging, cancellation or retries.
+::diagram Observer pattern
+classDiagram
+ class Subject {
+  +subscribe()
+  +notify()
+ }
+ class Observer {
+  <<interface>>
+  +update()
+ }
+ class Student
+ class Dashboard
+ Observer <|.. Student
+ Observer <|.. Dashboard
+ Subject --> Observer : "notifies"
+
+::example Selecting a delivery strategy
+::p
+A shop offers standard and express delivery. The Delivery interface defines calculatePrice and estimatedTime. StandardDelivery and ExpressDelivery provide different calculations. The cart uses a strategy passed as a parameter; it does not need to know the concrete formulas. Adding local delivery means adding an implementation and selecting it according to business rules.
+::p
+Strategy avoids long chains of conditions scattered throughout the code. However, ensure that strategies honour the same contract and that their results are comparable.
+
+::h Refactoring and design smells
+::p
+**Refactoring** improves internal structure without changing observable behaviour. Code smells are signs of design debt: oversized classes, long methods, duplication, excessive dependencies, too many parameters, vague names or repeated conditional logic. A smell is not automatically a functional defect; it indicates a possible future cost.
+::list
+- Extract a method to name a coherent operation.
+- Extract a class when responsibilities are mixed.
+- Replace repeated conditions with a strategy when variants grow.
+- Remove duplication after identifying genuinely shared rules.
+- Add or run tests before and after each change.
+::p
+Proceed in small steps: establish baseline tests, change one element, run tests, inspect the diff and repeat. Do not combine a major refactoring with an untested functional change. Test coverage helps but does not by itself prove the absence of regressions.
+::h Worked exercises
+::exercise 1
+Explain the difference between a class and an object, using Student as an example.
+::hint
+A class defines a type; an object is an instance.
+::solution
+::p
+Student is a class defining studentId, name and viewGrades. An object is a specific student with a given ID and name. Several objects can be created from the same class.
+
+::exercise 1
+A class calculates grades, sends SMS messages and generates PDFs. Which principle is weakened?
+::hint
+Count the independent reasons for changing the class.
+::solution
+::p
+The Single Responsibility Principle is weakened. Separate business calculation, notification and document generation into specialized components.
+
+::exercise 2
+A service directly depends on OrangeSmsClient. Suggest a design that follows dependency inversion.
+::hint
+Introduce a stable contract between the service and provider.
+::solution
+::p
+Define a NotificationPort interface with send(message, recipient). The service depends on this interface; OrangeSmsAdapter implements it. Another adapter can be injected without changing the service.
+
+::exercise 3
+Choose a pattern to add several delivery-fee algorithms without changing the cart each time.
+::hint
+Look for a pattern that makes algorithms interchangeable.
+::solution
+::p
+Strategy fits: define DeliveryStrategy with calculatePrice, then Standard, Express and Local implement it. The cart receives and uses a strategy through the contract. Test each strategy and the cart with a test double.
+
+::recap
+- Objects combine state and behaviour; classes define their structure.
+- Encapsulation and abstraction protect and simplify interfaces.
+- High cohesion and low coupling support change.
+- SOLID guides responsibilities and dependencies.
+- Composition and interfaces limit rigid hierarchies.
+- Creational, structural and behavioural patterns solve different problems.
+- Refactoring improves structure without changing observable behaviour.
+- Tests reduce regression risk.
