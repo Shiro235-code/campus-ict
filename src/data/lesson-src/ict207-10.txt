@@ -1,0 +1,652 @@
+@fr
+::objectives
+- Expliquer pourquoi une application doit conserver des données au-delà de son exécution
+- Lire et écrire des fichiers avec File, Path, Files et les flux tamponnés
+- Distinguer les flux d’octets et les flux de caractères
+- Sérialiser un objet Java et échanger des données en CSV ou JSON
+- Établir une connexion JDBC et exécuter des requêtes avec Statement et PreparedStatement
+- Gérer les transactions, les exceptions SQL et la fermeture des ressources
+
+::h Pourquoi persister les données ?
+::p
+Les variables d’un programme sont généralement conservées en mémoire pendant l’exécution. Lorsque le processus s’arrête, leur contenu disparaît. La **persistance** consiste à enregistrer des informations dans un support durable — fichier ou base de données — afin de les retrouver lors d’une exécution ultérieure.
+
+Le support ICT207 consacré aux bases de Java introduit la manipulation des fichiers binaires et textuels. Il présente notamment FileOutputStream, DataOutputStream et FileWriter. Les classes Path, Files, les lecteurs tamponnés, la sérialisation et JDBC prolongent cette première approche et complètent le plan du chapitre.
+
+::def Persistance
+Capacité à conserver des données au-delà de l’exécution du programme qui les a produites.
+::p
+Un fichier convient à des données simples, des exports ou des configurations. Une base de données convient mieux à des données structurées, partagées et interrogées par plusieurs utilisateurs. Le choix dépend du volume, des relations entre données, des recherches attendues et des besoins de cohérence.
+
+::diagram Du programme au stockage durable
+flowchart LR
+  P["Programme Java"] --> M["Données en mémoire"]
+  M --> F["Fichier local"]
+  M --> D["Base de données"]
+  F --> R["Lecture lors d'une exécution suivante"]
+  D --> R
+
+::h Fichiers : File, Path et Files
+::p
+La classe File représente un chemin ou une entrée du système de fichiers et fournit des opérations telles que exists(), isDirectory(), mkdir() et delete(). Elle ne représente pas le contenu du fichier. L’API moderne utilise Path pour représenter un chemin et Files pour effectuer les opérations courantes : créer, lire, écrire, copier et supprimer.
+
+Path s’obtient notamment avec Path.of("data/notes.txt"). Les chemins relatifs dépendent du répertoire de travail du programme ; les chemins absolus indiquent l’emplacement complet. Vérifiez les erreurs d’accès et ne supposez pas qu’un répertoire existe déjà.
+
+::code java | Créer un dossier et écrire un fichier UTF-8
+Path dossier = Path.of("data");
+Files.createDirectories(dossier);
+
+Path fichier = dossier.resolve("notes.txt");
+Files.writeString(
+    fichier,
+    "ICT207 - Persistance des données\n",
+    StandardCharsets.UTF_8
+);
+
+String contenu = Files.readString(fichier, StandardCharsets.UTF_8);
+System.out.println(contenu);
+
+::p
+Files.writeString et readString conviennent aux fichiers textuels de taille raisonnable. Pour un fichier volumineux, préférez un traitement progressif avec un lecteur ou un flux afin de ne pas charger tout son contenu en mémoire. Les opérations de Files peuvent lever IOException.
+
+::h Flux d’octets et flux de caractères
+::p
+Un **flux** représente un transfert séquentiel de données. Les flux d’octets manipulent des valeurs binaires ; InputStream lit et OutputStream écrit des octets. Ils conviennent aux images, fichiers audio, archives et données binaires. Les flux de caractères manipulent du texte : Reader lit des caractères et Writer les écrit. Ils prennent en compte le décodage et l’encodage des caractères.
+
+Le support officiel présente FileOutputStream, dérivé de OutputStream, pour créer séquentiellement un fichier binaire, puis recommande de l’associer à DataOutputStream pour écrire des valeurs typées. Il présente aussi FileWriter, dérivé de Writer, pour créer un fichier texte. Les exemples suivants prolongent ces principes avec des ressources tamponnées.
+
+::def Flux d’octets
+Flux dont les opérations portent sur des octets, généralement utilisé pour des données binaires ou pour transporter des octets sans interprétation textuelle.
+::def Flux de caractères
+Flux qui lit ou écrit du texte sous forme de caractères, avec un encodage permettant de convertir entre caractères et octets.
+::code java | Écrire puis lire des valeurs binaires
+Path fichier = Path.of("data", "mesures.dat");
+
+try (DataOutputStream sortie = new DataOutputStream(
+        new BufferedOutputStream(Files.newOutputStream(fichier)))) {
+    sortie.writeInt(12);
+    sortie.writeInt(85);
+    sortie.writeInt(55);
+}
+
+try (DataInputStream entree = new DataInputStream(
+        new BufferedInputStream(Files.newInputStream(fichier)))) {
+    while (entree.available() > 0) {
+        System.out.println(entree.readInt());
+    }
+}
+
+::p
+DataOutputStream écrit ici trois entiers dans un format binaire ; DataInputStream doit les relire dans le même ordre et avec les mêmes types. Un tel fichier n’est pas un fichier texte lisible directement dans un éditeur.
+
+::code java | Lire et écrire un fichier texte ligne par ligne
+Path fichier = Path.of("data", "etudiants.txt");
+
+try (BufferedWriter writer = Files.newBufferedWriter(
+        fichier, StandardCharsets.UTF_8)) {
+    writer.write("Amina;ICT207");
+    writer.newLine();
+    writer.write("Brice;ICT205");
+}
+
+try (BufferedReader reader = Files.newBufferedReader(
+        fichier, StandardCharsets.UTF_8)) {
+    String ligne;
+    while ((ligne = reader.readLine()) != null) {
+        System.out.println(ligne);
+    }
+}
+
+::p
+BufferedReader et BufferedWriter réduisent les accès directs au support en regroupant les opérations. readLine() renvoie null à la fin du fichier. Indiquez explicitement UTF-8 pour éviter de dépendre de l’encodage par défaut de la machine.
+
+::h Sérialisation, CSV et JSON
+::p
+La **sérialisation** transforme l’état d’un objet en une suite d’octets qui peut être enregistrée ou transmise. En Java, une classe destinée à la sérialisation native implémente Serializable. ObjectOutputStream écrit l’objet ; ObjectInputStream le reconstruit. Les champs static ne font pas partie de l’état sérialisé. Un champ transient est ignoré par la sérialisation par défaut.
+
+::def Sérialisation
+Processus de conversion d’un objet en une représentation stockable ou transmissible, que l’on peut ensuite désérialiser.
+::code java | Sérialiser un objet simple
+class Etudiant implements Serializable {
+    private static final long serialVersionUID = 1L;
+    String matricule;
+    String nom;
+
+    Etudiant(String matricule, String nom) {
+        this.matricule = matricule;
+        this.nom = nom;
+    }
+}
+
+Path fichier = Path.of("etudiant.ser");
+Etudiant etudiant = new Etudiant("ICT4D-024", "Amina");
+
+try (ObjectOutputStream out = new ObjectOutputStream(
+        Files.newOutputStream(fichier))) {
+    out.writeObject(etudiant);
+}
+
+::note
+Ne désérialisez jamais sans précaution des données provenant d’une source non fiable : la désérialisation native peut déclencher des comportements dangereux. Pour des échanges entre applications, préférez généralement un format de données explicite et contrôlé, tel que JSON.
+
+::p
+CSV (Comma-Separated Values) stocke des lignes de valeurs séparées par un délimiteur, souvent la virgule ou le point-virgule. Il est simple à produire et à importer dans un tableur, mais il faut définir les règles d’échappement des séparateurs, guillemets et retours à la ligne. JSON représente des objets, tableaux, chaînes, nombres, booléens et valeurs nulles. Il est adapté aux échanges structurés, notamment avec des applications Web. Java ne fournit pas dans son JDK une API JSON générale intégrée : utilisez une bibliothèque reconnue et conservez un schéma clair.
+
+::example Exporter une petite liste au format CSV
+::p
+Un département veut exporter les matricules et noms de trois étudiants. Chaque ligne contient deux champs séparés par un point-virgule.
+::code java
+List<String[]> lignes = List.of(
+    new String[]{"ICT4D-024", "Amina"},
+    new String[]{"ICT4D-031", "Brice"},
+    new String[]{"ICT4D-046", "Chantal"}
+);
+
+Path csv = Path.of("data", "etudiants.csv");
+Files.createDirectories(csv.getParent());
+
+try (BufferedWriter writer = Files.newBufferedWriter(
+        csv, StandardCharsets.UTF_8)) {
+    writer.write("matricule;nom");
+    writer.newLine();
+
+    for (String[] ligne : lignes) {
+        writer.write(ligne[0] + ";" + ligne[1]);
+        writer.newLine();
+    }
+}
+::p
+Le fichier contient une ligne d’en-tête puis trois lignes de données. Cette écriture directe convient aux valeurs de l’exemple, qui ne contiennent pas de point-virgule ni de guillemets. Pour un CSV général, utilisez une bibliothèque qui gère correctement les règles d’échappement.
+::end
+
+::h JDBC : connecter Java à une base de données
+::p
+JDBC (Java Database Connectivity) est l’API Java qui permet à une application de communiquer avec une base de données relationnelle. Le pilote JDBC traduit les appels de l’API dans le protocole du système de gestion de base de données. L’application utilise DriverManager pour obtenir une Connection à partir d’une URL et, selon le pilote, d’identifiants.
+
+Une URL JDBC dépend du fournisseur. Exemples de formes courantes : jdbc:postgresql://hote:5432/base ou jdbc:mysql://hote:3306/base. Le pilote correspondant doit être présent dans le classpath ou les dépendances de l’application. Les identifiants ne doivent pas être inscrits en dur dans le code source.
+
+::def JDBC
+API standard Java permettant d’établir une connexion à une base relationnelle, d’exécuter des instructions SQL et de lire les résultats.
+::diagram Architecture JDBC
+flowchart LR
+  A["Application Java"] --> J["API JDBC"]
+  J --> P["Pilote JDBC"]
+  P --> B["Base de données"]
+  B --> P
+  P --> J
+  J --> A
+
+::p
+Connection représente une session de connexion à la base. Elle permet de créer des objets Statement ou PreparedStatement, de contrôler les transactions et de fermer la connexion. Le pilote est spécifique au système utilisé ; vérifiez sa version et la compatibilité avec le serveur.
+
+::h Exécuter une requête et lire ResultSet
+::p
+Statement exécute une instruction SQL construite sous forme de chaîne. Pour une requête SELECT, executeQuery() renvoie un ResultSet. La méthode next() avance vers la ligne suivante et renvoie false lorsqu’il n’y a plus de ligne. Les colonnes peuvent être lues par nom ou par indice.
+
+PreparedStatement représente une requête précompilée avec des paramètres. Les marqueurs ? sont renseignés avec setString, setInt ou une méthode adaptée au type SQL. Les paramètres empêchent que les valeurs utilisateur soient interprétées comme une partie de la syntaxe SQL ; ils protègent ainsi contre l’injection SQL pour les valeurs liées. Ils ne remplacent pas la validation des entrées ni la vérification des droits.
+
+::code java | Requête paramétrée et lecture des résultats
+String sql = "SELECT matricule, nom FROM etudiant WHERE filiere = ?";
+
+try (Connection connexion = DriverManager.getConnection(url, user, password);
+     PreparedStatement requete = connexion.prepareStatement(sql)) {
+
+    requete.setString(1, "ICT4D");
+
+    try (ResultSet resultat = requete.executeQuery()) {
+        while (resultat.next()) {
+            String matricule = resultat.getString("matricule");
+            String nom = resultat.getString("nom");
+            System.out.println(matricule + " : " + nom);
+        }
+    }
+}
+
+::p
+Les indices de paramètres commencent à 1. Le ResultSet est parcouru après chaque appel à next(). Utilisez PreparedStatement pour les valeurs venant d’un formulaire ou d’un utilisateur. Statement reste utile pour des instructions fixes sans données variables, mais la concaténation de texte utilisateur dans une requête SQL est à proscrire.
+
+::diagram Séquence d'une requête JDBC
+sequenceDiagram
+  participant A as Application
+  participant C as Connection
+  participant P as PreparedStatement
+  participant R as ResultSet
+  A->>C: Préparer la requête
+  C->>P: prepareStatement
+  A->>P: Définir les paramètres
+  A->>P: executeQuery
+  P-->>R: Résultats
+  loop Pour chaque ligne
+    A->>R: next et lire les colonnes
+  end
+
+::h Transactions, exceptions et ressources
+::p
+Une transaction regroupe plusieurs opérations qui doivent être validées ensemble. En mode auto-commit, chaque instruction est généralement validée séparément. Pour contrôler un ensemble d’opérations, appelez setAutoCommit(false), exécutez les requêtes, puis commit() si tout réussit. En cas d’échec, appelez rollback() pour annuler les modifications de la transaction.
+
+Une transaction doit être courte et ne doit pas laisser une connexion ouverte inutilement. Les erreurs JDBC sont signalées par SQLException, qui fournit notamment un message, un code d’erreur et un état SQL. Il faut traiter l’erreur de manière appropriée, sans afficher les mots de passe ni les informations sensibles.
+
+::code java | Transaction avec validation ou annulation
+try (Connection connexion = DriverManager.getConnection(url, user, password)) {
+    connexion.setAutoCommit(false);
+
+    try (PreparedStatement debit = connexion.prepareStatement(
+             "UPDATE compte SET solde = solde - ? WHERE numero = ?");
+         PreparedStatement credit = connexion.prepareStatement(
+             "UPDATE compte SET solde = solde + ? WHERE numero = ?")) {
+
+        debit.setBigDecimal(1, montant);
+        debit.setString(2, "CM-001");
+        debit.executeUpdate();
+
+        credit.setBigDecimal(1, montant);
+        credit.setString(2, "CM-002");
+        credit.executeUpdate();
+
+        connexion.commit();
+    } catch (SQLException e) {
+        connexion.rollback();
+        throw e;
+    }
+} catch (SQLException e) {
+    System.err.println("Échec de l'opération : " + e.getSQLState());
+}
+
+::p
+executeUpdate() convient aux instructions INSERT, UPDATE et DELETE ; il renvoie le nombre de lignes affectées. Le rollback est exécuté si une requête échoue avant le commit. Dans une application réelle, contrôlez aussi le nombre de lignes modifiées et gérez les échecs éventuels de rollback.
+
+::def try-with-resources
+Construction try qui ferme automatiquement les ressources déclarées entre parenthèses, à la fin du bloc, même lorsqu’une exception survient.
+::p
+Connection, Statement, PreparedStatement et ResultSet implémentent AutoCloseable. try-with-resources permet de les fermer dans l’ordre inverse de leur déclaration. Les blocs imbriqués rendent explicite la durée de vie d’un ResultSet. Les fichiers et flux doivent également être fermés ; évitez de compter sur le ramasse-miettes pour libérer rapidement les ressources.
+
+::example Enregistrer une inscription dans une base
+::p
+Une application doit enregistrer une inscription avec un matricule et un code de cours. La requête utilise deux paramètres afin de ne pas concaténer les valeurs reçues dans la chaîne SQL.
+::code java
+String sql = "INSERT INTO inscription(matricule, code_cours) VALUES (?, ?)";
+
+try (Connection connexion = DriverManager.getConnection(url, user, password);
+     PreparedStatement requete = connexion.prepareStatement(sql)) {
+
+    requete.setString(1, "ICT4D-024");
+    requete.setString(2, "ICT207");
+
+    int lignes = requete.executeUpdate();
+    System.out.println("Lignes ajoutées : " + lignes);
+}
+::p
+Si l’insertion réussit et qu’une seule ligne est ajoutée, executeUpdate() renvoie 1. Le pilote JDBC et la base doivent être disponibles pour exécuter cet exemple ; les paramètres url, user et password doivent être configurés hors du code source.
+::end
+
+::h Correspondance entre objets et tables
+::p
+Une table relationnelle organise les données en lignes et colonnes. Une classe Java représente un type d’objet avec des attributs. Une correspondance simple associe une classe à une table, chaque objet à une ligne et chaque attribut persistant à une colonne. La clé primaire identifie une ligne ; les types Java doivent être compatibles avec les types SQL.
+
+::diagram Correspondance objet-table
+flowchart TB
+  C["Classe Etudiant"] --> O["Objet étudiant"]
+  O --> R["Ligne de la table"]
+  C --> T["Table etudiant"]
+  T --> M["Colonnes matricule et nom"]
+  R --> V["Valeurs des colonnes"]
+
+::p
+Cette correspondance manuelle n’est pas un ORM complet. Pour une petite application, elle aide à comprendre les échanges JDBC. Les frameworks de persistance peuvent automatiser une partie de ces conversions, mais ils ne suppriment pas les notions de clés, transactions et contraintes relationnelles.
+
+::exercise 1
+Écrivez le code qui crée le dossier data s’il n’existe pas, puis écrit le texte « Bonjour ICT207 » dans message.txt en UTF-8.
+::hint
+Utilisez Path.of, Files.createDirectories et Files.writeString.
+::solution
+::code java
+Path dossier = Path.of("data");
+Files.createDirectories(dossier);
+
+Path fichier = dossier.resolve("message.txt");
+Files.writeString(
+    fichier,
+    "Bonjour ICT207",
+    StandardCharsets.UTF_8
+);
+::p
+createDirectories ne provoque pas d’erreur si le dossier existe déjà. resolve construit le chemin du fichier à l’intérieur de ce dossier.
+::end
+
+::exercise 1
+Expliquez pourquoi un fichier contenant des entiers écrits avec DataOutputStream ne doit pas être lu comme un fichier texte avec BufferedReader.
+::hint
+Distinguez les octets binaires des caractères encodés.
+::solution
+::p
+DataOutputStream écrit les représentations binaires des entiers, et non leurs chiffres sous forme de caractères. BufferedReader attend du texte décodé selon un encodage. Pour relire ces données, utilisez DataInputStream et lisez les valeurs dans le même ordre et avec les mêmes types que lors de l’écriture.
+::end
+
+::exercise 2
+Une application doit exporter les matricules et noms de plusieurs étudiants pour un tableur. Choisissez entre sérialisation Java, CSV et JSON, puis justifiez votre choix.
+::hint
+Considérez la simplicité d’importation dans un tableur et la structure des données.
+::solution
+::p
+CSV est le choix le plus direct pour un export tabulaire destiné à un tableur. Il faut définir le séparateur, l’encodage et les règles d’échappement. JSON conviendrait mieux à un échange structuré entre applications. La sérialisation Java lie davantage les données à la représentation des classes Java et n’est pas recommandée pour un échange générique.
+::end
+
+::exercise 2
+Complétez une requête JDBC qui sélectionne les étudiants d’une filière donnée. La valeur de la filière doit être transmise comme paramètre et chaque matricule doit être affiché.
+::hint
+Préparez SELECT matricule FROM etudiant WHERE filiere = ?, appelez setString puis executeQuery.
+::solution
+::code java
+String sql = "SELECT matricule FROM etudiant WHERE filiere = ?";
+
+try (Connection c = DriverManager.getConnection(url, user, password);
+     PreparedStatement ps = c.prepareStatement(sql)) {
+    ps.setString(1, "ICT4D");
+
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            System.out.println(rs.getString("matricule"));
+        }
+    }
+}
+::p
+Le marqueur ? est lié avec setString(1, ...). next() positionne le curseur sur une ligne avant la lecture de matricule. Le ResultSet, le PreparedStatement et la connexion sont fermés automatiquement.
+::end
+
+::exercise 3
+Deux opérations doivent transférer 10 000 FCFA d’un compte vers un autre. Expliquez pourquoi elles doivent être exécutées dans une transaction et indiquez où placer commit et rollback.
+::hint
+Imaginez que le débit réussisse mais que le crédit échoue.
+::solution
+::olist
+1. Désactivez l’auto-validation avec setAutoCommit(false).
+2. Exécutez le débit puis le crédit avec des PreparedStatement.
+3. Appelez commit() uniquement si les deux opérations réussissent.
+4. Si une opération échoue, appelez rollback() avant de propager ou traiter l’exception.
+::p
+Sans transaction, le débit pourrait être enregistré alors que le crédit échoue : le montant serait perdu du point de vue de l’application. La transaction garantit que les deux modifications sont validées ensemble ou annulées ensemble.
+::end
+
+::exercise 3
+Analysez le code suivant : SELECT * FROM etudiant WHERE nom = valeur concaténée. Identifiez le risque et proposez une correction JDBC.
+::hint
+Une valeur saisie peut contenir des caractères qui modifient la syntaxe SQL.
+::solution
+::code java
+String sql = "SELECT * FROM etudiant WHERE nom = ?";
+
+try (PreparedStatement ps = connexion.prepareStatement(sql)) {
+    ps.setString(1, nom);
+
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            System.out.println(rs.getString("nom"));
+        }
+    }
+}
+::p
+La concaténation permet à une entrée malveillante de modifier la requête : c’est un risque d’injection SQL. PreparedStatement sépare la structure SQL de la valeur fournie. Il faut également valider les données et appliquer les droits minimaux à l’utilisateur de la base.
+::end
+
+::recap
+- La persistance conserve les données au-delà de l’exécution d’un programme.
+- File représente une entrée du système de fichiers ; Path représente un chemin et Files fournit des opérations modernes.
+- InputStream et OutputStream manipulent des octets ; Reader et Writer manipulent des caractères.
+- DataOutputStream et DataInputStream échangent des valeurs binaires ; BufferedReader et BufferedWriter facilitent le traitement textuel.
+- Serializable permet la sérialisation native, mais les données non fiables ne doivent pas être désérialisées.
+- CSV et JSON sont des formats d’échange ; choisissez-les selon la structure et le système destinataire.
+- JDBC utilise un pilote, DriverManager, Connection, Statement, PreparedStatement et ResultSet.
+- setAutoCommit(false), commit et rollback contrôlent les transactions ; SQLException et try-with-resources aident à gérer les erreurs et les ressources.
+
+@en
+::objectives
+- Explain why an application must retain data beyond its execution
+- Read and write files with File, Path, Files and buffered streams
+- Distinguish byte streams from character streams
+- Serialize a Java object and exchange data using CSV or JSON
+- Establish a JDBC connection and execute queries with Statement and PreparedStatement
+- Manage transactions, SQL exceptions and resource closure
+
+::h Why persist data?
+::p
+A program's variables are generally kept in memory while it runs. When the process stops, their contents disappear. **Persistence** means saving information to durable storage — a file or database — so that it can be retrieved during a later execution.
+
+The ICT207 Java basics support introduces binary and text file handling. It presents FileOutputStream, DataOutputStream and FileWriter. The Path and Files classes, buffered readers, serialization and JDBC extend this initial approach and complete the chapter plan.
+
+::def Persistence
+The ability to retain data beyond the execution of the program that produced it.
+::p
+A file is suitable for simple data, exports or configuration. A database is usually better for structured data shared by several users and queried in different ways. The choice depends on volume, data relationships, expected searches and consistency requirements.
+
+::diagram From program to durable storage
+flowchart LR
+  P["Java program"] --> M["Data in memory"]
+  M --> F["Local file"]
+  M --> D["Database"]
+  F --> R["Read during a later execution"]
+  D --> R
+
+::h Files: File, Path and Files
+::p
+The File class represents a path or file-system entry and provides operations such as exists(), isDirectory(), mkdir() and delete(). It does not represent the file's contents. The modern API uses Path to represent a path and Files to perform common operations: create, read, write, copy and delete.
+
+Path can be obtained with Path.of("data/notes.txt"). Relative paths depend on the program's working directory; absolute paths specify the complete location. Check access errors and do not assume that a directory already exists.
+
+::code java | Create a directory and write a UTF-8 file
+=
+::p
+Files.writeString and readString are suitable for reasonably sized text files. For a large file, prefer incremental processing with a reader or stream so that all its contents are not loaded into memory. Files operations may throw IOException.
+
+::h Byte streams and character streams
+::p
+A **stream** represents a sequential transfer of data. Byte streams handle binary values; InputStream reads and OutputStream writes bytes. They are suitable for images, audio files, archives and binary data. Character streams handle text: Reader reads characters and Writer writes them. They account for character decoding and encoding.
+
+The official support presents FileOutputStream, derived from OutputStream, for sequentially creating a binary file, then recommends combining it with DataOutputStream to write typed values. It also presents FileWriter, derived from Writer, to create a text file. The following examples extend these principles with buffered resources.
+
+::def Byte stream
+A stream whose operations work on bytes, generally used for binary data or for transporting bytes without text interpretation.
+::def Character stream
+A stream that reads or writes text as characters, using an encoding to convert between characters and bytes.
+::code java | Write then read binary values
+=
+::p
+DataOutputStream writes three integers here in binary form; DataInputStream must read them in the same order and with the same types. Such a file is not a text file that can be read directly in an editor.
+
+::code java | Read and write a text file line by line
+=
+::p
+BufferedReader and BufferedWriter reduce direct storage access by grouping operations. readLine() returns null at the end of the file. Specify UTF-8 explicitly to avoid depending on the machine's default encoding.
+
+::h Serialization, CSV and JSON
+::p
+**Serialization** converts an object's state into a sequence of bytes that can be stored or transmitted. In Java, a class intended for native serialization implements Serializable. ObjectOutputStream writes the object; ObjectInputStream reconstructs it. static fields are not part of the serialized state. A transient field is ignored by default serialization.
+
+::def Serialization
+The process of converting an object into a representation that can be stored or transmitted and later deserialized.
+::code java | Serialize a simple object
+=
+::note
+Never deserialize data from an untrusted source without precautions: native deserialization can trigger dangerous behaviour. For exchanges between applications, generally prefer an explicit and controlled data format such as JSON.
+
+::p
+CSV (Comma-Separated Values) stores rows of values separated by a delimiter, often a comma or semicolon. It is easy to produce and import into a spreadsheet, but rules are needed for escaping delimiters, quotation marks and line breaks. JSON represents objects, arrays, strings, numbers, booleans and null values. It suits structured exchanges, particularly with Web applications. Java does not provide a general built-in JSON API in its JDK: use a recognized library and keep a clear schema.
+
+::example Export a small list to CSV
+::p
+A department wants to export the student IDs and names of three students. Each row contains two fields separated by a semicolon.
+::code java
+=
+::p
+The file contains a header followed by three data rows. This direct writing is suitable for the example values, which contain neither semicolons nor quotation marks. For general CSV, use a library that correctly handles escaping rules.
+::end
+
+::h JDBC: connecting Java to a database
+::p
+JDBC (Java Database Connectivity) is the Java API that allows an application to communicate with a relational database. The JDBC driver translates API calls into the database management system's protocol. The application uses DriverManager to obtain a Connection from a URL and, depending on the driver, credentials.
+
+A JDBC URL depends on the provider. Common forms include jdbc:postgresql://host:5432/database or jdbc:mysql://host:3306/database. The matching driver must be present in the application's classpath or dependencies. Credentials should not be hard-coded in source code.
+
+::def JDBC
+The standard Java API for connecting to a relational database, executing SQL statements and reading results.
+::diagram JDBC architecture
+flowchart LR
+  A["Java application"] --> J["JDBC API"]
+  J --> P["JDBC driver"]
+  P --> B["Database"]
+  B --> P
+  P --> J
+  J --> A
+
+::p
+Connection represents a database session. It allows the creation of Statement or PreparedStatement objects, transaction control and connection closure. The driver is specific to the database system; check its version and compatibility with the server.
+
+::h Executing a query and reading ResultSet
+::p
+Statement executes an SQL statement built as a string. For a SELECT query, executeQuery() returns a ResultSet. The next() method advances to the next row and returns false when no rows remain. Columns can be read by name or index.
+
+PreparedStatement represents a precompiled query with parameters. The ? markers are set with setString, setInt or a method suitable for the SQL type. Parameters prevent user values from being interpreted as part of SQL syntax; they therefore protect against SQL injection for bound values. They do not replace input validation or permission checks.
+
+::code java | Parameterized query and reading results
+=
+::p
+Parameter indexes start at 1. ResultSet is traversed after each call to next(). Use PreparedStatement for values coming from a form or user. Statement remains useful for fixed statements without variable data, but concatenating user text into an SQL query must be avoided.
+
+::diagram JDBC query sequence
+sequenceDiagram
+  participant A as Application
+  participant C as Connection
+  participant P as PreparedStatement
+  participant R as ResultSet
+  A->>C: Prepare query
+  C->>P: prepareStatement
+  A->>P: Set parameters
+  A->>P: executeQuery
+  P-->>R: Results
+  loop For each row
+    A->>R: next and read columns
+  end
+
+::h Transactions, exceptions and resources
+::p
+A transaction groups several operations that must be committed together. In auto-commit mode, each statement is generally committed separately. To control a group of operations, call setAutoCommit(false), execute the queries, then call commit() if everything succeeds. If a failure occurs, call rollback() to undo the transaction's changes.
+
+A transaction should be short and should not leave a connection open unnecessarily. JDBC errors are reported through SQLException, which provides a message, an error code and an SQL state. Handle the error appropriately without displaying passwords or sensitive information.
+
+::code java | Transaction with commit or rollback
+=
+::p
+executeUpdate() is suitable for INSERT, UPDATE and DELETE statements; it returns the number of affected rows. rollback is executed if a query fails before commit. In a real application, also check the number of modified rows and handle possible rollback failures.
+
+::def try-with-resources
+A try construct that automatically closes resources declared in parentheses at the end of the block, even when an exception occurs.
+::p
+Connection, Statement, PreparedStatement and ResultSet implement AutoCloseable. try-with-resources closes them in reverse declaration order. Nested blocks make a ResultSet's lifetime explicit. Files and streams must also be closed; do not rely on garbage collection to release resources promptly.
+
+::example Saving an enrolment in a database
+::p
+An application must save an enrolment with a student ID and a course code. The query uses two parameters so that received values are not concatenated into the SQL string.
+::code java
+=
+::p
+If the insertion succeeds and one row is added, executeUpdate() returns 1. The JDBC driver and database must be available to run this example; url, user and password must be configured outside the source code.
+::end
+
+::h Mapping objects to tables
+::p
+A relational table organizes data into rows and columns. A Java class represents an object type with attributes. A simple mapping associates a class with a table, each object with a row and each persistent attribute with a column. The primary key identifies a row; Java types must be compatible with SQL types.
+
+::diagram Object-to-table mapping
+flowchart TB
+  C["Student class"] --> O["Student object"]
+  O --> R["Table row"]
+  C --> T["student table"]
+  T --> M["matricule and name columns"]
+  R --> V["Column values"]
+
+::p
+This manual mapping is not a complete ORM. For a small application, it helps explain JDBC exchanges. Persistence frameworks can automate some of these conversions, but they do not remove the concepts of keys, transactions and relational constraints.
+
+::exercise 1
+Write code that creates the data directory if it does not exist, then writes the text "Hello ICT207" to message.txt in UTF-8.
+::hint
+Use Path.of, Files.createDirectories and Files.writeString.
+::solution
+::code java
+=
+::p
+createDirectories does not fail if the directory already exists. resolve builds the file path inside that directory.
+::end
+
+::exercise 1
+Explain why a file containing integers written with DataOutputStream should not be read as a text file with BufferedReader.
+::hint
+Distinguish binary bytes from encoded characters.
+::solution
+::p
+DataOutputStream writes the binary representations of integers, not their digits as characters. BufferedReader expects text decoded using an encoding. To read this data, use DataInputStream and read values in the same order and with the same types as when writing.
+::end
+
+::exercise 2
+An application must export the student IDs and names of several students for a spreadsheet. Choose between Java serialization, CSV and JSON, and justify your choice.
+::hint
+Consider spreadsheet import and the structure of the data.
+::solution
+::p
+CSV is the most direct choice for a tabular export intended for a spreadsheet. Define the delimiter, encoding and escaping rules. JSON is better suited to structured exchanges between applications. Java serialization ties the data more closely to Java class representations and is not recommended for generic exchange.
+::end
+
+::exercise 2
+Complete a JDBC query that selects students from a given programme. The programme value must be passed as a parameter and each student ID must be displayed.
+::hint
+Prepare SELECT matricule FROM etudiant WHERE filiere = ?, call setString and then executeQuery.
+::solution
+::code java
+=
+::p
+The ? marker is bound with setString(1, ...). next() positions the cursor on a row before matricule is read. The ResultSet, PreparedStatement and connection are closed automatically.
+::end
+
+::exercise 3
+Two operations must transfer 10,000 XAF from one account to another. Explain why they must run in a transaction and indicate where commit and rollback belong.
+::hint
+Imagine that the debit succeeds but the credit fails.
+::solution
+::olist
+1. Disable auto-commit with setAutoCommit(false).
+2. Execute the debit and then the credit with PreparedStatement.
+3. Call commit() only if both operations succeed.
+4. If an operation fails, call rollback() before propagating or handling the exception.
+::p
+Without a transaction, the debit could be recorded while the credit fails: from the application's perspective, the amount would be lost. The transaction ensures that both changes are committed together or rolled back together.
+::end
+
+::exercise 3
+Analyze this query construction: a SELECT statement concatenates the value of a student's name into its SQL text. Identify the risk and propose a JDBC correction.
+::hint
+An input value may contain characters that change SQL syntax.
+::solution
+::code java
+String sql = "SELECT * FROM etudiant WHERE nom = ?";
+
+try (PreparedStatement ps = connexion.prepareStatement(sql)) {
+    ps.setString(1, nom);
+
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            System.out.println(rs.getString("nom"));
+        }
+    }
+}
+::p
+Concatenation allows malicious input to change the query: this is an SQL injection risk. PreparedStatement separates SQL structure from the supplied value. Data must also be validated and the database user should have only the minimum required permissions.
+::end
+
+::recap
+- Persistence retains data beyond a program's execution.
+- File represents a file-system entry; Path represents a path and Files provides modern operations.
+- InputStream and OutputStream handle bytes; Reader and Writer handle characters.
+- DataOutputStream and DataInputStream exchange binary values; BufferedReader and BufferedWriter support text processing.
+- Serializable enables native serialization, but untrusted data must not be deserialized.
+- CSV and JSON are exchange formats; choose them according to structure and the receiving system.
+- JDBC uses a driver, DriverManager, Connection, Statement, PreparedStatement and ResultSet.
+- setAutoCommit(false), commit and rollback control transactions; SQLException and try-with-resources help manage errors and resources.
