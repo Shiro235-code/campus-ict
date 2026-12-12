@@ -70,7 +70,7 @@ flowchart LR
   S["Spécification"] --> C["Conception"]
   C --> I["Implémentation"]
   I --> V["Validation"]
-  V -->| "écart ou besoin nouveau" | S
+  V -->|"écart ou besoin nouveau"| S
   V --> D["Livraison"]
   D --> M["Évolution"]
   M --> S
