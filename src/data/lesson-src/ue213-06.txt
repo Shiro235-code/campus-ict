@@ -139,7 +139,6 @@ Une réponse n’a de valeur que si elle est mise en œuvre et suivie. Pour chaq
 - Identifier les risques secondaires créés par les réponses.
 - Vérifier l’efficacité des actions et corriger les écarts.
 - Réévaluer les risques lors des jalons, changements et réunions de projet.
-::p
 ::def Réserve pour imprévus
 Budget ou temps prévu pour financer les réponses aux risques identifiés et les actions nécessaires si ces risques se réalisent.
 ::p
@@ -332,7 +331,6 @@ A response has value only if it is implemented and monitored. For each action, s
 - Identify secondary risks created by responses.
 - Check action effectiveness and correct gaps.
 - Reassess risks at milestones, changes and project meetings.
-::p
 ::def Contingency reserve
 Budget or time set aside to fund responses to identified risks and the actions required if those risks occur.
 ::p
