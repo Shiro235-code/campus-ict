@@ -351,7 +351,7 @@ flowchart LR
   C --> D["Controls and owner"]
   D --> E["Residual risk and status"]
 ::p
-The register must remain current. Review it after an incident, application change, new dependency, major vulnerability or regulatory change. A sheet without an owner or review date may quickly become obsolete.
+The register must remain current. Review it after an incident, application change, new dependency, major vulnerability or regulatory change. A sheet without an owner or review date may quickly become obsolete. Use consistent scales and record the date of each reassessment so that changes in exposure can be compared over time.
 ::h Building an attack tree and documenting a scenario
 ::p
 An attack tree breaks a feared objective into sub-objectives and possible paths. It helps analysts think about necessary conditions and points where a security measure can interrupt the scenario.
