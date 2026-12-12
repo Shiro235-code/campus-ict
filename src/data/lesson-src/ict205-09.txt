@@ -1,0 +1,687 @@
+@fr
+::objectives
+- Ouvrir, lire et écrire des fichiers texte avec les modes r, w et a
+- Utiliser with open(...) as f, read(), readline() et la lecture ligne par ligne
+- Gérer l’encodage UTF-8 et construire des chemins portables avec pathlib
+- Lire et écrire des fichiers CSV et JSON avec les bibliothèques standard
+- Traiter les exceptions avec try, except, else, finally et raise
+- Valider une saisie et distinguer les erreurs de syntaxe, d’exécution et de logique
+
+::h Pourquoi les fichiers et les exceptions sont-ils indispensables ?
+::p
+Un programme perd ses données lorsqu’elles restent uniquement dans des variables et que le processus se termine. Un fichier permet de conserver des informations entre deux exécutions : liste d’étudiants, relevé de notes, inventaire ou paramètres d’une application. Une exception signale qu’une opération n’a pas pu se dérouler normalement : fichier absent, conversion impossible, accès refusé ou donnée inattendue. Un programme robuste prévoit ces situations au lieu de s’arrêter brutalement.
+::def Fichier
+Ensemble de données enregistré sous un nom dans un système de fichiers. Un fichier texte stocke des caractères encodés ; un fichier binaire stocke des octets interprétés selon un format.
+::def Exception
+Événement signalant une anomalie pendant l’exécution. Python interrompt le flot normal et cherche un gestionnaire compatible dans la pile des appels.
+::p
+Les exemples utilisent la bibliothèque standard de Python. Ils créent des fichiers dans le répertoire de travail. Vérifiez toujours le chemin avant d’écrire, car le mode w remplace le contenu existant.
+
+::h Ouvrir, lire et écrire un fichier texte
+::p
+La fonction open(chemin, mode, encoding=...) ouvre un fichier et renvoie un objet fichier. Le mode détermine l’opération autorisée. r lit un fichier existant et échoue s’il est absent ; w crée le fichier ou efface son ancien contenu ; a ajoute à la fin sans effacer les données présentes. Le mode x crée un nouveau fichier et échoue s’il existe déjà. En mode texte, t est implicite.
+::list
+- f.read() lit le contenu restant et renvoie une chaîne.
+- f.read(n) lit au plus n caractères.
+- f.readline() lit une ligne, en conservant généralement le caractère de fin de ligne.
+- for ligne in f parcourt progressivement le fichier sans charger tout son contenu en mémoire.
+- f.write(texte) écrit une chaîne et renvoie le nombre de caractères écrits ; il n’ajoute pas automatiquement de retour à la ligne.
+::note
+Le mode w est destructif : ne l’utilisez pas pour compléter un fichier existant. Choisissez a pour ajouter. Le mode x est utile lorsque l’écrasement d’un fichier doit être interdit.
+::code python | Écrire puis lire un fichier
+chemin = "presence.txt"
+
+with open(chemin, "w", encoding="utf-8") as fichier:
+    fichier.write("ICT205;Python\n")
+    fichier.write("ICT206;Réseaux\n")
+
+with open(chemin, "r", encoding="utf-8") as fichier:
+    contenu = fichier.read()
+
+print(contenu, end="")
+# ICT205;Python
+# ICT206;Réseaux
+::p
+La méthode close() ferme explicitement le fichier et libère les ressources associées. Il est préférable d’utiliser with open(...) as fichier : le gestionnaire de contexte ferme automatiquement le fichier à la sortie du bloc, même si une exception survient. Cela évite d’oublier la fermeture dans une branche du programme.
+::diagram Cycle de vie d’un fichier avec le gestionnaire de contexte
+flowchart TB
+  A["Entrer dans with open(...)"] --> B["Ouvrir le fichier"]
+  B --> C["Lire ou écrire"]
+  C --> D{"Fin du bloc ou exception ?"}
+  D -->|"fin normale"| E["Fermeture automatique"]
+  D -->|"exception"| E
+  E --> F["Continuer ou propager l'exception"]
+
+::h Encodage et chemins portables
+::p
+Un texte est stocké sous forme d’octets. L’encodage définit la correspondance entre caractères et octets. UTF-8 représente les caractères Unicode et convient aux accents, aux caractères internationaux et aux textes multilingues. Indiquez explicitement encoding="utf-8" à l’ouverture d’un fichier texte pour éviter de dépendre de la configuration locale de la machine.
+::def Chemin
+Adresse qui désigne un fichier ou un dossier dans l’arborescence du système. Un chemin absolu part de la racine ; un chemin relatif est interprété depuis le répertoire de travail courant.
+::p
+Le module pathlib fournit Path, une manière lisible et portable de manipuler les chemins. L’opérateur / assemble des éléments sans écrire manuellement les séparateurs propres au système. Path.cwd() donne le répertoire courant, exists() vérifie l’existence et mkdir() crée un dossier.
+::code python | Créer un dossier et un fichier avec pathlib
+from pathlib import Path
+
+dossier = Path("donnees")
+dossier.mkdir(exist_ok=True)
+fichier = dossier / "etudiants.txt"
+
+fichier.write_text("Amina\nBoris\n", encoding="utf-8")
+texte = fichier.read_text(encoding="utf-8")
+
+print(fichier.exists())
+print(texte.splitlines())
+# True
+# ['Amina', 'Boris']
+::note
+Un chemin relatif dépend du répertoire depuis lequel le programme est lancé. Dans un projet, construisez souvent les chemins à partir de Path(__file__).resolve().parent, qui désigne le dossier du script.
+
+::h Lire et écrire des données structurées : CSV et JSON
+::p
+Un fichier texte libre devient difficile à analyser lorsque les données possèdent des colonnes ou des objets imbriqués. CSV convient aux tableaux : chaque ligne représente un enregistrement et les champs sont séparés par un délimiteur. Le module csv gère les guillemets et les séparateurs présents dans les valeurs ; évitez de découper les lignes avec split(","). Utilisez newline="" à l’ouverture d’un CSV.
+::code python | Écrire puis lire un fichier CSV
+import csv
+
+etudiants = [
+    {"matricule": "ICT2401", "nom": "Amina", "note": 15.5},
+    {"matricule": "ICT2402", "nom": "Boris", "note": 12.0},
+]
+
+with open("notes.csv", "w", newline="", encoding="utf-8") as fichier:
+    champs = ["matricule", "nom", "note"]
+    writer = csv.DictWriter(fichier, fieldnames=champs)
+    writer.writeheader()
+    writer.writerows(etudiants)
+
+with open("notes.csv", "r", newline="", encoding="utf-8") as fichier:
+    for ligne in csv.DictReader(fichier):
+        print(ligne["nom"], float(ligne["note"]))
+# Amina 15.5
+# Boris 12.0
+::p
+JSON représente des valeurs structurées : objets, tableaux, chaînes, nombres, booléens et valeur nulle. Il est adapté aux paramètres et aux échanges de données. json.dump(objet, fichier) écrit un objet Python dans un fichier ; json.load(fichier) reconstruit l’objet. indent=2 rend le document lisible et ensure_ascii=False conserve les caractères accentués.
+::code python | Enregistrer et relire des données JSON
+import json
+
+configuration = {
+    "cours": "ICT205",
+    "actif": True,
+    "etudiants": ["Amina", "Boris"],
+}
+
+with open("configuration.json", "w", encoding="utf-8") as fichier:
+    json.dump(configuration, fichier, ensure_ascii=False, indent=2)
+
+with open("configuration.json", "r", encoding="utf-8") as fichier:
+    resultat = json.load(fichier)
+
+print(resultat["cours"], len(resultat["etudiants"]))
+# ICT205 2
+::example Choisir entre CSV et JSON pour un suivi de notes
+::p
+Un enseignant souhaite enregistrer les notes de trois étudiants. Si chaque enregistrement contient les mêmes colonnes (matricule, nom, note), CSV est simple à ouvrir dans un tableur. Si le document doit aussi contenir les paramètres du cours, une liste de groupes et des métadonnées, JSON représente mieux cette structure.
+::list
+- Choisissez CSV pour un tableau rectangulaire destiné à être échangé avec un tableur.
+- Choisissez JSON pour des objets et des listes imbriqués ou une configuration applicative.
+- Convertissez les valeurs après lecture : le lecteur CSV renvoie des chaînes, même si la colonne représente une note.
+::end
+
+::h Comprendre les exceptions et lire un traceback
+::p
+Lorsqu’une instruction échoue, Python crée une exception. Si aucun gestionnaire ne la traite, le programme s’arrête et affiche un traceback : la succession des appels qui ont conduit à l’erreur, puis le type et le message de l’exception. Lisez-le de bas en haut pour identifier le type d’erreur et la ligne où elle a été déclenchée, puis remontez les appels pour comprendre le contexte.
+::list
+- ValueError : le type de valeur est acceptable, mais son contenu ne l’est pas, par exemple int("douze").
+- TypeError : une opération reçoit un type incompatible, par exemple "3" + 4.
+- ZeroDivisionError : division par zéro.
+- FileNotFoundError : le chemin demandé ne désigne aucun fichier existant.
+- KeyError : une clé demandée est absente d’un dictionnaire.
+::p
+Ces exceptions appartiennent à une hiérarchie. ValueError, TypeError et KeyError dérivent de Exception. FileNotFoundError dérive de OSError, qui dérive aussi de Exception. Exception permet de capturer la plupart des erreurs applicatives prévues ; BaseException est plus haut et comprend notamment KeyboardInterrupt et SystemExit. Il ne faut généralement pas capturer BaseException.
+::diagram Hiérarchie simplifiée des exceptions Python
+flowchart TB
+  A["BaseException"] --> B["Exception"]
+  A --> C["KeyboardInterrupt"]
+  A --> D["SystemExit"]
+  B --> E["ValueError"]
+  B --> F["TypeError"]
+  B --> G["OSError"]
+  B --> H["KeyError"]
+  G --> I["FileNotFoundError"]
+::note
+Une erreur de syntaxe empêche le programme d’être analysé avant l’exécution. Une erreur d’exécution survient pendant le programme et peut déclencher une exception. Une erreur de logique laisse le programme s’exécuter, mais produit un résultat incorrect : par exemple calculer une moyenne en divisant par le nombre de cours au lieu du nombre de notes.
+
+::h Traiter une erreur avec try, except, else et finally
+::p
+Le bloc try contient l’opération susceptible d’échouer. Un bloc except indique le type d’exception traité. Le bloc else s’exécute uniquement si aucune exception n’a été levée dans try. Le bloc finally s’exécute dans tous les cas, que l’opération réussisse ou échoue ; il sert notamment au nettoyage de ressources. Avec with, la fermeture d’un fichier est déjà gérée automatiquement.
+::diagram Déroulement de try, except, else et finally
+flowchart TB
+  A["Entrer dans try"] --> B["Exécuter les instructions"]
+  B --> C{"Exception levée ?"}
+  C -->|"non"| D["Exécuter else"]
+  C -->|"oui"| E["Chercher un except compatible"]
+  E -->|"trouvé"| F["Exécuter except"]
+  E -->|"aucun"| G["Propager l'exception"]
+  D --> H["Exécuter finally"]
+  F --> H
+  G --> H
+  H --> I["Reprendre ou terminer"]
+::code python | Capturer seulement les erreurs attendues
+try:
+    texte = input("Entrez un entier : ")
+    nombre = int(texte)
+except ValueError:
+    print("La saisie doit être un entier.")
+else:
+    print("Le double vaut", 2 * nombre)
+finally:
+    print("Fin de la tentative.")
+::p
+Écrivez des gestionnaires ciblés : except ValueError documente une erreur de conversion attendue. Un except nu masque aussi des interruptions et des erreurs que le programme ne sait pas traiter. Même except Exception doit être réservé aux frontières où une erreur inattendue doit être journalisée ou transformée, puis éventuellement relancée.
+::example Valider une saisie jusqu’à obtenir une note correcte
+::p
+Une note doit être un nombre compris entre 0 et 20. La conversion et la vérification de l’intervalle sont deux opérations différentes : float() peut lever ValueError, tandis qu’une valeur comme 25 est convertible mais invalide pour le domaine métier.
+::code python
+def demander_note():
+    while True:
+        texte = input("Note sur 20 : ")
+        try:
+            note = float(texte)
+        except ValueError:
+            print("Saisissez un nombre, par exemple 14.5.")
+            continue
+
+        if 0 <= note <= 20:
+            return note
+        print("La note doit être comprise entre 0 et 20.")
+::p
+La boucle recommence après une conversion impossible ou une valeur hors intervalle. Elle ne retourne qu’une note validée. Dans une application graphique ou web, le même principe s’applique, mais le message est affiché dans l’interface plutôt que dans le terminal.
+::end
+
+::h Lever une exception et définir une exception personnalisée
+::p
+raise permet de signaler explicitement qu’une condition rend l’opération impossible ou invalide. Utilisez une exception standard lorsqu’elle décrit correctement le problème : ValueError pour un argument de valeur incorrect, TypeError pour un type inadapté et FileNotFoundError pour un fichier absent. Le message doit expliquer la cause et, si possible, indiquer la valeur concernée.
+::code python | Vérifier une note dans une fonction
+def convertir_note(texte):
+    try:
+        note = float(texte)
+    except ValueError as erreur:
+        raise ValueError("La note doit être numérique.") from erreur
+
+    if not 0 <= note <= 20:
+        raise ValueError(f"Note hors intervalle : {note}")
+    return note
+
+print(convertir_note("16.5"))
+# 16.5
+::p
+La clause from erreur conserve le lien entre l’exception d’origine et celle que votre fonction expose. Pour un domaine métier spécifique, créez une classe qui hérite de Exception. Une exception personnalisée rend les erreurs du domaine identifiables sans confondre leurs causes avec celles de Python.
+::code python | Créer et utiliser une exception métier
+class NoteInvalideError(Exception):
+    """Une note ne respecte pas les règles de l'établissement."""
+
+def enregistrer_note(note):
+    if not 0 <= note <= 20:
+        raise NoteInvalideError("Une note doit être comprise entre 0 et 20.")
+    return {"note": note, "statut": "enregistrée"}
+
+try:
+    print(enregistrer_note(24))
+except NoteInvalideError as erreur:
+    print("Enregistrement refusé :", erreur)
+::note
+Ne levez pas une exception pour un cas normal que le programme peut traiter simplement. Une exception sert à signaler une situation anormale ou un contrat non respecté, pas à remplacer systématiquement les conditions if.
+
+::h Exercices corrigés
+::exercise 1
+Créez journal.txt, écrivez deux lignes contenant les noms de deux cours, puis relisez et affichez le fichier en UTF-8. Utilisez un gestionnaire de contexte pour chaque ouverture. Expliquez pourquoi with est préférable à un appel isolé à open().
+::hint
+Choisissez le mode w pour créer ou remplacer le fichier, puis r pour le lire. Indiquez encoding="utf-8" dans les deux cas.
+::solution
+::p
+Le premier bloc ouvre le fichier en écriture et le ferme automatiquement. Le second bloc l’ouvre en lecture. La fermeture est garantie à la sortie de chaque bloc, y compris si une erreur survient pendant les opérations.
+::code python
+with open("journal.txt", "w", encoding="utf-8") as fichier:
+    fichier.write("ICT205 - Python\n")
+    fichier.write("ICT206 - Réseaux\n")
+
+with open("journal.txt", "r", encoding="utf-8") as fichier:
+    print(fichier.read(), end="")
+::end
+
+::exercise 2
+Un fichier notes.csv contient les colonnes matricule, nom et note. Écrivez un programme qui lit chaque ligne avec csv.DictReader, convertit la note en nombre décimal et affiche le nom suivi de la note. Que faire si une ligne contient une note non numérique ?
+::hint
+DictReader fournit un dictionnaire de chaînes. La conversion peut échouer avec ValueError : traitez cette exception au niveau de la ligne concernée.
+::solution
+::p
+Le gestionnaire d’exception est placé dans la boucle : une ligne incorrecte est signalée sans empêcher le traitement des lignes suivantes. En production, conservez aussi le numéro de ligne et produisez un rapport des données rejetées.
+::code python
+import csv
+
+with open("notes.csv", newline="", encoding="utf-8") as fichier:
+    for numero, ligne in enumerate(csv.DictReader(fichier), start=2):
+        try:
+            note = float(ligne["note"])
+        except ValueError:
+            print(f"Ligne {numero} ignorée : note invalide")
+            continue
+        print(ligne["nom"], note)
+::end
+
+::exercise 2
+Une fonction retirer_solde(solde, montant) doit refuser un montant négatif et empêcher un solde final inférieur à zéro. Définissez une exception personnalisée SoldeInsuffisantError, puis écrivez la fonction. Précisez le résultat attendu pour retirer_solde(5000, 1200) et retirer_solde(5000, 7000).
+::hint
+Créez une classe héritant de Exception. Vérifiez d’abord que le montant est positif, puis comparez-le au solde disponible.
+::solution
+::p
+Le premier appel renvoie 3 800. Le second déclenche l’exception métier car le compte ne dispose pas de 7 000. Une validation distincte rejette également un montant négatif avec ValueError.
+::code python
+class SoldeInsuffisantError(Exception):
+    pass
+
+def retirer_solde(solde, montant):
+    if montant < 0:
+        raise ValueError("Le montant ne peut pas être négatif.")
+    if montant > solde:
+        raise SoldeInsuffisantError("Solde insuffisant.")
+    return solde - montant
+
+print(retirer_solde(5000, 1200))  # 3800
+try:
+    retirer_solde(5000, 7000)
+except SoldeInsuffisantError as erreur:
+    print(erreur)
+::end
+
+::exercise 3
+Un programme doit charger parametres.json. Si le fichier est absent, il affiche un message clair et utilise le dictionnaire par défaut {"langue": "fr", "theme": "clair"}. Si le fichier existe mais contient un JSON invalide, ne confondez pas cette erreur avec l’absence du fichier. Écrivez le traitement.
+::hint
+Le chargement peut lever FileNotFoundError ou json.JSONDecodeError. Ces deux cas ne signifient pas la même chose.
+::solution
+::p
+Le premier gestionnaire traite uniquement l’absence du fichier. Le second signale un contenu mal formé. Le dictionnaire par défaut est utilisé seulement dans le premier cas.
+::code python
+import json
+
+def charger_parametres():
+    try:
+        with open("parametres.json", encoding="utf-8") as fichier:
+            return json.load(fichier)
+    except FileNotFoundError:
+        print("Fichier absent : paramètres par défaut chargés.")
+        return {"langue": "fr", "theme": "clair"}
+    except json.JSONDecodeError as erreur:
+        print("Fichier JSON invalide :", erreur)
+        raise
+::end
+
+::exercise 3
+Un programme affiche une moyenne incorrecte sans produire d’exception. Pour les notes 12, 14 et 16, il calcule sum(notes) / (len(notes) - 1). Identifiez la catégorie d’erreur, calculez le résultat erroné, corrigez l’expression et proposez un test simple.
+::hint
+Distinguez un programme qui plante d’un programme qui s’exécute mais applique une mauvaise formule.
+::solution
+::p
+Il s’agit d’une erreur de logique. Le programme calcule 42 / 2 = 21 au lieu de 42 / 3 = 14. Un test vérifie le résultat attendu avec une comparaison exacte pour ces valeurs simples.
+::code python
+def moyenne(notes):
+    if not notes:
+        raise ValueError("La liste de notes est vide.")
+    return sum(notes) / len(notes)
+
+assert moyenne([12, 14, 16]) == 14
+print("Test réussi")
+::end
+
+::recap
+- open() ouvre un fichier ; r lit, w remplace et a ajoute.
+- with open(...) ferme automatiquement le fichier, même en cas d’exception.
+- Précisez encoding="utf-8" et utilisez pathlib.Path pour construire des chemins portables.
+- Utilisez csv pour les tableaux et json pour les données structurées.
+- Un traceback indique le type d’exception et la chaîne d’appels qui a conduit à l’erreur.
+- Traitez des exceptions précises avec try, except, else et finally ; évitez except sans type.
+- raise signale une erreur ; une classe personnalisée représente une règle métier particulière.
+- Une erreur de logique peut produire un résultat faux sans déclencher d’exception.
+
+@en
+::objectives
+- Open, read and write text files using r, w and a modes
+- Use with open(...) as f, read(), readline() and line-by-line iteration
+- Handle UTF-8 encoding and build portable paths with pathlib
+- Read and write CSV and JSON files with the standard libraries
+- Handle exceptions with try, except, else, finally and raise
+- Validate input and distinguish syntax, runtime and logic errors
+
+::h Why are files and exceptions essential?
+::p
+A program loses its data when it exists only in variables and the process ends. A file preserves information between runs: a student list, grade report, inventory or application settings. An exception signals that an operation could not proceed normally: a missing file, failed conversion, denied access or unexpected data. A robust program anticipates these situations instead of stopping abruptly.
+::def File
+A named collection of data stored in a file system. A text file stores encoded characters; a binary file stores bytes interpreted according to a format.
+::def Exception
+An event that signals an abnormal condition during execution. Python interrupts the normal flow and looks for a compatible handler in the call stack.
+::p
+The examples use the Python standard library. They create files in the working directory. Always check the path before writing because mode w replaces existing content.
+
+::h Opening, reading and writing a text file
+::p
+The open(path, mode, encoding=...) function opens a file and returns a file object. The mode determines the permitted operation. r reads an existing file and fails if it is missing; w creates the file or erases its previous content; a appends to the end without erasing existing data. Mode x creates a new file and fails if it already exists. In text mode, t is implicit.
+::list
+- f.read() reads the remaining content and returns a string.
+- f.read(n) reads at most n characters.
+- f.readline() reads one line, usually keeping its line-ending character.
+- for line in f iterates through the file progressively without loading all its content into memory.
+- f.write(text) writes a string and returns the number of characters written; it does not add a newline automatically.
+::note
+Mode w is destructive: do not use it to extend an existing file. Choose a to append. Mode x is useful when overwriting a file must be prevented.
+::code python | Write and then read a file
+chemin = "presence.txt"
+
+with open(chemin, "w", encoding="utf-8") as fichier:
+    fichier.write("ICT205;Python\n")
+    fichier.write("ICT206;Réseaux\n")
+
+with open(chemin, "r", encoding="utf-8") as fichier:
+    contenu = fichier.read()
+
+print(contenu, end="")
+# ICT205;Python
+# ICT206;Réseaux
+::p
+The close() method explicitly closes the file and releases its associated resources. It is preferable to use with open(...) as file: the context manager closes the file automatically when execution leaves the block, even if an exception occurs. This avoids forgetting to close the file in one branch of the program.
+::diagram File lifecycle with a context manager
+flowchart TB
+  A["Enter with open(...)"] --> B["Open the file"]
+  B --> C["Read or write"]
+  C --> D{"End of block or exception?"}
+  D -->|"normal end"| E["Automatic close"]
+  D -->|"exception"| E
+  E --> F["Continue or propagate the exception"]
+
+::h Encoding and portable paths
+::p
+Text is stored as bytes. An encoding defines the mapping between characters and bytes. UTF-8 represents Unicode characters and is suitable for accents, international characters and multilingual text. Explicitly specify encoding="utf-8" when opening a text file so that the program does not depend on the machine's local configuration.
+::def Path
+An address that identifies a file or directory in the system tree. An absolute path starts at the root; a relative path is interpreted from the current working directory.
+::p
+The pathlib module provides Path, a readable and portable way to manipulate paths. The / operator joins path components without manually writing system-specific separators. Path.cwd() returns the current directory, exists() checks whether a path exists and mkdir() creates a directory.
+::code python | Create a directory and a file with pathlib
+from pathlib import Path
+
+dossier = Path("donnees")
+dossier.mkdir(exist_ok=True)
+fichier = dossier / "etudiants.txt"
+
+fichier.write_text("Amina\nBoris\n", encoding="utf-8")
+texte = fichier.read_text(encoding="utf-8")
+
+print(fichier.exists())
+print(texte.splitlines())
+# True
+# ['Amina', 'Boris']
+::note
+A relative path depends on the directory from which the program is launched. In a project, often build paths from Path(__file__).resolve().parent, which identifies the script directory.
+
+::h Reading and writing structured data: CSV and JSON
+::p
+A free-form text file becomes difficult to analyse when data has columns or nested objects. CSV is suitable for tables: each line represents a record and fields are separated by a delimiter. The csv module handles quotes and delimiters inside values; avoid splitting lines with split(","). Open CSV files with newline="".
+::code python | Write and then read a CSV file
+import csv
+
+etudiants = [
+    {"matricule": "ICT2401", "nom": "Amina", "note": 15.5},
+    {"matricule": "ICT2402", "nom": "Boris", "note": 12.0},
+]
+
+with open("notes.csv", "w", newline="", encoding="utf-8") as fichier:
+    champs = ["matricule", "nom", "note"]
+    writer = csv.DictWriter(fichier, fieldnames=champs)
+    writer.writeheader()
+    writer.writerows(etudiants)
+
+with open("notes.csv", "r", newline="", encoding="utf-8") as fichier:
+    for ligne in csv.DictReader(fichier):
+        print(ligne["nom"], float(ligne["note"]))
+# Amina 15.5
+# Boris 12.0
+::p
+JSON represents structured values: objects, arrays, strings, numbers, booleans and a null value. It is suitable for settings and data exchange. json.dump(object, file) writes a Python object to a file; json.load(file) reconstructs the object. indent=2 makes the document readable and ensure_ascii=False preserves accented characters.
+::code python | Save and reload JSON data
+import json
+
+configuration = {
+    "cours": "ICT205",
+    "actif": True,
+    "etudiants": ["Amina", "Boris"],
+}
+
+with open("configuration.json", "w", encoding="utf-8") as fichier:
+    json.dump(configuration, fichier, ensure_ascii=False, indent=2)
+
+with open("configuration.json", "r", encoding="utf-8") as fichier:
+    resultat = json.load(fichier)
+
+print(resultat["cours"], len(resultat["etudiants"]))
+# ICT205 2
+::example Choosing between CSV and JSON for grade tracking
+::p
+A teacher wants to store the grades of three students. If every record has the same columns (student ID, name, grade), CSV is simple to open in a spreadsheet. If the document must also contain course settings, a list of groups and metadata, JSON represents that structure more naturally.
+::list
+- Choose CSV for a rectangular table intended to be exchanged with a spreadsheet.
+- Choose JSON for nested objects and lists or application configuration.
+- Convert values after reading: the CSV reader returns strings, even if a column represents a grade.
+::end
+
+::h Understanding exceptions and reading a traceback
+::p
+When an instruction fails, Python creates an exception. If no handler catches it, the program stops and displays a traceback: the sequence of calls that led to the error, followed by the exception type and message. Read it from the bottom upwards to identify the exception type and the line where it was raised, then move up through the calls to understand the context.
+::list
+- ValueError: the value has an acceptable type, but its content is invalid, for example int("twelve").
+- TypeError: an operation receives an incompatible type, for example "3" + 4.
+- ZeroDivisionError: division by zero.
+- FileNotFoundError: the requested path does not identify an existing file.
+- KeyError: a requested dictionary key is missing.
+::p
+These exceptions belong to a hierarchy. ValueError, TypeError and KeyError inherit from Exception. FileNotFoundError inherits from OSError, which also inherits from Exception. Exception catches most expected application errors; BaseException is higher and also includes KeyboardInterrupt and SystemExit. You should generally not catch BaseException.
+::diagram Simplified Python exception hierarchy
+flowchart TB
+  A["BaseException"] --> B["Exception"]
+  A --> C["KeyboardInterrupt"]
+  A --> D["SystemExit"]
+  B --> E["ValueError"]
+  B --> F["TypeError"]
+  B --> G["OSError"]
+  B --> H["KeyError"]
+  G --> I["FileNotFoundError"]
+::note
+A syntax error prevents the program from being parsed before execution. A runtime error occurs while the program is running and may raise an exception. A logic error lets the program run but produces an incorrect result: for example, calculating an average by dividing by the number of courses instead of the number of grades.
+
+::h Handling errors with try, except, else and finally
+::p
+The try block contains the operation that may fail. An except block specifies the exception type it handles. The else block runs only if no exception was raised in try. The finally block runs in every case, whether the operation succeeds or fails; it is used, among other things, for cleanup. With with, file closing is already handled automatically.
+::diagram Flow of try, except, else and finally
+flowchart TB
+  A["Enter try"] --> B["Execute statements"]
+  B --> C{"Exception raised?"}
+  C -->|"no"| D["Execute else"]
+  C -->|"yes"| E["Find a compatible except"]
+  E -->|"found"| F["Execute except"]
+  E -->|"none"| G["Propagate exception"]
+  D --> H["Execute finally"]
+  F --> H
+  G --> H
+  H --> I["Resume or terminate"]
+::code python | Catch only expected errors
+try:
+    texte = input("Enter an integer: ")
+    nombre = int(texte)
+except ValueError:
+    print("The input must be an integer.")
+else:
+    print("The double is", 2 * nombre)
+finally:
+    print("End of attempt.")
+::p
+Write targeted handlers: except ValueError documents an expected conversion error. A bare except also hides interruptions and errors that the program does not know how to handle. Even except Exception should be reserved for boundaries where an unexpected error must be logged or transformed, and possibly re-raised.
+::example Validating input until a valid grade is entered
+::p
+A grade must be a number between 0 and 20. Conversion and range checking are two different operations: float() may raise ValueError, whereas a value such as 25 can be converted but is invalid for the business domain.
+::code python
+def demander_note():
+    while True:
+        texte = input("Grade out of 20: ")
+        try:
+            note = float(texte)
+        except ValueError:
+            print("Enter a number, for example 14.5.")
+            continue
+
+        if 0 <= note <= 20:
+            return note
+        print("The grade must be between 0 and 20.")
+::p
+The loop starts over after a failed conversion or an out-of-range value. It returns only a validated grade. In a graphical or web application, the same principle applies, but the message is displayed in the interface rather than in the terminal.
+::end
+
+::h Raising an exception and defining a custom exception
+::p
+raise explicitly signals that a condition makes an operation impossible or invalid. Use a standard exception when it accurately describes the problem: ValueError for an invalid argument value, TypeError for an unsuitable type and FileNotFoundError for a missing file. The message should explain the cause and, when possible, identify the value involved.
+::code python | Validate a grade in a function
+def convertir_note(texte):
+    try:
+        note = float(texte)
+    except ValueError as erreur:
+        raise ValueError("The grade must be numeric.") from erreur
+
+    if not 0 <= note <= 20:
+        raise ValueError(f"Grade outside the permitted range: {note}")
+    return note
+
+print(convertir_note("16.5"))
+# 16.5
+::p
+The from erreur clause preserves the link between the original exception and the one exposed by your function. For a specific business domain, create a class that inherits from Exception. A custom exception makes domain errors identifiable without confusing their causes with Python errors.
+::code python | Create and use a domain exception
+class NoteInvalideError(Exception):
+    """A grade does not comply with the institution's rules."""
+
+def enregistrer_note(note):
+    if not 0 <= note <= 20:
+        raise NoteInvalideError("A grade must be between 0 and 20.")
+    return {"note": note, "statut": "registered"}
+
+try:
+    print(enregistrer_note(24))
+except NoteInvalideError as erreur:
+    print("Registration rejected:", erreur)
+::note
+Do not raise an exception for a normal case that the program can handle simply. An exception signals an abnormal situation or a contract violation; it should not systematically replace if conditions.
+
+::h Worked exercises
+::exercise 1
+Create journal.txt, write two lines containing the names of two courses, then read and display the file using UTF-8. Use a context manager for each opening. Explain why with is preferable to an isolated call to open().
+::hint
+Choose mode w to create or replace the file, then r to read it. Specify encoding="utf-8" in both cases.
+::solution
+::p
+The first block opens the file for writing and closes it automatically. The second block opens it for reading. Closing is guaranteed when each block ends, including if an error occurs during the operations.
+::code python
+with open("journal.txt", "w", encoding="utf-8") as fichier:
+    fichier.write("ICT205 - Python\n")
+    fichier.write("ICT206 - Networks\n")
+
+with open("journal.txt", "r", encoding="utf-8") as fichier:
+    print(fichier.read(), end="")
+::end
+
+::exercise 2
+A notes.csv file contains the columns matricule, nom and note. Write a program that reads each row with csv.DictReader, converts the grade to a decimal number and displays the name followed by the grade. What should happen if a row contains a non-numeric grade?
+::hint
+DictReader provides a dictionary of strings. Conversion may raise ValueError: handle that exception for the affected row.
+::solution
+::p
+The exception handler is inside the loop: an invalid row is reported without preventing later rows from being processed. In production, also keep the row number and produce a report of rejected data.
+::code python
+import csv
+
+with open("notes.csv", newline="", encoding="utf-8") as fichier:
+    for numero, ligne in enumerate(csv.DictReader(fichier), start=2):
+        try:
+            note = float(ligne["note"])
+        except ValueError:
+            print(f"Row {numero} skipped: invalid grade")
+            continue
+        print(ligne["nom"], note)
+::end
+
+::exercise 2
+A function retirer_solde(solde, montant) must reject a negative amount and prevent the resulting balance from falling below zero. Define a custom SoldeInsuffisantError exception and write the function. State the expected result for retirer_solde(5000, 1200) and retirer_solde(5000, 7000).
+::hint
+Create a class that inherits from Exception. First check that the amount is positive, then compare it with the available balance.
+::solution
+::p
+The first call returns 3,800. The second raises the domain exception because the account does not have 7,000 available. A separate validation also rejects a negative amount with ValueError.
+::code python
+class SoldeInsuffisantError(Exception):
+    pass
+
+def retirer_solde(solde, montant):
+    if montant < 0:
+        raise ValueError("The amount cannot be negative.")
+    if montant > solde:
+        raise SoldeInsuffisantError("Insufficient balance.")
+    return solde - montant
+
+print(retirer_solde(5000, 1200))  # 3800
+try:
+    retirer_solde(5000, 7000)
+except SoldeInsuffisantError as erreur:
+    print(erreur)
+::end
+
+::exercise 3
+A program must load parametres.json. If the file is missing, it displays a clear message and uses the default dictionary {"langue": "fr", "theme": "clair"}. If the file exists but contains invalid JSON, do not confuse that error with a missing file. Write the handling code.
+::hint
+Loading may raise FileNotFoundError or json.JSONDecodeError. These two cases do not mean the same thing.
+::solution
+::p
+The first handler deals only with a missing file. The second reports malformed content. The default dictionary is used only in the first case.
+::code python
+import json
+
+def charger_parametres():
+    try:
+        with open("parametres.json", encoding="utf-8") as fichier:
+            return json.load(fichier)
+    except FileNotFoundError:
+        print("File missing: default settings loaded.")
+        return {"langue": "fr", "theme": "clair"}
+    except json.JSONDecodeError as erreur:
+        print("Invalid JSON file:", erreur)
+        raise
+::end
+
+::exercise 3
+A program displays an incorrect average without raising an exception. For the grades 12, 14 and 16, it calculates sum(notes) / (len(notes) - 1). Identify the error category, calculate the incorrect result, correct the expression and suggest a simple test.
+::hint
+Distinguish a program that crashes from a program that runs but applies the wrong formula.
+::solution
+::p
+This is a logic error. The program calculates 42 / 2 = 21 instead of 42 / 3 = 14. A test checks the expected result with an exact comparison for these simple values.
+::code python
+def moyenne(notes):
+    if not notes:
+        raise ValueError("The grade list is empty.")
+    return sum(notes) / len(notes)
+
+assert moyenne([12, 14, 16]) == 14
+print("Test passed")
+::end
+
+::recap
+- open() opens a file; r reads, w replaces and a appends.
+- with open(...) closes the file automatically, even if an exception occurs.
+- Specify encoding="utf-8" and use pathlib.Path to build portable paths.
+- Use csv for tables and json for structured data.
+- A traceback shows the exception type and the call sequence that led to the error.
+- Handle specific exceptions with try, except, else and finally; avoid bare except.
+- raise signals an error; a custom class represents a specific business rule.
+- A logic error can produce a wrong result without raising an exception.
