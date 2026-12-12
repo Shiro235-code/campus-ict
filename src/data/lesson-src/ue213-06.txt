@@ -348,7 +348,7 @@ A response has value only if it is implemented and monitored. For each action, s
 ::def Contingency reserve
 Budget or time set aside to fund responses to identified risks and the actions required if those risks occur.
 ::p
-**Contingency reserves** cover identified risks for which a response or allowance has been planned. **Management reserves** cover unforeseen or unknown work not assigned to an identified risk; they are generally controlled by project management or the organization. Usage rules must be defined in project governance.
+**Contingency reserves** cover identified risks for which a response or allowance has been planned. **Management reserves** cover unforeseen or unknown work not assigned to an identified risk; they are generally controlled by project management or the organization. Usage rules must be defined in project governance. Every withdrawal should be recorded against the relevant risk or approved change, so that the remaining contingency can be monitored.
 ::example Responding to an automation opportunity
 ::p
 A migration project may reuse an existing automation tool. The opportunity could save two weeks of repetitive configuration tasks, but it depends on an expert being available.
