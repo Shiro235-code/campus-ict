@@ -35,6 +35,7 @@ Analyse d'un produit existant pour en déduire des informations de conception, d
 ::example Prioriser une dette technique
 ::p
 Un portail utilise une bibliothèque d'authentification non maintenue, possède des tests incomplets et répète une fonction de calcul dans trois modules. La bibliothèque vulnérable est prioritaire en raison du risque de sécurité ; les tests du calcul sont ajoutés avant la consolidation ; la duplication est ensuite supprimée en vérifiant les résultats. L'équipe documente le coût, le risque et le responsable de chaque action.
+::end
 ::h Gestion de projet et contraintes
 ::p
 La gestion de projet coordonne périmètre, délais, coûts, qualité, ressources et risques. Le triangle classique met en évidence les compromis entre périmètre, temps et coût ; la qualité doit rester une exigence explicite. Ajouter des fonctions sans augmenter délai ou ressources peut réduire la qualité ou accroître le risque. Toute modification importante doit être évaluée et approuvée.
@@ -104,6 +105,7 @@ Avant la remise, l'équipe vérifie que les tests d'acceptation sont signés, qu
 - Formation et transfert de responsabilités effectués.
 - Réserves, risques résiduels et support documentés.
 
+::end
 ::h Exercices corrigés
 ::exercise 1
 Classez : correction d'un bug, adaptation à une nouvelle version d'OS, ajout d'un filtre de recherche, mise à jour préventive d'une dépendance vulnérable.
@@ -192,6 +194,7 @@ Analysis of an existing product to infer design, behaviour or structural informa
 ::example Prioritizing technical debt
 ::p
 A portal uses an unmaintained authentication library, has incomplete tests and duplicates a calculation across three modules. The vulnerable library is highest priority because of security risk; calculation tests are added before consolidation; duplication is then removed while checking results. The team documents cost, risk and owner for each action.
+::end
 ::h Project management and constraints
 ::p
 Project management coordinates scope, schedule, cost, quality, resources and risks. The classic triangle highlights trade-offs between scope, time and cost; quality must remain an explicit requirement. Adding features without increasing time or resources may reduce quality or increase risk. Every significant change should be assessed and approved.
@@ -261,6 +264,7 @@ Before handover, the team checks that acceptance tests are signed, the repositor
 - Training and responsibility transfer completed.
 - Outstanding issues, residual risks and support documented.
 
+::end
 ::h Worked exercises
 ::exercise 1
 Classify: fixing a bug, adapting to a new OS version, adding a search filter, proactively updating a vulnerable dependency.

@@ -47,6 +47,7 @@ git log --oneline
 ::p
 Si README.md n'existe pas encore, créez-le avant git add. Le commit ne sera possible que si l'identité Git est configurée. git config user.name et git config user.email définissent l'identité utilisée pour les nouveaux commits.
 
+::end
 ::h Dépôts distants et collaboration
 ::p
 Un dépôt distant est une référence vers un dépôt hébergé, souvent nommé origin par convention. git fetch télécharge les nouveaux objets et références sans intégrer automatiquement les changements dans la branche courante. git pull récupère puis intègre, généralement par fusion ou rebase selon la configuration. git push publie les commits locaux autorisés sur le distant.
@@ -81,6 +82,7 @@ git commit
 ::p
 Lors d'un rebase, utilisez git rebase --continue après avoir résolu et indexé le conflit ; git rebase --abort annule le rebase en cours. Vérifiez toujours le résultat avec les tests et git log.
 
+::end
 ::h Stratégies de branches
 ::p
 Gitflow utilise main, develop et des branches feature, release et hotfix. Il formalise les versions mais multiplie les branches et peut retarder l'intégration. GitHub Flow privilégie une branche principale protégée, des branches courtes et des pull requests. Le développement sur tronc commun (trunk-based) intègre fréquemment de petites modifications dans une branche partagée, avec tests automatisés et fonctionnalités parfois masquées par des feature flags.
@@ -205,6 +207,7 @@ git log --oneline
 ::p
 If README.md does not exist yet, create it before git add. A commit requires Git identity configuration. git config user.name and git config user.email define the identity used for new commits.
 
+::end
 ::h Remote repositories and collaboration
 ::p
 A remote repository is a reference to a hosted repository, often named origin by convention. git fetch downloads new objects and references without automatically integrating changes into the current branch. git pull retrieves and integrates, usually by merge or rebase depending on configuration. git push publishes authorized local commits to the remote.
@@ -239,6 +242,7 @@ git commit
 ::p
 During a rebase, use git rebase --continue after resolving and staging the conflict; git rebase --abort cancels the current rebase. Always check the result with tests and git log.
 
+::end
 ::h Branching strategies
 ::p
 Gitflow uses main, develop and feature, release and hotfix branches. It formalizes releases but multiplies branches and may delay integration. GitHub Flow favours a protected main branch, short-lived branches and pull requests. Trunk-based development frequently integrates small changes into a shared branch, with automated tests and sometimes feature flags.

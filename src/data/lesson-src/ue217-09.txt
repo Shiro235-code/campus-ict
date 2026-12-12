@@ -92,6 +92,7 @@ Une pull request déclenche tests et compilation. Après fusion, le pipeline con
 - Observer erreurs, latence et disponibilité.
 - Documenter la décision de poursuivre ou de revenir en arrière.
 
+::end
 ::h Exercices corrigés
 ::exercise 1
 Distinguez livraison continue et déploiement continu.
@@ -237,6 +238,7 @@ A pull request triggers tests and a build. After merge, the pipeline builds an i
 - Observe errors, latency and availability.
 - Document the decision to proceed or roll back.
 
+::end
 ::h Worked exercises
 ::exercise 1
 Distinguish continuous delivery from continuous deployment.

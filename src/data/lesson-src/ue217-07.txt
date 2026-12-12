@@ -45,6 +45,7 @@ Une inscription accepte de 1 à 30 crédits. Les classes d'équivalence sont : m
 - Entrée 31 : rejet.
 ::p
 Un test boîte blanche complète l'analyse en vérifiant chaque branche : étudiant authentifié, prérequis satisfaits, période ouverte et capacité disponible. Une couverture de branches de 100 % ne garantit pas que toutes les combinaisons métier ont été testées.
+::end
 ::h Tests unitaires, doublures et couverture
 ::p
 Un test unitaire doit être rapide, déterministe, indépendant et ciblé. Il suit souvent Arrange-Act-Assert : préparer les données, exécuter l'action, vérifier le résultat. Les mocks (simulacres) remplacent une dépendance pour contrôler les réponses et vérifier les interactions ; les stubs fournissent des réponses prédéfinies. Les doublures ne doivent pas simuler toute l'application, sinon les tests ne vérifient plus le comportement réel.
@@ -73,6 +74,7 @@ Un test de non-régression vérifie qu'une modification n'a pas cassé une fonct
 ::p
 Le besoin indique qu'une livraison gratuite s'applique à partir de 50 000 FCFA. Écrivez d'abord les tests pour 49 999, 50 000 et 50 001. Le test à 50 000 échoue si le code utilise une comparaison stricte supérieure. Corrigez la condition, puis refactorisez sans changer les résultats attendus. Ajoutez un test pour un montant négatif si cette entrée doit être rejetée.
 
+::end
 ::h Revues, analyse statique et métriques
 ::p
 La revue de code examine lisibilité, logique, sécurité, tests et cohérence avec l'architecture. L'analyse statique détecte certains problèmes sans exécuter le programme : variables inutilisées, types incorrects, complexité excessive ou motifs dangereux. Une anomalie doit être décrite avec étapes de reproduction, résultat attendu, résultat observé, environnement et gravité.
@@ -182,6 +184,7 @@ Registration accepts between 1 and 30 credits. Equivalence classes are: below 1 
 - Input 31: reject.
 ::p
 A white-box test complements this analysis by checking each branch: student authenticated, prerequisites satisfied, period open and capacity available. 100% branch coverage does not guarantee that every business combination has been tested.
+::end
 ::h Unit tests, test doubles and coverage
 ::p
 A unit test should be fast, deterministic, independent and focused. It often follows Arrange-Act-Assert: prepare data, execute the action and check the result. Mocks replace a dependency to control responses and verify interactions; stubs provide predefined responses. Test doubles should not simulate the entire application, otherwise tests no longer check real behaviour.
@@ -210,6 +213,7 @@ A regression test checks that a change has not broken an already-correct feature
 ::p
 The requirement states that delivery is free from 50,000 FCFA. First write tests for 49,999, 50,000 and 50,001. The 50,000 test fails if the code uses a strict greater-than comparison. Fix the condition, then refactor without changing expected results. Add a negative-amount test if such input must be rejected.
 
+::end
 ::h Reviews, static analysis and metrics
 ::p
 A code review examines readability, logic, security, tests and architectural consistency. Static analysis detects some issues without running the program: unused variables, incorrect types, excessive complexity or dangerous patterns. A defect report should include reproduction steps, expected result, observed result, environment and severity.
