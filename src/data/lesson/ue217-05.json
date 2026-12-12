@@ -1,0 +1,533 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer classe, objet, encapsulation, abstraction, héritage et polymorphisme.",
+   "en": "Explain class, object, encapsulation, abstraction, inheritance and polymorphism."
+  },
+  {
+   "fr": "Découper un système en classes à responsabilités cohérentes.",
+   "en": "Split a system into classes with coherent responsibilities."
+  },
+  {
+   "fr": "Appliquer les cinq principes SOLID.",
+   "en": "Apply the five SOLID principles."
+  },
+  {
+   "fr": "Choisir composition, interfaces et classes abstraites.",
+   "en": "Choose composition, interfaces and abstract classes."
+  },
+  {
+   "fr": "Reconnaître les patrons créateurs, structurels et comportementaux.",
+   "en": "Recognize creational, structural and behavioural patterns."
+  },
+  {
+   "fr": "Repérer les mauvaises conceptions et planifier une refactorisation.",
+   "en": "Identify poor designs and plan refactoring."
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Fondements de la conception orientée objet",
+    "en": "Object-oriented design foundations"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La conception orientée objet organise un logiciel autour d'objets qui associent un état et des comportements. Une **classe** définit une catégorie d'objets ; un **objet** est une instance concrète. L'encapsulation protège l'état en contrôlant les accès. L'abstraction expose les opérations utiles sans imposer à l'utilisateur les détails internes. L'héritage permet de spécialiser une classe ; le polymorphisme permet d'utiliser plusieurs implémentations derrière un même contrat.",
+    "en": "Object-oriented design organizes software around objects that combine state and behaviour. A **class** defines a category of objects; an **object** is a concrete instance. Encapsulation protects state by controlling access. Abstraction exposes useful operations without requiring users to know internal details. Inheritance specializes a class; polymorphism allows several implementations to be used behind one contract."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Encapsulation",
+    "en": "Encapsulation"
+   },
+   "text": {
+    "fr": "Principe qui regroupe données et opérations et protège l'état interne par une interface contrôlée.",
+    "en": "A principle that groups data and operations and protects internal state through a controlled interface."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Polymorphisme",
+    "en": "Polymorphism"
+   },
+   "text": {
+    "fr": "Capacité à traiter des objets de types différents au travers d'une même interface, chaque objet fournissant son comportement.",
+    "en": "The ability to handle objects of different types through the same interface, with each object providing its own behaviour."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une classe CompteBancaire peut conserver un solde privé et proposer deposer et retirer. Le client ne modifie pas directement le solde : les opérations vérifient les règles métier. L'abstraction cache la représentation du solde ; l'encapsulation empêche les modifications arbitraires. Le polymorphisme apparaît lorsqu'un service traite Carte, Virement et PaiementMobile via une interface Paiement.",
+    "en": "A BankAccount class may keep a private balance and provide deposit and withdraw operations. The client does not directly change the balance: operations enforce business rules. Abstraction hides how the balance is represented; encapsulation prevents arbitrary changes. Polymorphism appears when a service handles Card, Transfer and MobilePayment through a Payment interface."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "L'orientation objet n'oblige pas à transformer chaque nom du domaine en classe. Créez une classe lorsqu'elle porte un état, une responsabilité ou une abstraction utile.",
+    "en": "Object orientation does not require turning every domain noun into a class. Create a class when it carries useful state, responsibility or abstraction."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Responsabilités, cohésion et couplage",
+    "en": "Responsibilities, cohesion and coupling"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une classe doit avoir une responsabilité compréhensible. La **cohésion** mesure le degré de lien entre les éléments d'un même module : une forte cohésion signifie que ses méthodes contribuent à un objectif commun. Le **couplage** mesure les dépendances entre modules : un faible couplage limite l'effet d'un changement. Une classe qui gère les comptes, envoie les courriels, produit les rapports et dialogue avec la base cumule trop de responsabilités.",
+    "en": "A class should have an understandable responsibility. **Cohesion** measures how closely the elements within a module relate: high cohesion means its methods contribute to a common purpose. **Coupling** measures dependencies between modules: low coupling limits the impact of change. A class managing accounts, sending emails, producing reports and accessing the database has too many responsibilities."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Regroupez les données et opérations qui changent pour la même raison.",
+     "en": "Group data and operations that change for the same reason."
+    },
+    {
+     "fr": "Faites dépendre les modules de contrats stables plutôt que de détails concrets.",
+     "en": "Make modules depend on stable contracts rather than concrete details."
+    },
+    {
+     "fr": "Évitez les dépendances circulaires.",
+     "en": "Avoid circular dependencies."
+    },
+    {
+     "fr": "Injectez les services nécessaires au lieu de les construire partout.",
+     "en": "Inject required services instead of constructing them everywhere."
+    },
+    {
+     "fr": "Placez les règles métier dans le domaine, pas dans les écrans.",
+     "en": "Keep business rules in the domain, not in screens."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n A[\"Écran\"] --> B[\"Service concret\"]\n B --> C[\"Base de données\"]\n X[\"Écran\"] --> I[\"Interface dépôt\"]\n Y[\"Service métier\"] --> I\n I --> Z[\"Adaptateur base\"]",
+    "en": "flowchart LR\n A[\"Screen\"] --> B[\"Concrete service\"]\n B --> C[\"Database\"]\n X[\"Screen\"] --> I[\"Repository interface\"]\n Y[\"Business service\"] --> I\n I --> Z[\"Database adapter\"]"
+   },
+   "caption": {
+    "fr": "Dépendance forte et dépendance faible",
+    "en": "Strong and weak dependencies"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Principes SOLID",
+    "en": "SOLID principles"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "SOLID rassemble cinq principes qui aident à construire des composants faciles à faire évoluer. Ils ne sont pas des lois absolues : appliquez-les avec discernement, sans multiplier inutilement les interfaces ou les classes.",
+    "en": "SOLID brings together five principles that help build components that are easier to evolve. They are not absolute laws: apply them carefully without creating unnecessary interfaces or classes."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**S — responsabilité unique** : une classe doit avoir une seule raison principale de changer.",
+     "en": "**S — Single Responsibility**: a class should have one main reason to change."
+    },
+    {
+     "fr": "**O — ouvert/fermé** : un composant doit pouvoir être étendu sans modifier continuellement son code stable.",
+     "en": "**O — Open/Closed**: a component should be extendable without continually changing stable code."
+    },
+    {
+     "fr": "**L — substitution de Liskov** : un sous-type doit pouvoir remplacer son type parent sans casser les attentes du programme.",
+     "en": "**L — Liskov Substitution**: a subtype must replace its parent without breaking program expectations."
+    },
+    {
+     "fr": "**I — ségrégation des interfaces** : préférez plusieurs interfaces ciblées à une interface générale imposant des méthodes inutiles.",
+     "en": "**I — Interface Segregation**: prefer focused interfaces over a large interface that forces unused methods."
+    },
+    {
+     "fr": "**D — inversion des dépendances** : les modules de haut niveau dépendent d'abstractions, non de détails concrets.",
+     "en": "**D — Dependency Inversion**: high-level modules depend on abstractions, not concrete details."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Exemple : un service de facturation dépend de l'interface Notification, pas directement de GmailService. Un adaptateur courriel et un adaptateur SMS peuvent implémenter ce contrat. Le service métier reste indépendant du fournisseur. Le principe de substitution impose que chaque adaptateur respecte le contrat, notamment les erreurs et garanties annoncées.",
+    "en": "Example: a billing service depends on a Notification interface, not directly on GmailService. Email and SMS adapters can implement this contract. The business service remains independent of the provider. Substitution requires each adapter to honour the contract, including its stated errors and guarantees."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Corriger une classe trop chargée",
+    "en": "Refactoring an overloaded class"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une classe InscriptionService valide les prérequis, écrit en base, génère un PDF et envoie un SMS. Une panne SMS fait échouer toute l'inscription, même si celle-ci est déjà enregistrée. Séparez les responsabilités : InscriptionService orchestre la règle métier, InscriptionRepository persiste, ReceiptGenerator crée le document et NotificationPort définit l'envoi.",
+      "en": "An RegistrationService validates prerequisites, writes to the database, generates a PDF and sends an SMS. An SMS outage makes the whole registration fail even if it has already been stored. Separate responsibilities: RegistrationService orchestrates the business rule, RegistrationRepository persists, ReceiptGenerator creates the document and NotificationPort defines sending."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Le service métier dépend d'interfaces.",
+       "en": "The business service depends on interfaces."
+      },
+      {
+       "fr": "Le reçu peut être généré indépendamment.",
+       "en": "The receipt can be generated independently."
+      },
+      {
+       "fr": "La notification peut être mise en file et réessayée.",
+       "en": "Notification can be queued and retried."
+      },
+      {
+       "fr": "Chaque composant se teste avec des doublures adaptées.",
+       "en": "Each component can be tested with suitable doubles."
+      }
+     ],
+     "ordered": false
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le découpage réduit le couplage et permet de tester la validation sans appeler réellement le fournisseur SMS.",
+      "en": "This split reduces coupling and allows validation to be tested without actually calling the SMS provider."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Composition, interfaces et classes abstraites",
+    "en": "Composition, interfaces and abstract classes"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La composition construit un objet à partir de collaborateurs : une Commande possède des LignesCommande et utilise un ServicePaiement. Elle est souvent plus flexible que l'héritage, car le comportement peut être remplacé sans créer une hiérarchie rigide. Une **interface** définit un contrat de méthodes sans imposer leur représentation. Une **classe abstraite** peut partager du code et de l'état tout en laissant certaines opérations aux sous-classes.",
+    "en": "Composition builds an object from collaborators: an Order owns OrderLines and uses a PaymentService. It is often more flexible than inheritance because behaviour can be replaced without creating a rigid hierarchy. An **interface** defines a method contract without imposing its representation. An **abstract class** may share code and state while leaving some operations to subclasses."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Choisissez l'héritage lorsque la relation « est un » est durable et respecte la substitution. Choisissez la composition lorsque l'objet « possède » ou « utilise » un autre objet. Ne créez pas une sous-classe uniquement pour modifier un paramètre ou réutiliser quelques lignes.",
+    "en": "Choose inheritance when the “is a” relationship is durable and respects substitution. Choose composition when an object “owns” or “uses” another object. Do not create a subclass merely to change a parameter or reuse a few lines."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "classDiagram\n class Paiement {\n  +payer(montant)\n }\n class Carte {\n  +payer(montant)\n }\n class MobileMoney {\n  +payer(montant)\n }\n class Commande {\n  -methodePaiement: Paiement\n  +confirmer()\n }\n Paiement <|.. Carte\n Paiement <|.. MobileMoney\n Commande --> Paiement : \"utilise\"",
+    "en": "classDiagram\n class Payment {\n  +pay(amount)\n }\n class Card {\n  +pay(amount)\n }\n class MobileMoney {\n  +pay(amount)\n }\n class Order {\n  -paymentMethod: Payment\n  +confirm()\n }\n Payment <|.. Card\n Payment <|.. MobileMoney\n Order --> Payment : \"uses\""
+   },
+   "caption": {
+    "fr": "Composition avec stratégie de paiement",
+    "en": "Composition with payment strategy"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Patrons créateurs et structurels",
+    "en": "Creational and structural patterns"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **patron de conception** est une solution réutilisable à un problème récurrent, pas un morceau de code à recopier sans analyse. Les patrons créateurs organisent l'instanciation. Singleton limite une classe à une instance partagée ; Factory délègue le choix du type concret ; Builder construit progressivement un objet complexe. Singleton peut compliquer les tests et introduire un état global : ne l'utilisez que si l'unicité est réellement nécessaire.",
+    "en": "A **design pattern** is a reusable solution to a recurring problem, not code to copy without analysis. Creational patterns organize object creation. Singleton limits a class to one shared instance; Factory delegates the choice of concrete type; Builder constructs a complex object progressively. Singleton can complicate tests and introduce global state: use it only when uniqueness is genuinely required."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les patrons structurels organisent les collaborations. Adapter convertit une interface incompatible ; Decorator ajoute une responsabilité sans modifier la classe d'origine ; Facade fournit une interface simplifiée à un sous-système complexe. Exemple : une façade InscriptionFacade coordonne vérification, paiement et génération de reçu sans exposer tous les services à l'interface.",
+    "en": "Structural patterns organize collaborations. Adapter converts an incompatible interface; Decorator adds responsibility without modifying the original class; Facade provides a simplified interface to a complex subsystem. Example: an RegistrationFacade coordinates validation, payment and receipt generation without exposing every service to the user interface."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Factory : choisir un moyen de paiement à partir d'un type demandé.",
+     "en": "Factory: select a payment method from a requested type."
+    },
+    {
+     "fr": "Builder : construire une requête ou un rapport avec des options.",
+     "en": "Builder: construct a query or report with options."
+    },
+    {
+     "fr": "Adapter : connecter un ancien service de paiement à une nouvelle interface.",
+     "en": "Adapter: connect an old payment service to a new interface."
+    },
+    {
+     "fr": "Decorator : ajouter journalisation ou cache à un service.",
+     "en": "Decorator: add logging or caching to a service."
+    },
+    {
+     "fr": "Facade : offrir une opération simple au-dessus de plusieurs composants.",
+     "en": "Facade: provide one simple operation over several components."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Patrons comportementaux",
+    "en": "Behavioural patterns"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les patrons comportementaux organisent la communication et la répartition des responsabilités. **Observer** notifie plusieurs abonnés lorsqu'un sujet change. **Strategy** rend interchangeables plusieurs algorithmes. **Command** encapsule une demande sous forme d'objet, ce qui facilite mise en file, journalisation, annulation ou répétition.",
+    "en": "Behavioural patterns organize communication and responsibility. **Observer** notifies subscribers when a subject changes. **Strategy** makes several algorithms interchangeable. **Command** encapsulates a request as an object, supporting queuing, logging, cancellation or retries."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "classDiagram\n class Sujet {\n  +abonner()\n  +notifier()\n }\n class Observateur {\n  <<interface>>\n  +mettreAJour()\n }\n class Etudiant\n class TableauBord\n Observateur <|.. Etudiant\n Observateur <|.. TableauBord\n Sujet --> Observateur : \"notifie\"",
+    "en": "classDiagram\n class Subject {\n  +subscribe()\n  +notify()\n }\n class Observer {\n  <<interface>>\n  +update()\n }\n class Student\n class Dashboard\n Observer <|.. Student\n Observer <|.. Dashboard\n Subject --> Observer : \"notifies\""
+   },
+   "caption": {
+    "fr": "Patron Observateur",
+    "en": "Observer pattern"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Choisir une stratégie de livraison",
+    "en": "Selecting a delivery strategy"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une boutique propose livraison standard et express. L'interface Livraison définit calculerPrix et delaiEstime. StandardLivraison et ExpressLivraison fournissent des calculs distincts. Le panier utilise une stratégie reçue en paramètre ; il n'a pas besoin de connaître les formules concrètes. Ajouter une livraison locale consiste à ajouter une implémentation et à la sélectionner selon les règles métier.",
+      "en": "A shop offers standard and express delivery. The Delivery interface defines calculatePrice and estimatedTime. StandardDelivery and ExpressDelivery provide different calculations. The cart uses a strategy passed as a parameter; it does not need to know the concrete formulas. Adding local delivery means adding an implementation and selecting it according to business rules."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le patron Strategy évite une longue chaîne de conditions dispersées. Vérifiez cependant que les stratégies respectent le même contrat et que leurs résultats sont comparables.",
+      "en": "Strategy avoids long chains of conditions scattered throughout the code. However, ensure that strategies honour the same contract and that their results are comparable."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Refactorisation et signes de mauvaise conception",
+    "en": "Refactoring and design smells"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **refactorisation** améliore la structure interne sans changer le comportement observable. Les code smells sont des indices de dette de conception : classe trop volumineuse, méthode longue, duplication, dépendances excessives, paramètres nombreux, noms vagues ou logique conditionnelle répétée. Un smell n'est pas automatiquement un défaut fonctionnel ; il indique un coût futur possible.",
+    "en": "**Refactoring** improves internal structure without changing observable behaviour. Code smells are signs of design debt: oversized classes, long methods, duplication, excessive dependencies, too many parameters, vague names or repeated conditional logic. A smell is not automatically a functional defect; it indicates a possible future cost."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Extraire une méthode pour nommer une opération cohérente.",
+     "en": "Extract a method to name a coherent operation."
+    },
+    {
+     "fr": "Extraire une classe lorsque plusieurs responsabilités sont mélangées.",
+     "en": "Extract a class when responsibilities are mixed."
+    },
+    {
+     "fr": "Remplacer une condition répétée par une stratégie lorsque les variantes se multiplient.",
+     "en": "Replace repeated conditions with a strategy when variants grow."
+    },
+    {
+     "fr": "Supprimer une duplication après avoir identifié les règles réellement communes.",
+     "en": "Remove duplication after identifying genuinely shared rules."
+    },
+    {
+     "fr": "Ajouter ou exécuter des tests avant et après chaque changement.",
+     "en": "Add or run tests before and after each change."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Procédez par petites étapes : établissez les tests de référence, modifiez un élément, exécutez les tests, examinez le diff et recommencez. Ne combinez pas une refactorisation importante avec une modification fonctionnelle non testée. La couverture de tests aide mais ne prouve pas à elle seule l'absence de régression.",
+    "en": "Proceed in small steps: establish baseline tests, change one element, run tests, inspect the diff and repeat. Do not combine a major refactoring with an untested functional change. Test coverage helps but does not by itself prove the absence of regressions."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Exercices corrigés",
+    "en": "Worked exercises"
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Expliquez la différence entre classe et objet, puis donnez un exemple avec Etudiant.",
+    "en": "Explain the difference between a class and an object, using Student as an example."
+   },
+   "hints": [
+    {
+     "fr": "La classe décrit un type ; l'objet est une instance.",
+     "en": "A class defines a type; an object is an instance."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Etudiant est une classe définissant matricule, nom et consulterNotes. Un objet est l'étudiant concret dont le matricule vaut ICT24001 et le nom est une valeur donnée. Plusieurs objets peuvent être créés à partir de la même classe.",
+      "en": "Student is a class defining studentId, name and viewGrades. An object is a specific student with a given ID and name. Several objects can be created from the same class."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une classe calcule les notes, envoie des SMS et génère des PDF. Quel principe est fragilisé ?",
+    "en": "A class calculates grades, sends SMS messages and generates PDFs. Which principle is weakened?"
+   },
+   "hints": [
+    {
+     "fr": "Comptez les raisons indépendantes de modifier la classe.",
+     "en": "Count the independent reasons for changing the class."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le principe de responsabilité unique est fragilisé. Séparez calcul métier, notification et génération de document derrière des composants spécialisés.",
+      "en": "The Single Responsibility Principle is weakened. Separate business calculation, notification and document generation into specialized components."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un service dépend directement de OrangeSmsClient. Proposez une conception respectant l'inversion des dépendances.",
+    "en": "A service directly depends on OrangeSmsClient. Suggest a design that follows dependency inversion."
+   },
+   "hints": [
+    {
+     "fr": "Introduisez un contrat stable entre le service et le fournisseur.",
+     "en": "Introduce a stable contract between the service and provider."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Définissez une interface NotificationPort avec envoyer(message, destinataire). Le service dépend de cette interface ; OrangeSmsAdapter l'implémente. Un autre adaptateur peut être injecté sans modifier le service.",
+      "en": "Define a NotificationPort interface with send(message, recipient). The service depends on this interface; OrangeSmsAdapter implements it. Another adapter can be injected without changing the service."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Choisissez un patron pour ajouter plusieurs algorithmes de calcul de frais de livraison sans modifier le panier à chaque ajout.",
+    "en": "Choose a pattern to add several delivery-fee algorithms without changing the cart each time."
+   },
+   "hints": [
+    {
+     "fr": "Cherchez un patron qui rend les algorithmes interchangeables.",
+     "en": "Look for a pattern that makes algorithms interchangeable."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Strategy convient : définissez LivraisonStrategy avec calculerPrix, puis Standard, Express et Locale l'implémentent. Le panier reçoit la stratégie et l'utilise par contrat. Testez chaque stratégie et le comportement du panier avec une stratégie simulée.",
+      "en": "Strategy fits: define DeliveryStrategy with calculatePrice, then Standard, Express and Local implement it. The cart receives and uses a strategy through the contract. Test each strategy and the cart with a test double."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Les objets associent état et comportement ; les classes définissent leur structure.",
+     "en": "Objects combine state and behaviour; classes define their structure."
+    },
+    {
+     "fr": "Encapsulation et abstraction protègent et simplifient les interfaces.",
+     "en": "Encapsulation and abstraction protect and simplify interfaces."
+    },
+    {
+     "fr": "Une forte cohésion et un faible couplage facilitent l'évolution.",
+     "en": "High cohesion and low coupling support change."
+    },
+    {
+     "fr": "SOLID guide la répartition des responsabilités et des dépendances.",
+     "en": "SOLID guides responsibilities and dependencies."
+    },
+    {
+     "fr": "La composition et les interfaces limitent les hiérarchies rigides.",
+     "en": "Composition and interfaces limit rigid hierarchies."
+    },
+    {
+     "fr": "Les patrons créateurs, structurels et comportementaux répondent à des problèmes distincts.",
+     "en": "Creational, structural and behavioural patterns solve different problems."
+    },
+    {
+     "fr": "La refactorisation améliore la structure sans changer le comportement observable.",
+     "en": "Refactoring improves structure without changing observable behaviour."
+    },
+    {
+     "fr": "Les tests réduisent le risque de régression.",
+     "en": "Tests reduce regression risk."
+    }
+   ]
+  }
+ ]
+}
