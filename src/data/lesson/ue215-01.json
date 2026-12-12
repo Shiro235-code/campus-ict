@@ -1,0 +1,712 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer l’apprentissage, le filtrage et l’inondation des trames par un commutateur",
+   "en": "Explain frame learning, filtering and flooding by an Ethernet switch"
+  },
+  {
+   "fr": "Distinguer domaines de collision et domaines de diffusion",
+   "en": "Distinguish collision domains from broadcast domains"
+  },
+  {
+   "fr": "Créer des VLAN et affecter les ports d’accès",
+   "en": "Create VLANs and assign access ports"
+  },
+  {
+   "fr": "Expliquer les trunks 802.1Q, l’étiquette de quatre octets, le VLAN natif et les VLAN autorisés",
+   "en": "Explain 802.1Q trunks, the four-byte tag, the native VLAN and allowed VLANs"
+  },
+  {
+   "fr": "Configurer et vérifier un VLAN, un trunk et un EtherChannel",
+   "en": "Configure and verify a VLAN, a trunk and an EtherChannel"
+  },
+  {
+   "fr": "Diagnostiquer les erreurs de commutation et appliquer les bonnes pratiques de sécurité",
+   "en": "Troubleshoot switching errors and apply security best practices"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Fonctionnement d’un commutateur Ethernet",
+    "en": "How an Ethernet switch works"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **commutateur** (switch) relie des équipements dans un réseau local et transmet les trames Ethernet vers le port qui mène à leur destination. Il apprend les adresses MAC à partir des trames reçues : lorsqu’une trame arrive sur un port, il mémorise l’adresse MAC source, le port d’entrée et le VLAN associé. Cette information alimente la **table MAC**.",
+    "en": "A **switch** connects devices in a local area network and forwards Ethernet frames through the port leading to their destination. It learns MAC addresses from incoming frames: when a frame arrives on a port, the switch records the source MAC address, the ingress port and the associated VLAN. This information is stored in the **MAC address table**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Table MAC",
+    "en": "MAC address table"
+   },
+   "text": {
+    "fr": "Table de commutation qui associe une adresse MAC source connue à un VLAN et à un port de sortie. Les entrées dynamiques vieillissent puis sont supprimées si aucune trame ne les rafraîchit.",
+    "en": "A switching table that maps a known source MAC address to a VLAN and an output port. Dynamic entries age out and are removed if no frame refreshes them."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour chaque trame reçue, le commutateur examine l’adresse MAC de destination :",
+    "en": "For every received frame, the switch examines the destination MAC address:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Destination connue sur un autre port du même VLAN** : il transmet la trame uniquement sur le port associé.",
+     "en": "**Destination known on another port in the same VLAN**: forward the frame only through the associated port."
+    },
+    {
+     "fr": "**Destination connue sur le port d’entrée** : il filtre la trame et ne la renvoie pas sur ce port.",
+     "en": "**Destination known on the ingress port**: filter the frame and do not send it back through that port."
+    },
+    {
+     "fr": "**Destination inconnue** : il inonde la trame (flooding) sur les autres ports du même VLAN, sauf le port d’entrée.",
+     "en": "**Unknown destination**: flood the frame through the other ports in the same VLAN, except the ingress port."
+    },
+    {
+     "fr": "**Trame de diffusion** (broadcast) : il la diffuse sur les ports du même VLAN, sauf le port d’entrée.",
+     "en": "**Broadcast frame**: forward it through the ports in the same VLAN, except the ingress port."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’apprentissage est fondé sur l’adresse source, pas sur l’adresse de destination. Une table MAC peut contenir plusieurs entrées pour un même port, par exemple lorsqu’un port mène à un autre commutateur ou à un point d’accès.",
+    "en": "Learning is based on the source address, not the destination address. A MAC table may contain several entries for one port, for example when a port leads to another switch or an access point."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Domaines de collision et domaines de diffusion",
+    "en": "Collision domains and broadcast domains"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **domaine de collision** est une portion du réseau où deux transmissions simultanées pourraient entrer en collision. Avec un commutateur Ethernet moderne et des liaisons full-duplex, chaque port constitue un domaine de collision distinct et les collisions ne se produisent normalement pas sur ces liaisons.",
+    "en": "A **collision domain** is a part of a network where simultaneous transmissions could collide. With a modern Ethernet switch and full-duplex links, each port is a separate collision domain and collisions normally do not occur on those links."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Domaine de diffusion",
+    "en": "Broadcast domain"
+   },
+   "text": {
+    "fr": "Ensemble d’équipements qui reçoivent une trame Ethernet de diffusion de couche 2. Un routeur ne relaie pas normalement ces diffusions d’un réseau vers un autre.",
+    "en": "A set of devices that receive a Layer 2 Ethernet broadcast frame. A router does not normally forward these broadcasts from one network to another."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un commutateur sépare les domaines de collision port par port, mais sans VLAN il conserve généralement un seul domaine de diffusion pour les ports concernés. Un VLAN crée un domaine de diffusion logique indépendant. Le routage de couche 3 est nécessaire pour communiquer entre deux VLAN.",
+    "en": "A switch separates collision domains port by port, but without VLANs it generally keeps one broadcast domain for the relevant ports. A VLAN creates an independent logical broadcast domain. Layer 3 routing is required for communication between two VLANs."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  PC1[\"PC-A · VLAN 10\"] --> SW1[\"Commutateur 1\"]\n  PC2[\"PC-B · VLAN 20\"] --> SW1\n  PC3[\"PC-C · VLAN 10\"] --> SW2[\"Commutateur 2\"]\n  PC4[\"PC-D · VLAN 30\"] --> SW2\n  SW1 -->|\"Trunk 802.1Q : VLAN 10, 20, 30\"| SW2",
+    "en": "flowchart LR\n  PC1[\"PC-A · VLAN 10\"] --> SW1[\"Switch 1\"]\n  PC2[\"PC-B · VLAN 20\"] --> SW1\n  PC3[\"PC-C · VLAN 10\"] --> SW2[\"Switch 2\"]\n  PC4[\"PC-D · VLAN 30\"] --> SW2\n  SW1 -->|\"802.1Q trunk: VLAN 10, 20, 30\"| SW2"
+   },
+   "caption": {
+    "fr": "Trois VLAN répartis sur deux commutateurs",
+    "en": "Three VLANs spread across two switches"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans ce réseau, PC-A et PC-C appartiennent au VLAN 10 : ils peuvent échanger des trames de couche 2 à travers le trunk. PC-B (VLAN 20) et PC-D (VLAN 30) sont dans d’autres domaines de diffusion. Pour communiquer entre VLAN, ils doivent utiliser une passerelle de couche 3, étudiée au chapitre suivant.",
+    "en": "In this network, PC-A and PC-C belong to VLAN 10: they can exchange Layer 2 frames through the trunk. PC-B (VLAN 20) and PC-D (VLAN 30) are in different broadcast domains. To communicate between VLANs, they must use a Layer 3 gateway, covered in the next chapter."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "VLAN et ports d’accès",
+    "en": "VLANs and access ports"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **VLAN** (Virtual Local Area Network) est un réseau local logique créé dans l’infrastructure de commutation. Il regroupe des ports et des équipements dans un même domaine de diffusion, même si les équipements sont branchés sur des commutateurs différents. La segmentation permet de séparer, par exemple, les étudiants, l’administration, les serveurs et la gestion du réseau.",
+    "en": "A **VLAN** (Virtual Local Area Network) is a logical local network created in a switching infrastructure. It groups ports and devices into one broadcast domain, even when the devices are connected to different switches. Segmentation can separate students, administration, servers and network management."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "VLAN",
+    "en": "VLAN"
+   },
+   "text": {
+    "fr": "Réseau local virtuel qui regroupe logiquement des ports de commutation dans un domaine de diffusion distinct des autres VLAN.",
+    "en": "A virtual local area network that logically groups switching ports into a broadcast domain separate from other VLANs."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un port en mode **access** transporte normalement le trafic d’un seul VLAN. Les trames de l’équipement final sont non étiquetées sur ce lien ; le commutateur associe le port au VLAN configuré. Sur un commutateur Cisco, un port d’accès doit être affecté explicitement au VLAN voulu.",
+    "en": "An **access** port normally carries traffic for a single VLAN. Frames from the end device are untagged on this link; the switch associates the port with the configured VLAN. On a Cisco switch, an access port should be explicitly assigned to the intended VLAN."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Commutateur       Port       VLAN       Usage\nSW1               Fa0/1      10         Étudiants\nSW1               Fa0/2      20         Administration\nSW2               Fa0/3      10         Étudiants\nSW2               Fa0/4      30         Serveurs",
+   "code_en": "Switch            Port       VLAN       Purpose\nSW1               Fa0/1      10         Students\nSW1               Fa0/2      20         Administration\nSW2               Fa0/3      10         Students\nSW2               Fa0/4      30         Servers",
+   "caption": {
+    "fr": "Exemple d’affectation logique",
+    "en": "Example of a logical assignment"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les identifiants VLAN 1 à 4094 sont disponibles dans le format 802.1Q, avec des valeurs réservées par le standard. Sur les commutateurs Cisco, la plage normale et la plage étendue dépendent du modèle et de la version. Ne supposez pas qu’un VLAN existe partout : il doit être créé ou distribué selon le mécanisme de gestion utilisé.",
+    "en": "VLAN identifiers 1 through 4094 are available in the 802.1Q format, with some values reserved by the standard. On Cisco switches, the normal and extended ranges depend on the model and software version. Do not assume that a VLAN exists everywhere: it must be created or distributed through the management mechanism in use."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Trunks et encapsulation IEEE 802.1Q",
+    "en": "Trunks and IEEE 802.1Q encapsulation"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un port **trunk** transporte plusieurs VLAN sur une même liaison entre commutateurs ou entre un commutateur et un équipement de couche 3. L’encapsulation IEEE 802.1Q ajoute une étiquette de quatre octets à la trame Ethernet afin d’indiquer le VLAN auquel elle appartient.",
+    "en": "A **trunk** port carries several VLANs over one link between switches or between a switch and a Layer 3 device. IEEE 802.1Q encapsulation adds a four-byte tag to the Ethernet frame to identify its VLAN."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Trunk",
+    "en": "Trunk"
+   },
+   "text": {
+    "fr": "Liaison de commutation qui transporte plusieurs VLAN grâce à une identification de VLAN dans les trames, généralement avec IEEE 802.1Q.",
+    "en": "A switching link that carries several VLANs by identifying the VLAN in each frame, usually with IEEE 802.1Q."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  D[\"MAC destination<br/>6 octets\"] --> S[\"MAC source<br/>6 octets\"]\n  S --> T[\"Tag 802.1Q<br/>4 octets\"]\n  T --> E[\"EtherType<br/>2 octets\"]\n  E --> P[\"Données et bourrage\"]\n  P --> F[\"FCS<br/>4 octets\"]",
+    "en": "flowchart LR\n  D[\"Destination MAC<br/>6 bytes\"] --> S[\"Source MAC<br/>6 bytes\"]\n  S --> T[\"802.1Q tag<br/>4 bytes\"]\n  T --> E[\"EtherType<br/>2 bytes\"]\n  E --> P[\"Data and padding\"]\n  P --> F[\"FCS<br/>4 bytes\"]"
+   },
+   "caption": {
+    "fr": "Position de l’étiquette 802.1Q dans une trame",
+    "en": "Position of the 802.1Q tag in a frame"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’étiquette contient notamment le TPID (souvent 0x8100) et le TCI. Le TCI comprend la priorité 802.1p (PCP, 3 bits), l’indicateur DEI (1 bit) et l’identifiant VLAN (VID, 12 bits). L’étiquette est insérée entre l’adresse MAC source et le champ EtherType ; elle ajoute donc quatre octets à la trame.",
+    "en": "The tag includes the TPID (often 0x8100) and the TCI. The TCI contains the 802.1p priority (PCP, 3 bits), the DEI indicator (1 bit) and the VLAN identifier (VID, 12 bits). The tag is inserted between the source MAC address and the EtherType field, adding four bytes to the frame."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **VLAN natif** est le VLAN dont les trames sont transmises sans étiquette sur un trunk Cisco 802.1Q par défaut. Les deux extrémités du trunk doivent avoir une configuration cohérente. Les **VLAN autorisés** (allowed VLANs) déterminent quels VLAN peuvent traverser le trunk ; un VLAN non autorisé ne passe pas sur cette liaison.",
+    "en": "The **native VLAN** is the VLAN whose frames are sent untagged on a Cisco 802.1Q trunk by default. Both trunk endpoints must use consistent settings. **Allowed VLANs** specify which VLANs may cross the trunk; a VLAN that is not allowed does not pass through that link."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne confondez pas le VLAN natif et le VLAN de gestion. Le VLAN natif concerne le traitement des trames non étiquetées sur un trunk ; le VLAN de gestion héberge les adresses IP utilisées pour administrer les commutateurs. Il est préférable de choisir un VLAN natif dédié et de ne pas utiliser VLAN 1 pour les postes utilisateurs.",
+    "en": "Do not confuse the native VLAN with the management VLAN. The native VLAN controls how untagged frames are handled on a trunk; the management VLAN carries the IP addresses used to administer switches. Prefer a dedicated native VLAN and do not use VLAN 1 for user devices."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Configuration et vérification des VLAN et trunks",
+    "en": "Configuring and verifying VLANs and trunks"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les commandes ci-dessous suivent la syntaxe Cisco IOS courante. La syntaxe exacte dépend du modèle et de la version du commutateur. Sur certains modèles récents, 802.1Q est la seule encapsulation disponible ; une commande explicite de sélection de l’encapsulation peut donc être absente.",
+    "en": "The commands below follow common Cisco IOS syntax. Exact syntax depends on the switch model and software version. On some recent models, 802.1Q is the only available encapsulation, so an explicit encapsulation-selection command may not exist."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "enable\nconfigure terminal\n\nvlan 10\n name ETUDIANTS\nvlan 20\n name ADMINISTRATION\nvlan 99\n name GESTION\n\ninterface fastethernet 0/1\n switchport mode access\n switchport access vlan 10\n\ninterface fastethernet 0/2\n switchport mode access\n switchport access vlan 20\nend",
+   "caption": {
+    "fr": "Créer des VLAN et affecter des ports",
+    "en": "Create VLANs and assign access ports"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\ninterface gigabitethernet 0/1\n switchport mode trunk\n switchport trunk native vlan 99\n switchport trunk allowed vlan 10,20,99\nend",
+   "caption": {
+    "fr": "Configurer un trunk 802.1Q",
+    "en": "Configure an 802.1Q trunk"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les commandes de vérification permettent de comparer la configuration attendue avec l’état réel :",
+    "en": "Verification commands help compare the intended configuration with the actual state:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "show vlan brief : VLAN présents et ports d’accès affectés.",
+     "en": "show vlan brief: VLANs present and assigned access ports."
+    },
+    {
+     "fr": "show interfaces trunk : trunks actifs, VLAN natif et VLAN autorisés.",
+     "en": "show interfaces trunk: active trunks, native VLAN and allowed VLANs."
+    },
+    {
+     "fr": "show interfaces gigabitethernet 0/1 switchport : mode opérationnel et paramètres du port.",
+     "en": "show interfaces gigabitethernet 0/1 switchport: operational mode and port settings."
+    },
+    {
+     "fr": "show mac address-table dynamic : adresses MAC apprises, VLAN et ports.",
+     "en": "show mac address-table dynamic: learned MAC addresses, VLANs and ports."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Vérifier la séparation de deux VLAN",
+    "en": "Verifying separation between two VLANs"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un laboratoire de l’Université possède deux groupes : les étudiants (VLAN 10) et l’administration (VLAN 20). PC-A est connecté à SW1 Fa0/1 et PC-B à SW2 Fa0/1. Les deux commutateurs sont reliés par un trunk qui autorise les VLAN 10 et 20.",
+      "en": "A university lab has two groups: students (VLAN 10) and administration (VLAN 20). PC-A is connected to SW1 Fa0/1 and PC-B to SW2 Fa0/1. The two switches are connected by a trunk that allows VLANs 10 and 20."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Créez les VLAN 10 et 20 sur les deux commutateurs.",
+       "en": "Create VLANs 10 and 20 on both switches."
+      },
+      {
+       "fr": "Affectez Fa0/1 de chaque commutateur au VLAN correspondant à son poste.",
+       "en": "Assign Fa0/1 on each switch to the VLAN used by its connected workstation."
+      },
+      {
+       "fr": "Configurez le trunk entre les commutateurs et autorisez les VLAN 10 et 20.",
+       "en": "Configure the trunk between the switches and allow VLANs 10 and 20."
+      },
+      {
+       "fr": "Vérifiez avec show vlan brief et show interfaces trunk.",
+       "en": "Verify with show vlan brief and show interfaces trunk."
+      },
+      {
+       "fr": "Testez la communication entre deux postes du même VLAN ; elle doit fonctionner si l’adressage IP est correct.",
+       "en": "Test communication between two workstations in the same VLAN; it should work if IP addressing is correct."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un poste du VLAN 10 ne communique pas directement avec un poste du VLAN 20 sans équipement de couche 3. Ce résultat est normal : le trunk transporte les deux VLAN, mais il ne réalise pas leur routage.",
+      "en": "A workstation in VLAN 10 does not communicate directly with a workstation in VLAN 20 without a Layer 3 device. This is expected: the trunk carries both VLANs but does not route between them."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Agrégation de liens : EtherChannel, LACP et PAgP",
+    "en": "Link aggregation: EtherChannel, LACP and PAgP"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "**EtherChannel** regroupe plusieurs liens physiques Ethernet en une seule liaison logique appelée Port-channel. Les commutateurs peuvent ainsi augmenter la capacité disponible et conserver une liaison si un lien physique du groupe tombe en panne. Spanning Tree traite normalement le Port-channel comme un seul lien logique.",
+    "en": "**EtherChannel** combines several physical Ethernet links into one logical link called a Port-channel. Switches can increase available capacity and keep a connection if one physical member link fails. Spanning Tree normally treats the Port-channel as one logical link."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "EtherChannel",
+    "en": "EtherChannel"
+   },
+   "text": {
+    "fr": "Mécanisme qui agrège plusieurs liens Ethernet physiques en un lien logique unique, avec répartition des flux et redondance en cas de panne d’un lien membre.",
+    "en": "A mechanism that aggregates several physical Ethernet links into one logical link, providing traffic distribution and redundancy if a member link fails."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Deux protocoles de négociation sont courants sur les équipements Cisco :",
+    "en": "Two negotiation protocols are common on Cisco equipment:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**LACP** (Link Aggregation Control Protocol), normalisé par IEEE 802.1AX et historiquement associé à 802.3ad. Le mode active initie la négociation ; passive répond. Active-active et active-passive peuvent former un groupe ; passive-passive ne le forme pas.",
+     "en": "**LACP** (Link Aggregation Control Protocol), standardized by IEEE 802.1AX and historically associated with 802.3ad. Active initiates negotiation; passive responds. Active-active and active-passive can form a group; passive-passive cannot."
+    },
+    {
+     "fr": "**PAgP** (Port Aggregation Protocol) est un protocole propriétaire Cisco. Desirable initie la négociation ; auto répond. Desirable-desirable et desirable-auto peuvent former un groupe ; auto-auto ne le forme pas.",
+     "en": "**PAgP** (Port Aggregation Protocol) is a Cisco proprietary protocol. Desirable initiates negotiation; auto responds. Desirable-desirable and desirable-auto can form a group; auto-auto cannot."
+    },
+    {
+     "fr": "Le mode statique on force l’agrégation sans négociation ; il exige une configuration cohérente des deux côtés.",
+     "en": "Static on mode forces aggregation without negotiation; both ends must be configured consistently."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  SW1[\"Commutateur 1<br/>Port-channel 1\"] --> L1[\"Lien physique 1\"]\n  SW1 --> L2[\"Lien physique 2\"]\n  SW1 --> L3[\"Lien physique 3\"]\n  L1 --> SW2[\"Commutateur 2<br/>Port-channel 1\"]\n  L2 --> SW2\n  L3 --> SW2",
+    "en": "flowchart LR\n  SW1[\"Switch 1<br/>Port-channel 1\"] --> L1[\"Physical link 1\"]\n  SW1 --> L2[\"Physical link 2\"]\n  SW1 --> L3[\"Physical link 3\"]\n  L1 --> SW2[\"Switch 2<br/>Port-channel 1\"]\n  L2 --> SW2\n  L3 --> SW2"
+   },
+   "caption": {
+    "fr": "EtherChannel entre deux commutateurs",
+    "en": "EtherChannel between two switches"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les ports membres doivent avoir des paramètres compatibles : vitesse, duplex, mode access ou trunk, VLAN natif, liste des VLAN autorisés et paramètres de couche 2. La répartition de charge utilise généralement un hachage basé sur des adresses MAC, IP ou des ports de transport selon le matériel. Elle répartit des flux, pas chaque paquet indépendamment, afin de préserver l’ordre des paquets d’un même flux.",
+    "en": "Member ports must have compatible settings: speed, duplex, access or trunk mode, native VLAN, allowed VLAN list and Layer 2 parameters. Load balancing usually uses a hash based on MAC addresses, IP addresses or transport ports, depending on the hardware. It distributes flows, not individual packets, to preserve packet order within a flow."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\ninterface range gigabitethernet 0/1-2\n channel-group 1 mode active\nexit\n\ninterface port-channel 1\n switchport mode trunk\n switchport trunk allowed vlan 10,20,99\nend\n\nshow etherchannel summary",
+   "caption": {
+    "fr": "Exemple LACP sur deux ports",
+    "en": "LACP example on two ports"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Choisir les modes LACP compatibles",
+    "en": "Choosing compatible LACP modes"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "SW1 doit initier la négociation LACP et SW2 doit accepter la demande. Configurez SW1 en active et SW2 en passive. Les deux commutateurs doivent utiliser les mêmes ports membres et les mêmes paramètres de trunk.",
+      "en": "SW1 must initiate LACP negotiation and SW2 must accept the request. Configure SW1 as active and SW2 as passive. Both switches must use the same member ports and trunk settings."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "! Sur SW1\ninterface range gigabitethernet 0/1-2\n channel-group 1 mode active\n\n! Sur SW2\ninterface range gigabitethernet 0/1-2\n channel-group 1 mode passive\n\n! Vérification sur les deux commutateurs\nshow etherchannel summary"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Si les ports sont compatibles et que LACP est pris en charge des deux côtés, le Port-channel peut se former. Si les deux côtés sont passifs, aucune partie ne commence la négociation : le groupe ne se forme pas.",
+      "en": "If the ports are compatible and both sides support LACP, the Port-channel can form. If both sides are passive, neither starts negotiation and the group does not form."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Dépannage des erreurs de commutation",
+    "en": "Troubleshooting switching errors"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une panne de VLAN ou de trunk se diagnostique en vérifiant d’abord la couche physique, puis la configuration logique. Ne modifiez pas plusieurs paramètres au hasard : observez l’état, formulez une hypothèse, changez un élément et testez à nouveau.",
+    "en": "A VLAN or trunk failure should be diagnosed by checking the physical layer first, then the logical configuration. Do not change several settings at random: observe the state, form a hypothesis, change one item and test again."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**VLAN absent** : le VLAN n’existe pas sur le commutateur ou n’est pas propagé par le mécanisme de gestion ; vérifiez show vlan brief.",
+     "en": "**VLAN missing**: the VLAN does not exist on the switch or is not distributed by the management mechanism; check show vlan brief."
+    },
+    {
+     "fr": "**VLAN non autorisé sur le trunk** : il manque dans la liste allowed VLANs ; vérifiez show interfaces trunk.",
+     "en": "**VLAN not allowed on the trunk**: it is missing from the allowed VLAN list; check show interfaces trunk."
+    },
+    {
+     "fr": "**VLAN natif différent** : les deux extrémités traitent les trames non étiquetées dans des VLAN différents ; harmonisez le VLAN natif.",
+     "en": "**Native VLAN mismatch**: both ends classify untagged frames into different VLANs; make the native VLAN consistent."
+    },
+    {
+     "fr": "**Trunk non établi** : un côté est en access ou la négociation DTP échoue ; vérifiez le mode opérationnel et configurez statiquement le trunk si nécessaire.",
+     "en": "**Trunk not established**: one side is in access mode or DTP negotiation fails; check the operational mode and configure a static trunk if needed."
+    },
+    {
+     "fr": "**EtherChannel incomplet** : paramètres des ports incompatibles ou modes LACP/PAgP non compatibles ; vérifiez show etherchannel summary.",
+     "en": "**Incomplete EtherChannel**: member-port settings are incompatible or LACP/PAgP modes do not match; check show etherchannel summary."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les commandes show permettent de diagnostiquer l’état sans interrompre immédiatement le trafic. Dans un laboratoire, vérifiez aussi les voyants, le câblage, les interfaces administrativement arrêtées et les erreurs de port.",
+    "en": "Show commands help diagnose the state without immediately interrupting traffic. In a lab, also check LEDs, cabling, administratively shut interfaces and port errors."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Sécuriser les ports et la gestion du commutateur",
+    "en": "Securing switch ports and management"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La segmentation réduit la portée d’une diffusion, mais un VLAN n’est pas à lui seul une frontière de sécurité complète. Un équipement de couche 3, les listes de contrôle d’accès et les politiques de pare-feu contrôlent les communications entre VLAN. La sécurité doit donc être appliquée aux ports, aux comptes d’administration et aux chemins de gestion.",
+    "en": "Segmentation reduces the reach of a broadcast, but a VLAN alone is not a complete security boundary. A Layer 3 device, access control lists and firewall policies control communication between VLANs. Security must therefore be applied to ports, administrator accounts and management paths."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Désactivez les ports inutilisés avec shutdown et placez-les dans un VLAN inutilisé.",
+     "en": "Shut down unused ports with shutdown and place them in an unused VLAN."
+    },
+    {
+     "fr": "Évitez d’utiliser VLAN 1 pour les postes et les services ordinaires.",
+     "en": "Avoid using VLAN 1 for workstations and ordinary services."
+    },
+    {
+     "fr": "Créez un VLAN de gestion dédié et limitez son accès aux postes d’administration.",
+     "en": "Create a dedicated management VLAN and restrict access to administrator workstations."
+    },
+    {
+     "fr": "Configurez explicitement les ports d’accès et les trunks ; ne laissez pas un port utilisateur négocier librement un trunk.",
+     "en": "Explicitly configure access ports and trunks; do not allow a user port to negotiate a trunk freely."
+    },
+    {
+     "fr": "Utilisez des mots de passe robustes, SSH plutôt que Telnet, et des permissions d’administration limitées.",
+     "en": "Use strong passwords, SSH instead of Telnet, and limited administrative permissions."
+    },
+    {
+     "fr": "Sur les ports d’accès, étudiez Port Security, BPDU Guard et les protections adaptées au modèle.",
+     "en": "On access ports, consider Port Security, BPDU Guard and protections appropriate to the switch model."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un VLAN de gestion dédié ne remplace pas le contrôle d’accès. Restreignez les connexions d’administration avec des ACL, SSH, des comptes nominatifs et une journalisation appropriée.",
+    "en": "A dedicated management VLAN does not replace access control. Restrict management connections with ACLs, SSH, named accounts and appropriate logging."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un commutateur reçoit une trame dont l’adresse MAC source est AA:AA:AA:AA:AA:AA sur Fa0/3, VLAN 10. Décrivez l’entrée apprise et le traitement d’une trame suivante destinée à une MAC inconnue du VLAN 10.",
+    "en": "A switch receives a frame whose source MAC address is AA:AA:AA:AA:AA:AA on Fa0/3, VLAN 10. Describe the learned entry and the handling of a later frame addressed to an unknown MAC in VLAN 10."
+   },
+   "hints": [
+    {
+     "fr": "La table apprend l’adresse source, le VLAN et le port d’entrée.",
+     "en": "The table learns the source address, VLAN and ingress port."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le commutateur apprend l’association (VLAN 10, AA:AA:AA:AA:AA:AA, Fa0/3). Si la destination d’une trame suivante n’est pas connue dans le VLAN 10, il inonde cette trame sur les autres ports du VLAN 10, sauf Fa0/3. Il ne la diffuse pas dans les VLAN 20 ou 30.",
+      "en": "The switch learns the association (VLAN 10, AA:AA:AA:AA:AA:AA, Fa0/3). If the destination of a later frame is unknown in VLAN 10, the switch floods it through the other ports in VLAN 10, except Fa0/3. It does not flood it into VLANs 20 or 30."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un réseau comporte 24 ports de commutation utilisés en full-duplex, sans VLAN. Combien de domaines de collision et de domaines de diffusion sont généralement présents ? Que devient le nombre de domaines de diffusion si ces ports sont répartis dans trois VLAN ?",
+    "en": "A network has 24 switch ports in use, operating full-duplex, with no VLANs. How many collision domains and broadcast domains are generally present? What happens to the number of broadcast domains if the ports are divided into three VLANs?"
+   },
+   "hints": [
+    {
+     "fr": "Chaque port de commutation sépare les collisions ; chaque VLAN forme un domaine de diffusion.",
+     "en": "Each switch port separates collisions; each VLAN forms a broadcast domain."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Il y a généralement 24 domaines de collision, un par port full-duplex. Sans VLAN, les 24 ports appartiennent à un seul domaine de diffusion. S’ils sont répartis dans trois VLAN, il y a trois domaines de diffusion, sous réserve que les VLAN soient configurés sur les ports concernés.",
+      "en": "There are generally 24 collision domains, one per full-duplex port. Without VLANs, the 24 ports belong to one broadcast domain. If they are divided into three VLANs, there are three broadcast domains, assuming the VLANs are configured on the relevant ports."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une trame Ethernet contient 6 octets d’adresse MAC destination, 6 octets d’adresse MAC source, 2 octets EtherType, 46 octets de données et 4 octets FCS. Quelle est sa longueur sans préambule ? Quelle est sa longueur après insertion de l’étiquette 802.1Q ?",
+    "en": "An Ethernet frame contains a 6-byte destination MAC address, a 6-byte source MAC address, a 2-byte EtherType, 46 bytes of data and a 4-byte FCS. What is its length without a preamble? What is its length after inserting the 802.1Q tag?"
+   },
+   "hints": [
+    {
+     "fr": "L’étiquette 802.1Q ajoute exactement quatre octets.",
+     "en": "The 802.1Q tag adds exactly four bytes."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Sans étiquette : 6 + 6 + 2 + 46 + 4 = 64 octets. Avec 802.1Q : 64 + 4 = 68 octets. Le préambule et le SFD ne sont pas inclus dans ce calcul.",
+      "en": "Without a tag: 6 + 6 + 2 + 46 + 4 = 64 bytes. With 802.1Q: 64 + 4 = 68 bytes. The preamble and SFD are not included in this calculation."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Deux commutateurs sont reliés par un trunk. SW1 utilise le VLAN natif 99, SW2 utilise le VLAN natif 1. Les VLAN 10 et 20 sont autorisés aux deux extrémités. Expliquez le risque et proposez la correction.",
+    "en": "Two switches are connected by a trunk. SW1 uses native VLAN 99 and SW2 uses native VLAN 1. VLANs 10 and 20 are allowed at both ends. Explain the risk and propose a correction."
+   },
+   "hints": [
+    {
+     "fr": "Les trames non étiquetées sont associées au VLAN natif local à chaque extrémité.",
+     "en": "Untagged frames are assigned to the native VLAN configured locally at each end."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Il existe un désaccord de VLAN natif : une trame non étiquetée envoyée par SW1 est classée dans le VLAN 1 par SW2, alors que SW1 l’associe au VLAN 99. Cela peut provoquer une fuite de trafic ou des erreurs de connectivité. Configurez le même VLAN natif, par exemple 99, aux deux extrémités et vérifiez avec show interfaces trunk.",
+      "en": "There is a native VLAN mismatch: an untagged frame sent by SW1 is classified into VLAN 1 by SW2, while SW1 associates it with VLAN 99. This may cause traffic leakage or connectivity errors. Configure the same native VLAN, for example 99, at both ends and verify with show interfaces trunk."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "SW1 est configuré en LACP passive et SW2 en LACP passive. Le Port-channel ne se forme pas. Expliquez pourquoi et proposez une paire de modes compatible.",
+    "en": "SW1 is configured for LACP passive and SW2 is also configured for LACP passive. The Port-channel does not form. Explain why and propose a compatible pair of modes."
+   },
+   "hints": [
+    {
+     "fr": "Le mode passive répond à une négociation mais ne l’initie pas.",
+     "en": "Passive mode responds to negotiation but does not initiate it."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Aucun côté n’initie la négociation : passive-passive ne forme pas le groupe. Configurez active sur SW1 et passive sur SW2, ou active des deux côtés. Vérifiez ensuite les paramètres des ports membres et l’état avec show etherchannel summary.",
+      "en": "Neither side initiates negotiation: passive-passive does not form the group. Configure active on SW1 and passive on SW2, or active on both sides. Then check member-port settings and the state with show etherchannel summary."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Le commutateur apprend les adresses MAC sources et filtre ou inonde les trames dans leur VLAN.",
+     "en": "A switch learns source MAC addresses and filters or floods frames within their VLAN."
+    },
+    {
+     "fr": "Chaque port de commutation sépare un domaine de collision ; chaque VLAN définit un domaine de diffusion.",
+     "en": "Each switch port separates a collision domain; each VLAN defines a broadcast domain."
+    },
+    {
+     "fr": "Un port access transporte un VLAN ; un trunk 802.1Q transporte plusieurs VLAN.",
+     "en": "An access port carries one VLAN; an 802.1Q trunk carries several VLANs."
+    },
+    {
+     "fr": "L’étiquette 802.1Q ajoute quatre octets et contient notamment l’identifiant VLAN.",
+     "en": "The 802.1Q tag adds four bytes and includes the VLAN identifier."
+    },
+    {
+     "fr": "Les deux extrémités d’un trunk doivent avoir des VLAN natifs et des listes de VLAN autorisés cohérents.",
+     "en": "Both ends of a trunk need consistent native VLANs and allowed VLAN lists."
+    },
+    {
+     "fr": "EtherChannel agrège plusieurs liens ; LACP et PAgP ont des modes de négociation distincts.",
+     "en": "EtherChannel aggregates several links; LACP and PAgP use different negotiation modes."
+    },
+    {
+     "fr": "Les commandes show permettent de vérifier VLAN, trunks, table MAC et EtherChannel.",
+     "en": "Show commands verify VLANs, trunks, the MAC table and EtherChannel."
+    },
+    {
+     "fr": "La sécurité exige des ports inutilisés désactivés, un VLAN de gestion dédié et un accès d’administration limité.",
+     "en": "Security requires unused ports to be shut down, a dedicated management VLAN and restricted administrative access."
+    }
+   ]
+  }
+ ]
+}
