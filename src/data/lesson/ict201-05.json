@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Identifier les anomalies de conception.",
+      "en": "Identify design anomalies."
+    },
+    {
+      "fr": "Comprendre les dépendances fonctionnelles.",
+      "en": "Understand functional dependencies."
+    },
+    {
+      "fr": "Appliquer les formes normales jusqu’à la 3FN.",
+      "en": "Apply normal forms up to 3NF."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Pourquoi normaliser ?",
+        "en": "Why normalise?"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une table mal conçue répète parfois les mêmes informations dans plusieurs lignes. Cela provoque des anomalies d’**insertion** (impossible d’ajouter une information indépendamment), de **mise à jour** (il faut modifier plusieurs lignes et on risque des incohérences) et de **suppression** (supprimer une ligne efface involontairement une information utile). La normalisation organise les données pour réduire les redondances et préserver la cohérence.",
+        "en": "A poorly designed table may repeat the same information in several rows. This causes **insertion** anomalies (a fact cannot be added independently), **update** anomalies (several rows must be changed, risking inconsistency) and **deletion** anomalies (deleting one row accidentally removes useful information). Normalisation organises data to reduce redundancy and preserve consistency."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Dépendances fonctionnelles et clés",
+        "en": "Functional dependencies and keys"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une dépendance **X → Y** signifie que deux lignes ayant la même valeur de X doivent avoir la même valeur de Y. Exemple : matricule → nom, si chaque matricule désigne un seul étudiant. Une clé candidate est un ensemble minimal d’attributs qui détermine tous les attributs de la relation. La fermeture X⁺ contient tous les attributs déterminés par X et aide à vérifier si X est une super-clé.",
+        "en": "A dependency **X → Y** means that two rows with the same X value must have the same Y value. Example: student_id → name, if each ID identifies one student. A candidate key is a minimal set of attributes that determines all attributes in the relation. The closure X⁺ contains all attributes determined by X and helps determine whether X is a superkey."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "1FN, 2FN, 3FN et BCNF",
+        "en": "1NF, 2NF, 3NF and BCNF"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "**1FN** : chaque cellule contient une valeur atomique et il n’existe pas de groupe répétitif. **2FN** : la relation est en 1FN et chaque attribut non-clé dépend de toute clé candidate composée, pas seulement d’une partie. **3FN** : la relation est en 2FN et aucun attribut non-clé ne dépend transitivement d’une clé. **BCNF** : pour toute dépendance non triviale X → Y, X doit être une super-clé. Une bonne décomposition doit être sans perte et, si possible, préserver les dépendances.",
+        "en": "**1NF**: each cell contains an atomic value and there are no repeating groups. **2NF**: the relation is in 1NF and every non-key attribute depends on the whole composite candidate key, not just part of it. **3NF**: the relation is in 2NF and no non-key attribute depends transitively on a key. **BCNF**: for every non-trivial dependency X → Y, X must be a superkey. A good decomposition should be lossless and, where possible, preserve dependencies."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Dans COMMANDE(num_commande, date, id_client, nom_client), on sait que id_client → nom_client. Identifie la redondance et propose une décomposition.",
+        "en": "In ORDER(order_id, date, customer_id, customer_name), we know customer_id → customer_name. Identify the redundancy and propose a decomposition."
+      },
+      "hints": [
+        {
+          "fr": "Le nom du client dépend de son identifiant, pas de chaque commande.",
+          "en": "The customer name depends on the customer ID, not on each order."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "Créer CLIENT(id_client, nom_client) et COMMANDE(num_commande, date, id_client). La table COMMANDE conserve id_client comme clé étrangère ; le nom du client n’est stocké qu’une fois.",
+            "en": "Create CUSTOMER(customer_id, customer_name) and ORDER(order_id, date, customer_id). ORDER keeps customer_id as a foreign key; the customer name is stored only once."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "La normalisation réduit les anomalies d’insertion, mise à jour et suppression.",
+          "en": "Normalisation reduces insertion, update and deletion anomalies."
+        },
+        {
+          "fr": "X → Y signifie que X détermine fonctionnellement Y.",
+          "en": "X → Y means X functionally determines Y."
+        },
+        {
+          "fr": "1FN : atomicité ; 2FN : dépendance à toute la clé ; 3FN : pas de dépendance transitive.",
+          "en": "1NF: atomicity; 2NF: dependence on the whole key; 3NF: no transitive dependency."
+        }
+      ]
+    }
+  ]
+}
