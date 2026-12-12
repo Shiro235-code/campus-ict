@@ -85,8 +85,6 @@ La revue de code examine lisibilité, logique, sécurité, tests et cohérence a
 Les métriques servent à observer une tendance, pas à classer les développeurs. Définissez leur mode de calcul, leur période et leurs limites. Une hausse des défauts peut provenir d'une meilleure détection plutôt que d'une baisse de qualité. Reliez toujours les chiffres aux risques et aux retours des utilisateurs.
 
 ::h Exercices corrigés
-::end
-
 ::exercise 1
 Distinguez vérification et validation pour un portail de notes.
 ::hint
@@ -224,8 +222,6 @@ A code review examines readability, logic, security, tests and architectural con
 Metrics help observe trends; they should not rank developers. Define their calculation, period and limitations. A rise in reported defects may result from better detection rather than lower quality. Always relate figures to risks and user feedback.
 
 ::h Worked exercises
-::end
-
 ::exercise 1
 Distinguish verification and validation for a grade portal.
 ::hint

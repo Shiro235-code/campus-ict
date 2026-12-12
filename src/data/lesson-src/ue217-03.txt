@@ -113,8 +113,6 @@ Demande initiale : « Le portail doit être rapide et fonctionner avec un mauvai
 Les seuils doivent être confirmés par les utilisateurs et testés dans des conditions documentées. Ils ne sont pas universels : précisez le réseau, l'appareil et le volume de données de référence.
 
 ::h Exercices corrigés
-::end
-
 ::exercise 1
 Classez : (a) créer un compte ; (b) 95 % des pages répondent en moins de 2 secondes ; (c) seuls les enseignants peuvent publier les notes.
 ::hint
@@ -280,8 +278,6 @@ Initial request: “The portal must be fast and work with a poor network.” Aft
 Stakeholders must confirm the thresholds, which must be tested under documented conditions. They are not universal: specify the reference network, device and data volume.
 
 ::h Worked exercises
-::end
-
 ::exercise 1
 Classify: (a) create an account; (b) 95% of pages respond within 2 seconds; (c) only lecturers may publish grades.
 ::hint

@@ -131,8 +131,6 @@ La **refactorisation** améliore la structure interne sans changer le comporteme
 ::p
 Procédez par petites étapes : établissez les tests de référence, modifiez un élément, exécutez les tests, examinez le diff et recommencez. Ne combinez pas une refactorisation importante avec une modification fonctionnelle non testée. La couverture de tests aide mais ne prouve pas à elle seule l'absence de régression.
 ::h Exercices corrigés
-::end
-
 ::exercise 1
 Expliquez la différence entre classe et objet, puis donnez un exemple avec Etudiant.
 ::hint
@@ -316,8 +314,6 @@ Strategy avoids long chains of conditions scattered throughout the code. However
 ::p
 Proceed in small steps: establish baseline tests, change one element, run tests, inspect the diff and repeat. Do not combine a major refactoring with an untested functional change. Test coverage helps but does not by itself prove the absence of regressions.
 ::h Worked exercises
-::end
-
 ::exercise 1
 Explain the difference between a class and an object, using Student as an example.
 ::hint

@@ -94,8 +94,6 @@ Architecture Decision Record : document bref et versionné qui consigne une déc
 Exemple de décision : « Le portail démarre comme monolithe modulaire car l'équipe est réduite et le domaine évolue. Les modules exposent des interfaces internes ; une extraction future sera étudiée si la charge ou l'organisation le justifie. » Cette justification évite de confondre une décision provisoire avec une règle intangible.
 
 ::h Exercices corrigés
-::end
-
 ::exercise 1
 Associez présentation, règles métier et accès aux données aux responsabilités d'un portail universitaire.
 ::hint
@@ -242,8 +240,6 @@ Architecture Decision Record: a short, versioned document recording an architect
 Example decision: “The portal starts as a modular monolith because the team is small and the domain is evolving. Modules expose internal interfaces; future extraction will be considered if measured load or organization justifies it.” This rationale prevents a temporary decision from being mistaken for an unchangeable rule.
 
 ::h Worked exercises
-::end
-
 ::exercise 1
 Map presentation, business rules and data access to responsibilities in a university portal.
 ::hint

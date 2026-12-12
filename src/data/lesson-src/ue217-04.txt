@@ -150,8 +150,6 @@ Pour une bibliothèque, la demande « un étudiant emprunte un livre » conduit 
 Ces vues se complètent sans se substituer les unes aux autres. Le cas d'utilisation décrit l'objectif, les classes structurent les données, la séquence montre les échanges et les états décrivent les transitions autorisées.
 
 ::h Exercices corrigés
-::end
-
 ::exercise 1
 Dans un système de bibliothèque, identifiez deux acteurs et trois cas d'utilisation pertinents.
 ::hint
@@ -354,8 +352,6 @@ For a library, “a student borrows a book” first leads to a Request loan use 
 These views complement one another without replacing one another. The use case describes the goal, classes structure data, the sequence shows exchanges and states describe allowed transitions.
 
 ::h Worked exercises
-::end
-
 ::exercise 1
 For a library system, identify two actors and three relevant use cases.
 ::hint

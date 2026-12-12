@@ -106,8 +106,6 @@ Une pull request (ou merge request) propose l'intégration d'une branche. Elle p
 ::p
 Le versionnement sémantique utilise MAJOR.MINOR.PATCH : MAJOR pour une rupture de compatibilité, MINOR pour une fonctionnalité compatible, PATCH pour une correction compatible. Les tags nomment des commits, par exemple v1.4.2. Une publication associe un tag, des notes et les artefacts livrés. La convention doit être appliquée de façon cohérente au projet.
 ::h Exercices corrigés
-::end
-
 ::exercise 1
 Associez les trois zones Git aux commandes add, commit et push.
 ::hint
@@ -266,8 +264,6 @@ A pull request (or merge request) proposes integrating a branch. It explains pur
 ::p
 Semantic versioning uses MAJOR.MINOR.PATCH: MAJOR for breaking compatibility, MINOR for compatible functionality, PATCH for compatible fixes. Tags name commits, for example v1.4.2. A release associates a tag, notes and delivered artefacts. Apply the convention consistently across the project.
 ::h Worked exercises
-::end
-
 ::exercise 1
 Match the Git areas with add, commit and push.
 ::hint
