@@ -1,0 +1,735 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir le contexte, le périmètre et les critères d’appréciation des risques",
+   "en": "Define the context, scope and criteria for risk assessment"
+  },
+  {
+   "fr": "Inventorier les actifs, les événements redoutés, les menaces et les vulnérabilités",
+   "en": "Inventory assets, feared events, threats and vulnerabilities"
+  },
+  {
+   "fr": "Appliquer une estimation qualitative avec une échelle de vraisemblance et de gravité de 1 à 4",
+   "en": "Apply qualitative estimation using 1-to-4 likelihood and severity scales"
+  },
+  {
+   "fr": "Calculer une estimation quantitative à l’aide de SLE, ARO et ALE",
+   "en": "Calculate quantitative estimates using SLE, ARO and ALE"
+  },
+  {
+   "fr": "Prioriser les risques selon les critères d’acceptation de l’organisation",
+   "en": "Prioritize risks according to the organization’s acceptance criteria"
+  },
+  {
+   "fr": "Documenter les résultats dans un registre et des fiches de risque",
+   "en": "Document results in a risk register and risk sheets"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Établir le contexte et le périmètre",
+    "en": "Establishing the context and scope"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’analyse commence par une question : quel système, processus ou service veut-on protéger, et pour quelles raisons ? Le périmètre doit être suffisamment précis pour éviter une analyse trop générale, mais assez large pour inclure les dépendances qui influencent réellement le risque.",
+    "en": "The assessment begins with a question: which system, process or service must be protected, and why? The scope must be precise enough to avoid an overly general analysis, but broad enough to include dependencies that materially affect risk."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Périmètre** : applications, données, sites, réseaux, utilisateurs, prestataires et périodes concernés.",
+     "en": "**Scope**: applications, data, sites, networks, users, suppliers and relevant periods."
+    },
+    {
+     "fr": "**Objectifs métier** : activités que le système doit soutenir et résultats attendus.",
+     "en": "**Business objectives**: activities the system must support and expected outcomes."
+    },
+    {
+     "fr": "**Parties prenantes** : propriétaires des actifs, utilisateurs, direction, équipes informatiques, fournisseurs et autorités concernées.",
+     "en": "**Stakeholders**: asset owners, users, management, IT teams, suppliers and relevant authorities."
+    },
+    {
+     "fr": "**Critères d’impact** : conséquences opérationnelles, humaines, financières, juridiques et réputationnelles.",
+     "en": "**Impact criteria**: operational, human, financial, legal and reputational consequences."
+    },
+    {
+     "fr": "**Critères d’acceptation** : niveaux de risque que l’organisation peut conserver ou doit traiter.",
+     "en": "**Acceptance criteria**: risk levels the organization may retain or must treat."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Contexte d’analyse",
+    "en": "Assessment context"
+   },
+   "text": {
+    "fr": "Ensemble des objectifs, limites, dépendances, parties prenantes et critères qui encadrent une analyse de risques.",
+    "en": "The set of objectives, boundaries, dependencies, stakeholders and criteria that frame a risk assessment."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Définissez également les échelles de vraisemblance et de gravité avant de noter les scénarios. Les mêmes mots et les mêmes seuils doivent être utilisés par toutes les personnes qui participent à l’évaluation.",
+    "en": "Define likelihood and severity scales before rating scenarios. The same terms and thresholds must be used by everyone participating in the assessment."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Inventorier et valoriser les actifs",
+    "en": "Inventorying and valuing assets"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’inventaire recense les actifs primordiaux et les actifs supports qui contribuent au service étudié. Pour chaque actif, précisez son propriétaire, son emplacement, ses utilisateurs, ses dépendances, les informations traitées et les conséquences d’une perte.",
+    "en": "The inventory identifies primary and supporting assets that contribute to the service being assessed. For each asset, specify its owner, location, users, dependencies, information handled and the consequences of its loss."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La valorisation peut prendre en compte :",
+    "en": "Valuation may consider:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Le coût de remplacement ou de restauration.",
+     "en": "Replacement or restoration cost."
+    },
+    {
+     "fr": "La sensibilité des données et les obligations de confidentialité.",
+     "en": "Data sensitivity and confidentiality obligations."
+    },
+    {
+     "fr": "L’importance de l’actif pour les processus métier.",
+     "en": "The asset’s importance to business processes."
+    },
+    {
+     "fr": "Le temps maximal d’indisponibilité acceptable.",
+     "en": "The maximum acceptable downtime."
+    },
+    {
+     "fr": "Les effets sur les clients, les étudiants, les patients, les partenaires ou les citoyens.",
+     "en": "Effects on customers, students, patients, partners or citizens."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **événement redouté** décrit la situation que l’organisation veut éviter, par exemple la divulgation d’un dossier, la modification d’une note ou l’indisponibilité d’un service. Il permet de relier la valeur d’un actif aux conséquences métier.",
+    "en": "A **feared event** describes the situation the organization wants to prevent, such as disclosure of a record, alteration of a grade or unavailability of a service. It connects an asset’s value to business consequences."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Événement redouté",
+    "en": "Feared event"
+   },
+   "text": {
+    "fr": "Situation indésirable qui affecte un actif primordial ou un processus métier et entraîne des conséquences pour l’organisation.",
+    "en": "An unwanted situation affecting a primary asset or business process and causing consequences for the organization."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Identifier les menaces et les vulnérabilités",
+    "en": "Identifying threats and vulnerabilities"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’identification recherche les causes possibles d’un événement redouté et les faiblesses qui pourraient être exploitées. Le support de cours classe les menaces selon leur origine :",
+    "en": "Identification looks for possible causes of a feared event and weaknesses that could be exploited. The course material classifies threats by origin:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Humaines malveillantes** : cybercriminalité, espionnage, sabotage, fraude ou abus d’un compte interne.",
+     "en": "**Malicious human threats**: cybercrime, espionage, sabotage, fraud or abuse of an internal account."
+    },
+    {
+     "fr": "**Humaines non malveillantes** : erreur de manipulation, négligence, mauvaise configuration ou perte d’un équipement.",
+     "en": "**Non-malicious human threats**: handling error, negligence, misconfiguration or loss of equipment."
+    },
+    {
+     "fr": "**Techniques** : panne matérielle, défaut logiciel, obsolescence, mauvaise configuration ou rupture de service.",
+     "en": "**Technical threats**: hardware failure, software defect, obsolescence, misconfiguration or service outage."
+    },
+    {
+     "fr": "**Environnementales** : incendie, inondation, foudre, coupure électrique ou défaillance de climatisation.",
+     "en": "**Environmental threats**: fire, flood, lightning, power failure or cooling failure."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les vulnérabilités peuvent être techniques (logiciel non corrigé, service exposé), organisationnelles (droits excessifs, absence de procédure) ou humaines (formation insuffisante, erreur, ingénierie sociale). Un scénario doit préciser la source de menace, le chemin possible, l’actif visé et l’événement redouté.",
+    "en": "Vulnerabilities may be technical (unpatched software, exposed service), organizational (excessive rights, missing procedure) or human (insufficient training, error, social engineering). A scenario should specify the threat source, possible path, targeted asset and feared event."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les identifiants CVE et les scores CVSS aident à qualifier les vulnérabilités techniques :",
+    "en": "CVE identifiers and CVSS scores help qualify technical vulnerabilities:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**CVE** identifie de manière unique une vulnérabilité connue, par exemple CVE-2021-44228 pour Log4Shell.",
+     "en": "**CVE** uniquely identifies a known vulnerability, for example CVE-2021-44228 for Log4Shell."
+    },
+    {
+     "fr": "**CVSS v3.1** attribue un score technique de 0 à 10 à partir de métriques d’exploitabilité et d’impact.",
+     "en": "**CVSS v3.1** assigns a technical score from 0 to 10 based on exploitability and impact metrics."
+    },
+    {
+     "fr": "Les niveaux CVSS sont généralement : aucun 0,0 ; faible 0,1–3,9 ; moyen 4,0–6,9 ; élevé 7,0–8,9 ; critique 9,0–10,0.",
+     "en": "CVSS severity levels are generally: none 0.0; low 0.1–3.9; medium 4.0–6.9; high 7.0–8.9; critical 9.0–10.0."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "CVSS",
+    "en": "CVSS"
+   },
+   "text": {
+    "fr": "Common Vulnerability Scoring System : système de notation de la sévérité technique d’une vulnérabilité. Le score aide à comparer des failles, mais ne représente pas à lui seul le risque métier d’une organisation.",
+    "en": "Common Vulnerability Scoring System: a system for rating the technical severity of a vulnerability. The score helps compare flaws, but does not by itself represent an organization’s business risk."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une vulnérabilité CVSS critique sur un équipement isolé et non utilisé peut être moins prioritaire qu’une faille de sévérité moyenne exposée sur un service essentiel. La priorité dépend aussi de l’exposition, de l’existence d’un exploit connu, des contrôles compensatoires et de la valeur de l’actif.",
+    "en": "A critical CVSS vulnerability on an isolated, unused device may be less urgent than a medium-severity flaw exposed on an essential service. Priority also depends on exposure, known exploits, compensating controls and asset value."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "STRIDE peut aider à examiner les catégories de menaces : usurpation d’identité (Spoofing), altération (Tampering), répudiation (Repudiation), divulgation d’information (Information Disclosure), déni de service (Denial of Service) et élévation de privilèges (Elevation of Privilege). Un arbre d’attaque représente les chemins possibles vers un objectif redouté, sans supposer qu’un seul chemin existe.",
+    "en": "STRIDE can help examine threat categories: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service and Elevation of Privilege. An attack tree represents possible paths to a feared objective without assuming that only one path exists."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les outils de découverte et de scan doivent être utilisés dans un cadre autorisé. Nmap sert notamment à découvrir des hôtes et des services ; des outils comme OpenVAS/Greenbone ou Nessus peuvent rechercher des vulnérabilités. Avant tout scan, obtenez une autorisation écrite, définissez les adresses, les horaires, les tests permis et les contacts d’urgence. Évitez les tests intrusifs non autorisés en production.",
+    "en": "Discovery and scanning tools must be used in an authorized environment. Nmap is used in particular to discover hosts and services; tools such as OpenVAS/Greenbone or Nessus can search for vulnerabilities. Before any scan, obtain written authorization, define addresses, time windows, permitted tests and emergency contacts. Avoid unauthorized intrusive tests in production."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Estimation qualitative et matrice de criticité",
+    "en": "Qualitative estimation and criticality matrix"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’estimation qualitative utilise des échelles simples. L’exemple suivant emploie quatre niveaux ; l’organisation peut adapter les libellés et les seuils à son contexte.",
+    "en": "Qualitative estimation uses simple scales. The following example uses four levels; the organization may adapt the labels and thresholds to its context."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Note  Vraisemblance                 Gravité de l'impact\n1     Rare                          Négligeable\n2     Peu probable                  Limitée\n3     Probable                      Majeure\n4     Très probable                 Sévère",
+   "caption": {
+    "fr": "Échelles de vraisemblance et de gravité",
+    "en": "Likelihood and severity scales"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une matrice simple calcule un score en multipliant la vraisemblance par la gravité. Les seuils ci-dessous sont illustratifs ; ils doivent être validés par l’organisation.",
+    "en": "A simple matrix calculates a score by multiplying likelihood by severity. The thresholds below are illustrative and must be approved by the organization."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Impact \\ Vraisemblance | 1 Rare | 2 Peu probable | 3 Probable | 4 Très probable\n1 Négligeable           | 1 Vert | 2 Vert         | 3 Vert     | 4 Vert\n2 Limitée               | 2 Vert | 4 Vert         | 6 Orange   | 8 Orange\n3 Majeure               | 3 Vert | 6 Orange       | 9 Rouge    | 12 Rouge\n4 Sévère                | 4 Vert | 8 Orange       | 12 Rouge   | 16 Rouge",
+   "caption": {
+    "fr": "Matrice illustrative vraisemblance × gravité",
+    "en": "Illustrative likelihood × severity matrix"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  S[\"Score vraisemblance × gravité\"] --> V[\"Vert<br/>Surveillance normale\"]\n  S --> O[\"Orange<br/>Traitement planifié\"]\n  S --> R[\"Rouge<br/>Priorité élevée\"]",
+    "en": "flowchart LR\n  S[\"Likelihood × severity score\"] --> V[\"Green<br/>Normal monitoring\"]\n  S --> O[\"Orange<br/>Planned treatment\"]\n  S --> R[\"Red<br/>High priority\"]"
+   },
+   "caption": {
+    "fr": "Interpréter les zones de la matrice",
+    "en": "Interpreting the matrix zones"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le score permet de comparer et de classer les scénarios, mais ne remplace pas le jugement. Une conséquence humaine grave ou une obligation légale peut imposer une priorité élevée même si le produit numérique est modéré.",
+    "en": "The score helps compare and rank scenarios, but does not replace judgement. A severe human consequence or legal obligation may require high priority even when the numerical product is moderate."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Évaluer le risque d’indisponibilité d’un portail",
+    "en": "Assessing the risk of portal unavailability"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un portail d’inscription dépend d’un serveur unique. L’équipe estime qu’une panne est probable (3) et que son impact est majeur (3), car les inscriptions sont interrompues pendant une période limitée.",
+      "en": "An enrollment portal depends on a single server. The team estimates that an outage is likely (3) and its impact is major (3), because enrollment is interrupted for a limited period."
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le score est 3 × 3 = 9, classé rouge dans la matrice illustrative. L’organisation doit vérifier si la période d’inscription, l’absence de redondance et les délais de reprise justifient une priorité élevée. Une seconde analyse peut réévaluer le risque après ajout d’un serveur de secours et d’une procédure de restauration.",
+      "en": "The score is 3 × 3 = 9, classified as red in the illustrative matrix. The organization must check whether the enrollment period, lack of redundancy and recovery time justify high priority. A second assessment may reassess the risk after adding a backup server and a recovery procedure."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Estimation quantitative : SLE, ARO et ALE",
+    "en": "Quantitative estimation: SLE, ARO and ALE"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’estimation quantitative exprime une perte potentielle en valeur monétaire. Elle est utile lorsque l’organisation dispose de données suffisantes sur les coûts et la fréquence des événements. Les résultats restent des estimations et ne constituent pas une prédiction certaine.",
+    "en": "Quantitative estimation expresses potential loss in monetary terms. It is useful when the organization has sufficient data about costs and event frequency. Results remain estimates and are not certain predictions."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "SLE (Single Loss Expectancy)",
+    "en": "SLE (Single Loss Expectancy)"
+   },
+   "text": {
+    "fr": "Perte financière estimée pour un événement unique. Elle se calcule souvent par la valeur de l’actif multipliée par le facteur d’exposition.",
+    "en": "The estimated financial loss from one event. It is often calculated as asset value multiplied by the exposure factor."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **facteur d’exposition** (EF) représente la part de la valeur de l’actif perdue lors d’un événement. La perte unique est : SLE = valeur de l’actif × EF.",
+    "en": "The **exposure factor** (EF) represents the proportion of asset value lost in an event. The single loss is: SLE = asset value × EF."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "ARO (Annualized Rate of Occurrence)",
+    "en": "ARO (Annualized Rate of Occurrence)"
+   },
+   "text": {
+    "fr": "Fréquence annuelle estimée d’un événement. Une valeur de 0,2 correspond à une occurrence moyenne estimée une fois tous les cinq ans, si l’hypothèse reste stable.",
+    "en": "The estimated annual frequency of an event. A value of 0.2 corresponds to an estimated average occurrence once every five years, if the assumption remains stable."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La perte annuelle prévue (ALE) combine la perte d’un événement et sa fréquence annuelle : ALE = SLE × ARO.",
+    "en": "Annualized loss expectancy (ALE) combines the loss from one event and its annual frequency: ALE = SLE × ARO."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer une perte annuelle prévue",
+    "en": "Calculating annualized loss expectancy"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une application métier a une valeur de restauration estimée à 40 000 000 FCFA. Une panne grave entraînerait une perte de 25 % de cette valeur. L’équipe estime qu’un tel événement peut se produire en moyenne 0,2 fois par an.",
+      "en": "A business application has an estimated restoration value of 40,000,000 XAF. A severe outage would cause a loss of 25% of this value. The team estimates that such an event may occur on average 0.2 times per year."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "SLE = 40 000 000 × 0,25 = 10 000 000 FCFA.",
+       "en": "SLE = 40,000,000 × 0.25 = 10,000,000 XAF."
+      },
+      {
+       "fr": "ARO = 0,2 événement par an.",
+       "en": "ARO = 0.2 events per year."
+      },
+      {
+       "fr": "ALE = 10 000 000 × 0,2 = 2 000 000 FCFA par an.",
+       "en": "ALE = 10,000,000 × 0.2 = 2,000,000 XAF per year."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L’ALE aide à comparer le coût annuel estimé d’un risque avec le coût d’une mesure de réduction. Elle ne couvre pas nécessairement les conséquences humaines, réglementaires ou réputationnelles ; ces impacts doivent aussi être évalués.",
+      "en": "ALE helps compare the estimated annual cost of a risk with the cost of a mitigation measure. It may not cover human, regulatory or reputational consequences; those impacts must also be assessed."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Évaluer et prioriser les risques",
+    "en": "Evaluating and prioritizing risks"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’évaluation compare le niveau estimé aux critères d’acceptation définis lors de l’établissement du contexte. Elle permet de décider si le risque doit être accepté, réduit, évité ou transféré.",
+    "en": "Evaluation compares the estimated level with the acceptance criteria defined during context establishment. It helps decide whether a risk should be accepted, reduced, avoided or transferred."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Priorité immédiate** : risque supérieur au seuil d’acceptation, avec impact grave ou exposition forte.",
+     "en": "**Immediate priority**: risk exceeds the acceptance threshold, with severe impact or high exposure."
+    },
+    {
+     "fr": "**Traitement planifié** : risque significatif qui nécessite une mesure dans un délai défini.",
+     "en": "**Planned treatment**: significant risk requiring a measure within a defined period."
+    },
+    {
+     "fr": "**Surveillance** : risque sous le seuil, mais qui doit être suivi car le contexte peut changer.",
+     "en": "**Monitoring**: risk below the threshold but requiring review because the context may change."
+    },
+    {
+     "fr": "**Escalade** : risque dépassant l’autorité du responsable opérationnel ou touchant plusieurs processus.",
+     "en": "**Escalation**: risk exceeds the operational owner’s authority or affects several processes."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La priorité ne doit pas être déterminée uniquement par le score. Prenez en compte l’exposition à Internet, la facilité d’exploitation, l’existence d’un correctif, les contrôles compensatoires, les dépendances et les obligations légales. Un score CVSS élevé signale une sévérité technique, pas automatiquement une priorité métier absolue.",
+    "en": "Priority must not be determined by score alone. Consider Internet exposure, ease of exploitation, patch availability, compensating controls, dependencies and legal obligations. A high CVSS score indicates technical severity, not automatically the highest business priority."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Registre des risques et fiche de risque",
+    "en": "Risk register and risk sheet"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **registre des risques** centralise les scénarios identifiés et leur état de traitement. Il permet de suivre les responsabilités, les décisions, les échéances et l’évolution du risque. Une fiche détaillée peut être créée pour les risques les plus importants.",
+    "en": "The **risk register** centralizes identified scenarios and their treatment status. It tracks responsibilities, decisions, deadlines and changes in risk. A detailed risk sheet may be created for the most important risks."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Registre des risques",
+    "en": "Risk register"
+   },
+   "text": {
+    "fr": "Document de suivi qui rassemble les scénarios de risque, leurs évaluations, leurs propriétaires, les mesures décidées et l’état du risque résiduel.",
+    "en": "A tracking document that gathers risk scenarios, assessments, owners, treatment decisions and residual risk status."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une ligne de registre contient généralement :",
+    "en": "A register entry generally contains:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Identifiant et date de mise à jour.",
+     "en": "Identifier and last-updated date."
+    },
+    {
+     "fr": "Processus et actifs concernés.",
+     "en": "Affected process and assets."
+    },
+    {
+     "fr": "Source de menace, vulnérabilité et événement redouté.",
+     "en": "Threat source, vulnerability and feared event."
+    },
+    {
+     "fr": "Vraisemblance, impact, score brut et justification.",
+     "en": "Likelihood, impact, inherent score and justification."
+    },
+    {
+     "fr": "Mesures existantes et niveau actuel.",
+     "en": "Existing controls and current level."
+    },
+    {
+     "fr": "Option de traitement, actions, responsable et échéance.",
+     "en": "Treatment option, actions, owner and deadline."
+    },
+    {
+     "fr": "Score résiduel, décision d’acceptation et statut.",
+     "en": "Residual score, acceptance decision and status."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Scénario et actifs\"] --> B[\"Vraisemblance et impact\"]\n  B --> C[\"Score et justification\"]\n  C --> D[\"Mesures et responsable\"]\n  D --> E[\"Risque résiduel et statut\"]",
+    "en": "flowchart LR\n  A[\"Scenario and assets\"] --> B[\"Likelihood and impact\"]\n  B --> C[\"Score and rationale\"]\n  C --> D[\"Controls and owner\"]\n  D --> E[\"Residual risk and status\"]"
+   },
+   "caption": {
+    "fr": "Structure d’une ligne de registre des risques",
+    "en": "Structure of a risk register entry"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le registre doit être vivant. Révisez-le après un incident, un changement d’application, une nouvelle dépendance, une vulnérabilité majeure ou une évolution réglementaire. Une fiche sans propriétaire ni date de révision risque de devenir obsolète.",
+    "en": "The register must remain current. Review it after an incident, application change, new dependency, major vulnerability or regulatory change. A sheet without an owner or review date may quickly become obsolete."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Construire un arbre d’attaque et documenter un scénario",
+    "en": "Building an attack tree and documenting a scenario"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un arbre d’attaque décompose un objectif redouté en sous-objectifs et chemins possibles. Il permet de réfléchir aux conditions nécessaires et aux points où une mesure de sécurité peut interrompre le scénario.",
+    "en": "An attack tree breaks a feared objective into sub-objectives and possible paths. It helps analysts think about necessary conditions and points where a security measure can interrupt the scenario."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  R[\"Divulguer des données clients\"] --> A[\"Obtenir un accès non autorisé\"]\n  A --> B[\"Compromettre un compte\"]\n  A --> C[\"Exploiter une faiblesse d'application\"]\n  A --> D[\"Abuser d'un accès fournisseur\"]\n  B --> E[\"Contrôles d'identité insuffisants\"]\n  C --> F[\"Correctifs ou tests insuffisants\"]",
+    "en": "flowchart TB\n  R[\"Disclose customer data\"] --> A[\"Obtain unauthorized access\"]\n  A --> B[\"Compromise an account\"]\n  A --> C[\"Exploit an application weakness\"]\n  A --> D[\"Abuse supplier access\"]\n  B --> E[\"Insufficient identity controls\"]\n  C --> F[\"Insufficient patching or testing\"]"
+   },
+   "caption": {
+    "fr": "Arbre d’attaque conceptuel d’une divulgation de données",
+    "en": "Conceptual attack tree for data disclosure"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Cet arbre décrit des catégories de chemins possibles ; il ne constitue pas une procédure technique d’intrusion. Pour chaque branche, l’analyste documente les actifs touchés, les vulnérabilités, les mesures existantes, la vraisemblance et l’impact.",
+    "en": "This tree describes categories of possible paths; it is not a technical intrusion procedure. For each branch, the analyst documents affected assets, vulnerabilities, existing controls, likelihood and impact."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un serveur héberge des dossiers étudiants. Identifiez un actif primordial, deux actifs supports, une menace, une vulnérabilité et un événement redouté.",
+    "en": "A server hosts student records. Identify one primary asset, two supporting assets, one threat, one vulnerability and one feared event."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez les informations métier des ressources qui les hébergent.",
+     "en": "Distinguish business information from the resources that host it."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Actif primordial : dossiers étudiants. Actifs supports possibles : serveur et réseau, ou logiciel de gestion et comptes administrateurs. Menace : cybercriminel ou erreur interne. Vulnérabilité : logiciel non corrigé ou droits trop larges. Événement redouté : divulgation ou modification non autorisée des dossiers.",
+      "en": "Primary asset: student records. Possible supporting assets: server and network, or management software and administrator accounts. Threat: cybercriminal or internal error. Vulnerability: unpatched software or excessive permissions. Feared event: unauthorized disclosure or alteration of records."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Une organisation note la vraisemblance à 4 et l’impact à 2. Calculez le score et la zone correspondante avec la matrice illustrative du cours.",
+    "en": "An organization rates likelihood as 4 and impact as 2. Calculate the score and corresponding zone using the course’s illustrative matrix."
+   },
+   "hints": [
+    {
+     "fr": "Multipliez les deux notes et repérez la cellule correspondante.",
+     "en": "Multiply the two ratings and locate the corresponding cell."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le score est 4 × 2 = 8. La matrice classe ce score dans la zone orange : un traitement doit être planifié selon les critères et les ressources de l’organisation.",
+      "en": "The score is 4 × 2 = 8. The matrix classifies this score in the orange zone: treatment should be planned according to the organization’s criteria and resources."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "La valeur d’un actif est de 12 000 000 FCFA, le facteur d’exposition est de 20 % et l’ARO est de 0,5. Calculez SLE puis ALE.",
+    "en": "An asset is worth 12,000,000 XAF, the exposure factor is 20% and the ARO is 0.5. Calculate SLE and then ALE."
+   },
+   "hints": [
+    {
+     "fr": "SLE = valeur × facteur d’exposition ; ALE = SLE × ARO.",
+     "en": "SLE = value × exposure factor; ALE = SLE × ARO."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "SLE = 12 000 000 × 0,20 = 2 400 000 FCFA. ALE = 2 400 000 × 0,5 = 1 200 000 FCFA par an. Il s’agit d’une estimation fondée sur les hypothèses de valeur, d’exposition et de fréquence.",
+      "en": "SLE = 12,000,000 × 0.20 = 2,400,000 XAF. ALE = 2,400,000 × 0.5 = 1,200,000 XAF per year. This is an estimate based on assumptions about value, exposure and frequency."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une vulnérabilité possède un score CVSS de 9,8 sur un serveur de test isolé. Une autre possède un score de 7,5 sur le serveur de paiement exposé à Internet. Quelle analyse supplémentaire faut-il effectuer avant de prioriser ?",
+    "en": "A vulnerability has a CVSS score of 9.8 on an isolated test server. Another has a score of 7.5 on a payment server exposed to the Internet. What additional analysis is needed before prioritizing?"
+   },
+   "hints": [
+    {
+     "fr": "Le score CVSS ne mesure pas à lui seul le risque métier.",
+     "en": "CVSS does not measure business risk by itself."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Il faut vérifier l’exposition réelle, l’exploitabilité dans la configuration, l’existence d’un exploit connu, les contrôles compensatoires, la valeur de l’actif, les données traitées et les conséquences métier. Le serveur de paiement peut être prioritaire malgré un score CVSS inférieur, car son exposition et son impact potentiel sont plus importants.",
+      "en": "Check actual exposure, exploitability in the configuration, known exploits, compensating controls, asset value, data handled and business consequences. The payment server may be the higher priority despite its lower CVSS score because its exposure and potential impact are greater."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Citez au moins six champs utiles d’un registre des risques et expliquez pourquoi un propriétaire doit être attribué à chaque scénario.",
+    "en": "List at least six useful fields in a risk register and explain why an owner must be assigned to each scenario."
+   },
+   "hints": [
+    {
+     "fr": "Pensez au scénario, à l’évaluation, aux contrôles, au traitement et au suivi.",
+     "en": "Think of the scenario, assessment, controls, treatment and monitoring."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un registre peut contenir : identifiant, actif ou processus, menace, vulnérabilité, événement redouté, vraisemblance, impact, score, mesures existantes, action, responsable, échéance, risque résiduel et statut. Le propriétaire assure le suivi, prépare les décisions de traitement et demande l’acceptation formelle lorsque le risque résiduel reste dans son domaine d’autorité.",
+      "en": "A register may contain: identifier, asset or process, threat, vulnerability, feared event, likelihood, impact, score, existing controls, action, owner, deadline, residual risk and status. The owner ensures follow-up, prepares treatment decisions and requests formal acceptance when residual risk remains within their authority."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Le contexte fixe le périmètre, les objectifs, les parties prenantes et les critères d’acceptation.",
+     "en": "Context establishes scope, objectives, stakeholders and acceptance criteria."
+    },
+    {
+     "fr": "L’inventaire valorise les actifs et décrit les événements redoutés.",
+     "en": "The inventory values assets and describes feared events."
+    },
+    {
+     "fr": "L’analyse relie les menaces, les vulnérabilités, les actifs et les conséquences ; CVE et CVSS aident à qualifier les failles techniques.",
+     "en": "Analysis links threats, vulnerabilities, assets and consequences; CVE and CVSS help qualify technical flaws."
+    },
+    {
+     "fr": "La matrice qualitative combine vraisemblance et gravité sur une échelle définie par l’organisation.",
+     "en": "The qualitative matrix combines likelihood and severity on a scale defined by the organization."
+    },
+    {
+     "fr": "SLE estime la perte d’un événement ; ARO estime sa fréquence annuelle ; ALE = SLE × ARO.",
+     "en": "SLE estimates the loss from one event; ARO estimates its annual frequency; ALE = SLE × ARO."
+    },
+    {
+     "fr": "La priorité dépend du score, mais aussi de l’exposition, de l’exploitabilité, des contrôles et du contexte métier.",
+     "en": "Priority depends on score, but also on exposure, exploitability, controls and business context."
+    },
+    {
+     "fr": "Le registre des risques documente les scénarios, les propriétaires, les actions, les échéances et le risque résiduel.",
+     "en": "The risk register documents scenarios, owners, actions, deadlines and residual risk."
+    },
+    {
+     "fr": "Les arbres d’attaque aident à structurer les chemins possibles vers un événement redouté.",
+     "en": "Attack trees help structure possible paths to a feared event."
+    }
+   ]
+  }
+ ]
+}
