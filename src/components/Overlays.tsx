@@ -41,7 +41,6 @@ export function AuthModal() {
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [section, setSection] = useState<Section>('francophone')
-  const [asAdmin, setAsAdmin] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -49,7 +48,7 @@ export function AuthModal() {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
-    if (demo) demoStart(name, section, asAdmin)
+    if (demo) demoStart(name, section, false)
     else setMsg(mode === 'in' ? await signIn(email, password) : await signUp({ email, password, name, section }))
     setBusy(false)
   }
@@ -94,10 +93,6 @@ export function AuthModal() {
                   <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Shiro" autoFocus />
                 </label>
                 {sectionField}
-                <label className="check">
-                  <input type="checkbox" checked={asAdmin} onChange={(e) => setAsAdmin(e.target.checked)} />
-                  <span>{tr('Aperçu de l’espace super admin (démo)', 'Preview the super admin space (demo)')}</span>
-                </label>
               </>
             ) : (
               <>
