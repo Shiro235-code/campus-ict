@@ -1,0 +1,599 @@
+@fr
+::objectives
+- Expliquer l'intérêt des méthodes pour réutiliser et décomposer un programme
+- Définir une méthode avec sa signature, ses paramètres et son type de retour
+- Distinguer passage par valeur, portée locale, méthodes statiques et méthodes d'instance
+- Utiliser la surcharge et les arguments variables (varargs)
+- Construire une méthode récursive avec un cas de base et un cas récursif
+- Documenter une méthode avec Javadoc et vérifier son comportement
+
+::h Pourquoi découper un programme en méthodes ?
+::p
+Une **méthode** est un bloc d'instructions défini dans une classe et identifié par un nom. Elle réalise une tâche précise, par exemple calculer une moyenne, convertir une somme en FCFA ou vérifier un numéro étudiant. Les méthodes évitent de recopier les mêmes instructions, rendent le programme plus lisible et permettent de tester chaque opération séparément.
+::def Méthode
+Une **méthode** est une opération déclarée dans une classe. Elle peut recevoir des paramètres, exécuter des instructions et renvoyer un résultat ; une méthode déclarée void ne renvoie aucune valeur à son appelant.
+::p
+Une bonne méthode possède généralement une responsabilité claire. Au lieu d'écrire un long programme qui lit des notes, calcule une moyenne et affiche une mention dans un seul bloc, vous pouvez créer une méthode pour le calcul et une autre pour déterminer la mention. Chaque partie devient plus facile à comprendre et à corriger.
+::diagram Décomposition d'un traitement en méthodes
+flowchart TB
+  A["Programme principal"] --> B["Lire les notes"]
+  B --> C["calculerMoyenne"]
+  C --> D["determinerMention"]
+  D --> E["Afficher le résultat"]
+::p
+La méthode appelée reçoit les données nécessaires, effectue son travail puis rend éventuellement un résultat. Le programme appelant peut ensuite utiliser ce résultat dans un autre calcul ou l'afficher.
+
+::h Déclaration, signature et appel
+::p
+La forme générale d'une méthode est : modificateur, type de retour, nom, paramètres, puis corps entre accolades. Par exemple, public static double moyenne(double devoir, double examen) déclare une méthode publique et statique qui reçoit deux nombres réels et renvoie un double.
+::def Signature
+La **signature** d'une méthode Java est constituée de son nom et des types de ses paramètres, dans leur ordre. Le type de retour et les noms des paramètres ne suffisent pas à distinguer deux méthodes surchargées.
+::p
+Un paramètre est une variable déclarée dans l'en-tête de la méthode. Un argument est la valeur fournie lors de l'appel. Les types et l'ordre des arguments doivent être compatibles avec les paramètres. Une méthode qui renvoie une valeur utilise return ; cette instruction termine aussi l'exécution de la méthode.
+::code java | Déclarer et appeler une méthode
+public class Calcul {
+    public static double moyenne(double devoir, double examen) {
+        return devoir * 0.4 + examen * 0.6;
+    }
+
+    public static void main(String[] args) {
+        double resultat = moyenne(14, 11);
+        System.out.println(resultat); // 12.2
+    }
+}
+::p
+Le mot-clé void indique qu'aucune valeur n'est renvoyée. Une méthode void peut afficher un message ou modifier l'état d'un objet. Une méthode non void doit fournir une valeur compatible avec son type de retour sur tous les chemins d'exécution possibles.
+::note
+N'écrivez pas une méthode non void qui atteint la fin de son corps sans return. Le compilateur signale alors une erreur. N'utilisez pas return pour afficher : return transmet une valeur, tandis que System.out.println affiche un texte.
+
+::h Paramètres, arguments et passage par valeur
+::p
+Java utilise toujours le **passage par valeur** : la méthode reçoit une copie de la valeur de chaque argument. Pour un type primitif, la valeur numérique ou booléenne est copiée. Pour un objet, la valeur copiée est une référence vers cet objet. La méthode peut donc modifier l'objet référencé, mais réaffecter sa variable locale ne change pas la variable de référence de l'appelant.
+::def Passage par valeur
+Le **passage par valeur** consiste à transmettre à une méthode une copie de la valeur de l'argument. En Java, cela s'applique aussi aux références d'objets : c'est la référence qui est copiée, pas l'objet entier.
+::code java | Une primitive est copiée
+public class PassagePrimitif {
+    static void doubler(int nombre) {
+        nombre = nombre * 2;
+    }
+
+    public static void main(String[] args) {
+        int valeur = 5;
+        doubler(valeur);
+        System.out.println(valeur); // 5
+    }
+}
+::p
+La variable locale nombre reçoit une copie de 5. Son changement ne modifie pas valeur dans main. Avec un tableau, la référence est copiée : les deux références désignent initialement le même tableau. Modifier une case est donc visible par l'appelant.
+::code java | Une référence copiée désigne le même tableau
+public class PassageTableau {
+    static void modifier(int[] valeurs) {
+        valeurs[0] = 99;
+        valeurs = new int[] {0, 0};
+    }
+
+    public static void main(String[] args) {
+        int[] notes = {12, 15};
+        modifier(notes);
+        System.out.println(notes[0]); // 99
+        System.out.println(notes.length); // 2
+    }
+}
+::p
+La modification de valeurs[0] touche le tableau partagé. En revanche, l'affectation valeurs = new int[] {...} ne remplace que la copie locale de la référence ; notes continue à désigner le tableau initial.
+::note
+Dire que Java « passe les objets par référence » est imprécis. Java passe par valeur une référence d'objet. Cette distinction explique à la fois la modification possible du contenu et l'impossibilité de réaffecter directement la variable de l'appelant.
+
+::h Portée des variables et durée de vie
+::p
+La **portée** indique la partie du code où un nom peut être utilisé. Un paramètre et une variable déclarée dans le corps d'une méthode sont locaux à cette méthode. Une variable déclarée dans un bloc entre accolades n'est accessible que dans ce bloc et les blocs imbriqués. Une variable locale doit être initialisée avant sa lecture.
+::def Variable locale
+Une **variable locale** est déclarée dans une méthode ou dans un bloc. Elle n'est accessible que dans sa portée et ne reçoit pas automatiquement une valeur initiale par défaut.
+::code java | Portée de variables
+public class Portee {
+    public static void main(String[] args) {
+        int total = 10;
+        if (total > 0) {
+            int bonus = 2;
+            total += bonus;
+        }
+        System.out.println(total); // 12
+        // bonus n'est pas accessible ici
+    }
+}
+::p
+Les paramètres ont la même portée locale que les variables du corps. Deux méthodes peuvent utiliser le même nom de variable locale sans conflit, car leurs portées sont distinctes. Préférez transmettre les données par paramètres et renvoyer les résultats plutôt que de dépendre de variables globales : Java n'a pas de variables globales au sens de certains langages, mais les champs static peuvent jouer un rôle partagé.
+::p
+Un champ d'instance appartient à chaque objet ; un champ static appartient à la classe et est partagé par ses instances. Une variable locale existe pendant l'exécution de son bloc ou de sa méthode. Le choix du bon emplacement limite les effets de bord et rend le code plus prévisible.
+
+::h Surcharge, méthodes statiques et méthode main
+::p
+La **surcharge** (overloading) consiste à déclarer plusieurs méthodes portant le même nom mais ayant des listes de paramètres différentes. Java choisit la version adaptée à partir du nombre, du type et de l'ordre des arguments. Changer uniquement le type de retour ne crée pas une surcharge valide.
+::def Surcharge
+La **surcharge** est la définition, dans une même classe, de plusieurs méthodes de même nom dont les signatures diffèrent par leurs paramètres.
+::code java | Surcharger une méthode
+public class Convertisseur {
+    static double convertir(double montant) {
+        return montant;
+    }
+
+    static double convertir(double montant, double taux) {
+        return montant * taux;
+    }
+
+    static String convertir(int montant) {
+        return montant + " FCFA";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(convertir(2500));       // 2500 FCFA
+        System.out.println(convertir(2500.0));     // 2500.0
+        System.out.println(convertir(100, 1.1));   // 110.00000000000001
+    }
+}
+::p
+Une méthode **static** est associée à la classe et peut être appelée sans créer d'objet, par exemple Math.max(4, 9). Une méthode d'instance agit généralement sur les données d'un objet et s'appelle à partir d'une référence. Une méthode static ne peut pas utiliser directement this, car elle n'est pas exécutée pour un objet particulier.
+::p
+La méthode main est le point d'entrée classique d'une application Java lancée depuis la commande java. Sa forme habituelle est public static void main(String[] args). public permet au lanceur d'y accéder, static évite de devoir construire un objet pour démarrer, void indique qu'elle ne renvoie pas de valeur et args reçoit les arguments de la ligne de commande.
+::note
+La surcharge est résolue à la compilation selon les types déclarés des arguments. Elle ne doit pas être confondue avec la redéfinition (override), qui concerne une méthode héritée et sera étudiée avec l'héritage.
+
+::h Arguments variables et récursivité
+::p
+Une méthode peut recevoir un nombre variable d'arguments d'un même type grâce à **varargs**, noté type... nom. À l'intérieur de la méthode, le paramètre varargs se comporte comme un tableau. Il doit être le dernier paramètre de la déclaration ; une méthode ne peut avoir qu'un seul paramètre varargs.
+::code java | Calculer une somme avec varargs
+public class Sommes {
+    static int somme(int... valeurs) {
+        int total = 0;
+        for (int valeur : valeurs) {
+            total += valeur;
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(somme());             // 0
+        System.out.println(somme(4, 7));         // 11
+        System.out.println(somme(2, 3, 5, 10));  // 20
+    }
+}
+::p
+Une méthode **récursive** s'appelle elle-même pour résoudre une version plus petite du problème. Elle doit comporter un cas de base, qui arrête les appels, et un cas récursif, qui rapproche les données du cas de base. Chaque appel conserve ses paramètres et ses variables locales dans la pile d'appels ; une récursion trop profonde peut provoquer StackOverflowError.
+::def Cas de base
+Le **cas de base** est la situation simple d'une fonction récursive dont la réponse est connue et qui ne déclenche aucun nouvel appel récursif.
+::diagram Déroulement de factorielle(4)
+flowchart TB
+  A["factorielle(4)"] --> B["4 × factorielle(3)"]
+  B --> C["3 × factorielle(2)"]
+  C --> D["2 × factorielle(1)"]
+  D --> E["1 : cas de base"]
+  E --> F["retour 1, puis 2, puis 6, puis 24"]
+::code java | Factorielle récursive
+public class Factorielle {
+    static long factorielle(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("n doit être positif ou nul");
+        }
+        if (n <= 1) {
+            return 1;
+        }
+        return n * factorielle(n - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(factorielle(5)); // 120
+    }
+}
+::p
+Pour n égal à 5, les appels descendent jusqu'à factorielle(1). La valeur 1 est renvoyée, puis les multiplications remontent : 2, 6, 24, 120. Le type long permet des valeurs plus grandes qu'int, mais il déborde lui aussi au-delà d'une certaine limite. La récursion de Fibonacci illustre un autre cas : F(0)=0, F(1)=1 et F(n)=F(n-1)+F(n-2). La version naïve répète de nombreux calculs ; une boucle ou une mémorisation est préférable pour les grandes valeurs.
+::code java | Fibonacci itératif
+static long fibonacci(int n) {
+    if (n < 0) {
+        throw new IllegalArgumentException("n doit être positif ou nul");
+    }
+    long precedent = 0;
+    long courant = 1;
+    for (int i = 0; i < n; i++) {
+        long suivant = precedent + courant;
+        precedent = courant;
+        courant = suivant;
+    }
+    return precedent;
+}
+
+::h Documenter une méthode avec Javadoc
+::p
+**Javadoc** est le format de commentaires utilisé par les outils Java pour produire une documentation HTML. Un commentaire Javadoc commence par /** et précède la déclaration documentée. Les balises courantes comprennent @param pour un paramètre, @return pour la valeur renvoyée et @throws pour une exception que la méthode peut lancer.
+::code java | Méthode documentée
+/**
+ * Calcule le prix total après application d'une remise.
+ *
+ * @param prix prix initial, positif ou nul
+ * @param remise taux de remise compris entre 0 et 1
+ * @return prix après remise
+ * @throws IllegalArgumentException si les données sont invalides
+ */
+public static double prixRemise(double prix, double remise) {
+    if (prix < 0 || remise < 0 || remise > 1) {
+        throw new IllegalArgumentException("Paramètres invalides");
+    }
+    return prix * (1 - remise);
+}
+::p
+Une documentation utile explique le contrat : ce que la méthode attend, ce qu'elle garantit et les erreurs possibles. Les noms doivent être explicites, les méthodes courtes et les paramètres limités à ce qui est nécessaire. Une méthode qui fait plusieurs tâches indépendantes devrait souvent être divisée.
+::note
+Ne documentez pas seulement la mécanique évidente. Expliquez surtout les unités, les limites, les préconditions et les effets de bord qui ne se déduisent pas du nom.
+
+::h Exemple travaillé : calculer un bulletin
+::p
+Une unité d'enseignement utilise une note de contrôle continu sur 20 et une note d'examen sur 20. Le contrôle continu compte pour 40 % et l'examen pour 60 %. Le programme sépare le calcul de la moyenne et la détermination de la mention afin de réutiliser et de tester chaque méthode.
+::example Bulletin d'un étudiant
+::code java
+public class Bulletin {
+    static double calculerMoyenne(double controle, double examen) {
+        return controle * 0.4 + examen * 0.6;
+    }
+
+    static String mention(double moyenne) {
+        if (moyenne >= 16) return "Très bien";
+        if (moyenne >= 14) return "Bien";
+        if (moyenne >= 12) return "Assez bien";
+        if (moyenne >= 10) return "Passable";
+        return "Insuffisant";
+    }
+
+    public static void main(String[] args) {
+        double moyenne = calculerMoyenne(13, 15);
+        System.out.println(moyenne);       // 14.2
+        System.out.println(mention(moyenne)); // Bien
+    }
+}
+::p
+Étape 1 : calculerMoyenne reçoit 13 et 15, puis renvoie 13 × 0,4 + 15 × 0,6 = 14,2. Étape 2 : mention reçoit 14,2 et renvoie Bien, car la moyenne est au moins égale à 14 et inférieure à 16. Étape 3 : main affiche les deux résultats. Les méthodes peuvent être testées indépendamment avec d'autres notes.
+::end
+::example Générer une suite de Fibonacci
+::p
+Un programme doit afficher les huit premiers termes de Fibonacci. La méthode reçoit le nombre de termes, vérifie qu'il n'est pas négatif et renvoie un tableau. La boucle évite les appels récursifs répétés.
+::code java
+import java.util.Arrays;
+
+public class Suite {
+    static long[] fibonacci(int nombre) {
+        if (nombre < 0) {
+            throw new IllegalArgumentException("nombre négatif");
+        }
+        long[] resultat = new long[nombre];
+        if (nombre > 0) resultat[0] = 0;
+        if (nombre > 1) resultat[1] = 1;
+        for (int i = 2; i < nombre; i++) {
+            resultat[i] = resultat[i - 1] + resultat[i - 2];
+        }
+        return resultat;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(fibonacci(8)));
+        // [0, 1, 1, 2, 3, 5, 8, 13]
+    }
+}
+::p
+La méthode traite séparément les tableaux de longueur zéro et un, puis calcule chaque terme à partir des deux précédents. Elle renvoie le tableau à main, qui l'affiche. Pour des nombres de termes très élevés, les valeurs de type long finissent par déborder.
+::end
+
+::exercise 1
+Écrivez une méthode static int maximum(int a, int b) qui renvoie le plus grand de deux entiers. Appelez-la avec 18 et 12.
+::hint
+Utilisez une instruction if ou l'opérateur ternaire et renvoyez le résultat avec return.
+::solution
+::code java
+public class Exercice1 {
+    static int maximum(int a, int b) {
+        return (a >= b) ? a : b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(maximum(18, 12)); // 18
+    }
+}
+::p
+La méthode compare les deux paramètres et renvoie a si a est supérieur ou égal à b, sinon elle renvoie b. Elle n'affiche rien elle-même.
+::end
+::exercise 1
+Déclarez deux méthodes afficher : l'une reçoit un String, l'autre reçoit un int. Montrez deux appels et expliquez pourquoi il s'agit d'une surcharge.
+::hint
+Les noms sont identiques, mais les types des paramètres sont différents.
+::solution
+::code java
+public class Exercice2 {
+    static void afficher(String texte) {
+        System.out.println(texte);
+    }
+
+    static void afficher(int nombre) {
+        System.out.println(nombre);
+    }
+
+    public static void main(String[] args) {
+        afficher("Campus ICT4D");
+        afficher(207);
+    }
+}
+::p
+Les deux méthodes ont le même nom mais des signatures différentes : afficher(String) et afficher(int). Le compilateur sélectionne la méthode selon le type de l'argument. Le type de retour seul ne pourrait pas distinguer deux méthodes.
+::end
+::exercise 2
+Écrivez une méthode somme qui accepte un nombre quelconque d'entiers avec varargs et renvoie leur somme. Testez-la avec zéro, deux et quatre arguments.
+::hint
+Déclarez le paramètre sous la forme int... nombres ; parcourez-le avec for-each.
+::solution
+::code java
+public class Exercice3 {
+    static int somme(int... nombres) {
+        int total = 0;
+        for (int n : nombres) {
+            total += n;
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(somme());          // 0
+        System.out.println(somme(3, 8));      // 11
+        System.out.println(somme(1, 2, 3, 4)); // 10
+    }
+}
+::p
+Sans argument, le tableau varargs est vide et le total reste égal à zéro. Les autres appels additionnent toutes les valeurs reçues.
+::end
+::exercise 2
+Prévoyez la sortie du programme suivant et justifiez-la. La méthode modifier reçoit un tableau en paramètre.
+::hint
+La référence du tableau est copiée, mais elle désigne initialement le même objet.
+::solution
+::code java
+public class Exercice4 {
+    static void modifier(int[] t) {
+        t[0] = 50;
+        t = new int[] {1, 2, 3};
+    }
+
+    public static void main(String[] args) {
+        int[] valeurs = {4, 5};
+        modifier(valeurs);
+        System.out.println(valeurs[0]);
+        System.out.println(valeurs.length);
+    }
+}
+::p
+La sortie est 50 puis 2. La première instruction modifie le tableau partagé. La seconde réaffecte seulement le paramètre local t à un nouveau tableau ; la variable valeurs conserve sa référence vers le tableau initial, qui contient toujours deux éléments.
+::end
+::exercise 3
+Écrivez une méthode récursive nombreChiffres(int n) qui renvoie le nombre de chiffres d'un entier positif ou nul. Par exemple, nombreChiffres(5082) renvoie 4. Prévoyez le cas n égal à zéro.
+::hint
+Le cas de base peut être n < 10 : un entier compris entre 0 et 9 possède un chiffre.
+::hint
+Pour le cas récursif, divisez l'entier par 10 avec la division entière et ajoutez 1.
+::solution
+::code java
+public class Exercice5 {
+    static int nombreChiffres(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("n doit être positif ou nul");
+        }
+        if (n < 10) {
+            return 1;
+        }
+        return 1 + nombreChiffres(n / 10);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(nombreChiffres(5082)); // 4
+        System.out.println(nombreChiffres(0));    // 1
+    }
+}
+::p
+Le cas de base renvoie 1 pour les entiers de 0 à 9. Pour 5082, les appels traitent successivement 508, 50, 5 ; le cas de base renvoie 1, puis trois retours ajoutent chacun 1. Le résultat final est 4.
+::end
+::recap
+- Une méthode regroupe une tâche réutilisable ; elle améliore la lisibilité, la décomposition et les tests.
+- Sa signature comprend le nom et les types des paramètres ; return renvoie une valeur et void indique l'absence de résultat.
+- Java passe toujours les arguments par valeur, y compris les références d'objets.
+- Les paramètres et variables locales sont limités à leur portée ; les champs static sont partagés par la classe.
+- La surcharge utilise le même nom avec des paramètres différents ; le type de retour seul ne suffit pas.
+- Une méthode static appartient à la classe ; main est le point d'entrée habituel d'une application.
+- varargs accepte un nombre variable d'arguments ; la récursivité exige un cas de base et un cas récursif.
+- Javadoc décrit le contrat d'une méthode avec notamment @param, @return et @throws.
+
+@en
+::objectives
+- Explain why methods help reuse and decompose a program
+- Define a method with its signature, parameters and return type
+- Distinguish pass-by-value, local scope, static methods and instance methods
+- Use method overloading and variable-length arguments (varargs)
+- Build a recursive method with a base case and a recursive case
+- Document a method with Javadoc and check its behaviour
+
+::h Why split a program into methods?
+::p
+A **method** is a block of instructions defined inside a class and identified by a name. It performs a specific task, such as calculating an average, converting an amount into FCFA or checking a student number. Methods avoid copying the same instructions, make a program easier to read and allow each operation to be tested separately.
+::def Method
+A **method** is an operation declared in a class. It may receive parameters, execute statements and return a result; a method declared void does not return a value to its caller.
+::p
+A good method generally has one clear responsibility. Instead of writing a long program that reads grades, calculates an average and displays a grade label in one block, you can create one method for the calculation and another to determine the label. Each part becomes easier to understand and fix.
+::diagram Breaking a task into methods
+flowchart TB
+  A["Main program"] --> B["Read grades"]
+  B --> C["calculateAverage"]
+  C --> D["determineGrade"]
+  D --> E["Display the result"]
+::p
+The called method receives the required data, performs its task and may then return a result. The calling program can use that result in another calculation or display it.
+
+::h Declaration, signature and call
+::p
+The general form of a method is: modifier, return type, name, parameters, then a body enclosed in braces. For example, public static double average(double coursework, double exam) declares a public static method that receives two decimal numbers and returns a double.
+::def Signature
+A Java method **signature** consists of its name and the types of its parameters, in their order. The return type and parameter names are not enough to distinguish overloaded methods.
+::p
+A parameter is a variable declared in the method header. An argument is the value supplied when calling the method. The types and order of arguments must be compatible with the parameters. A method that returns a value uses return; this statement also ends the method's execution.
+::code java | Declaring and calling a method
+=
+::p
+The void keyword indicates that no value is returned. A void method can display a message or change an object's state. A non-void method must provide a value compatible with its return type on every possible execution path.
+::note
+Do not write a non-void method that reaches the end of its body without return. The compiler reports an error. Do not use return to display output: return passes a value, while System.out.println displays text.
+
+::h Parameters, arguments and pass-by-value
+::p
+Java always uses **pass-by-value**: the method receives a copy of each argument's value. For a primitive type, the numeric or Boolean value is copied. For an object, the copied value is a reference to that object. The method can therefore modify the referenced object, but reassigning its local variable does not change the caller's reference variable.
+::def Pass-by-value
+**Pass-by-value** means that a method receives a copy of an argument's value. In Java, this also applies to object references: the reference is copied, not the entire object.
+::code java | A primitive value is copied
+=
+::p
+The local variable nombre receives a copy of 5. Changing it does not modify valeur in main. With an array, the reference is copied: both references initially designate the same array. Changing an element is therefore visible to the caller.
+::code java | A copied reference designates the same array
+=
+::p
+Changing valeurs[0] affects the shared array. However, the assignment valeurs = new int[] {...} only replaces the local copy of the reference; notes continues to designate the original array.
+::note
+Saying that Java "passes objects by reference" is imprecise. Java passes an object reference by value. This distinction explains both why the contents can be modified and why the caller's variable cannot be directly reassigned.
+
+::h Variable scope and lifetime
+::p
+**Scope** indicates the part of the code where a name can be used. A parameter and a variable declared inside a method are local to that method. A variable declared in a block between braces is accessible only in that block and nested blocks. A local variable must be initialized before it is read.
+::def Local variable
+A **local variable** is declared inside a method or block. It is accessible only within its scope and does not automatically receive a default initial value.
+::code java | Variable scope
+=
+::p
+Parameters have the same local scope as variables in the body. Two methods can use the same local variable name without conflict because their scopes are separate. Prefer passing data through parameters and returning results rather than relying on global variables: Java has no global variables in the sense used by some languages, but static fields can play a shared role.
+::p
+An instance field belongs to each object; a static field belongs to the class and is shared by its instances. A local variable exists while its block or method is executing. Choosing the right location limits side effects and makes code more predictable.
+
+::h Overloading, static methods and the main method
+::p
+**Overloading** consists of declaring several methods with the same name but different parameter lists. Java chooses the appropriate version based on the number, type and order of arguments. Changing only the return type does not create a valid overload.
+::def Overloading
+**Overloading** is the definition, within the same class, of several methods with the same name whose signatures differ in their parameters.
+::code java | Overloading a method
+=
+::p
+A **static** method belongs to the class and can be called without creating an object, for example Math.max(4, 9). An instance method generally acts on an object's data and is called through a reference. A static method cannot directly use this because it is not executed for a particular object.
+::p
+The main method is the usual entry point of a Java application launched with the java command. Its usual form is public static void main(String[] args). public makes it accessible to the launcher, static means an object does not need to be created to start, void indicates that it returns no value and args receives command-line arguments.
+::note
+Overloading is resolved at compile time according to the declared types of the arguments. It should not be confused with overriding, which applies to an inherited method and will be studied with inheritance.
+
+::h Variable arguments and recursion
+::p
+A method can receive a variable number of arguments of the same type using **varargs**, written type... name. Inside the method, a varargs parameter behaves like an array. It must be the last parameter in the declaration; a method can have only one varargs parameter.
+::code java | Calculating a sum with varargs
+=
+::p
+A **recursive** method calls itself to solve a smaller version of a problem. It must have a base case, which stops the calls, and a recursive case, which moves the data towards the base case. Each call keeps its parameters and local variables on the call stack; recursion that is too deep can cause StackOverflowError.
+::def Base case
+The **base case** is the simple situation in a recursive function whose answer is known and which triggers no further recursive call.
+::diagram Execution of factorial(4)
+flowchart TB
+  A["factorial(4)"] --> B["4 × factorial(3)"]
+  B --> C["3 × factorial(2)"]
+  C --> D["2 × factorial(1)"]
+  D --> E["1: base case"]
+  E --> F["return 1, then 2, then 6, then 24"]
+::code java | Recursive factorial
+=
+::p
+For n equal to 5, calls continue down to factorial(1). The value 1 is returned, then multiplications unwind: 2, 6, 24, 120. The long type allows larger values than int, but it also overflows beyond a certain limit. Fibonacci recursion illustrates another case: F(0)=0, F(1)=1 and F(n)=F(n-1)+F(n-2). The naive version repeats many calculations; a loop or memoization is preferable for larger values.
+::code java | Iterative Fibonacci
+=
+
+::h Documenting a method with Javadoc
+::p
+**Javadoc** is the comment format used by Java tools to generate HTML documentation. A Javadoc comment starts with /** and precedes the declaration being documented. Common tags include @param for a parameter, @return for the returned value and @throws for an exception the method may throw.
+::code java | Documented method
+=
+::p
+Useful documentation explains the contract: what the method expects, what it guarantees and which errors may occur. Names should be clear, methods short and parameters limited to what is needed. A method that performs several independent tasks should often be split.
+::note
+Do not document only obvious mechanics. Focus on units, limits, preconditions and side effects that cannot be inferred from the name.
+
+::h Worked example: calculating a grade report
+::p
+A course uses a coursework mark out of 20 and an exam mark out of 20. Coursework counts for 40% and the exam for 60%. The program separates average calculation from grade-label selection so that each method can be reused and tested.
+::example A student's grade report
+::code java
+=
+::p
+Step 1: calculerMoyenne receives 13 and 15, then returns 13 × 0.4 + 15 × 0.6 = 14.2. Step 2: mention receives 14.2 and returns Bien because the average is at least 14 and below 16. Step 3: main displays both results. The methods can be tested independently with other marks.
+::end
+::example Generating a Fibonacci sequence
+::p
+A program must display the first eight Fibonacci terms. The method receives the number of terms, checks that it is not negative and returns an array. The loop avoids repeated recursive calls.
+::code java
+=
+::p
+The method handles arrays of length zero and one separately, then calculates each term from the previous two. It returns the array to main, which displays it. For very large numbers of terms, long values eventually overflow.
+::end
+
+::exercise 1
+Write a static int maximum(int a, int b) method that returns the larger of two integers. Call it with 18 and 12.
+::hint
+Use an if statement or the ternary operator and return the result with return.
+::solution
+::code java
+=
+::p
+The method compares the two parameters and returns a if a is greater than or equal to b; otherwise it returns b. It does not display anything itself.
+::end
+::exercise 1
+Declare two methods named display: one receives a String, the other an int. Show two calls and explain why this is overloading.
+::hint
+The names are identical, but the parameter types are different.
+::solution
+::code java
+=
+::p
+The two methods have the same name but different signatures: display(String) and display(int). The compiler selects the method according to the argument type. The return type alone could not distinguish two methods.
+::end
+::exercise 2
+Write a sum method that accepts any number of integers with varargs and returns their sum. Test it with zero, two and four arguments.
+::hint
+Declare the parameter as int... numbers; traverse it with for-each.
+::solution
+::code java
+=
+::p
+With no arguments, the varargs array is empty and the total remains zero. The other calls add all the received values.
+::end
+::exercise 2
+Predict the output of the following program and justify it. The modify method receives an array parameter.
+::hint
+The array reference is copied, but it initially designates the same object.
+::solution
+::code java
+=
+::p
+The output is 50 and then 2. The first statement modifies the shared array. The second reassigns only the local parameter t to a new array; the variable valeurs keeps its reference to the original array, which still contains two elements.
+::end
+::exercise 3
+Write a recursive method digitCount(int n) that returns the number of digits in a non-negative integer. For example, digitCount(5082) returns 4. Handle n equal to zero.
+::hint
+The base case can be n < 10: an integer between 0 and 9 has one digit.
+::hint
+For the recursive case, divide the integer by 10 using integer division and add 1.
+::solution
+::code java
+=
+::p
+The base case returns 1 for integers from 0 to 9. For 5082, calls process 508, 50 and 5 in turn; the base case returns 1, then three returns each add 1. The final result is 4.
+::end
+::recap
+- A method groups a reusable task; it improves readability, decomposition and testing.
+- Its signature includes the name and parameter types; return sends back a value and void indicates no result.
+- Java always passes arguments by value, including object references.
+- Parameters and local variables are limited to their scope; static fields are shared by the class.
+- Overloading uses the same name with different parameters; the return type alone is not enough.
+- A static method belongs to the class; main is the usual entry point of an application.
+- varargs accepts a variable number of arguments; recursion requires a base case and a recursive case.
+- Javadoc describes a method contract with tags such as @param, @return and @throws.
