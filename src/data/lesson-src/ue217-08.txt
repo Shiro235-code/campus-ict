@@ -1,0 +1,299 @@
+@fr
+::objectives
+- Expliquer la gestion de configuration et le rôle du contrôle de versions.
+- Distinguer dépôts centralisés et distribués.
+- Utiliser les commandes Git essentielles et les dépôts distants.
+- Créer, fusionner et rebaser des branches en comprenant les conflits.
+- Comparer Gitflow, GitHub Flow et trunk-based development.
+- Collaborer par pull requests, revues, issues et versions sémantiques.
+
+::h Gestion de configuration et contrôle de versions
+::p
+La **gestion de configuration** identifie, organise et contrôle les versions des éléments qui composent un logiciel : code, documentation, scripts, dépendances, fichiers de configuration et livrables. Elle permet de savoir ce qui a changé, qui l'a changé, pourquoi et quelle version a été livrée. Le contrôle de versions réduit les pertes, facilite le travail parallèle et rend possible le retour à un état antérieur.
+::def Dépôt
+Espace qui conserve l'historique des fichiers suivis et les métadonnées des versions.
+::p
+Un système centralisé conserve l'historique principal sur un serveur ; les clients doivent généralement communiquer avec lui pour de nombreuses opérations. Un système distribué comme Git donne à chaque clone une copie de l'historique. Les commits peuvent être créés localement, puis partagés avec un dépôt distant. Le dépôt distant n'est pas nécessairement le serveur « maître » de toutes les opérations.
+::h Git : zones et commandes fondamentales
+::p
+Git distingue le répertoire de travail, l'index (staging area) et le dépôt local. Le répertoire de travail contient les fichiers modifiés ; l'index prépare le prochain commit ; le dépôt conserve les commits. Cette séparation permet de sélectionner précisément les changements à enregistrer.
+::diagram Zones de Git
+flowchart LR
+ W["Répertoire de travail"] -->|"git add"| I["Index"]
+ I -->|"git commit"| L["Dépôt local"]
+ L -->|"git push"| R["Dépôt distant"]
+ R -->|"git fetch ou pull"| L
+::list
+- git init : créer un dépôt local.
+- git clone URL : copier un dépôt existant.
+- git status : afficher l'état des fichiers.
+- git add fichier : placer les changements dans l'index.
+- git diff : comparer les changements non indexés.
+- git diff --staged : examiner les changements préparés.
+- git commit -m "message" : enregistrer un commit.
+- git log --oneline : consulter l'historique.
+::p
+Un commit doit représenter un changement cohérent. Le message indique l'intention, par exemple « fix: prevent duplicate registration ». Avant de valider, contrôlez git status et git diff --staged. N'ajoutez pas les secrets, clés privées, fichiers générés inutiles ou données personnelles ; utilisez .gitignore pour les éléments non suivis.
+::example Premier dépôt d'un mini-projet
+::p
+Dans un nouveau dossier, initialisez Git, créez README.md, préparez-le et enregistrez un premier commit :
+::code bash | Commandes
+git init
+git status
+git add README.md
+git diff --staged
+git commit -m "docs: add project README"
+git log --oneline
+::p
+Si README.md n'existe pas encore, créez-le avant git add. Le commit ne sera possible que si l'identité Git est configurée. git config user.name et git config user.email définissent l'identité utilisée pour les nouveaux commits.
+
+::h Dépôts distants et collaboration
+::p
+Un dépôt distant est une référence vers un dépôt hébergé, souvent nommé origin par convention. git fetch télécharge les nouveaux objets et références sans intégrer automatiquement les changements dans la branche courante. git pull récupère puis intègre, généralement par fusion ou rebase selon la configuration. git push publie les commits locaux autorisés sur le distant.
+::code bash | Synchronisation
+git remote -v
+git fetch origin
+git status
+git pull --rebase origin main
+git push origin main
+::p
+Avant une synchronisation, vérifiez la branche et l'état du répertoire. Une modification non commitée peut empêcher une opération ou être mise de côté explicitement. Évitez de pousser directement sur main lorsque le dépôt exige une revue. Les plateformes comme GitHub et GitLab ajoutent issues, demandes de fusion, contrôles et automatisations.
+::h Branches, fusion et conflits
+::p
+Une branche est un pointeur mobile vers un commit. Elle permet de développer une fonctionnalité sans modifier immédiatement la branche principale. git switch -c feature/inscription crée et sélectionne une branche. Une fusion (merge) intègre l'historique d'une branche ; un rebase rejoue les commits sur une nouvelle base et réécrit leurs identifiants.
+::diagram Branches et fusion
+flowchart LR
+ A["A: main"] --> B["B: main"]
+ B --> C["C: main"]
+ B --> D["D: feature"]
+ D --> E["E: feature"]
+ C --> F["F: merge"]
+ E --> F
+::p
+Un conflit apparaît lorsque Git ne peut pas décider automatiquement comment combiner des modifications. Ouvrez chaque fichier signalé, comprenez les deux intentions, éditez le résultat, supprimez les marqueurs de conflit, testez puis marquez le fichier résolu avec git add. Terminez la fusion ou le rebase selon l'opération commencée. Ne choisissez pas aveuglément « ours » ou « theirs ».
+::example Résoudre un conflit
+::p
+Deux branches modifient la même ligne du README. Après git merge feature, Git signale un conflit. Ouvrez le fichier, conservez les informations utiles des deux changements, supprimez les marqueurs, puis exécutez :
+::code bash | Finaliser une fusion
+git status
+git add README.md
+git commit
+::p
+Lors d'un rebase, utilisez git rebase --continue après avoir résolu et indexé le conflit ; git rebase --abort annule le rebase en cours. Vérifiez toujours le résultat avec les tests et git log.
+
+::h Stratégies de branches
+::p
+Gitflow utilise main, develop et des branches feature, release et hotfix. Il formalise les versions mais multiplie les branches et peut retarder l'intégration. GitHub Flow privilégie une branche principale protégée, des branches courtes et des pull requests. Le développement sur tronc commun (trunk-based) intègre fréquemment de petites modifications dans une branche partagée, avec tests automatisés et fonctionnalités parfois masquées par des feature flags.
+::list
+- Gitflow : utile si les versions sont planifiées et maintenues en parallèle ; coût de coordination supérieur.
+- GitHub Flow : adapté à une livraison continue avec revue par pull request.
+- Trunk-based : intégration très fréquente ; exige tests fiables et petites modifications.
+::p
+Choisissez selon la taille de l'équipe, la fréquence de livraison, les règles de validation et la capacité de test. Une stratégie compliquée ne compense pas l'absence de communication. Les branches longues augmentent le risque de conflits et de divergence.
+::diagram Gitflow simplifié
+flowchart LR
+ M["main"] --> D["develop"]
+ D --> F["feature"]
+ F --> D
+ D --> R["release"]
+ R --> M
+ M --> H["hotfix"]
+ H --> M
+
+::h Collaboration, tags et versionnement
+::p
+Une pull request (ou merge request) propose l'intégration d'une branche. Elle présente le but, les changements, les tests et les captures utiles. La revue examine la logique, la lisibilité, la sécurité et la compatibilité. Les issues suivent tâches, anomalies et décisions. Un fichier .gitignore indique les motifs de fichiers non suivis à ignorer ; il ne retire pas du dépôt un fichier déjà suivi.
+::p
+Le versionnement sémantique utilise MAJOR.MINOR.PATCH : MAJOR pour une rupture de compatibilité, MINOR pour une fonctionnalité compatible, PATCH pour une correction compatible. Les tags nomment des commits, par exemple v1.4.2. Une publication associe un tag, des notes et les artefacts livrés. La convention doit être appliquée de façon cohérente au projet.
+::h Exercices corrigés
+::exercise 1
+Associez les trois zones Git aux commandes add, commit et push.
+::hint
+Suivez le déplacement d'un changement depuis le fichier jusqu'au dépôt distant.
+::solution
+::p
+git add copie les changements choisis du répertoire de travail vers l'index. git commit enregistre l'index dans le dépôt local. git push publie les commits locaux vers le dépôt distant.
+
+::exercise 1
+Quelle différence entre fetch et pull ?
+::hint
+L'un télécharge seulement ; l'autre intègre également.
+::solution
+::p
+git fetch met à jour les références distantes et télécharge les objets sans modifier la branche courante. git pull exécute une récupération puis une intégration, par merge ou rebase selon les options.
+
+::exercise 2
+Deux développeurs modifient la même ligne sur deux branches. Décrivez une résolution sûre.
+::hint
+Il faut comprendre les deux modifications avant de les combiner.
+::solution
+::p
+Lancez la fusion, ouvrez le fichier signalé, comparez les intentions, construisez un résultat cohérent et supprimez les marqueurs. Indexez le fichier, terminez la fusion et exécutez tests et revue du diff. Ne supprimez pas un changement sans justification.
+
+::exercise 3
+Une équipe publie souvent, travaille sur une seule version active et dispose de tests automatisés. Quelle stratégie choisir ?
+::hint
+Privilégiez des branches courtes et une intégration fréquente.
+::solution
+::p
+GitHub Flow ou trunk-based development convient. GitHub Flow ajoute une pull request avant fusion ; trunk-based intègre très fréquemment de petits changements. Le choix dépend des règles de revue et de la maturité des tests. Gitflow serait probablement plus lourd pour ce rythme.
+
+::recap
+- La gestion de configuration suit les versions de tous les éléments du produit.
+- Git est distribué et conserve un historique local.
+- L'index prépare les changements du prochain commit.
+- Fetch télécharge ; pull intègre ; push publie.
+- Les branches isolent le travail et les conflits exigent une résolution comprise.
+- Gitflow, GitHub Flow et trunk-based répondent à des contextes différents.
+- Pull requests, issues et revues soutiennent la collaboration.
+- SemVer et tags rendent les versions identifiables.
+
+@en
+::objectives
+- Explain configuration management and version control.
+- Distinguish centralized and distributed repositories.
+- Use essential Git commands and remote repositories.
+- Create, merge and rebase branches while understanding conflicts.
+- Compare Gitflow, GitHub Flow and trunk-based development.
+- Collaborate through pull requests, reviews, issues and semantic versions.
+
+::h Configuration management and version control
+::p
+**Configuration management** identifies, organizes and controls versions of software items: code, documentation, scripts, dependencies, configuration files and deliverables. It helps determine what changed, who changed it, why and which version was released. Version control reduces loss, supports parallel work and makes it possible to return to an earlier state.
+::def Repository
+A space that stores the history of tracked files and version metadata.
+::p
+A centralized system keeps the main history on a server; clients generally need to communicate with it for many operations. A distributed system such as Git gives each clone a copy of the history. Commits can be created locally and later shared with a remote repository. The remote is not necessarily a master server for every operation.
+::h Git: areas and essential commands
+::p
+Git distinguishes the working directory, index (staging area) and local repository. The working directory contains modified files; the index prepares the next commit; the repository stores commits. This separation allows precise selection of changes to record.
+::diagram Git areas
+flowchart LR
+ W["Working directory"] -->|"git add"| I["Index"]
+ I -->|"git commit"| L["Local repository"]
+ L -->|"git push"| R["Remote repository"]
+ R -->|"git fetch or pull"| L
+::list
+- git init: create a local repository.
+- git clone URL: copy an existing repository.
+- git status: show file status.
+- git add file: stage changes.
+- git diff: compare unstaged changes.
+- git diff --staged: inspect staged changes.
+- git commit -m "message": record a commit.
+- git log --oneline: inspect history.
+::p
+A commit should represent a coherent change. Its message explains intent, for example “fix: prevent duplicate registration”. Before committing, check git status and git diff --staged. Do not add secrets, private keys, unnecessary generated files or personal data; use .gitignore for untracked items.
+::example First repository for a small project
+::p
+In a new folder, initialize Git, create README.md, stage it and record the first commit:
+::code bash | Commands
+git init
+git status
+git add README.md
+git diff --staged
+git commit -m "docs: add project README"
+git log --oneline
+::p
+If README.md does not exist yet, create it before git add. A commit requires Git identity configuration. git config user.name and git config user.email define the identity used for new commits.
+
+::h Remote repositories and collaboration
+::p
+A remote repository is a reference to a hosted repository, often named origin by convention. git fetch downloads new objects and references without automatically integrating changes into the current branch. git pull retrieves and integrates, usually by merge or rebase depending on configuration. git push publishes authorized local commits to the remote.
+::code bash | Synchronization
+git remote -v
+git fetch origin
+git status
+git pull --rebase origin main
+git push origin main
+::p
+Before synchronizing, check the branch and working-tree state. Uncommitted changes may block an operation or need to be explicitly set aside. Avoid pushing directly to main when the repository requires review. Platforms such as GitHub and GitLab add issues, merge requests, checks and automation.
+::h Branches, merging and conflicts
+::p
+A branch is a movable pointer to a commit. It supports feature development without immediately changing the main branch. git switch -c feature/registration creates and selects a branch. A merge integrates another branch's history; a rebase replays commits on a new base and rewrites their identifiers.
+::diagram Branches and merge
+flowchart LR
+ A["A: main"] --> B["B: main"]
+ B --> C["C: main"]
+ B --> D["D: feature"]
+ D --> E["E: feature"]
+ C --> F["F: merge"]
+ E --> F
+::p
+A conflict occurs when Git cannot automatically decide how to combine changes. Open each reported file, understand both intentions, edit the result, remove conflict markers, test and mark the file resolved with git add. Finish the merge or rebase according to the operation started. Never blindly choose “ours” or “theirs”.
+::example Resolving a conflict
+::p
+Two branches modify the same README line. After git merge feature, Git reports a conflict. Open the file, keep the useful information from both changes, remove markers, then run:
+::code bash | Complete a merge
+git status
+git add README.md
+git commit
+::p
+During a rebase, use git rebase --continue after resolving and staging the conflict; git rebase --abort cancels the current rebase. Always check the result with tests and git log.
+
+::h Branching strategies
+::p
+Gitflow uses main, develop and feature, release and hotfix branches. It formalizes releases but multiplies branches and may delay integration. GitHub Flow favours a protected main branch, short-lived branches and pull requests. Trunk-based development frequently integrates small changes into a shared branch, with automated tests and sometimes feature flags.
+::list
+- Gitflow: useful when releases are planned and maintained in parallel; higher coordination cost.
+- GitHub Flow: suited to continuous delivery with pull-request review.
+- Trunk-based: very frequent integration; requires reliable tests and small changes.
+::p
+Choose according to team size, release frequency, validation rules and testing capability. A complicated strategy cannot compensate for poor communication. Long-lived branches increase conflict and divergence risk.
+::diagram Simplified Gitflow
+flowchart LR
+ M["main"] --> D["develop"]
+ D --> F["feature"]
+ F --> D
+ D --> R["release"]
+ R --> M
+ M --> H["hotfix"]
+ H --> M
+
+::h Collaboration, tags and versioning
+::p
+A pull request (or merge request) proposes integrating a branch. It explains purpose, changes, tests and useful screenshots. Review checks logic, readability, security and compatibility. Issues track tasks, defects and decisions. A .gitignore file lists patterns of untracked files to ignore; it does not remove an already tracked file from the repository.
+::p
+Semantic versioning uses MAJOR.MINOR.PATCH: MAJOR for breaking compatibility, MINOR for compatible functionality, PATCH for compatible fixes. Tags name commits, for example v1.4.2. A release associates a tag, notes and delivered artefacts. Apply the convention consistently across the project.
+::h Worked exercises
+::exercise 1
+Match the Git areas with add, commit and push.
+::hint
+Follow a change from the file to the remote repository.
+::solution
+::p
+git add copies selected working-directory changes to the index. git commit records the index in the local repository. git push publishes local commits to the remote repository.
+
+::exercise 1
+What is the difference between fetch and pull?
+::hint
+One only downloads; the other also integrates.
+::solution
+::p
+git fetch updates remote references and downloads objects without changing the current branch. git pull performs retrieval followed by integration, through merge or rebase depending on options.
+
+::exercise 2
+Two developers modify the same line on different branches. Describe a safe resolution.
+::hint
+Understand both changes before combining them.
+::solution
+::p
+Start the merge, open the reported file, compare intentions, create a coherent result and remove markers. Stage the file, finish the merge and run tests and diff review. Do not discard a change without justification.
+
+::exercise 3
+A team releases frequently, works on one active version and has automated tests. Which strategy should it choose?
+::hint
+Prefer short-lived branches and frequent integration.
+::solution
+::p
+GitHub Flow or trunk-based development fits. GitHub Flow adds a pull request before merging; trunk-based integrates small changes very frequently. The choice depends on review rules and test maturity. Gitflow would probably add too much overhead for this pace.
+
+::recap
+- Configuration management tracks versions of all product items.
+- Git is distributed and keeps local history.
+- The index prepares changes for the next commit.
+- Fetch downloads; pull integrates; push publishes.
+- Branches isolate work and conflicts require informed resolution.
+- Gitflow, GitHub Flow and trunk-based suit different contexts.
+- Pull requests, issues and reviews support collaboration.
+- SemVer and tags make versions identifiable.
