@@ -1,0 +1,718 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir le risque informatique et distinguer actif, menace, vulnérabilité et impact",
+   "en": "Define IT risk and distinguish asset, threat, vulnerability and impact"
+  },
+  {
+   "fr": "Distinguer actifs primordiaux et actifs supports dans un système d’information",
+   "en": "Distinguish primary assets from supporting assets in an information system"
+  },
+  {
+   "fr": "Évaluer les conséquences selon la confidentialité, l’intégrité, la disponibilité et la preuve",
+   "en": "Assess consequences using confidentiality, integrity, availability and proof"
+  },
+  {
+   "fr": "Différencier risque brut, risque résiduel et risque accepté",
+   "en": "Differentiate inherent risk, residual risk and accepted risk"
+  },
+  {
+   "fr": "Expliquer l’appétit pour le risque, les seuils de tolérance et les rôles de gouvernance",
+   "en": "Explain risk appetite, tolerance thresholds and governance roles"
+  },
+  {
+   "fr": "Analyser une situation simple et justifier pourquoi elle constitue un risque pour l’organisation",
+   "en": "Analyse a simple situation and justify why it represents a risk to the organization"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Définition du risque informatique",
+    "en": "Defining IT risk"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un système d’information soutient les activités d’une organisation : traiter des dossiers, gérer les paiements, communiquer, stocker des informations ou fournir des services. Ces activités dépendent d’actifs qui peuvent être affectés par des événements accidentels ou malveillants. La **gestion des risques informatiques** consiste à identifier ces situations, à comprendre leurs conséquences et à décider comment les maîtriser.",
+    "en": "An information system supports an organization’s activities: processing records, handling payments, communicating, storing information or delivering services. These activities depend on assets that may be affected by accidental or malicious events. **IT risk management** identifies these situations, understands their consequences and determines how to control them."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Risque informatique",
+    "en": "IT risk"
+   },
+   "text": {
+    "fr": "Possibilité qu’une menace exploite une vulnérabilité d’un actif et provoque un préjudice pour l’organisation. Le risque est généralement apprécié à partir de sa vraisemblance et de son impact.",
+    "en": "The possibility that a threat exploits an asset vulnerability and causes harm to an organization. Risk is generally assessed in terms of likelihood and impact."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un risque n’est pas un incident déjà survenu. Il décrit une possibilité future incertaine. Une panne, une fuite de données ou une interruption de service est un événement ou une conséquence ; le risque est la possibilité que cet événement se produise dans un contexte donné.",
+    "en": "A risk is not an incident that has already happened. It describes an uncertain future possibility. An outage, data leak or service interruption is an event or consequence; risk is the possibility that the event will occur in a given context."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans une approche courante de management du risque, on apprécie le risque à partir de deux dimensions :",
+    "en": "In a common risk-management approach, risk is assessed using two dimensions:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Vraisemblance** : possibilité ou probabilité que le scénario se produise dans le contexte étudié.",
+     "en": "**Likelihood**: the possibility or probability that the scenario will occur in the context being assessed."
+    },
+    {
+     "fr": "**Impact** : gravité des conséquences si le scénario se réalise.",
+     "en": "**Impact**: the severity of the consequences if the scenario occurs."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le support de cours présente aussi un modèle pédagogique décomposant le risque en valeur de l’actif (A), probabilité de la menace (M), niveau de vulnérabilité (V) et gravité de l’impact (I). Il aide à visualiser les composantes d’un scénario, mais ne doit pas être traité comme une formule universelle de calcul. Dans l’approche ISO/IEC 27005, l’analyse se concentre notamment sur la vraisemblance et l’impact.",
+    "en": "The course material also presents a teaching model that breaks risk down into asset value (A), threat probability (M), vulnerability level (V) and impact severity (I). It helps visualize the components of a scenario, but should not be treated as a universal calculation formula. In the ISO/IEC 27005 approach, the analysis focuses in particular on likelihood and impact."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Actif à protéger\"] --> E[\"Événement redouté\"]\n  T[\"Menace\"] --> E\n  V[\"Vulnérabilité\"] --> E\n  E --> I[\"Impact pour l’organisation\"]\n  I --> R[\"Niveau de risque\"]",
+    "en": "flowchart LR\n  A[\"Asset to protect\"] --> E[\"Feared event\"]\n  T[\"Threat\"] --> E\n  V[\"Vulnerability\"] --> E\n  E --> I[\"Impact on the organization\"]\n  I --> R[\"Risk level\"]"
+   },
+   "caption": {
+    "fr": "Relation entre actif, menace, vulnérabilité et impact",
+    "en": "Relationship between asset, threat, vulnerability and impact"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une menace sans vulnérabilité exploitable ne conduit pas nécessairement à un incident ; une vulnérabilité sans menace pertinente ne suffit pas non plus à définir un scénario complet. L’analyse doit relier les éléments au contexte réel de l’organisation.",
+    "en": "A threat without an exploitable vulnerability does not necessarily lead to an incident; a vulnerability without a relevant threat is not enough to define a complete scenario either. The analysis must connect these elements to the organization’s actual context."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Actifs primordiaux et actifs supports",
+    "en": "Primary assets and supporting assets"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **actif** est tout élément qui possède une valeur pour l’organisation et dont la perte, l’altération ou l’indisponibilité peut lui porter préjudice. Sa valeur ne se limite pas à son prix d’achat : elle peut inclure le coût de remplacement, l’importance pour les activités, les obligations légales, la confiance des clients et la réputation.",
+    "en": "An **asset** is anything that has value to an organization and whose loss, alteration or unavailability may cause harm. Its value is not limited to its purchase price: it may include replacement cost, business importance, legal obligations, customer trust and reputation."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Actif",
+    "en": "Asset"
+   },
+   "text": {
+    "fr": "Ressource matérielle ou immatérielle ayant une valeur pour une organisation et devant être protégée.",
+    "en": "A tangible or intangible resource that has value to an organization and must be protected."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "On distingue deux grandes catégories :",
+    "en": "Two broad categories are distinguished:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Actifs primordiaux** : informations et processus métier. Ils représentent ce que l’organisation doit protéger pour poursuivre ses missions.",
+     "en": "**Primary assets**: information and business processes. They represent what the organization must protect to carry out its mission."
+    },
+    {
+     "fr": "**Actifs supports** : ressources qui permettent aux actifs primordiaux de fonctionner : matériels, logiciels, réseaux, services cloud, locaux, énergie, personnes et prestataires.",
+     "en": "**Supporting assets**: resources that allow primary assets to operate, including hardware, software, networks, cloud services, premises, energy, people and suppliers."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  P[\"Actifs primordiaux<br/>Informations et processus\"] --> H[\"Actifs supports\"]\n  H --> M[\"Matériels et réseaux\"]\n  H --> S[\"Logiciels et services\"]\n  H --> U[\"Personnes et compétences\"]\n  H --> L[\"Locaux et énergie\"]",
+    "en": "flowchart TB\n  P[\"Primary assets<br/>Information and processes\"] --> H[\"Supporting assets\"]\n  H --> M[\"Hardware and networks\"]\n  H --> S[\"Software and services\"]\n  H --> U[\"People and skills\"]\n  H --> L[\"Premises and power\"]"
+   },
+   "caption": {
+    "fr": "Pyramide des actifs d’un système d’information",
+    "en": "Asset pyramid in an information system"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une base de données clients est un actif primordial parce que son contenu a une valeur métier. Le serveur, le système de gestion de base de données, le réseau, les administrateurs et le service d’hébergement sont des actifs supports qui rendent cette base accessible et exploitable. Protéger uniquement le serveur sans comprendre les informations et processus qu’il soutient serait insuffisant.",
+    "en": "A customer database is a primary asset because its contents have business value. The server, database management system, network, administrators and hosting service are supporting assets that make the database available and usable. Protecting only the server without understanding the information and processes it supports would be insufficient."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Menaces, vulnérabilités et événements redoutés",
+    "en": "Threats, vulnerabilities and feared events"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **menace** est une cause potentielle d’incident indésirable. Elle peut être humaine, technique ou environnementale ; provenir de l’intérieur ou de l’extérieur ; être intentionnelle ou accidentelle. Exemples : cybercriminel, erreur d’un employé, panne électrique, incendie, défaillance matérielle ou prestataire compromis.",
+    "en": "A **threat** is a potential cause of an unwanted incident. It may be human, technical or environmental; originate internally or externally; and be intentional or accidental. Examples include a cybercriminal, employee error, power failure, fire, hardware failure or compromised supplier."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Menace",
+    "en": "Threat"
+   },
+   "text": {
+    "fr": "Cause potentielle d’un événement indésirable susceptible d’affecter un actif ou les activités de l’organisation.",
+    "en": "A potential cause of an unwanted event that may affect an asset or an organization’s activities."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **vulnérabilité** est une faiblesse d’un actif ou d’une mesure de sécurité qui peut être exploitée par une menace. Elle peut être technique (logiciel non corrigé, configuration faible), organisationnelle (absence de procédure, droits non révisés) ou humaine (manque de formation, erreur, manipulation).",
+    "en": "A **vulnerability** is a weakness in an asset or security measure that may be exploited by a threat. It may be technical (unpatched software, weak configuration), organizational (missing procedure, unreviewed rights) or human (lack of training, error, manipulation)."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Vulnérabilité",
+    "en": "Vulnerability"
+   },
+   "text": {
+    "fr": "Faiblesse technique, humaine ou organisationnelle qui peut être exploitée ou déclenchée par une menace.",
+    "en": "A technical, human or organizational weakness that may be exploited or triggered by a threat."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’**événement redouté** décrit ce que l’organisation veut éviter : divulgation d’un dossier patient, modification non autorisée d’un relevé de notes, indisponibilité d’un service de paiement ou perte d’une sauvegarde. L’impact décrit les conséquences de cet événement sur les activités, les personnes et l’organisation.",
+    "en": "A **feared event** describes what the organization wants to prevent: disclosure of a patient record, unauthorized alteration of a grade, unavailability of a payment service or loss of a backup. Impact describes the consequences of this event for activities, people and the organization."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Une menace peut exister sans exploiter une vulnérabilité particulière.",
+     "en": "A threat may exist without exploiting a particular vulnerability."
+    },
+    {
+     "fr": "Une vulnérabilité peut rester inexploitée pendant une longue période.",
+     "en": "A vulnerability may remain unexploited for a long time."
+    },
+    {
+     "fr": "Le scénario de risque relie la source de menace, la vulnérabilité, l’actif visé et les conséquences.",
+     "en": "A risk scenario connects the threat source, vulnerability, targeted asset and consequences."
+    },
+    {
+     "fr": "Une mesure de sécurité peut réduire la vraisemblance, l’impact ou les deux.",
+     "en": "A security measure may reduce likelihood, impact or both."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Critères de sécurité : confidentialité, intégrité, disponibilité et preuve",
+    "en": "Security criteria: confidentiality, integrity, availability and proof"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La valeur d’une information dépend des propriétés qu’il faut préserver. Le modèle classique CIA comprend la confidentialité, l’intégrité et la disponibilité. Le support de cours ajoute la notion de preuve, qui renvoie à la capacité de retracer et de démontrer les actions réalisées.",
+    "en": "The value of information depends on the properties that must be preserved. The classic CIA model includes confidentiality, integrity and availability. The course material also adds proof, which relates to the ability to trace and demonstrate actions that have taken place."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Confidentialité** : seules les personnes ou entités autorisées peuvent consulter l’information.",
+     "en": "**Confidentiality**: only authorized people or entities can view the information."
+    },
+    {
+     "fr": "**Intégrité** : l’information reste exacte, complète et protégée contre les modifications non autorisées.",
+     "en": "**Integrity**: information remains accurate, complete and protected against unauthorized changes."
+    },
+    {
+     "fr": "**Disponibilité** : l’information et les services sont accessibles au moment où les utilisateurs autorisés en ont besoin.",
+     "en": "**Availability**: information and services are accessible when authorized users need them."
+    },
+    {
+     "fr": "**Preuve et traçabilité** : les actions importantes peuvent être attribuées, retracées et justifiées au moyen de journaux et d’éléments fiables.",
+     "en": "**Proof and traceability**: important actions can be attributed, traced and justified using logs and reliable evidence."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "D’autres propriétés complètent souvent cette analyse : authenticité (vérifier l’identité ou l’origine), imputabilité (attribuer une action à un acteur) et non-répudiation (disposer d’éléments permettant de contester difficilement une action). Elles sont particulièrement importantes pour les transactions, les signatures et les opérations sensibles.",
+    "en": "Other properties often complement this analysis: authenticity (verifying identity or origin), accountability (attributing an action to an actor) and non-repudiation (having evidence that makes it difficult to deny an action). They are particularly important for transactions, signatures and sensitive operations."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Types de risques et niveaux de risque",
+    "en": "Risk types and risk levels"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un même scénario informatique peut provoquer plusieurs familles de conséquences. Il faut regarder les effets sur l’ensemble de l’organisation, et pas uniquement sur l’équipe informatique.",
+    "en": "A single IT scenario may cause several types of consequences. Its effects must be considered across the organization, not only within the IT department."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Opérationnel** : arrêt d’un processus, retard de production ou interruption d’un service.",
+     "en": "**Operational**: interruption of a process, production delay or service outage."
+    },
+    {
+     "fr": "**Juridique et réglementaire** : non-respect d’une obligation, litige ou sanction.",
+     "en": "**Legal and regulatory**: failure to meet an obligation, litigation or penalty."
+    },
+    {
+     "fr": "**Financier** : perte de revenus, coût de restauration, indemnisation ou pénalité.",
+     "en": "**Financial**: loss of revenue, recovery cost, compensation or fine."
+    },
+    {
+     "fr": "**Réputationnel** : perte de confiance des clients, partenaires ou citoyens.",
+     "en": "**Reputational**: loss of trust from customers, partners or citizens."
+    },
+    {
+     "fr": "**Humain** : atteinte à la sécurité, à la vie privée ou aux conditions de travail.",
+     "en": "**Human**: harm to safety, privacy or working conditions."
+    },
+    {
+     "fr": "**Technique** : corruption de données, panne, perte de configuration ou dégradation de performance.",
+     "en": "**Technical**: data corruption, outage, configuration loss or performance degradation."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "On distingue plusieurs niveaux dans le cycle de traitement :",
+    "en": "Several levels are distinguished during the treatment cycle:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Risque brut ou inhérent** : niveau estimé avant de tenir compte des mesures de sécurité existantes ou prévues.",
+     "en": "**Inherent risk**: estimated level before taking existing or planned security measures into account."
+    },
+    {
+     "fr": "**Risque actuel** : niveau estimé en tenant compte des mesures déjà en place.",
+     "en": "**Current risk**: estimated level after considering measures already in place."
+    },
+    {
+     "fr": "**Risque résiduel** : niveau qui subsiste après la mise en œuvre des mesures de traitement.",
+     "en": "**Residual risk**: level that remains after treatment measures have been implemented."
+    },
+    {
+     "fr": "**Risque accepté** : risque résiduel qu’une personne disposant de l’autorité nécessaire décide formellement de conserver.",
+     "en": "**Accepted risk**: residual risk that a person with the required authority formally decides to retain."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  B[\"Risque brut\"] --> C[\"Mesures de sécurité\"]\n  C --> R[\"Risque résiduel\"]\n  R --> D[\"Décision du propriétaire\"]\n  D --> A[\"Acceptation formelle\"]\n  D --> T[\"Traitement supplémentaire\"]",
+    "en": "flowchart LR\n  B[\"Inherent risk\"] --> C[\"Security measures\"]\n  C --> R[\"Residual risk\"]\n  R --> D[\"Risk owner decision\"]\n  D --> A[\"Formal acceptance\"]\n  D --> T[\"Further treatment\"]"
+   },
+   "caption": {
+    "fr": "Du risque brut au risque résiduel",
+    "en": "From inherent risk to residual risk"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une mesure de sécurité ne fait pas toujours disparaître le risque. Elle peut réduire sa vraisemblance, limiter l’impact ou améliorer la capacité de détection et de reprise. Le risque résiduel doit être réévalué avant toute acceptation.",
+    "en": "A security measure does not always eliminate risk. It may reduce likelihood, limit impact or improve detection and recovery capabilities. Residual risk must be reassessed before acceptance."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Appétit pour le risque et seuils de tolérance",
+    "en": "Risk appetite and tolerance thresholds"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’**appétit pour le risque** exprime le niveau et le type de risque qu’une organisation est prête à prendre pour atteindre ses objectifs. Il est défini par la direction en fonction de la stratégie, des obligations, des ressources et des conséquences acceptables.",
+    "en": "**Risk appetite** expresses the level and type of risk an organization is willing to take to achieve its objectives. Management defines it according to strategy, obligations, resources and acceptable consequences."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **tolérance au risque** précise les limites opérationnelles à ne pas dépasser pour une activité, un processus ou un indicateur. Par exemple, une université peut accepter une interruption planifiée de quelques heures pour une maintenance, mais tolérer zéro perte de dossiers d’examen validés.",
+    "en": "**Risk tolerance** specifies the operational limits that must not be exceeded for an activity, process or indicator. For example, a university may accept a planned outage of a few hours for maintenance but tolerate no loss of validated examination records."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les critères d’acceptation doivent être définis avant l’évaluation. Ils peuvent combiner des seuils de vraisemblance, d’impact, de durée d’indisponibilité, de perte de données, de coût ou d’exposition réglementaire. Un risque qui dépasse les seuils doit être escaladé et traité ou accepté par une autorité compétente.",
+    "en": "Acceptance criteria should be defined before assessment. They may combine likelihood, impact, downtime, data loss, cost or regulatory exposure thresholds. A risk that exceeds the thresholds must be escalated and treated or accepted by an appropriate authority."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Rôles et responsabilités dans la gestion des risques",
+    "en": "Roles and responsibilities in risk management"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La gestion des risques est une responsabilité de gouvernance et non une tâche réservée aux techniciens. Les acteurs doivent connaître leur rôle :",
+    "en": "Risk management is a governance responsibility, not a task reserved for technicians. Each stakeholder must understand their role:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Conseil d’administration et direction** : fixent l’orientation, l’appétit pour le risque et les ressources.",
+     "en": "**Board and management**: set direction, risk appetite and resources."
+    },
+    {
+     "fr": "**Propriétaire du risque** : personne responsable du suivi d’un risque, des décisions de traitement et de l’acceptation du risque résiduel dans les limites de son autorité.",
+     "en": "**Risk owner**: person responsible for monitoring a risk, treatment decisions and accepting residual risk within their authority."
+    },
+    {
+     "fr": "**RSSI / CISO** : coordonne la démarche de sécurité, conseille les métiers, consolide les analyses et suit les mesures.",
+     "en": "**CISO**: coordinates the security approach, advises business teams, consolidates assessments and monitors controls."
+    },
+    {
+     "fr": "**Responsables métier** : décrivent les processus, évaluent les conséquences et valident les besoins de continuité.",
+     "en": "**Business owners**: describe processes, assess consequences and validate continuity needs."
+    },
+    {
+     "fr": "**Équipes informatiques** : identifient les vulnérabilités techniques, mettent en œuvre les contrôles et fournissent des preuves.",
+     "en": "**IT teams**: identify technical vulnerabilities, implement controls and provide evidence."
+    },
+    {
+     "fr": "**Utilisateurs et prestataires** : appliquent les règles, signalent les incidents et respectent les engagements contractuels.",
+     "en": "**Users and suppliers**: follow rules, report incidents and meet contractual commitments."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La responsabilité du risque doit être attribuée à une personne ou à une fonction clairement identifiée. L’équipe informatique peut proposer une mesure technique, mais le propriétaire métier reste responsable de la décision lorsque le risque touche son processus.",
+    "en": "Risk ownership must be assigned to a clearly identified person or function. The IT team may propose a technical measure, but the business owner remains responsible for the decision when the risk affects their process."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Mise en situation : analyser un risque",
+    "en": "Scenario: analysing a risk"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Cas d’un hôpital confronté à un rançongiciel",
+    "en": "Hospital facing ransomware"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un hôpital utilise un dossier patient informatisé. Un rançongiciel chiffre les serveurs ; les sauvegardes sont connectées au même réseau et deviennent également inaccessibles. Les équipes ne peuvent plus consulter les informations nécessaires aux soins.",
+      "en": "A hospital uses an electronic patient record system. Ransomware encrypts the servers; backups are connected to the same network and also become inaccessible. Staff can no longer access information needed for care."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "**Actifs primordiaux** : dossiers patients, processus de soins et planification des consultations.",
+       "en": "**Primary assets**: patient records, care processes and appointment scheduling."
+      },
+      {
+       "fr": "**Actifs supports** : serveurs, postes, réseau, système de sauvegarde et comptes administrateurs.",
+       "en": "**Supporting assets**: servers, workstations, network, backup system and administrator accounts."
+      },
+      {
+       "fr": "**Menace** : groupe criminel diffusant un rançongiciel.",
+       "en": "**Threat**: criminal group distributing ransomware."
+      },
+      {
+       "fr": "**Vulnérabilités possibles** : segmentation insuffisante, comptes privilégiés trop accessibles, sauvegardes non isolées ou absence de tests de restauration.",
+       "en": "**Possible vulnerabilities**: insufficient segmentation, overly accessible privileged accounts, unisolated backups or lack of restore testing."
+      },
+      {
+       "fr": "**Événement redouté** : indisponibilité et éventuelle divulgation des données de santé.",
+       "en": "**Feared event**: unavailability and possible disclosure of health data."
+      },
+      {
+       "fr": "**Impacts** : interruption de soins, risque humain, obligations de notification, coûts de reprise et perte de confiance.",
+       "en": "**Impacts**: disruption of care, human risk, notification obligations, recovery costs and loss of trust."
+      }
+     ],
+     "ordered": false
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le risque ne se limite donc pas à la présence d’un logiciel malveillant. Il dépend de la valeur des actifs, de l’exposition, des faiblesses exploitables, des mesures existantes et des conséquences sur les patients et l’établissement.",
+      "en": "The risk is therefore not limited to the presence of malware. It depends on asset value, exposure, exploitable weaknesses, existing controls and consequences for patients and the hospital."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Cas d’une base clients dans une PME",
+    "en": "Customer database in a small business"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une PME de commerce en ligne stocke des informations clients. Un employé exporte un fichier vers un espace personnel non autorisé parce que les droits d’accès sont trop larges et que la procédure de partage n’est pas claire.",
+      "en": "An online retail company stores customer information. An employee exports a file to an unauthorized personal storage space because access rights are too broad and the sharing procedure is unclear."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Actif : informations clients et processus de commande.",
+       "en": "Asset: customer information and the ordering process."
+      },
+      {
+       "fr": "Menace : divulgation volontaire ou accidentelle par un utilisateur interne.",
+       "en": "Threat: intentional or accidental disclosure by an internal user."
+      },
+      {
+       "fr": "Vulnérabilité : permissions excessives et absence de contrôle sur les exports.",
+       "en": "Vulnerability: excessive permissions and lack of export controls."
+      },
+      {
+       "fr": "Événement redouté : accès non autorisé aux données personnelles.",
+       "en": "Feared event: unauthorized access to personal data."
+      },
+      {
+       "fr": "Impacts : perte de confiance, coûts de notification, litige et sanctions éventuelles.",
+       "en": "Impacts: loss of trust, notification costs, litigation and possible penalties."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une mesure pertinente peut combiner la réduction des droits, la journalisation des exports, la sensibilisation et une procédure d’autorisation. Le propriétaire du risque doit ensuite apprécier le risque résiduel.",
+      "en": "A suitable measure may combine permission reduction, export logging, awareness training and an authorization procedure. The risk owner must then assess the residual risk."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Dans le scénario suivant, classez les éléments comme actif, menace, vulnérabilité, événement redouté ou impact : un cybercriminel exploite un serveur non corrigé et rend le portail d’inscription indisponible pendant une journée.",
+    "en": "In the following scenario, classify the elements as asset, threat, vulnerability, feared event or impact: a cybercriminal exploits an unpatched server and makes the registration portal unavailable for one day."
+   },
+   "hints": [
+    {
+     "fr": "Le serveur est une ressource support ; le cybercriminel est une source de menace ; la faiblesse est l’absence de correctif.",
+     "en": "The server is a supporting resource; the cybercriminal is a threat source; the weakness is the missing patch."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Menace : cybercriminel. Actif support : serveur du portail ; actif primordial : processus d’inscription et données associées. Vulnérabilité : serveur non corrigé. Événement redouté : compromission et indisponibilité du portail. Impact : interruption des inscriptions pendant une journée, retards et coûts de reprise.",
+      "en": "Threat: cybercriminal. Supporting asset: portal server; primary asset: registration process and related data. Vulnerability: unpatched server. Feared event: compromise and unavailability of the portal. Impact: registration interruption for one day, delays and recovery costs."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Classez les éléments suivants en actifs primordiaux ou actifs supports : dossier étudiant, processus d’inscription, serveur, logiciel de gestion, administrateur réseau, bâtiment et alimentation électrique.",
+    "en": "Classify the following items as primary or supporting assets: student record, registration process, server, management software, network administrator, building and power supply."
+   },
+   "hints": [
+    {
+     "fr": "Les actifs primordiaux portent la valeur métier ; les actifs supports permettent leur fonctionnement.",
+     "en": "Primary assets carry business value; supporting assets enable them to operate."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Actifs primordiaux : dossier étudiant et processus d’inscription. Actifs supports : serveur, logiciel de gestion, administrateur réseau, bâtiment et alimentation électrique. Le classement doit être confirmé avec l’organisation, car une ressource peut soutenir plusieurs processus.",
+      "en": "Primary assets: student record and registration process. Supporting assets: server, management software, network administrator, building and power supply. The classification should be confirmed with the organization because one resource may support several processes."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une organisation estime la vraisemblance d’une fuite de données à 3 sur 4 et son impact à 4 sur 4. Avec une matrice simple calculée par vraisemblance × impact, quel score obtient-elle ? Interprétez-le sans le présenter comme une mesure universelle.",
+    "en": "An organization estimates the likelihood of a data leak at 3 out of 4 and its impact at 4 out of 4. Using a simple matrix calculated as likelihood × impact, what score does it obtain? Interpret it without presenting it as a universal measure."
+   },
+   "hints": [
+    {
+     "fr": "Multipliez les deux notes, puis rappelez que les seuils dépendent de l’organisation.",
+     "en": "Multiply the two ratings, then remember that thresholds depend on the organization."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le score est 3 × 4 = 12 sur 16. Si la grille interne classe 10 à 16 comme élevé, le risque est élevé et doit être priorisé. Cette multiplication est un outil de classement qualitatif : elle ne constitue pas une probabilité mathématique ni une formule imposée par toutes les méthodes.",
+      "en": "The score is 3 × 4 = 12 out of 16. If the internal scale classifies 10 to 16 as high, the risk is high and should be prioritized. This multiplication is a qualitative ranking tool: it is not a mathematical probability or a formula imposed by every method."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un service de paiement doit protéger la confidentialité, l’intégrité, la disponibilité et la preuve. Donnez un exemple de défaillance pour chacune de ces propriétés.",
+    "en": "A payment service must protect confidentiality, integrity, availability and proof. Give one example of a failure for each property."
+   },
+   "hints": [
+    {
+     "fr": "Pensez à la lecture non autorisée, à la modification, à l’interruption et à l’absence de trace.",
+     "en": "Consider unauthorized reading, alteration, interruption and missing evidence."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Confidentialité : un tiers consulte les coordonnées bancaires. Intégrité : le montant d’une transaction est modifié sans autorisation. Disponibilité : le service de paiement devient inaccessible. Preuve et traçabilité : une transaction ne peut pas être reliée à un compte ou à une action vérifiable.",
+      "en": "Confidentiality: a third party views bank details. Integrity: a transaction amount is changed without authorization. Availability: the payment service becomes inaccessible. Proof and traceability: a transaction cannot be linked to a verifiable account or action."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une mesure de sauvegarde isolée réduit fortement le risque de perte de données, mais ne protège pas contre l’indisponibilité du réseau. Expliquez la différence entre risque brut, risque résiduel et risque accepté dans ce cas.",
+    "en": "An isolated backup measure greatly reduces the risk of data loss but does not protect against network unavailability. Explain the difference between inherent risk, residual risk and accepted risk in this case."
+   },
+   "hints": [
+    {
+     "fr": "Comparez le niveau avant les mesures, après les mesures, puis la décision formelle de conserver ce qui reste.",
+     "en": "Compare the level before controls, after controls, and the formal decision to retain what remains."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le risque brut est estimé avant de tenir compte de la sauvegarde isolée. Le risque résiduel est réévalué après cette mesure : la perte définitive des données devient moins probable, mais l’indisponibilité du réseau peut subsister. Le risque accepté est ce risque résiduel qu’un propriétaire autorisé décide formellement de conserver, dans les limites d’appétit et de tolérance définies.",
+      "en": "Inherent risk is assessed before considering the isolated backup. Residual risk is reassessed after the measure: permanent data loss becomes less likely, but network unavailability may remain. Accepted risk is the residual risk that an authorized owner formally decides to retain within the defined appetite and tolerance limits."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Un risque informatique est une possibilité de préjudice résultant d’une menace qui exploite une vulnérabilité d’un actif.",
+     "en": "IT risk is the possibility of harm resulting from a threat exploiting an asset vulnerability."
+    },
+    {
+     "fr": "Les actifs primordiaux sont les informations et processus métier ; les actifs supports permettent leur fonctionnement.",
+     "en": "Primary assets are business information and processes; supporting assets enable them to operate."
+    },
+    {
+     "fr": "Les scénarios relient menace, vulnérabilité, actif, événement redouté et impact.",
+     "en": "Scenarios connect threat, vulnerability, asset, feared event and impact."
+    },
+    {
+     "fr": "La confidentialité, l’intégrité, la disponibilité et la preuve sont des critères essentiels de sécurité.",
+     "en": "Confidentiality, integrity, availability and proof are essential security criteria."
+    },
+    {
+     "fr": "Le risque brut précède les mesures ; le risque résiduel subsiste après traitement ; le risque accepté fait l’objet d’une décision formelle.",
+     "en": "Inherent risk precedes controls; residual risk remains after treatment; accepted risk requires a formal decision."
+    },
+    {
+     "fr": "L’appétit pour le risque et les seuils de tolérance sont définis par la direction.",
+     "en": "Risk appetite and tolerance thresholds are defined by management."
+    },
+    {
+     "fr": "La responsabilité est partagée entre direction, propriétaire du risque, RSSI, métiers, équipes informatiques et utilisateurs.",
+     "en": "Responsibility is shared by management, the risk owner, CISO, business teams, IT teams and users."
+    },
+    {
+     "fr": "L’analyse doit tenir compte des impacts humains, opérationnels, juridiques, financiers, techniques et réputationnels.",
+     "en": "Assessment must consider human, operational, legal, financial, technical and reputational impacts."
+    }
+   ]
+  }
+ ]
+}
