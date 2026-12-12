@@ -42,7 +42,18 @@ function Hero() {
             </dl>
           </Reveal>
         </div>
-        <Reveal x={50} delay={0.25}><TracePlayer /></Reveal>
+        <Reveal x={50} delay={0.25}>
+          <div className="hero-showcase">
+            <TracePlayer />
+            <aside className="hero-profile" aria-label="Profil de l'étudiant">
+              <div className="hero-profile-photo"><img src="/images/alban-kouyabe-pafing.webp" alt="Portrait technologique d'Alban Kouyabe Pafing" /></div>
+              <div className="hero-profile-copy">
+                <strong>ALBAN KOUYABE PAFING</strong>
+                <span>{tr('Étudiant en ICTL2 à l’Université de Yaoundé 1', 'ICT Level 2 student at the University of Yaoundé I')}</span>
+              </div>
+            </aside>
+          </div>
+        </Reveal>
       </div>
     </section>
   )
