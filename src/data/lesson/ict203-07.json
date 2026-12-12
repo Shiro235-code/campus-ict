@@ -1,0 +1,571 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir une transaction comme une unité logique de travail sur une base",
+   "en": "Define a transaction as a logical unit of work on a database"
+  },
+  {
+   "fr": "Expliquer les propriétés ACID et leurs conséquences sur la fiabilité",
+   "en": "Explain ACID properties and their impact on reliability"
+  },
+  {
+   "fr": "Utiliser COMMIT, ROLLBACK, SAVEPOINT et le mode autocommit",
+   "en": "Use COMMIT, ROLLBACK, SAVEPOINT and autocommit mode"
+  },
+  {
+   "fr": "Décrire les états successifs d’une transaction",
+   "en": "Describe the successive states of a transaction"
+  },
+  {
+   "fr": "Expliquer le rôle du journal, du write-ahead logging et des points de reprise",
+   "en": "Explain the role of the transaction log, write-ahead logging and checkpoints"
+  },
+  {
+   "fr": "Distinguer UNDO et REDO lors d’une reprise après panne",
+   "en": "Distinguish UNDO and REDO during crash recovery"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Une transaction : une unité de travail cohérente",
+    "en": "A transaction: a consistent unit of work"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **transaction** regroupe plusieurs opérations de base de données qui doivent être considérées comme une seule unité logique. Un virement bancaire en est l’exemple classique : le compte de départ est débité et le compte d’arrivée est crédité. Si une seule des deux opérations est conservée, l’argent est perdu ou créé artificiellement. La transaction garantit que les opérations réussissent ensemble ou sont annulées ensemble.",
+    "en": "A **transaction** groups several database operations that must be treated as one logical unit. A bank transfer is the classic example: the source account is debited and the destination account is credited. If only one of the two operations is kept, money is lost or artificially created. A transaction ensures that the operations succeed together or are cancelled together."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Transaction",
+    "en": "Transaction"
+   },
+   "text": {
+    "fr": "Suite d’opérations de lecture et d’écriture traitée comme une unité logique indivisible du point de vue de la validation.",
+    "en": "A sequence of database read and write operations treated as one indivisible logical unit from the point of view of commit."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une transaction peut contenir plusieurs instructions SQL : INSERT, UPDATE, DELETE et SELECT. Elle commence selon le SGBD explicitement ou implicitement, puis se termine par COMMIT ou ROLLBACK. Les transactions permettent de protéger les règles métier lorsque plusieurs modifications doivent rester cohérentes.",
+    "en": "A transaction may contain several SQL statements: INSERT, UPDATE, DELETE and SELECT. Depending on the DBMS, it starts explicitly or implicitly and then ends with COMMIT or ROLLBACK. Transactions protect business rules when several changes must remain consistent."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "stateDiagram-v2\n  [*] --> Active\n  Active --> PartiallyCommitted: \"dernière instruction exécutée\"\n  PartiallyCommitted --> Committed: \"validation durable\"\n  Active --> Failed: \"erreur ou panne\"\n  PartiallyCommitted --> Failed: \"échec avant validation\"\n  Failed --> Aborted: \"annulation\"\n  Aborted --> [*]\n  Committed --> [*]",
+    "en": "stateDiagram-v2\n  [*] --> Active\n  Active --> PartiallyCommitted: \"last statement executed\"\n  PartiallyCommitted --> Committed: \"durable commit\"\n  Active --> Failed: \"error or crash\"\n  PartiallyCommitted --> Failed: \"failure before commit\"\n  Failed --> Aborted: \"rollback\"\n  Aborted --> [*]\n  Committed --> [*]"
+   },
+   "caption": {
+    "fr": "États d’une transaction",
+    "en": "Transaction states"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les propriétés ACID",
+    "en": "ACID properties"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les propriétés **ACID** décrivent les garanties attendues d’une transaction fiable. Elles ne sont pas quatre commandes SQL : ce sont des propriétés que le SGBD met en œuvre à l’aide de journaux, de verrous, de versions et de mécanismes de reprise.",
+    "en": "The **ACID** properties describe the guarantees expected from a reliable transaction. They are not four SQL commands: they are properties implemented by the DBMS using logs, locks, versions and recovery mechanisms."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Atomicité",
+    "en": "Atomicity"
+   },
+   "text": {
+    "fr": "Une transaction est exécutée entièrement ou pas du tout. Si une opération échoue avant la validation, les changements de la transaction sont annulés.",
+    "en": "A transaction is executed entirely or not at all. If an operation fails before commit, the transaction’s changes are rolled back."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Cohérence",
+    "en": "Consistency"
+   },
+   "text": {
+    "fr": "Une transaction valide fait passer la base d’un état qui respecte les contraintes à un autre état qui les respecte également. La cohérence dépend aussi des règles métier correctement déclarées.",
+    "en": "A committed transaction moves the database from a state that satisfies its constraints to another state that also satisfies them. Consistency also depends on business rules being correctly defined."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Isolation",
+    "en": "Isolation"
+   },
+   "text": {
+    "fr": "Les transactions concurrentes ne doivent pas produire un résultat incohérent. Le niveau d’isolation détermine les interférences et anomalies qui peuvent être observées ; les détails seront étudiés au chapitre sur le contrôle de concurrence.",
+    "en": "Concurrent transactions must not produce an inconsistent result. The isolation level determines which interferences and anomalies may be observed; details are covered in the concurrency-control chapter."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Durabilité",
+    "en": "Durability"
+   },
+   "text": {
+    "fr": "Après un COMMIT confirmé, les changements doivent survivre à une panne selon les garanties du SGBD et de son stockage. Le journal de transactions joue un rôle central dans cette garantie.",
+    "en": "After a confirmed COMMIT, changes must survive a failure according to the DBMS and storage guarantees. The transaction log plays a central role in this guarantee."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**A — Atomicité** : tout ou rien.",
+     "en": "**A — Atomicity**: all or nothing."
+    },
+    {
+     "fr": "**C — Cohérence** : les règles d’intégrité restent satisfaites.",
+     "en": "**C — Consistency**: integrity rules remain satisfied."
+    },
+    {
+     "fr": "**I — Isolation** : les opérations concurrentes sont contrôlées.",
+     "en": "**I — Isolation**: concurrent operations are controlled."
+    },
+    {
+     "fr": "**D — Durabilité** : les changements validés résistent aux pannes prises en charge.",
+     "en": "**D — Durability**: committed changes survive supported failures."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "COMMIT, ROLLBACK et SAVEPOINT",
+    "en": "COMMIT, ROLLBACK and SAVEPOINT"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "COMMIT valide les changements de la transaction et les rend durables selon les garanties du SGBD. ROLLBACK annule les changements non validés. SAVEPOINT marque un point intermédiaire auquel on peut revenir sans annuler tout le travail antérieur.",
+    "en": "COMMIT commits the transaction’s changes and makes them durable according to the DBMS guarantees. ROLLBACK cancels uncommitted changes. SAVEPOINT marks an intermediate point to which the transaction can return without cancelling all previous work."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "START TRANSACTION;\n\nUPDATE Account\n   SET balance = balance - 15000\n WHERE account_id = 10;\n\nSAVEPOINT after_debit;\n\nUPDATE Account\n   SET balance = balance + 15000\n WHERE account_id = 20;\n\n-- Si une vérification échoue :\nROLLBACK TO SAVEPOINT after_debit;\n\n-- Ou, si tout est correct :\nCOMMIT;",
+   "caption": {
+    "fr": "Transaction de transfert avec un point de sauvegarde",
+    "en": "Transfer transaction with a savepoint"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans cet exemple, le retour au point after_debit annule les opérations exécutées après ce point, mais conserve le débit antérieur dans la transaction. Il faut ensuite décider de corriger le problème ou d’annuler toute la transaction avec ROLLBACK. La syntaxe START TRANSACTION et les règles de SAVEPOINT varient selon le SGBD.",
+    "en": "In this example, returning to after_debit cancels operations performed after that point but keeps the earlier debit inside the transaction. The program must then decide whether to correct the problem or cancel the whole transaction with ROLLBACK. START TRANSACTION syntax and SAVEPOINT rules vary between DBMS products."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un SAVEPOINT n’est pas un COMMIT : il ne rend pas les changements durables et ne les rend pas visibles comme une transaction validée. Un ROLLBACK complet annule aussi les changements effectués avant le point de sauvegarde.",
+    "en": "A SAVEPOINT is not a COMMIT: it does not make changes durable or expose them as a committed transaction. A full ROLLBACK also cancels changes made before the savepoint."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Autocommit et transactions explicites",
+    "en": "Autocommit and explicit transactions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le mode **autocommit** valide automatiquement chaque instruction SQL lorsqu’elle se termine correctement. Il est pratique pour les opérations indépendantes, mais dangereux lorsqu’une règle exige plusieurs instructions liées. Le comportement par défaut dépend du SGBD et du client : MySQL active généralement autocommit par défaut, tandis que les sessions Oracle et PostgreSQL ont leurs propres règles de démarrage et de validation.",
+    "en": "**Autocommit** mode automatically commits each SQL statement when it completes successfully. It is convenient for independent operations, but dangerous when a rule requires several related statements. The default depends on the DBMS and client: MySQL generally enables autocommit by default, while Oracle sessions and PostgreSQL have their own transaction-start and commit rules."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Transaction explicite** : le programme délimite le travail et choisit COMMIT ou ROLLBACK.",
+     "en": "**Explicit transaction**: the program delimits the work and chooses COMMIT or ROLLBACK."
+    },
+    {
+     "fr": "**Autocommit activé** : chaque instruction réussie est validée automatiquement.",
+     "en": "**Autocommit enabled**: each successful statement is committed automatically."
+    },
+    {
+     "fr": "**Autocommit désactivé** : les instructions appartiennent à une transaction contrôlée par le client ou le programme.",
+     "en": "**Autocommit disabled**: statements belong to a transaction controlled by the client or program."
+    },
+    {
+     "fr": "**DDL** : certaines commandes de définition peuvent provoquer une validation implicite selon le SGBD ; ne les mélangez pas à une transaction métier sans vérifier leur comportement.",
+     "en": "**DDL**: some definition commands may cause an implicit commit depending on the DBMS; do not mix them with a business transaction without checking their behavior."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour un transfert, un achat ou une inscription comportant plusieurs écritures, désactivez ou contournez l’autocommit selon l’API utilisée, ouvrez une transaction explicite, exécutez toutes les opérations, puis validez ou annulez. En cas d’erreur, le traitement doit effectuer ROLLBACK avant de renvoyer l’échec à l’application.",
+    "en": "For a transfer, purchase or enrolment involving several writes, disable or work around autocommit according to the API, open an explicit transaction, execute all operations, then commit or roll back. On error, the process must issue ROLLBACK before returning the failure to the application."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Virement bancaire atomique",
+    "en": "Atomic bank transfer"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le compte 10 contient 80 000 FCFA et le compte 20 contient 25 000 FCFA. Un transfert de 15 000 FCFA doit produire 65 000 FCFA et 40 000 FCFA. Le total reste 105 000 FCFA. Si le crédit du compte destinataire échoue, le débit ne doit pas être conservé.",
+      "en": "Account 10 contains 80,000 XAF and account 20 contains 25,000 XAF. A transfer of 15,000 XAF should produce balances of 65,000 XAF and 40,000 XAF. The total remains 105,000 XAF. If crediting the destination account fails, the debit must not be kept."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "START TRANSACTION;\n\nUPDATE Account\n   SET balance = balance - 15000\n WHERE account_id = 10\n   AND balance >= 15000;\n\n-- L’application vérifie qu’une ligne a été modifiée.\nUPDATE Account\n   SET balance = balance + 15000\n WHERE account_id = 20;\n\nCOMMIT;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une implémentation complète vérifie aussi que le compte source et le compte destinataire existent, que le débit a modifié exactement une ligne et que le crédit a modifié exactement une ligne. Si l’une de ces conditions échoue, elle annule toute la transaction. Le contrôle du solde doit être effectué dans une transaction protégée contre les accès concurrents.",
+      "en": "A complete implementation also checks that the source and destination accounts exist, that the debit changed exactly one row and that the credit changed exactly one row. If any condition fails, it rolls back the entire transaction. The balance check must be protected against concurrent access."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Utiliser SAVEPOINT pour une modification facultative",
+    "en": "Using SAVEPOINT for an optional change"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une commande doit être confirmée même si une remise facultative ne peut pas être appliquée. Le point de sauvegarde permet d’annuler seulement la remise, puis de valider la confirmation de la commande.",
+      "en": "An order must be confirmed even if an optional discount cannot be applied. The savepoint allows the program to undo only the discount and then commit the order confirmation."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "START TRANSACTION;\nUPDATE Orders\n   SET status = 'CONFIRMED'\n WHERE order_id = 501;\n\nSAVEPOINT before_discount;\nUPDATE Orders\n   SET total = total - 500\n WHERE order_id = 501;\n\n-- Si la remise est refusée :\nROLLBACK TO SAVEPOINT before_discount;\n\nCOMMIT;"
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Journal de transactions et write-ahead logging",
+    "en": "Transaction log and write-ahead logging"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le **journal de transactions** (transaction log) conserve les informations nécessaires pour suivre les opérations, valider les changements et récupérer la base après une panne. Selon le moteur, il peut contenir l’identifiant de transaction, les pages ou enregistrements modifiés, les anciennes et nouvelles valeurs, les marqueurs de validation et les points de reprise.",
+    "en": "The **transaction log** stores the information required to track operations, commit changes and recover the database after a crash. Depending on the engine, it may contain transaction identifiers, modified pages or records, old and new values, commit markers and checkpoints."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Write-ahead logging (WAL)",
+    "en": "Write-ahead logging (WAL)"
+   },
+   "text": {
+    "fr": "Principe selon lequel les informations de journal nécessaires à la récupération sont écrites sur un stockage durable avant que les pages de données correspondantes puissent être écrites sur le stockage principal.",
+    "en": "A principle requiring recovery information to reach durable storage before the corresponding data pages are flushed to the main data files."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Avec WAL, le SGBD peut confirmer un COMMIT après avoir rendu durable l’enregistrement de validation dans le journal, même si toutes les pages de données n’ont pas encore été écrites dans les fichiers de données. Après une panne, le journal permet de reconstruire un état cohérent. Les détails du format et du protocole dépendent du moteur.",
+    "en": "With WAL, the DBMS can confirm a COMMIT after making the commit record durable in the log, even if all data pages have not yet been written to the data files. After a crash, the log helps reconstruct a consistent state. Log format and protocol details depend on the database engine."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Les enregistrements du journal décrivent les modifications nécessaires à la récupération.",
+     "en": "Log records describe the changes required for recovery."
+    },
+    {
+     "fr": "Le marqueur COMMIT indique qu’une transaction a été validée.",
+     "en": "A COMMIT marker indicates that a transaction has committed."
+    },
+    {
+     "fr": "Le journal est conservé sur un support durable avant l’écriture différée des pages concernées.",
+     "en": "The log is stored durably before deferred writes of the affected pages."
+    },
+    {
+     "fr": "Un checkpoint marque un point où certaines modifications sont déjà reportées dans les fichiers de données et limite le travail de reprise.",
+     "en": "A checkpoint marks a point where some changes have already been written to data files and limits recovery work."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Reprise après panne : UNDO et REDO",
+    "en": "Crash recovery: UNDO and REDO"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Après une panne, le SGBD examine le journal et l’état des fichiers. Il doit préserver les transactions validées et éliminer les effets des transactions inachevées. **UNDO** annule des modifications qui ne doivent pas être conservées ; **REDO** réapplique les modifications validées qui n’étaient pas encore présentes dans les pages de données.",
+    "en": "After a crash, the DBMS examines the log and file state. It must preserve committed transactions and remove the effects of unfinished transactions. **UNDO** reverses changes that must not be kept; **REDO** reapplies committed changes that were not yet present in the data pages."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  L[\"Journal et checkpoint\"] --> A[\"Analyser les transactions\"]\n  A --> C{\"Transaction validée ?\"}\n  C -->|\"Oui\"| R[\"REDO si nécessaire\"]\n  C -->|\"Non\"| U[\"UNDO des effets incomplets\"]\n  R --> V[\"État cohérent restauré\"]\n  U --> V",
+    "en": "flowchart TB\n  L[\"Log and checkpoint\"] --> A[\"Analyse transactions\"]\n  A --> C{\"Transaction committed?\"}\n  C -->|\"Yes\"| R[\"REDO if needed\"]\n  C -->|\"No\"| U[\"UNDO incomplete effects\"]\n  R --> V[\"Consistent state restored\"]\n  U --> V"
+   },
+   "caption": {
+    "fr": "Récupération à partir du journal",
+    "en": "Recovery from the transaction log"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La règle exacte dépend de l’algorithme du SGBD. Dans un système utilisant WAL, une transaction validée peut nécessiter REDO si ses pages n’avaient pas encore été écrites ; une transaction non validée peut nécessiter UNDO si certaines de ses pages avaient déjà été écrites. Les checkpoints réduisent la portion du journal à analyser, mais ne remplacent pas les sauvegardes.",
+    "en": "The exact rule depends on the DBMS algorithm. In a WAL system, a committed transaction may require REDO if its pages had not yet been written; an uncommitted transaction may require UNDO if some of its pages had already been written. Checkpoints reduce the portion of the log to analyse but do not replace backups."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le journal n’est pas une sauvegarde complète. Il aide à récupérer une base après une panne, tandis qu’une sauvegarde permet de reconstruire les données après perte ou corruption des fichiers. Les deux mécanismes sont complémentaires.",
+    "en": "The log is not a complete backup. It helps recover a database after a crash, whereas a backup rebuilds data after file loss or corruption. Both mechanisms are complementary."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Bonnes pratiques de conception transactionnelle",
+    "en": "Good transaction-design practices"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une transaction doit être assez courte pour limiter la durée de verrouillage et le risque de conflit, mais assez complète pour protéger une règle métier. Évitez d’attendre une saisie utilisateur ou un appel réseau lent à l’intérieur d’une transaction ouverte.",
+    "en": "A transaction should be short enough to limit lock duration and conflict risk, but complete enough to protect a business rule. Avoid waiting for user input or a slow network call while a transaction is open."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Vérifiez les paramètres avant de commencer les écritures.",
+     "en": "Validate parameters before starting writes."
+    },
+    {
+     "fr": "Gardez les transactions courtes et évitez les traitements inutiles entre les écritures.",
+     "en": "Keep transactions short and avoid unnecessary processing between writes."
+    },
+    {
+     "fr": "Définissez clairement le propriétaire de COMMIT et ROLLBACK : application ou procédure.",
+     "en": "Clearly define who owns COMMIT and ROLLBACK: the application or the procedure."
+    },
+    {
+     "fr": "En cas d’exception, annulez les changements partiels avant de signaler l’échec.",
+     "en": "On exception, roll back partial changes before reporting failure."
+    },
+    {
+     "fr": "Prévoyez les nouvelles tentatives lorsque le SGBD signale un conflit transitoire.",
+     "en": "Plan retries when the DBMS reports a transient conflict."
+    },
+    {
+     "fr": "Testez les scénarios d’échec au milieu de la transaction, pas seulement le scénario nominal.",
+     "en": "Test failure scenarios in the middle of a transaction, not only the successful path."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un traitement débite un compte de 8 000 FCFA puis crédite un autre compte de 8 000 FCFA. Quelle propriété ACID empêche de conserver seulement le débit si le crédit échoue ? Justifiez.",
+    "en": "A process debits one account by 8,000 XAF and credits another account by 8,000 XAF. Which ACID property prevents keeping only the debit if the credit fails? Justify your answer."
+   },
+   "hints": [
+    {
+     "fr": "Pensez à la règle « tout ou rien ».",
+     "en": "Think of the rule “all or nothing”."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Il s’agit de l’atomicité. Les deux mises à jour appartiennent à la même transaction. Si le crédit échoue avant COMMIT, ROLLBACK annule également le débit. La base ne conserve donc pas un transfert partiel.",
+      "en": "This is atomicity. Both updates belong to the same transaction. If the credit fails before COMMIT, ROLLBACK also cancels the debit. The database therefore does not keep a partial transfer."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Expliquez la différence entre COMMIT, ROLLBACK et ROLLBACK TO SAVEPOINT.",
+    "en": "Explain the difference between COMMIT, ROLLBACK and ROLLBACK TO SAVEPOINT."
+   },
+   "hints": [
+    {
+     "fr": "Distinguez la validation complète, l’annulation complète et le retour à un point intermédiaire.",
+     "en": "Distinguish full commit, full rollback and returning to an intermediate point."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "COMMIT valide tous les changements de la transaction. ROLLBACK annule tous les changements non validés. ROLLBACK TO SAVEPOINT annule seulement les changements effectués après le point nommé ; la transaction reste ouverte et doit encore être validée ou annulée.",
+      "en": "COMMIT commits all changes in the transaction. ROLLBACK cancels all uncommitted changes. ROLLBACK TO SAVEPOINT cancels only the changes made after the named point; the transaction remains open and must still be committed or rolled back."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une session MySQL utilise autocommit. Un programme effectue un débit puis un crédit dans deux instructions séparées. Pourquoi cette configuration est-elle dangereuse pour un transfert bancaire et quelle approche faut-il adopter ?",
+    "en": "A MySQL session uses autocommit. A program performs a debit and then a credit in two separate statements. Why is this configuration dangerous for a bank transfer, and what approach should be used?"
+   },
+   "hints": [
+    {
+     "fr": "Demandez-vous si le débit est déjà validé avant que le crédit soit exécuté.",
+     "en": "Ask whether the debit has already been committed before the credit is executed."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Avec autocommit activé, le débit peut être validé immédiatement après la première instruction. Si le crédit échoue, le débit reste enregistré. Le programme doit ouvrir une transaction explicite, exécuter les deux mises à jour, vérifier leur résultat, puis effectuer COMMIT si tout réussit ou ROLLBACK sinon.",
+      "en": "With autocommit enabled, the debit may be committed immediately after the first statement. If the credit fails, the debit remains recorded. The program must open an explicit transaction, execute both updates, check their results, then COMMIT if everything succeeds or ROLLBACK otherwise."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Après une panne, le journal montre que la transaction T1 a un marqueur COMMIT, tandis que T2 n’a pas de marqueur de validation. Certaines pages de T1 et T2 ont déjà été écrites sur disque. Quelle opération de reprise faut-il appliquer à chacune ?",
+    "en": "After a crash, the log shows that transaction T1 has a COMMIT marker, while T2 has no commit marker. Some pages from T1 and T2 have already been written to disk. Which recovery operation should be applied to each?"
+   },
+   "hints": [
+    {
+     "fr": "Une transaction validée doit être préservée ; une transaction inachevée doit être annulée.",
+     "en": "A committed transaction must be preserved; an unfinished transaction must be cancelled."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "T1 est validée : le SGBD effectue REDO pour réappliquer les modifications validées qui ne sont pas encore présentes dans les fichiers de données. T2 est inachevée : le SGBD effectue UNDO pour annuler les effets qui auraient été écrits avant la panne. Le résultat final doit contenir les effets de T1, mais aucun effet partiel de T2.",
+      "en": "T1 is committed: the DBMS performs REDO to reapply committed changes that are not yet present in the data files. T2 is unfinished: the DBMS performs UNDO to cancel effects that may have been written before the crash. The final state must contain T1’s effects but no partial effect from T2."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un développeur garde une transaction ouverte pendant que l’utilisateur remplit un formulaire durant plusieurs minutes. Donnez deux risques et proposez une correction.",
+    "en": "A developer keeps a transaction open while a user fills in a form for several minutes. Give two risks and propose a correction."
+   },
+   "hints": [
+    {
+     "fr": "Pensez aux verrous conservés et aux autres transactions qui attendent.",
+     "en": "Think about locks being held and other transactions waiting."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "La transaction longue peut conserver des verrous, bloquer d’autres utilisateurs, augmenter les conflits et ralentir les écritures. Elle peut aussi échouer après une longue attente et obliger à recommencer. Il faut collecter et valider les données du formulaire avant d’ouvrir la transaction, puis exécuter rapidement les écritures nécessaires et terminer par COMMIT ou ROLLBACK.",
+      "en": "The long transaction may hold locks, block other users, increase conflicts and slow down writes. It may also fail after a long wait and force the user to start again. Collect and validate form data before opening the transaction, then execute the required writes quickly and finish with COMMIT or ROLLBACK."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une transaction regroupe des opérations qui doivent réussir ou échouer ensemble.",
+     "en": "A transaction groups operations that must succeed or fail together."
+    },
+    {
+     "fr": "ACID signifie atomicité, cohérence, isolation et durabilité.",
+     "en": "ACID means atomicity, consistency, isolation and durability."
+    },
+    {
+     "fr": "COMMIT valide, ROLLBACK annule et SAVEPOINT marque un retour intermédiaire.",
+     "en": "COMMIT commits, ROLLBACK cancels and SAVEPOINT marks an intermediate return point."
+    },
+    {
+     "fr": "Le mode autocommit varie selon le SGBD et peut rendre dangereux un traitement en plusieurs instructions.",
+     "en": "Autocommit behavior varies by DBMS and can make multi-statement processing dangerous."
+    },
+    {
+     "fr": "Le journal conserve les informations utiles à la validation et à la récupération.",
+     "en": "The transaction log stores information needed for commit and recovery."
+    },
+    {
+     "fr": "WAL impose de rendre durable le journal avant l’écriture des pages de données correspondantes.",
+     "en": "WAL requires the log to be durable before corresponding data pages are written."
+    },
+    {
+     "fr": "REDO réapplique les changements validés ; UNDO annule les changements incomplets.",
+     "en": "REDO reapplies committed changes; UNDO cancels incomplete changes."
+    },
+    {
+     "fr": "Une transaction courte, explicite et testée sur les scénarios d’échec est plus fiable.",
+     "en": "A short, explicit transaction tested against failure scenarios is more reliable."
+    }
+   ]
+  }
+ ]
+}
