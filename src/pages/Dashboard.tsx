@@ -13,7 +13,7 @@ export default function Dashboard() {
   const g = globalProgress(done, specialty)
   const next = nextChapter(done)
   const badges = badgesFor(done, specialty)
-  const unlocked = g.validatedCommon >= SPECIALTY_UNLOCK
+  const unlocked = true
   const projectOpen = g.validatedCommon === COMMON.length && g.specValidated >= 1
   const section = user?.section ?? null
   const bars = [
