@@ -94,6 +94,8 @@ Architecture Decision Record : document bref et versionné qui consigne une déc
 Exemple de décision : « Le portail démarre comme monolithe modulaire car l'équipe est réduite et le domaine évolue. Les modules exposent des interfaces internes ; une extraction future sera étudiée si la charge ou l'organisation le justifie. » Cette justification évite de confondre une décision provisoire avec une règle intangible.
 
 ::h Exercices corrigés
+::end
+
 ::exercise 1
 Associez présentation, règles métier et accès aux données aux responsabilités d'un portail universitaire.
 ::hint
@@ -101,6 +103,8 @@ Séparez interface, décisions métier et persistance.
 ::solution
 ::p
 Présentation : formulaires et affichage. Métier : vérifier prérequis, places et dates d'inscription. Données : enregistrer étudiants, cours et inscriptions. La couche présentation ne doit pas contourner les règles métier pour écrire directement en base.
+
+::end
 
 ::exercise 1
 Donnez une différence entre MVC et MVVM.
@@ -110,6 +114,8 @@ Repérez l'élément qui porte l'état et la logique de présentation.
 ::p
 MVC utilise un contrôleur qui interprète les actions et coordonne modèle et vue. MVVM utilise un ViewModel qui expose état et commandes à la vue, souvent avec liaison de données. Le choix dépend du framework et du besoin de testabilité.
 
+::end
+
 ::exercise 2
 Une équipe de trois développeurs veut migrer immédiatement un portail monolithique en douze microservices. Évaluez la décision.
 ::hint
@@ -118,6 +124,8 @@ Considérez compétences opérationnelles, frontières métier et coûts distrib
 ::p
 La migration est prématurée sans besoin démontré. Elle ajoute déploiement, réseau, observabilité, sécurité et cohérence distribuée. Préférez un monolithe modulaire, mesurez les goulots et extrayez un service seulement lorsqu'une frontière stable ou une contrainte mesurée le justifie.
 
+::end
+
 ::exercise 3
 Le client renvoie une requête d'inscription après un délai d'attente. Comment éviter une double inscription ?
 ::hint
@@ -125,6 +133,8 @@ Le serveur peut avoir enregistré l'opération sans que la réponse soit arrivé
 ::solution
 ::p
 Utilisez une clé d'idempotence unique pour la tentative métier, associée à l'utilisateur et à l'opération. Le serveur mémorise le résultat et renvoie la même réponse pour une répétition. Ajoutez une contrainte d'unicité métier sur étudiant et cours ; la clé ne remplace pas la validation des règles.
+
+::end
 
 ::recap
 - L'architecture organise composants, responsabilités, interfaces et déploiement.
@@ -232,6 +242,8 @@ Architecture Decision Record: a short, versioned document recording an architect
 Example decision: “The portal starts as a modular monolith because the team is small and the domain is evolving. Modules expose internal interfaces; future extraction will be considered if measured load or organization justifies it.” This rationale prevents a temporary decision from being mistaken for an unchangeable rule.
 
 ::h Worked exercises
+::end
+
 ::exercise 1
 Map presentation, business rules and data access to responsibilities in a university portal.
 ::hint
@@ -239,6 +251,8 @@ Separate interface, business decisions and persistence.
 ::solution
 ::p
 Presentation: forms and display. Business: check prerequisites, seats and registration dates. Data: store students, courses and registrations. The presentation layer must not bypass business rules to write directly to the database.
+
+::end
 
 ::exercise 1
 Give one difference between MVC and MVVM.
@@ -248,6 +262,8 @@ Identify the element that holds state and presentation logic.
 ::p
 MVC uses a controller to interpret actions and coordinate model and view. MVVM uses a ViewModel exposing state and commands to the view, often through data binding. The choice depends on framework and testability needs.
 
+::end
+
 ::exercise 2
 A team of three developers wants to immediately split a monolithic portal into twelve microservices. Assess the decision.
 ::hint
@@ -256,6 +272,8 @@ Consider operational skills, business boundaries and distributed-system costs.
 ::p
 The migration is premature without a demonstrated need. It adds deployment, networking, observability, security and distributed consistency. Prefer a modular monolith, measure bottlenecks and extract a service only when a stable boundary or measured constraint justifies it.
 
+::end
+
 ::exercise 3
 The client retries a registration request after a timeout. How can duplicate registration be prevented?
 ::hint
@@ -263,6 +281,8 @@ The server may have stored the operation even though the response did not arrive
 ::solution
 ::p
 Use a unique idempotency key associated with the user and business operation. The server stores the result and returns the same response for a retry. Add a business uniqueness constraint on student and course; the key does not replace rule validation.
+
+::end
 
 ::recap
 - Architecture organizes components, responsibilities, interfaces and deployment.
