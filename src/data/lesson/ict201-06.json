@@ -1,0 +1,100 @@
+{
+  "objectives": [
+    {
+      "fr": "Choisir les types et contraintes du modèle physique.",
+      "en": "Choose types and constraints for the physical model."
+    },
+    {
+      "fr": "Écrire les principales instructions SQL DDL.",
+      "en": "Write the main SQL DDL statements."
+    },
+    {
+      "fr": "Lire les diagrammes UML essentiels.",
+      "en": "Read essential UML diagrams."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Modèle physique et types de données",
+        "en": "Physical model and data types"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Le modèle physique adapte le schéma relationnel à un SGBD concret. Choisis des types appropriés : INTEGER pour un entier, NUMERIC(p,s) pour une valeur décimale exacte, VARCHAR(n) pour un texte limité, TEXT pour un texte libre, DATE pour une date et TIMESTAMP pour date et heure. Le type doit correspondre aux valeurs autorisées et aux opérations attendues ; un numéro de téléphone est une chaîne, pas une quantité à additionner.",
+        "en": "The physical model adapts the relational schema to a specific DBMS. Choose suitable types: INTEGER for whole numbers, NUMERIC(p,s) for exact decimals, VARCHAR(n) for limited text, TEXT for free text, DATE for dates and TIMESTAMP for date and time. The type must match allowed values and expected operations; a phone number is a string, not a quantity to add."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Contraintes et index SQL",
+        "en": "SQL constraints and indexes"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "**PRIMARY KEY** identifie chaque ligne ; **FOREIGN KEY** garantit une référence valide ; **NOT NULL** interdit une valeur absente ; **UNIQUE** interdit les doublons ; **CHECK** impose une condition ; **DEFAULT** fournit une valeur par défaut. Les actions ON DELETE et ON UPDATE déterminent le comportement des références lors d’une suppression ou modification. Un **index** accélère certaines recherches, mais occupe de l’espace et peut ralentir les écritures : il doit répondre à un besoin réel.",
+        "en": "**PRIMARY KEY** identifies each row; **FOREIGN KEY** ensures a valid reference; **NOT NULL** forbids missing values; **UNIQUE** forbids duplicates; **CHECK** enforces a condition; **DEFAULT** supplies a default value. ON DELETE and ON UPDATE actions define what happens to references when a row is deleted or changed. An **index** speeds up some searches but uses space and may slow writes; it should solve a real need."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "UML et ses diagrammes",
+        "en": "UML and its diagrams"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "UML est un langage de modélisation graphique, pas un langage de programmation ni une méthode de développement. Le **diagramme de classes** représente classes, attributs, opérations et relations ; la multiplicité indique combien d’instances peuvent participer. Le **diagramme de séquence** montre les échanges de messages dans l’ordre temporel. Le **diagramme d’activités** décrit un flux de travail avec décisions et parallélisme. La composition exprime une relation forte de partie à tout ; l’agrégation est plus faible.",
+        "en": "UML is a graphical modelling language, not a programming language or development method. A **class diagram** represents classes, attributes, operations and relationships; multiplicity indicates how many instances may participate. A **sequence diagram** shows messages in time order. An **activity diagram** describes a workflow with decisions and parallel paths. Composition expresses a strong part-whole relationship; aggregation is weaker."
+      }
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Propose un type et une contrainte SQL pour un matricule unique, une date obligatoire et une note comprise entre 0 et 20.",
+        "en": "Choose a SQL type and constraint for a unique student ID, a mandatory date and a grade between 0 and 20."
+      },
+      "hints": [
+        {
+          "fr": "Pense à VARCHAR, DATE, UNIQUE, NOT NULL et CHECK.",
+          "en": "Think about VARCHAR, DATE, UNIQUE, NOT NULL and CHECK."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "matricule VARCHAR(20) UNIQUE NOT NULL ; date_inscription DATE NOT NULL ; note NUMERIC(4,2) CHECK (note BETWEEN 0 AND 20).",
+            "en": "student_id VARCHAR(20) UNIQUE NOT NULL; enrolment_date DATE NOT NULL; grade NUMERIC(4,2) CHECK (grade BETWEEN 0 AND 20)."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Le modèle physique choisit types, tailles, contraintes et index.",
+          "en": "The physical model chooses types, sizes, constraints and indexes."
+        },
+        {
+          "fr": "Les contraintes SQL font respecter les règles d’intégrité.",
+          "en": "SQL constraints enforce integrity rules."
+        },
+        {
+          "fr": "UML modélise structures et comportements à l’aide de diagrammes.",
+          "en": "UML models structure and behaviour through diagrams."
+        }
+      ]
+    }
+  ]
+}
