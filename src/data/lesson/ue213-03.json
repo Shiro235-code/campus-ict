@@ -267,6 +267,7 @@
    "t": "code",
    "lang": "text",
    "code": "Note  Vraisemblance                 Gravité de l'impact\n1     Rare                          Négligeable\n2     Peu probable                  Limitée\n3     Probable                      Majeure\n4     Très probable                 Sévère",
+   "code_en": "Level  Likelihood                    Impact severity\n1      Rare: exceptional             Negligible: no meaningful disruption\n2      Unlikely: could occur          Minor: limited and quickly reversible\n3      Likely: has occurred before    Major: service interruption or data loss\n4      Very likely: expected often    Critical: major mission or legal impact",
    "caption": {
     "fr": "Échelles de vraisemblance et de gravité",
     "en": "Likelihood and severity scales"
@@ -283,6 +284,7 @@
    "t": "code",
    "lang": "text",
    "code": "Impact \\ Vraisemblance | 1 Rare | 2 Peu probable | 3 Probable | 4 Très probable\n1 Négligeable           | 1 Vert | 2 Vert         | 3 Vert     | 4 Vert\n2 Limitée               | 2 Vert | 4 Vert         | 6 Orange   | 8 Orange\n3 Majeure               | 3 Vert | 6 Orange       | 9 Rouge    | 12 Rouge\n4 Sévère                | 4 Vert | 8 Orange       | 12 Rouge   | 16 Rouge",
+   "code_en": "Impact \\\\ Likelihood | 1 Rare | 2 Unlikely | 3 Likely | 4 Very likely\n1 Negligible          | 1      | 2         | 3       | 4\n2 Minor               | 2      | 4         | 6       | 8\n3 Major               | 3      | 6         | 9       | 12\n4 Critical            | 4      | 8         | 12      | 16\nPriority guide: 1–4 low; 5–8 moderate; 9–12 high; 13–16 critical.",
    "caption": {
     "fr": "Matrice illustrative vraisemblance × gravité",
     "en": "Illustrative likelihood × severity matrix"
@@ -544,7 +546,7 @@
    "t": "p",
    "text": {
     "fr": "Le registre doit être vivant. Révisez-le après un incident, un changement d’application, une nouvelle dépendance, une vulnérabilité majeure ou une évolution réglementaire. Une fiche sans propriétaire ni date de révision risque de devenir obsolète.",
-    "en": "The register must remain current. Review it after an incident, application change, new dependency, major vulnerability or regulatory change. A sheet without an owner or review date may quickly become obsolete."
+    "en": "The register must remain current. Review it after an incident, application change, new dependency, major vulnerability or regulatory change. A sheet without an owner or review date may quickly become obsolete. Use consistent scales and record the date of each reassessment so that changes in exposure can be compared over time."
    }
   },
   {
