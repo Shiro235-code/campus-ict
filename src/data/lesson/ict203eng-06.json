@@ -1,0 +1,120 @@
+{
+  "objectives": [
+    {
+      "fr": "Employer le vocabulaire des réseaux et des données.",
+      "en": "Use networking and data vocabulary."
+    },
+    {
+      "fr": "Définir des termes avec des propositions relatives.",
+      "en": "Define terms with relative clauses."
+    },
+    {
+      "fr": "Distinguer noms dénombrables et indénombrables.",
+      "en": "Distinguish countable and uncountable nouns."
+    },
+    {
+      "fr": "Décrire un graphique en anglais.",
+      "en": "Describe a chart in English."
+    }
+  ],
+  "blocks": [
+    {
+      "t": "h",
+      "text": {
+        "fr": "Réseaux et Internet",
+        "en": "Networks and the Internet"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Vocabulaire essentiel : *network* (réseau), *router* (routeur), *switch* (commutateur), *server* (serveur), *client* (client), *bandwidth* (bande passante), *latency* (latence), *wireless* (sans fil), *browser* (navigateur), *search engine* (moteur de recherche). Internet est le réseau mondial de réseaux ; le Web est un ensemble de ressources accessibles au moyen de technologies Web. Un navigateur affiche les pages ; un moteur de recherche aide à les trouver.",
+        "en": "Key vocabulary: *network, router, switch, server, client, bandwidth, latency, wireless, browser, search engine*. The Internet is the global network of networks; the Web is a collection of resources accessed through Web technologies. A browser displays pages; a search engine helps users find them."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Définir avec who, which et that",
+        "en": "Defining with who, which and that"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Une définition technique présente une catégorie puis une fonction distinctive : *A router is a network device that forwards packets between networks.* **Who** renvoie à une personne ; **which/that** renvoient à une chose ou un animal ; **where** renvoie à un lieu. Le présent simple convient aux définitions générales.",
+        "en": "A technical definition states a category and a distinguishing function: *A router is a network device that forwards packets between networks.* **Who** refers to a person; **which/that** refer to a thing or animal; **where** refers to a place. Use the present simple for general definitions."
+      }
+    },
+    {
+      "t": "h",
+      "text": {
+        "fr": "Dénombrables, indénombrables et quantités",
+        "en": "Countable, uncountable nouns and quantities"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Les noms dénombrables ont un pluriel : *one device, many devices, fewer devices*. Les indénombrables sont généralement singuliers : *information, equipment, software, traffic, research*. On dit *some information, a piece of information, much equipment, a lot of data*. **Many/few/fewer** accompagnent les dénombrables ; **much/little/less** accompagnent les indénombrables.",
+        "en": "Countable nouns have a plural: *one device, many devices, fewer devices*. Uncountable nouns are usually singular: *information, equipment, software, traffic, research*. Say *some information, a piece of information, much equipment, a lot of data*. **Many/few/fewer** go with countable nouns; **much/little/less** go with uncountable nouns."
+      }
+    },
+    {
+      "t": "example",
+      "title": {
+        "fr": "Décrire une tendance",
+        "en": "Describing a trend"
+      },
+      "body": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "The number of registered users increased from 120 in January to 180 in March. It then remained stable in April. Overall, the platform gained 60 users. *Increased* indique une hausse, *remained stable* une stabilité et *overall* introduit le bilan. Pour une baisse, utiliser *decreased, fell, dropped*.",
+            "en": "The number of registered users increased from 120 in January to 180 in March. It then remained stable in April. Overall, the platform gained 60 users. *Increased* indicates a rise, *remained stable* indicates stability and *overall* introduces the summary. For a fall, use *decreased, fell, dropped*."
+          }
+        }
+      ]
+    },
+    {
+      "t": "exercise",
+      "level": 2,
+      "prompt": {
+        "fr": "Corrige : (a) many information (b) an equipment (c) less computers. Définis ensuite *switch*.",
+        "en": "Correct: (a) many information (b) an equipment (c) less computers. Then define *switch*."
+      },
+      "hints": [
+        {
+          "fr": "Information et equipment sont indénombrables ; computers est dénombrable pluriel.",
+          "en": "Information and equipment are uncountable; computers is plural countable."
+        }
+      ],
+      "solution": [
+        {
+          "t": "p",
+          "text": {
+            "fr": "(a) much information / a lot of information ; (b) some equipment / a piece of equipment ; (c) fewer computers. Définition : A switch is a network device that connects devices within a local area network.",
+            "en": "(a) much information / a lot of information; (b) some equipment / a piece of equipment; (c) fewer computers. Definition: A switch is a network device that connects devices within a local area network."
+          }
+        }
+      ]
+    },
+    {
+      "t": "recap",
+      "items": [
+        {
+          "fr": "Une définition technique indique la catégorie et la fonction.",
+          "en": "A technical definition states the category and function."
+        },
+        {
+          "fr": "Many/fewer s’emploient avec les dénombrables ; much/less avec les indénombrables.",
+          "en": "Many/fewer are used with countable nouns; much/less with uncountable nouns."
+        },
+        {
+          "fr": "Une description de graphique présente sujet, période et tendance.",
+          "en": "A chart description states subject, period and trend."
+        }
+      ]
+    }
+  ]
+}
