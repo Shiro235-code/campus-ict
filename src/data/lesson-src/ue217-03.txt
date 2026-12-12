@@ -113,6 +113,8 @@ Demande initiale : « Le portail doit être rapide et fonctionner avec un mauvai
 Les seuils doivent être confirmés par les utilisateurs et testés dans des conditions documentées. Ils ne sont pas universels : précisez le réseau, l'appareil et le volume de données de référence.
 
 ::h Exercices corrigés
+::end
+
 ::exercise 1
 Classez : (a) créer un compte ; (b) 95 % des pages répondent en moins de 2 secondes ; (c) seuls les enseignants peuvent publier les notes.
 ::hint
@@ -120,6 +122,8 @@ Demandez-vous si la phrase décrit un service ou une contrainte de qualité et d
 ::solution
 ::p
 (a) Fonctionnelle : création de compte. (b) Non fonctionnelle : performance mesurable. (c) Fonctionnelle et liée à la sécurité : le système applique une règle d'autorisation lors de la publication des notes.
+
+::end
 
 ::exercise 1
 Réécrivez « l'application doit être facile à utiliser » en une exigence testable.
@@ -129,6 +133,8 @@ Précisez un profil d'utilisateur, une tâche et un critère observable.
 ::p
 Exemple : « Un étudiant qui utilise l'application pour la première fois retrouve son reçu depuis l'accueil en trois actions au maximum, sans assistance. » Testez la tâche avec des utilisateurs représentatifs et comptez actions et demandes d'aide.
 
+::end
+
 ::exercise 2
 Le secrétariat demande la consultation des résultats ; les enseignants interdisent l'affichage avant la date officielle. Proposez une négociation et une priorité MoSCoW.
 ::hint
@@ -137,6 +143,8 @@ Distinguez le besoin de consultation de la règle de publication.
 ::p
 La consultation après publication est Must ; le contrôle de date est également Must car il protège la confidentialité et respecte la règle académique. Avant la date, le système affiche « résultats non encore disponibles ». La négociation porte sur le moment d'accès, pas sur la suppression de la fonction.
 
+::end
+
 ::exercise 3
 L'exigence REQ-08 est modifiée : le reçu PDF doit contenir un code QR. Que faut-il mettre à jour et comment vérifier l'impact ?
 ::hint
@@ -144,6 +152,8 @@ Suivez les liens vers conception, code, tests et documentation.
 ::solution
 ::p
 Créez une nouvelle version avec date, auteur et justification. Identifiez le modèle de reçu, le générateur PDF et les interfaces concernés. Mettez à jour les critères d'acceptation et les tests : QR présent, lisible et correspondant à l'inscription. Exécutez les tests de régression et consignez la décision. La matrice montre les livrables affectés.
+
+::end
 
 ::recap
 - Une exigence décrit un besoin ou une contrainte vérifiable.
@@ -270,6 +280,8 @@ Initial request: “The portal must be fast and work with a poor network.” Aft
 Stakeholders must confirm the thresholds, which must be tested under documented conditions. They are not universal: specify the reference network, device and data volume.
 
 ::h Worked exercises
+::end
+
 ::exercise 1
 Classify: (a) create an account; (b) 95% of pages respond within 2 seconds; (c) only lecturers may publish grades.
 ::hint
@@ -277,6 +289,8 @@ Ask whether each statement describes a service or a quality and access constrain
 ::solution
 ::p
 (a) Functional: account creation. (b) Non-functional: measurable performance. (c) Functional and security-related: the system enforces an authorization rule when grades are published.
+
+::end
 
 ::exercise 1
 Rewrite “the application must be easy to use” as a testable requirement.
@@ -286,6 +300,8 @@ Specify a user profile, a task and an observable criterion.
 ::p
 Example: “A first-time student can find their receipt from the home page in no more than three actions, without assistance.” Test representative users performing the task and count actions and requests for help.
 
+::end
+
 ::exercise 2
 Registry staff request access to results; lecturers prohibit display before the official date. Propose a negotiation and MoSCoW priority.
 ::hint
@@ -294,6 +310,8 @@ Separate the need to view results from the publication rule.
 ::p
 Viewing results after publication is Must; date control is also Must because it protects confidentiality and follows academic rules. Before the date, the system displays “results are not yet available”. Negotiation concerns access timing, not removing the feature.
 
+::end
+
 ::exercise 3
 Requirement REQ-08 changes: the PDF receipt must contain a QR code. What must be updated and how should impact be checked?
 ::hint
@@ -301,6 +319,8 @@ Follow links to design, code, tests and documentation.
 ::solution
 ::p
 Create a new version with date, author and rationale. Identify the receipt template, PDF generator and affected interfaces. Update acceptance criteria and tests: QR present, readable and matching the registration. Run regression tests and record the decision. The matrix reveals affected deliverables.
+
+::end
 
 ::recap
 - A requirement describes a need or constraint that can be verified.
