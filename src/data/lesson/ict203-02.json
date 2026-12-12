@@ -1,0 +1,862 @@
+{
+ "objectives": [
+  {
+   "fr": "Distinguer les familles SQL DDL, DML, DCL et TCL et reconnaître leurs commandes",
+   "en": "Distinguish the SQL language families DDL, DML, DCL and TCL and recognize their commands"
+  },
+  {
+   "fr": "Créer une table avec CREATE TABLE, choisir les types et définir les contraintes",
+   "en": "Create a table with CREATE TABLE, choose data types and define constraints"
+  },
+  {
+   "fr": "Modifier ou supprimer un schéma avec ALTER TABLE et DROP TABLE",
+   "en": "Modify or remove a schema with ALTER TABLE and DROP TABLE"
+  },
+  {
+   "fr": "Insérer, modifier et supprimer des lignes avec INSERT, UPDATE et DELETE",
+   "en": "Insert, update and delete rows with INSERT, UPDATE and DELETE"
+  },
+  {
+   "fr": "Expliquer NULL, les valeurs par défaut, l’auto-incrément et les séquences",
+   "en": "Explain NULL, default values, auto-increment columns and sequences"
+  },
+  {
+   "fr": "Créer et utiliser un index et une vue simple",
+   "en": "Create and use an index and a simple view"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les familles du langage SQL",
+    "en": "SQL language families"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "SQL (Structured Query Language) permet de définir les structures d’une base relationnelle et de manipuler les données qu’elles contiennent. Les commandes sont regroupées selon leur objectif : agir sur le schéma, sur les lignes, sur les droits ou sur les transactions.",
+    "en": "SQL (Structured Query Language) is used to define the structures of a relational database and manipulate the data they contain. Commands are grouped according to their purpose: changing the schema, changing rows, managing privileges or controlling transactions."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "DDL (Data Definition Language)",
+    "en": "DDL (Data Definition Language)"
+   },
+   "text": {
+    "fr": "Langage de définition des données : commandes qui créent, modifient ou suppriment les objets du schéma, notamment CREATE, ALTER et DROP.",
+    "en": "The data definition language: commands that create, modify or remove schema objects, especially CREATE, ALTER and DROP."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "DML (Data Manipulation Language)",
+    "en": "DML (Data Manipulation Language)"
+   },
+   "text": {
+    "fr": "Langage de manipulation des données : commandes qui insèrent, modifient ou suppriment des lignes, notamment INSERT, UPDATE et DELETE.",
+    "en": "The data manipulation language: commands that insert, update or delete rows, especially INSERT, UPDATE and DELETE."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "DDL : CREATE TABLE, ALTER TABLE, DROP TABLE, CREATE INDEX, CREATE VIEW.",
+     "en": "DDL: CREATE TABLE, ALTER TABLE, DROP TABLE, CREATE INDEX, CREATE VIEW."
+    },
+    {
+     "fr": "DML : INSERT, UPDATE, DELETE. SELECT est parfois classé à part comme langage d’interrogation.",
+     "en": "DML: INSERT, UPDATE, DELETE. SELECT is sometimes classified separately as a query language."
+    },
+    {
+     "fr": "DCL (Data Control Language) : contrôle des droits d’accès avec GRANT et REVOKE.",
+     "en": "DCL (Data Control Language): access-right management with GRANT and REVOKE."
+    },
+    {
+     "fr": "TCL (Transaction Control Language) : contrôle des transactions avec COMMIT, ROLLBACK et SAVEPOINT.",
+     "en": "TCL (Transaction Control Language): transaction control with COMMIT, ROLLBACK and SAVEPOINT."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  S[\"SQL\"] --> DDL[\"DDL : définir le schéma\"]\n  S --> DML[\"DML : manipuler les lignes\"]\n  S --> DCL[\"DCL : gérer les droits\"]\n  S --> TCL[\"TCL : gérer les transactions\"]\n  DDL --> C[\"CREATE · ALTER · DROP\"]\n  DML --> I[\"INSERT · UPDATE · DELETE\"]\n  DCL --> G[\"GRANT · REVOKE\"]\n  TCL --> T[\"COMMIT · ROLLBACK · SAVEPOINT\"]",
+    "en": "flowchart TB\n  S[\"SQL\"] --> DDL[\"DDL: define the schema\"]\n  S --> DML[\"DML: manipulate rows\"]\n  S --> DCL[\"DCL: manage privileges\"]\n  S --> TCL[\"TCL: manage transactions\"]\n  DDL --> C[\"CREATE · ALTER · DROP\"]\n  DML --> I[\"INSERT · UPDATE · DELETE\"]\n  DCL --> G[\"GRANT · REVOKE\"]\n  TCL --> T[\"COMMIT · ROLLBACK · SAVEPOINT\"]"
+   },
+   "caption": {
+    "fr": "Les familles SQL et leurs commandes",
+    "en": "SQL families and their commands"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Avant : lignes 1, 2, 3\"] -->|\"UPDATE ... WHERE id = 2\"| B[\"Après UPDATE : ligne 2 modifiée\"]\n  B -->|\"DELETE ... WHERE id = 3\"| C[\"Après DELETE : ligne 3 retirée\"]",
+    "en": "flowchart LR\n  A[\"Before: rows 1, 2, 3\"] -->|\"UPDATE ... WHERE id = 2\"| B[\"After UPDATE: row 2 changed\"]\n  B -->|\"DELETE ... WHERE id = 3\"| C[\"After DELETE: row 3 removed\"]"
+   },
+   "caption": {
+    "fr": "Avant et après un UPDATE et un DELETE",
+    "en": "Before and after UPDATE and DELETE"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "DROP TABLE supprime la table elle-même ; DELETE supprime des lignes en conservant la structure.",
+    "en": "DROP TABLE removes the table itself; DELETE removes rows while keeping the table structure."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Créer une table et choisir les types",
+    "en": "Creating a table and choosing data types"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "CREATE TABLE crée une nouvelle table. Il faut donner un nom à la table, déclarer ses colonnes et choisir un type adapté à chacune. Le type limite les valeurs acceptées et précise leur nature. Les noms et les possibilités des types varient selon le SGBD ; vérifiez le dialecte utilisé dans votre environnement.",
+    "en": "CREATE TABLE creates a new table. You provide a table name, declare its columns and choose a suitable type for each one. A type restricts accepted values and specifies their nature. Type names and capabilities vary across DBMS products, so check the dialect used in your environment."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Etudiant (\n    NumEtd       INTEGER,\n    NomEtd       VARCHAR(80),\n    AdresseEtd   VARCHAR(160),\n    DateNaiss    DATE\n);",
+   "code_en": "CREATE TABLE Student (\n    StudentId    INTEGER,\n    FullName     VARCHAR(80),\n    Address      VARCHAR(160),\n    BirthDate    DATE\n);",
+   "caption": {
+    "fr": "Création d'une table Étudiant",
+    "en": "Creating a Student table"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "INTEGER : nombre entier.",
+     "en": "INTEGER: an integer number."
+    },
+    {
+     "fr": "DECIMAL(p, s) : nombre décimal exact avec p chiffres au total et s chiffres après la virgule.",
+     "en": "DECIMAL(p, s): an exact decimal number with p total digits and s digits after the decimal point."
+    },
+    {
+     "fr": "CHAR(n) : chaîne de longueur fixe ; VARCHAR(n) : chaîne variable limitée à n caractères.",
+     "en": "CHAR(n): a fixed-length string; VARCHAR(n): a variable-length string limited to n characters."
+    },
+    {
+     "fr": "DATE : date ; les types d’horodatage et booléens dépendent davantage du SGBD.",
+     "en": "DATE: a date; timestamp and Boolean types vary more across DBMS products."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une valeur par défaut est déclarée avec DEFAULT. Si l’insertion ne fournit pas de valeur pour cette colonne, le SGBD utilise la valeur indiquée.",
+    "en": "A default value is declared with DEFAULT. If an insert does not provide a value for that column, the DBMS uses the specified value."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Emprunt (\n    NumEmprunt INTEGER,\n    DateEmprunt DATE DEFAULT CURRENT_DATE,\n    Statut VARCHAR(20) DEFAULT 'en cours'\n);",
+   "code_en": "CREATE TABLE Loan (\n    LoanId INTEGER,\n    LoanDate DATE DEFAULT CURRENT_DATE,\n    Status VARCHAR(20) DEFAULT 'open'\n);",
+   "caption": {
+    "fr": "Valeurs par défaut",
+    "en": "Default values"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Définir les contraintes",
+    "en": "Defining constraints"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une contrainte est une règle vérifiée par le SGBD pour empêcher l’enregistrement d’une donnée invalide. Elle peut être déclarée après une colonne ou après toutes les colonnes. Nommer les contraintes facilite leur modification ultérieure.",
+    "en": "A constraint is a rule checked by the DBMS to prevent invalid data from being stored. It can be declared after a column or after all columns. Naming constraints makes them easier to modify later."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "PRIMARY KEY",
+    "en": "PRIMARY KEY"
+   },
+   "text": {
+    "fr": "Contrainte qui identifie chaque ligne de façon unique. Une clé primaire ne contient pas de valeur NULL. Elle peut porter sur une ou plusieurs colonnes.",
+    "en": "A constraint that uniquely identifies each row. A primary key cannot contain a NULL value. It may consist of one column or several columns."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "FOREIGN KEY",
+    "en": "FOREIGN KEY"
+   },
+   "text": {
+    "fr": "Contrainte qui impose que les valeurs d’une ou plusieurs colonnes correspondent à une clé référencée dans une autre table ou dans la même table.",
+    "en": "A constraint requiring the values in one or more columns to match a referenced key in another table or in the same table."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "NOT NULL : interdit l’absence de valeur dans la colonne.",
+     "en": "NOT NULL: prevents a column from having a missing value."
+    },
+    {
+     "fr": "UNIQUE : interdit les doublons sur la colonne ou le groupe de colonnes concerné.",
+     "en": "UNIQUE: prevents duplicate values in the relevant column or group of columns."
+    },
+    {
+     "fr": "CHECK (condition) : impose une condition logique à chaque ligne.",
+     "en": "CHECK (condition): enforces a logical condition on each row."
+    },
+    {
+     "fr": "DEFAULT valeur : fournit une valeur en l’absence de valeur explicite.",
+     "en": "DEFAULT value: supplies a value when no explicit value is provided."
+    },
+    {
+     "fr": "PRIMARY KEY : identifie une ligne ; une table possède une clé primaire, éventuellement composée.",
+     "en": "PRIMARY KEY: identifies a row; a table has one primary key, which may be composite."
+    },
+    {
+     "fr": "FOREIGN KEY (...) REFERENCES ... (...) : établit une référence entre tables.",
+     "en": "FOREIGN KEY (...) REFERENCES ... (...): establishes a reference between tables."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Livre (\n    NumLivre     INTEGER PRIMARY KEY,\n    TitreLivre   VARCHAR(150) NOT NULL,\n    AnneeEdition INTEGER CHECK (AnneeEdition >= 1450),\n    ISBN         VARCHAR(20) UNIQUE,\n    Disponible   INTEGER DEFAULT 1 CHECK (Disponible IN (0, 1))\n);",
+   "code_en": "CREATE TABLE Book (\n    BookId       INTEGER PRIMARY KEY,\n    BookTitle    VARCHAR(150) NOT NULL,\n    EditionYear  INTEGER CHECK (EditionYear >= 1450),\n    ISBN         VARCHAR(20) UNIQUE,\n    Available    INTEGER DEFAULT 1 CHECK (Available IN (0, 1))\n);",
+   "caption": {
+    "fr": "Table Livre et contraintes",
+    "en": "Book table and constraints"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une clé étrangère peut être déclarée dans une colonne ou sous forme de contrainte de table. Une contrainte composée est utile lorsque la référence porte sur plusieurs colonnes.",
+    "en": "A foreign key can be declared in a column definition or as a table constraint. A composite constraint is useful when the reference consists of several columns."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE TABLE Exemplaire (\n    NumExemplaire INTEGER PRIMARY KEY,\n    NumLivre      INTEGER NOT NULL,\n    Etat          VARCHAR(20) DEFAULT 'bon',\n    CONSTRAINT fk_exemplaire_livre\n      FOREIGN KEY (NumLivre) REFERENCES Livre(NumLivre)\n);",
+   "code_en": "CREATE TABLE Copy (\n    CopyId INTEGER PRIMARY KEY,\n    BookId INTEGER NOT NULL,\n    Condition VARCHAR(20) DEFAULT 'good',\n    CONSTRAINT fk_copy_book\n      FOREIGN KEY (BookId) REFERENCES Book(BookId)\n);",
+   "caption": {
+    "fr": "Clé étrangère",
+    "en": "Foreign key"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Dans les cas habituels, la table référencée doit exister avant la création de la clé étrangère. Les colonnes référencées doivent être une clé primaire ou unique. Une clé étrangère peut accepter NULL si elle n’est pas déclarée NOT NULL.",
+    "en": "In common cases, the referenced table must exist before the foreign key is created. Referenced columns must be a primary key or unique key. A foreign key may accept NULL if it is not declared NOT NULL."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Faire évoluer ou supprimer une table",
+    "en": "Evolving or removing a table"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "ALTER TABLE modifie une table existante. On peut ajouter une colonne ou une contrainte, ou supprimer un élément devenu inutile. Les sous-commandes et les possibilités de modification de type dépendent du SGBD.",
+    "en": "ALTER TABLE modifies an existing table. You can add a column or a constraint, or remove an obsolete element. Its subcommands and type-modification capabilities depend on the DBMS."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "ALTER TABLE Etudiant\nADD COLUMN Telephone VARCHAR(20);\n\nALTER TABLE Etudiant\nADD CONSTRAINT uq_etudiant_telephone UNIQUE (Telephone);",
+   "code_en": "ALTER TABLE Student\nADD COLUMN Phone VARCHAR(20);\n\nALTER TABLE Student\nADD CONSTRAINT uq_student_phone UNIQUE (Phone);",
+   "caption": {
+    "fr": "Ajouter une colonne et une contrainte",
+    "en": "Adding a column and a constraint"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "ALTER TABLE Etudiant DROP COLUMN Telephone;\n\nALTER TABLE Etudiant\nDROP CONSTRAINT uq_etudiant_telephone;",
+   "code_en": "ALTER TABLE Student DROP COLUMN Phone;\n\nALTER TABLE Student\nDROP CONSTRAINT uq_student_phone;",
+   "caption": {
+    "fr": "Supprimer une colonne ou une contrainte",
+    "en": "Removing a column or constraint"
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "DROP TABLE",
+    "en": "DROP TABLE"
+   },
+   "text": {
+    "fr": "Commande DDL qui supprime la définition d’une table et ses données. Selon le SGBD et les dépendances, la suppression peut être refusée ou nécessiter une option de cascade.",
+    "en": "A DDL command that removes a table definition and its data. Depending on the DBMS and dependencies, the operation may be rejected or require a cascade option."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "DROP TABLE Exemplaire;",
+   "code_en": "DROP TABLE Copy;",
+   "caption": {
+    "fr": "Supprimer une table",
+    "en": "Dropping a table"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "DROP TABLE est destructif : ne l’utilisez pas pour vider une table si vous devez conserver sa structure. Les options RESTRICT et CASCADE, lorsqu’elles existent, déterminent le comportement face aux objets dépendants ; leur disponibilité varie selon les systèmes.",
+    "en": "DROP TABLE is destructive. Do not use it to empty a table if you need to keep its structure. Where available, RESTRICT and CASCADE options determine what happens to dependent objects; their availability varies across systems."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Insérer des lignes avec INSERT",
+    "en": "Inserting rows with INSERT"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "INSERT INTO ajoute une ou plusieurs lignes. La forme la plus sûre indique explicitement les colonnes, puis fournit les valeurs dans le même ordre. Cela évite de dépendre de l’ordre des colonnes et rend la commande plus résistante aux évolutions du schéma.",
+    "en": "INSERT INTO adds one or more rows. The safest form explicitly lists the target columns, then supplies values in the same order. This avoids relying on column order and makes the statement more resilient to schema changes."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "INSERT INTO Etudiant (NumEtd, NomEtd, AdresseEtd)\nVALUES (2301, 'Amina', 'Ngoa-Ekelle, Yaoundé');",
+   "code_en": "INSERT INTO Student (StudentId, FullName, Address)\nVALUES (2301, 'Amina', 'Ngoa-Ekelle, Yaounde');",
+   "caption": {
+    "fr": "Insérer une ligne",
+    "en": "Inserting one row"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Plusieurs lignes peuvent être insérées avec une syntaxe multi-lignes si le SGBD la prend en charge. On peut aussi insérer le résultat d’un SELECT ; le nombre et les types des colonnes produites doivent correspondre aux colonnes ciblées.",
+    "en": "Several rows may be inserted with a multi-row syntax if the DBMS supports it. You can also insert the result of a SELECT query; the number and types of the produced columns must match the target columns."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "INSERT INTO Etudiant (NumEtd, NomEtd, AdresseEtd)\nSELECT NumCandidat, NomCandidat, Adresse\nFROM CandidatAdmis\nWHERE AnneeAdmission = 2026;",
+   "code_en": "INSERT INTO Student (StudentId, FullName, Address)\nSELECT ApplicantId, ApplicantName, Address\nFROM AdmittedApplicant\nWHERE AdmissionYear = 2026;",
+   "caption": {
+    "fr": "Insérer à partir d'une requête",
+    "en": "Inserting rows from a query"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une insertion peut omettre une colonne nullable ou munie d’une valeur DEFAULT. Pour représenter une absence de valeur connue, utilisez le mot-clé NULL sans guillemets. NULL n’est ni zéro ni une chaîne vide.",
+    "en": "An insert may omit a nullable column or one with a DEFAULT value. To represent a missing or unknown value, use the keyword NULL without quotation marks. NULL is neither zero nor an empty string."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Modifier et supprimer des lignes",
+    "en": "Updating and deleting rows"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "UPDATE modifie les colonnes des lignes sélectionnées. SET indique les nouvelles valeurs ; WHERE détermine les lignes concernées. Sans WHERE, toutes les lignes de la table sont modifiées.",
+    "en": "UPDATE changes columns in selected rows. SET specifies the new values; WHERE determines which rows are affected. Without WHERE, every row in the table is updated."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "UPDATE Etudiant\nSET AdresseEtd = 'Bastos, Yaoundé'\nWHERE NumEtd = 2301;",
+   "code_en": "UPDATE Student\nSET Address = 'Bastos, Yaounde'\nWHERE StudentId = 2301;",
+   "caption": {
+    "fr": "Modifier une ligne ciblée",
+    "en": "Updating one selected row"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Avant UPDATE ou DELETE, exécutez le même prédicat dans un SELECT pour vérifier les lignes ciblées. L’oubli de WHERE est une erreur classique aux conséquences importantes.",
+    "en": "Before UPDATE or DELETE, run the same predicate in a SELECT statement to check which rows will be affected. Forgetting WHERE is a common mistake with potentially serious consequences."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "DELETE supprime les lignes qui satisfont la condition. Sans WHERE, toutes les lignes sont supprimées, mais la table et ses colonnes existent toujours. TRUNCATE TABLE, lorsqu’il est disponible, vide généralement toute la table par une opération distincte ; ses effets sur les transactions, les déclencheurs et les compteurs varient selon le SGBD.",
+    "en": "DELETE removes rows that satisfy the condition. Without WHERE, all rows are removed, but the table and its columns remain. Where available, TRUNCATE TABLE generally empties the whole table through a separate operation; its effects on transactions, triggers and counters vary by DBMS."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "DELETE FROM Emprunt\nWHERE Statut = 'terminé';",
+   "code_en": "DELETE FROM Loan\nWHERE Status = 'completed';",
+   "caption": {
+    "fr": "Supprimer les emprunts terminés",
+    "en": "Deleting completed loans"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "DELETE FROM T WHERE ... : retire les lignes sélectionnées.",
+     "en": "DELETE FROM T WHERE ...: removes selected rows."
+    },
+    {
+     "fr": "DELETE FROM T : retire toutes les lignes, sans supprimer la table.",
+     "en": "DELETE FROM T: removes all rows without dropping the table."
+    },
+    {
+     "fr": "TRUNCATE TABLE T : vide la table selon les règles du SGBD.",
+     "en": "TRUNCATE TABLE T: empties the table according to DBMS-specific rules."
+    },
+    {
+     "fr": "DROP TABLE T : supprime la table elle-même.",
+     "en": "DROP TABLE T: removes the table itself."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "NULL, auto-incrément et séquences",
+    "en": "NULL, auto-increment and sequences"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "NULL représente une valeur absente, inconnue ou non applicable. Il ne se compare pas avec = ou <> comme une valeur ordinaire : utilisez IS NULL ou IS NOT NULL. Une expression arithmétique utilisant NULL produit généralement NULL. Les fonctions d’agrégation ignorent souvent les valeurs nulles, sauf COUNT(*), qui compte les lignes.",
+    "en": "NULL represents a missing, unknown or inapplicable value. It is not compared with = or <> like an ordinary value: use IS NULL or IS NOT NULL. An arithmetic expression involving NULL generally produces NULL. Aggregate functions usually ignore null values, except COUNT(*), which counts rows."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "SELECT NumEtd, NomEtd\nFROM Etudiant\nWHERE AdresseEtd IS NULL;",
+   "code_en": "SELECT StudentId, FullName\nFROM Student\nWHERE Address IS NULL;",
+   "caption": {
+    "fr": "Tester une valeur absente",
+    "en": "Testing for a missing value"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour générer automatiquement des identifiants, certains SGBD proposent une colonne auto-incrémentée (AUTO_INCREMENT, IDENTITY ou SERIAL, selon le système). D’autres utilisent un objet séquence qui produit des nombres successifs. Ces syntaxes ne sont pas interchangeables.",
+    "en": "To generate identifiers automatically, some DBMS products provide an auto-increment column (AUTO_INCREMENT, IDENTITY or SERIAL, depending on the system). Others use a sequence object that produces successive numbers. These syntaxes are not interchangeable."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE SEQUENCE seq_etudiant\nSTART WITH 1\nINCREMENT BY 1;\n\nINSERT INTO Etudiant (NumEtd, NomEtd)\nVALUES (seq_etudiant.NEXTVAL, 'Amina');",
+   "code_en": "CREATE SEQUENCE seq_student\nSTART WITH 1\nINCREMENT BY 1;\n\nINSERT INTO Student (StudentId, FullName)\nVALUES (seq_student.NEXTVAL, 'Amina');",
+   "caption": {
+    "fr": "Exemple de séquence dans Oracle",
+    "en": "Oracle sequence example"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "NEXTVAL dans cet exemple est propre à Oracle. Ne copiez pas cette syntaxe telle quelle dans SQLite, MySQL ou PostgreSQL.",
+    "en": "NEXTVAL in this example is Oracle-specific. Do not copy it unchanged into SQLite, MySQL or PostgreSQL."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Index et vues simples",
+    "en": "Indexes and simple views"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un index est une structure auxiliaire qui accélère certaines recherches et opérations de tri. Il porte sur une ou plusieurs colonnes. Il peut améliorer les lectures, mais occupe de l’espace et ajoute un coût lors des insertions, modifications et suppressions. Un index ne remplace pas une contrainte d’intégrité.",
+    "en": "An index is an auxiliary structure that speeds up certain searches and sorting operations. It is built on one or more columns. It can improve reads, but uses storage and adds work to inserts, updates and deletes. An index does not replace an integrity constraint."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Index",
+    "en": "Index"
+   },
+   "text": {
+    "fr": "Structure de données associée à une table et construite sur une ou plusieurs colonnes pour retrouver plus efficacement les lignes correspondant à une recherche.",
+    "en": "A data structure associated with a table and built on one or more columns to locate matching rows more efficiently."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE INDEX idx_livre_titre\nON Livre(TitreLivre);\n\nCREATE UNIQUE INDEX uq_livre_titre_annee\nON Livre(TitreLivre, AnneeEdition);\n\nDROP INDEX idx_livre_titre;",
+   "code_en": "CREATE INDEX idx_book_title\nON Book(BookTitle);\n\nCREATE UNIQUE INDEX uq_book_title_year\nON Book(BookTitle, EditionYear);\n\nDROP INDEX idx_book_title;",
+   "caption": {
+    "fr": "Créer et supprimer un index",
+    "en": "Creating and dropping an index"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une vue est une table virtuelle définie par une requête. Elle présente une sélection de colonnes ou de lignes sans recopier nécessairement les données. Elle simplifie les requêtes et peut limiter les informations exposées. Les règles de mise à jour d’une vue varient selon sa définition et le SGBD.",
+    "en": "A view is a virtual table defined by a query. It presents selected columns or rows without necessarily copying the data. It simplifies queries and can limit the information exposed. Whether a view can be updated depends on its definition and the DBMS."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Vue",
+    "en": "View"
+   },
+   "text": {
+    "fr": "Objet de base de données qui mémorise une requête et permet de l’interroger comme une table.",
+    "en": "A database object that stores a query definition and allows the result to be queried like a table."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "sql",
+   "code": "CREATE VIEW EtudiantsYaounde AS\nSELECT NumEtd, NomEtd\nFROM Etudiant\nWHERE AdresseEtd LIKE '%Yaoundé%';\n\nSELECT *\nFROM EtudiantsYaounde;",
+   "code_en": "CREATE VIEW YaoundeStudents AS\nSELECT StudentId, FullName\nFROM Student\nWHERE Address LIKE '%Yaounde%';\n\nSELECT *\nFROM YaoundeStudents;",
+   "caption": {
+    "fr": "Créer et interroger une vue",
+    "en": "Creating and querying a view"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Construire une petite base de bibliothèque",
+    "en": "Building a small library database"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "On veut enregistrer des livres et leurs exemplaires. Un livre peut avoir plusieurs exemplaires ; chaque exemplaire appartient à un seul livre. La clé primaire de Livre identifie le livre et la clé étrangère de Exemplaire matérialise le lien.",
+      "en": "We want to store books and their copies. A book may have several copies; each copy belongs to one book. The primary key of Book identifies the book, and the foreign key in Copy represents the relationship."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "CREATE TABLE Livre (\n    NumLivre INTEGER PRIMARY KEY,\n    TitreLivre VARCHAR(150) NOT NULL,\n    AnneeEdition INTEGER CHECK (AnneeEdition >= 1450)\n);\n\nCREATE TABLE Exemplaire (\n    NumExemplaire INTEGER PRIMARY KEY,\n    NumLivre INTEGER NOT NULL,\n    Etat VARCHAR(20) DEFAULT 'bon',\n    FOREIGN KEY (NumLivre) REFERENCES Livre(NumLivre)\n);\n\nINSERT INTO Livre (NumLivre, TitreLivre, AnneeEdition)\nVALUES (10, 'Bases de données', 2024);\n\nINSERT INTO Exemplaire (NumExemplaire, NumLivre, Etat)\nVALUES (501, 10, 'bon'), (502, 10, 'usé');",
+     "code_en": "CREATE TABLE Book (\n    BookId INTEGER PRIMARY KEY,\n    BookTitle VARCHAR(150) NOT NULL,\n    EditionYear INTEGER CHECK (EditionYear >= 1450)\n);\n\nCREATE TABLE Copy (\n    CopyId INTEGER PRIMARY KEY,\n    BookId INTEGER NOT NULL,\n    Condition VARCHAR(20) DEFAULT 'good',\n    FOREIGN KEY (BookId) REFERENCES Book(BookId)\n);\n\nINSERT INTO Book (BookId, BookTitle, EditionYear)\nVALUES (10, 'Database Systems', 2024);\n\nINSERT INTO Copy (CopyId, BookId, Condition)\nVALUES (501, 10, 'good'), (502, 10, 'worn');"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les exemplaires sont insérés avec NumLivre = 10, qui existe déjà dans Livre. Une insertion avec NumLivre = 99 sans livre correspondant doit être refusée par la clé étrangère.",
+      "en": "The copies are inserted with BookId = 10, which already exists in Book. An insert with BookId = 99 and no matching book should be rejected by the foreign key."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Corriger une mise à jour trop large",
+    "en": "Fixing an overly broad update"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une table Etudiant contient 120 lignes. Vous devez modifier l’adresse d’un seul étudiant, dont le numéro est 2301. La commande suivante est dangereuse :",
+      "en": "A Student table contains 120 rows. You must change the address of only the student whose ID is 2301. The following statement is dangerous:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "UPDATE Etudiant\nSET AdresseEtd = 'Bastos, Yaoundé';",
+     "code_en": "UPDATE Student\nSET Address = 'Bastos, Yaounde';"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Sans clause WHERE, les 120 lignes reçoivent la même adresse. La correction consiste à identifier la ligne :",
+      "en": "Without a WHERE clause, all 120 rows receive the same address. The correction is to identify the row:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT NumEtd, NomEtd\nFROM Etudiant\nWHERE NumEtd = 2301;\n\nUPDATE Etudiant\nSET AdresseEtd = 'Bastos, Yaoundé'\nWHERE NumEtd = 2301;",
+     "code_en": "SELECT StudentId, FullName\nFROM Student\nWHERE StudentId = 2301;\n\nUPDATE Student\nSET Address = 'Bastos, Yaounde'\nWHERE StudentId = 2301;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La première instruction permet de contrôler la cible avant la modification. Après UPDATE, relancez le SELECT pour vérifier le résultat.",
+      "en": "The first statement lets you check the target before changing it. After UPDATE, run the SELECT again to verify the result."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Classez chaque commande dans la famille SQL correspondante : CREATE TABLE, UPDATE, GRANT, ROLLBACK.",
+    "en": "Classify each command into the appropriate SQL family: CREATE TABLE, UPDATE, GRANT, ROLLBACK."
+   },
+   "hints": [
+    {
+     "fr": "Demandez-vous si la commande définit une structure, modifie des lignes, règle des droits ou contrôle une transaction.",
+     "en": "Ask whether the command defines a structure, changes rows, manages privileges or controls a transaction."
+    }
+   ],
+   "solution": [
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "CREATE TABLE : DDL, car elle crée une structure.",
+       "en": "CREATE TABLE: DDL, because it creates a structure."
+      },
+      {
+       "fr": "UPDATE : DML, car elle modifie des lignes.",
+       "en": "UPDATE: DML, because it changes rows."
+      },
+      {
+       "fr": "GRANT : DCL, car elle accorde un droit.",
+       "en": "GRANT: DCL, because it grants a privilege."
+      },
+      {
+       "fr": "ROLLBACK : TCL, car elle annule la transaction en cours.",
+       "en": "ROLLBACK: TCL, because it cancels the current transaction."
+      }
+     ],
+     "ordered": false
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez CREATE TABLE pour Cours avec CodeCours comme clé primaire, Intitule obligatoire et Coefficient supérieur ou égal à 1.",
+    "en": "Write CREATE TABLE for Course, with CourseCode as the primary key, a required Title, and a Coefficient greater than or equal to 1."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez PRIMARY KEY, NOT NULL et CHECK.",
+     "en": "Use PRIMARY KEY, NOT NULL and CHECK."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "CREATE TABLE Cours (\n    CodeCours VARCHAR(10) PRIMARY KEY,\n    Intitule VARCHAR(100) NOT NULL,\n    Coefficient INTEGER CHECK (Coefficient >= 1)\n);",
+     "code_en": "CREATE TABLE Course (\n    CourseCode VARCHAR(10) PRIMARY KEY,\n    Title VARCHAR(100) NOT NULL,\n    Coefficient INTEGER CHECK (Coefficient >= 1)\n);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La clé primaire garantit l’unicité de CodeCours. NOT NULL rend l’intitulé obligatoire et CHECK contrôle le coefficient.",
+      "en": "The primary key guarantees that CourseCode is unique. NOT NULL makes the title mandatory, and CHECK validates the coefficient."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "La table Etudiant(NumEtd, NomEtd, AdresseEtd) contient plusieurs lignes. Ajoutez Telephone de type texte limité à 20 caractères, puis modifiez l’adresse de l’étudiant 2301.",
+    "en": "The Student(StudentId, FullName, Address) table contains several rows. Add a text column named Phone, limited to 20 characters, then change the address of student 2301."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez deux commandes distinctes : ALTER TABLE, puis UPDATE avec une condition.",
+     "en": "Use two separate statements: ALTER TABLE, then UPDATE with a condition."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "ALTER TABLE Etudiant\nADD COLUMN Telephone VARCHAR(20);\n\nUPDATE Etudiant\nSET AdresseEtd = 'Mvan, Yaoundé'\nWHERE NumEtd = 2301;",
+     "code_en": "ALTER TABLE Student\nADD COLUMN Phone VARCHAR(20);\n\nUPDATE Student\nSET Address = 'Mvan, Yaounde'\nWHERE StudentId = 2301;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La condition WHERE NumEtd = 2301 évite de modifier les autres étudiants.",
+      "en": "The condition WHERE StudentId = 2301 prevents changes to other students."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Insérez deux livres dans Livre(NumLivre, TitreLivre, AnneeEdition), puis supprimez uniquement le livre dont le numéro est 12.",
+    "en": "Insert two books into Book(BookId, BookTitle, EditionYear), then delete only the book whose ID is 12."
+   },
+   "hints": [
+    {
+     "fr": "Pour insérer plusieurs lignes, utilisez VALUES (...), (...) si votre SGBD le prend en charge. Pour la suppression ciblée, ajoutez WHERE.",
+     "en": "To insert several rows, use VALUES (...), (...) if your DBMS supports it. For a targeted deletion, add WHERE."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "INSERT INTO Livre (NumLivre, TitreLivre, AnneeEdition)\nVALUES\n    (11, 'Réseaux informatiques', 2023),\n    (12, 'Programmation SQL', 2025);\n\nDELETE FROM Livre\nWHERE NumLivre = 12;",
+     "code_en": "INSERT INTO Book (BookId, BookTitle, EditionYear)\nVALUES\n    (11, 'Computer Networks', 2023),\n    (12, 'SQL Programming', 2025);\n\nDELETE FROM Book\nWHERE BookId = 12;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La suppression cible le numéro 12. Si une autre table référence ce livre, la clé étrangère peut bloquer la suppression selon les règles définies.",
+      "en": "The deletion targets only ID 12. If another table references this book, the foreign key may block the deletion depending on the defined rules."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une table Inscription contient 800 lignes. Vous devez mettre Statut = 'validé' pour l’étudiant 2301 uniquement. Un camarade propose UPDATE Inscription SET Statut = 'validé'; Expliquez le problème et donnez une procédure sûre.",
+    "en": "An Enrollment table contains 800 rows. You must set Status = 'validated' for student 2301 only. A classmate suggests UPDATE Enrollment SET Status = 'validated'; Explain the problem and give a safe procedure."
+   },
+   "hints": [
+    {
+     "fr": "Repérez l’effet de l’absence de WHERE. Vérifiez d’abord la ligne avec SELECT.",
+     "en": "Identify the effect of the missing WHERE clause. Check the target row first with SELECT."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "SELECT *\nFROM Inscription\nWHERE NumEtd = 2301;\n\nUPDATE Inscription\nSET Statut = 'validé'\nWHERE NumEtd = 2301;\n\nSELECT *\nFROM Inscription\nWHERE NumEtd = 2301;",
+     "code_en": "SELECT *\nFROM Enrollment\nWHERE StudentId = 2301;\n\nUPDATE Enrollment\nSET Status = 'validated'\nWHERE StudentId = 2301;\n\nSELECT *\nFROM Enrollment\nWHERE StudentId = 2301;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La commande proposée modifie les 800 lignes, car elle ne contient aucun filtre. La procédure sûre vérifie la cible, applique une condition sur la clé de l’étudiant, puis contrôle le résultat.",
+      "en": "The suggested statement changes all 800 rows because it has no filter. The safe procedure checks the target, applies a condition on the student's key, then verifies the result."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Concevez une vue LivresRecents qui affiche le numéro, le titre et l’année des livres publiés à partir de 2020. Expliquez pourquoi cette vue peut simplifier l’accès aux données.",
+    "en": "Design a view named RecentBooks that displays each book's ID, title and year for books published from 2020 onward. Explain why this view can simplify data access."
+   },
+   "hints": [
+    {
+     "fr": "Une vue est définie par CREATE VIEW nom AS SELECT ... WHERE ....",
+     "en": "A view is defined with CREATE VIEW name AS SELECT ... WHERE ...."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "sql",
+     "code": "CREATE VIEW LivresRecents AS\nSELECT NumLivre, TitreLivre, AnneeEdition\nFROM Livre\nWHERE AnneeEdition >= 2020;",
+     "code_en": "CREATE VIEW RecentBooks AS\nSELECT BookId, BookTitle, EditionYear\nFROM Book\nWHERE EditionYear >= 2020;"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La vue mémorise la requête. Les utilisateurs peuvent interroger LivresRecents sans réécrire le filtre ; elle n’implique pas nécessairement une copie des lignes. Les droits accordés sur une vue peuvent aussi limiter les colonnes exposées.",
+      "en": "The view stores the query definition. Users can query RecentBooks without rewriting the filter; it does not necessarily copy the rows. Privileges granted on a view can also limit which columns are exposed."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "SQL regroupe des commandes DDL, DML, DCL et TCL selon leur rôle.",
+     "en": "SQL groups DDL, DML, DCL and TCL commands according to their purpose."
+    },
+    {
+     "fr": "CREATE TABLE définit les colonnes, leurs types et leurs contraintes.",
+     "en": "CREATE TABLE defines columns, data types and constraints."
+    },
+    {
+     "fr": "ALTER TABLE fait évoluer une table ; DROP TABLE la supprime.",
+     "en": "ALTER TABLE evolves a table; DROP TABLE removes it."
+    },
+    {
+     "fr": "INSERT, UPDATE et DELETE agissent sur les lignes ; vérifiez toujours le filtre WHERE.",
+     "en": "INSERT, UPDATE and DELETE act on rows; always check the WHERE filter."
+    },
+    {
+     "fr": "NULL se teste avec IS NULL, pas avec = NULL.",
+     "en": "Test NULL with IS NULL, not = NULL."
+    },
+    {
+     "fr": "Auto-incrément et séquences dépendent du SGBD.",
+     "en": "Auto-increment columns and sequences are DBMS-specific."
+    },
+    {
+     "fr": "Un index accélère certaines recherches au prix d’un coût de stockage et de mise à jour.",
+     "en": "An index speeds up some searches at the cost of storage and update work."
+    },
+    {
+     "fr": "Une vue expose le résultat d’une requête comme une table virtuelle.",
+     "en": "A view exposes a query result as a virtual table."
+    }
+   ]
+  }
+ ]
+}
