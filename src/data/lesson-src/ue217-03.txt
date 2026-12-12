@@ -1,0 +1,313 @@
+@fr
+::objectives
+- Distinguer les exigences fonctionnelles et non fonctionnelles.
+- Choisir des techniques de recueil adaptées aux parties prenantes.
+- Analyser les conflits, la faisabilité et les priorités avec MoSCoW.
+- Rédiger des exigences, récits utilisateur et cas d'utilisation vérifiables.
+- Valider, tracer et gérer les changements.
+- Définir des exigences de qualité adaptées aux réseaux instables.
+
+::h Notion et catégories d'exigences
+::p
+Une **exigence** décrit un besoin, une capacité attendue ou une contrainte qu'un système doit satisfaire. Elle provient d'une partie prenante : utilisateur, client, administrateur, organisme de réglementation ou équipe technique. L'ingénierie des exigences transforme des demandes parfois vagues en descriptions compréhensibles, vérifiables et maintenables. Elle ne consiste pas à recopier les demandes : il faut découvrir leur contexte, lever les ambiguïtés et vérifier leur faisabilité.
+::def Exigence fonctionnelle
+Description d'un service ou d'un comportement que le système doit fournir. Exemple : le système permet à un étudiant de consulter ses notes après authentification.
+::def Exigence non fonctionnelle
+Contrainte ou propriété de qualité portant sur le système ou son fonctionnement : performance, sécurité, disponibilité, ergonomie, portabilité ou accessibilité.
+::p
+Une exigence fonctionnelle répond à « que doit faire le système ? ». Une exigence non fonctionnelle répond à « avec quel niveau de qualité ou sous quelles contraintes ? ». « Envoyer un reçu » est fonctionnelle ; « afficher le reçu en moins de deux secondes pour 95 % des demandes » est une exigence de performance. Les exigences non fonctionnelles doivent être mesurables : « application rapide » n'est pas testable.
+::note
+Ne confondez pas le besoin réel et une solution technique imposée. « Utiliser MySQL » est une contrainte d'implémentation ; « conserver les inscriptions et empêcher les doublons » décrit un besoin métier.
+
+::h Recueil des besoins
+::p
+Le **recueil** (elicitation) consiste à découvrir les attentes, contraintes et pratiques réelles. Identifiez les parties prenantes et leurs intérêts : étudiants, enseignants, secrétariat, direction, techniciens et partenaires. Une même fonction peut susciter des attentes contradictoires. Préparez les questions, consignez les réponses et faites confirmer votre compréhension.
+::list
+- Entretiens : questions ouvertes pour comprendre les objectifs, puis questions précises pour clarifier les règles.
+- Questionnaires : réponses d'un grand nombre de personnes ; formulations neutres et non orientées.
+- Observation : étude du travail réel, des exceptions et des contournements.
+- Ateliers : discussion collective, priorisation et résolution des divergences.
+- Documents : formulaires, règlements, rapports et anciens systèmes révèlent les règles existantes.
+- Prototypes : maquettes rapides qui permettent de recueillir des réactions avant le développement.
+::p
+Aucune technique ne suffit toujours. Un entretien révèle les motivations mais peut oublier les cas rares ; un questionnaire quantifie des tendances mais explique peu les raisons. Croisez les méthodes et notez la source, la date, le statut et les questions ouvertes de chaque information. Un prototype est une représentation à discuter, pas une promesse de produit déjà réalisé.
+::diagram Processus d'ingénierie des exigences
+flowchart LR
+ A["Parties prenantes"] --> B["Recueil"]
+ B --> C["Analyse et négociation"]
+ C --> D["Spécification"]
+ D --> E["Validation"]
+ E --> F["Gestion et traçabilité"]
+ F --> B
+
+::h Analyse, négociation et priorisation
+::p
+L'analyse vérifie la cohérence, détecte doublons, contradictions, dépendances et informations manquantes. La **négociation** cherche une solution acceptable lorsque deux parties demandent des comportements incompatibles. Évaluez la faisabilité technique, économique, opérationnelle, juridique et temporelle avant de promettre une fonction.
+::def Priorisation MoSCoW
+Méthode de classement : Must have (indispensable), Should have (importante), Could have (souhaitable) et Won't have this time (exclue de cette version).
+::p
+MoSCoW aide à décider ce qui entre dans une version, mais ne remplace pas la discussion. Une exigence Must doit être réellement indispensable à l'objectif ou à une obligation. Tenez compte de la valeur, du risque, du coût, des dépendances et des utilisateurs concernés. Une demande populaire peut rester irréalisable dans le budget disponible.
+::example Prioriser le portail d'une université
+::p
+Une équipe doit livrer un portail d'inscription avec un budget limité. Elle recueille quatre demandes : authentification, inscription aux cours, thème sombre et statistiques avancées. Après vérification des règles académiques et estimation de l'effort, elle propose :
+::list
+- Must : authentification sécurisée et inscription, qui réalisent le service principal.
+- Should : confirmation par courriel, utile pour réduire les erreurs.
+- Could : thème sombre, amélioration de confort.
+- Won't this time : tableau statistique avancé, reporté à une version ultérieure.
+::p
+La décision est validée avec les parties prenantes. Si le secrétariat exige ensuite un export réglementaire, l'équipe réévalue les priorités au lieu d'ajouter silencieusement la demande.
+
+::h Spécification des exigences
+::p
+La **spécification** formalise les exigences retenues. Un document d'exigences présente le périmètre, les acteurs, les fonctions, les contraintes, les hypothèses, les interfaces, les qualités attendues et les règles métier. Donnez à chaque exigence un identifiant stable, une description, une priorité, une source et un critère de vérification.
+::def Récit utilisateur
+Formulation courte d'un besoin du point de vue d'un utilisateur : « En tant que [rôle], je veux [capacité] afin de [bénéfice] ». Elle est complétée par des critères d'acceptation.
+::def Cas d'utilisation
+Description structurée d'une interaction entre un acteur externe et le système pour atteindre un objectif, avec scénario principal et variantes.
+::p
+Exemple de récit : « En tant qu'étudiant, je veux télécharger mon reçu afin de prouver mon inscription. » Critères d'acceptation : l'étudiant est authentifié ; seul son reçu est accessible ; le fichier comporte son matricule et la période ; une inscription inexistante produit un message explicite. Un cas d'utilisation ajoute le déclencheur, les préconditions, les étapes, les exceptions et le résultat final.
+::note
+Évitez « gérer les étudiants », « être convivial » ou « fonctionner rapidement ». Décomposez ces formules en comportements observables et en seuils mesurables.
+
+::h Qualité, validation et traçabilité
+::p
+Une bonne exigence est nécessaire, claire, atomique, cohérente, faisable, vérifiable et traçable. Une exigence atomique exprime une seule obligation. « Le système enregistre l'inscription et envoie un reçu » peut être séparé en deux exigences afin de permettre des tests distincts. Définissez le vocabulaire et évitez « rapidement », « normalement » ou « si possible » sans précision.
+::p
+La validation demande : le document décrit-il le bon besoin ? Elle complète la vérification de forme : le document est-il cohérent et correctement structuré ? Organisez des revues avec les parties prenantes, montrez des prototypes, parcourez les scénarios et associez des critères d'acceptation. Contrôlez la couverture des acteurs, erreurs, données, contraintes légales et cas limites.
+::diagram Cas d'utilisation simplifié d'une bibliothèque
+flowchart LR
+ E["Étudiant"] --> C["Consulter catalogue"]
+ E --> R["Emprunter ouvrage"]
+ B["Bibliothécaire"] --> A["Enregistrer retour"]
+ A --> S["Système bibliothèque"]
+ C --> S
+ R --> S
+
+::p
+La **traçabilité** relie chaque exigence à sa source, aux éléments de conception, au code, aux tests et aux versions livrées. Une matrice révèle une exigence sans test, un test sans besoin identifié ou un changement qui affecte plusieurs composants. Versionnez les exigences et conservez l'auteur, la date, la justification et la décision de chaque modification.
+::diagram Chaîne de traçabilité
+flowchart LR
+ R["Exigence REQ-01"] --> D["Conception"]
+ D --> I["Implémentation"]
+ I --> T["Test"]
+ T --> V["Résultat validé"]
+
+::h Exigences non fonctionnelles et connectivité
+::p
+Les exigences de qualité doivent refléter l'environnement réel. Dans une zone où le réseau mobile est instable, l'application doit limiter les transferts, conserver temporairement les saisies, signaler l'état de synchronisation et éviter les doublons après reconnexion. Définissez la résolution des conflits : quelle version prévaut si deux appareils modifient la même donnée ?
+::list
+- Performance : préciser le temps de réponse, la charge et le percentile visé.
+- Sécurité : définir authentification, autorisations, chiffrement et conservation des données.
+- Disponibilité : indiquer une cible et les périodes concernées.
+- Ergonomie et accessibilité : prévoir petits écrans, libellés compréhensibles et navigation clavier.
+- Robustesse : préciser le comportement en cas de coupure, de reprise et d'échec.
+::example Transformer un besoin vague en exigences testables
+::p
+Demande initiale : « Le portail doit être rapide et fonctionner avec un mauvais réseau. » Après discussion, l'équipe propose trois exigences à faire approuver :
+::list
+- REQ-PERF-01 : 95 % des pages de consultation s'affichent en moins de 3 secondes sur le réseau de référence défini.
+- REQ-RES-01 : une saisie non envoyée reste disponible localement après fermeture normale de l'application.
+- REQ-SYNC-01 : au retour du réseau, les opérations en attente sont synchronisées et chacune n'est appliquée qu'une fois.
+::p
+Les seuils doivent être confirmés par les utilisateurs et testés dans des conditions documentées. Ils ne sont pas universels : précisez le réseau, l'appareil et le volume de données de référence.
+
+::h Exercices corrigés
+::exercise 1
+Classez : (a) créer un compte ; (b) 95 % des pages répondent en moins de 2 secondes ; (c) seuls les enseignants peuvent publier les notes.
+::hint
+Demandez-vous si la phrase décrit un service ou une contrainte de qualité et d'accès.
+::solution
+::p
+(a) Fonctionnelle : création de compte. (b) Non fonctionnelle : performance mesurable. (c) Fonctionnelle et liée à la sécurité : le système applique une règle d'autorisation lors de la publication des notes.
+
+::exercise 1
+Réécrivez « l'application doit être facile à utiliser » en une exigence testable.
+::hint
+Précisez un profil d'utilisateur, une tâche et un critère observable.
+::solution
+::p
+Exemple : « Un étudiant qui utilise l'application pour la première fois retrouve son reçu depuis l'accueil en trois actions au maximum, sans assistance. » Testez la tâche avec des utilisateurs représentatifs et comptez actions et demandes d'aide.
+
+::exercise 2
+Le secrétariat demande la consultation des résultats ; les enseignants interdisent l'affichage avant la date officielle. Proposez une négociation et une priorité MoSCoW.
+::hint
+Distinguez le besoin de consultation de la règle de publication.
+::solution
+::p
+La consultation après publication est Must ; le contrôle de date est également Must car il protège la confidentialité et respecte la règle académique. Avant la date, le système affiche « résultats non encore disponibles ». La négociation porte sur le moment d'accès, pas sur la suppression de la fonction.
+
+::exercise 3
+L'exigence REQ-08 est modifiée : le reçu PDF doit contenir un code QR. Que faut-il mettre à jour et comment vérifier l'impact ?
+::hint
+Suivez les liens vers conception, code, tests et documentation.
+::solution
+::p
+Créez une nouvelle version avec date, auteur et justification. Identifiez le modèle de reçu, le générateur PDF et les interfaces concernés. Mettez à jour les critères d'acceptation et les tests : QR présent, lisible et correspondant à l'inscription. Exécutez les tests de régression et consignez la décision. La matrice montre les livrables affectés.
+
+::recap
+- Une exigence décrit un besoin ou une contrainte vérifiable.
+- Les techniques de recueil se complètent et impliquent plusieurs parties prenantes.
+- L'analyse détecte conflits, dépendances et problèmes de faisabilité.
+- MoSCoW classe les exigences selon leur priorité pour une version.
+- Les spécifications utilisent identifiants, récits et cas d'utilisation.
+- La validation confirme que le besoin est correctement compris.
+- La traçabilité relie exigences, conception, réalisation et tests.
+- Les exigences de qualité sont mesurables et adaptées au contexte.
+
+@en
+::objectives
+- Distinguish functional and non-functional requirements.
+- Select elicitation techniques suited to stakeholders.
+- Analyse conflicts, feasibility and priorities using MoSCoW.
+- Write verifiable requirements, user stories and use cases.
+- Validate, trace and manage changes.
+- Define quality requirements for unstable networks.
+
+::h Requirement concepts and categories
+::p
+A **requirement** describes a need, expected capability or constraint that a system must satisfy. It comes from a stakeholder: a user, customer, administrator, regulator or technical team. Requirements engineering turns sometimes vague requests into understandable, verifiable and maintainable descriptions. It is not simply copying requests: the engineer must discover their context, remove ambiguity and assess feasibility.
+::def Functional requirement
+A description of a service or behaviour the system must provide. Example: the system allows a student to view grades after authentication.
+::def Non-functional requirement
+A constraint or quality property applying to the system or its operation: performance, security, availability, usability, portability or accessibility.
+::p
+A functional requirement answers “what must the system do?”. A non-functional requirement answers “at what quality level or under which constraints?”. “Send a receipt” is functional; “display the receipt within two seconds for 95% of requests” is a performance requirement. Non-functional requirements must be measurable: “the application must be fast” is not testable.
+::note
+Do not confuse the actual need with an imposed technical solution. “Use MySQL” is an implementation constraint; “store registrations and prevent duplicates” describes a business need.
+
+::h Eliciting needs
+::p
+**Elicitation** discovers expectations, constraints and actual practices. Identify stakeholders and their interests: students, lecturers, registry staff, management, technicians and partners. The same feature may trigger conflicting expectations. Prepare questions, record answers and ask stakeholders to confirm your understanding.
+::list
+- Interviews: open questions reveal goals; focused questions clarify rules.
+- Questionnaires: collect answers from many people using neutral, unbiased wording.
+- Observation: studies actual work, exceptions and workarounds.
+- Workshops: support group discussion, prioritization and conflict resolution.
+- Documents: forms, regulations, reports and legacy systems reveal existing rules.
+- Prototypes: quick mock-ups collect feedback before development.
+::p
+No single technique is always sufficient. An interview reveals motivations but may miss rare cases; a questionnaire measures trends but explains little about their causes. Combine methods and record each finding's source, date, status and open questions. A prototype is a representation for discussion, not a promise that the product is already implemented.
+::diagram Requirements engineering process
+flowchart LR
+ A["Stakeholders"] --> B["Elicitation"]
+ B --> C["Analysis and negotiation"]
+ C --> D["Specification"]
+ D --> E["Validation"]
+ E --> F["Management and traceability"]
+ F --> B
+
+::h Analysis, negotiation and prioritization
+::p
+Analysis checks consistency and detects duplicates, contradictions, dependencies and missing information. **Negotiation** seeks an acceptable solution when two parties request incompatible behaviour. Assess technical, economic, operational, legal and schedule feasibility before committing to a feature.
+::def MoSCoW prioritization
+A classification method: Must have (essential), Should have (important), Could have (desirable) and Won't have this time (excluded from this release).
+::p
+MoSCoW helps decide what belongs in a release, but it does not replace discussion. A Must requirement must truly be essential to the goal or a legal obligation. Consider value, risk, cost, dependencies and affected users. A popular request may still be infeasible within the available budget.
+::example Prioritizing a university portal
+::p
+A team must deliver a registration portal with a limited budget. It collects four requests: authentication, course registration, dark theme and advanced statistics. After checking academic rules and estimating effort, it proposes:
+::list
+- Must: secure authentication and registration, which deliver the core service.
+- Should: email confirmation, useful for reducing errors.
+- Could: dark theme, a comfort improvement.
+- Won't this time: advanced statistics dashboard, postponed to a later release.
+::p
+The decision is approved by stakeholders. If the registry later requires a regulatory export, the team reassesses priorities instead of silently adding the request.
+
+::h Requirements specification
+::p
+**Specification** formalizes selected requirements. A requirements document describes scope, actors, functions, constraints, assumptions, interfaces, quality attributes and business rules. Give each requirement a stable identifier, description, priority, source and verification criterion.
+::def User story
+A short need statement from a user's perspective: “As a [role], I want [capability] so that [benefit]”. It is completed with acceptance criteria.
+::def Use case
+A structured description of an interaction between an external actor and the system to achieve a goal, including a main scenario and alternatives.
+::p
+Example story: “As a student, I want to download my receipt so that I can prove my registration.” Acceptance criteria: the student is authenticated; only their own receipt is accessible; the file contains their student ID and period; a missing registration produces a clear message. A use case adds the trigger, preconditions, steps, exceptions and final result.
+::note
+Avoid “manage students”, “be user-friendly” or “work quickly”. Break these phrases into observable behaviours and measurable thresholds.
+
+::h Quality, validation and traceability
+::p
+A good requirement is necessary, clear, atomic, consistent, feasible, verifiable and traceable. An atomic requirement expresses one obligation. “The system stores the registration and sends a receipt” can be split into two requirements so each can be tested separately. Define vocabulary and avoid “quickly”, “normally” or “if possible” without clarification.
+::p
+Validation asks: does the document describe the right need? It complements verification of form: is the document consistent and correctly structured? Hold stakeholder reviews, demonstrate prototypes, walk through scenarios and agree on acceptance criteria. Check coverage of actors, errors, data, legal constraints and edge cases.
+::diagram Simplified library use cases
+flowchart LR
+ E["Student"] --> C["Browse catalogue"]
+ E --> R["Borrow an item"]
+ B["Librarian"] --> A["Record a return"]
+ A --> S["Library system"]
+ C --> S
+ R --> S
+
+::p
+**Traceability** links each requirement to its source, design elements, code, tests and delivered versions. A matrix reveals requirements without tests, tests without identified needs, or changes affecting several components. Version requirements and retain the author, date, rationale and decision for each modification.
+::diagram Traceability chain
+flowchart LR
+ R["Requirement REQ-01"] --> D["Design"]
+ D --> I["Implementation"]
+ I --> T["Test"]
+ T --> V["Validated result"]
+
+::h Non-functional requirements and connectivity
+::p
+Quality requirements must reflect the actual environment. In an area with unstable mobile networks, the application should limit transfers, temporarily preserve input, report synchronization status and prevent duplicates after reconnection. Define conflict resolution: which version wins if two devices modify the same data?
+::list
+- Performance: specify response time, load and target percentile.
+- Security: define authentication, authorization, encryption and data retention.
+- Availability: state a target and the periods it covers.
+- Usability and accessibility: consider small screens, clear labels and keyboard navigation.
+- Resilience: specify behaviour during outages, recovery and failure.
+::example Turning a vague need into testable requirements
+::p
+Initial request: “The portal must be fast and work with a poor network.” After discussion, the team proposes three requirements for approval:
+::list
+- REQ-PERF-01: 95% of consultation pages load within 3 seconds on the defined reference network.
+- REQ-RES-01: input not yet sent remains locally available after a normal application closure.
+- REQ-SYNC-01: when connectivity returns, pending operations synchronize and each is applied only once.
+::p
+Stakeholders must confirm the thresholds, which must be tested under documented conditions. They are not universal: specify the reference network, device and data volume.
+
+::h Worked exercises
+::exercise 1
+Classify: (a) create an account; (b) 95% of pages respond within 2 seconds; (c) only lecturers may publish grades.
+::hint
+Ask whether each statement describes a service or a quality and access constraint.
+::solution
+::p
+(a) Functional: account creation. (b) Non-functional: measurable performance. (c) Functional and security-related: the system enforces an authorization rule when grades are published.
+
+::exercise 1
+Rewrite “the application must be easy to use” as a testable requirement.
+::hint
+Specify a user profile, a task and an observable criterion.
+::solution
+::p
+Example: “A first-time student can find their receipt from the home page in no more than three actions, without assistance.” Test representative users performing the task and count actions and requests for help.
+
+::exercise 2
+Registry staff request access to results; lecturers prohibit display before the official date. Propose a negotiation and MoSCoW priority.
+::hint
+Separate the need to view results from the publication rule.
+::solution
+::p
+Viewing results after publication is Must; date control is also Must because it protects confidentiality and follows academic rules. Before the date, the system displays “results are not yet available”. Negotiation concerns access timing, not removing the feature.
+
+::exercise 3
+Requirement REQ-08 changes: the PDF receipt must contain a QR code. What must be updated and how should impact be checked?
+::hint
+Follow links to design, code, tests and documentation.
+::solution
+::p
+Create a new version with date, author and rationale. Identify the receipt template, PDF generator and affected interfaces. Update acceptance criteria and tests: QR present, readable and matching the registration. Run regression tests and record the decision. The matrix reveals affected deliverables.
+
+::recap
+- A requirement describes a need or constraint that can be verified.
+- Elicitation techniques complement one another and involve multiple stakeholders.
+- Analysis detects conflicts, dependencies and feasibility issues.
+- MoSCoW ranks requirements for a release.
+- Specifications use identifiers, stories and use cases.
+- Validation confirms that the need has been correctly understood.
+- Traceability links requirements, design, implementation and tests.
+- Quality requirements are measurable and fit their context.
