@@ -1,0 +1,433 @@
+@fr
+::objectives
+- Décrire les responsabilités essentielles d’un administrateur de base de données
+- Créer des comptes et appliquer le principe du moindre privilège
+- Distinguer privilèges système, privilèges objet et rôles
+- Restreindre l’accès aux données avec des vues et des permissions adaptées
+- Réaliser une sauvegarde logique et restaurer une base
+- Reconnaître une injection SQL et la prévenir avec des requêtes paramétrées
+- Expliquer le hachage des mots de passe, le chiffrement et l’audit
+
+::h Rôle de l’administrateur et principes de sécurité
+::p
+L’administrateur de base de données (DBA) assure la disponibilité, la cohérence, la performance et la sécurité des données. Il gère les comptes, les autorisations, les sauvegardes, les restaurations, les mises à jour du moteur, la supervision et les incidents. Dans une petite organisation, ces tâches peuvent être partagées entre plusieurs personnes ; les responsabilités doivent néanmoins être clairement attribuées.
+::def Administrateur de base de données (DBA)
+Personne chargée de l’exploitation et de la protection d’un SGBD : configuration, comptes, privilèges, sauvegarde, restauration, supervision et continuité de service.
+::p
+La sécurité repose sur plusieurs principes complémentaires :
+::list
+- **Moindre privilège** : chaque utilisateur reçoit uniquement les droits nécessaires à sa tâche.
+- **Séparation des responsabilités** : administration, développement, exploitation et consultation ne doivent pas partager un compte tout-puissant.
+- **Défense en profondeur** : combiner authentification, autorisations, réseau, chiffrement, journalisation et sauvegardes.
+- **Traçabilité** : conserver les événements utiles pour comprendre qui a accédé à quoi et quand.
+- **Révision périodique** : retirer les comptes inutilisés et les permissions devenues inutiles.
+::h Comptes utilisateurs et authentification
+::p
+Un compte identifie une personne ou un service auprès du SGBD. Il doit être individuel lorsque l’action doit être attribuée à une personne. Les comptes applicatifs sont distincts des comptes administrateurs et possèdent seulement les droits nécessaires à l’application. Évitez les comptes partagés et l’utilisation quotidienne de root, SYS ou d’un compte DBA.
+::code sql | Création d’un compte MySQL
+CREATE USER 'analyst'@'localhost'
+IDENTIFIED BY 'replace-with-a-strong-secret';
+
+ALTER USER 'analyst'@'localhost'
+ACCOUNT UNLOCK;
+
+-- La suppression d’un compte doit être contrôlée.
+DROP USER 'old_account'@'localhost';
+::p
+La syntaxe et les méthodes d’authentification varient selon le SGBD. Les secrets doivent être générés, stockés et renouvelés dans un gestionnaire adapté, jamais inscrits en clair dans le dépôt de code. Pour une application, utilisez un compte de service et un secret distinct par environnement.
+::note
+Un mot de passe utilisateur n’est pas un mot de passe à chiffrer puis à déchiffrer : il est normalement vérifié au moyen d’un mécanisme de hachage adapté. Le SGBD gère le stockage des informations d’authentification ; l’application doit éviter de conserver les mots de passe en clair.
+::h Privilèges, GRANT, REVOKE et rôles
+::p
+Un privilège autorise une opération. Les **privilèges système** concernent des actions d’administration ou de création d’objets ; les **privilèges objet** concernent une table, une vue, une procédure ou un autre objet. GRANT attribue un droit et REVOKE le retire. GRANT OPTION permet, lorsque cela est accordé, de transmettre certains droits à d’autres comptes.
+::def Privilège
+Autorisation explicite accordée à un compte ou à un rôle pour effectuer une opération sur le SGBD ou sur un objet de la base.
+::code sql | Accorder et retirer des privilèges objet
+GRANT SELECT ON campus.Student
+TO 'analyst'@'localhost';
+
+GRANT SELECT, INSERT ON campus.Enrollment
+TO 'enrolment_app'@'localhost';
+
+REVOKE INSERT ON campus.Enrollment
+FROM 'enrolment_app'@'localhost';
+::p
+Un rôle regroupe plusieurs privilèges afin de les attribuer plus facilement à une équipe ou à une fonction. Lorsqu’un membre change de poste, il est plus simple de modifier son rôle que de corriger une longue liste de permissions individuelles.
+::code sql | Créer un rôle de lecture seule sous MySQL
+CREATE ROLE 'campus_reader';
+
+GRANT SELECT ON campus.*
+TO 'campus_reader';
+
+GRANT 'campus_reader'
+TO 'analyst'@'localhost';
+
+SET DEFAULT ROLE 'campus_reader'
+TO 'analyst'@'localhost';
+::diagram Hiérarchie des comptes et permissions
+flowchart TB
+  A["DBA"] --> R["Rôles"]
+  R --> P["Privilèges"]
+  P --> O["Tables, vues et procédures"]
+  U["Compte utilisateur"] --> R
+  S["Compte applicatif"] --> R
+::p
+Les rôles et la syntaxe de GRANT diffèrent entre MySQL, PostgreSQL et Oracle. Vérifiez le moteur, la version et l’hôte du compte avant d’appliquer une commande. Évitez GRANT ALL PRIVILEGES et WITH GRANT OPTION sauf besoin administratif documenté.
+::h Vues et limitation de l’accès
+::p
+Une vue est une requête enregistrée qui présente une partie des données. Elle peut masquer des colonnes sensibles ou limiter les lignes visibles. Un compte peut recevoir SELECT sur la vue sans recevoir de droits directs sur toutes les tables sous-jacentes, selon les règles de sécurité et les options du SGBD.
+::code sql | Vue publique sans informations sensibles
+CREATE VIEW public_student AS
+SELECT student_id, full_name, programme
+FROM Student
+WHERE status = 'ACTIVE';
+
+GRANT SELECT ON campus.public_student
+TO 'campus_reader';
+::p
+Une vue ne remplace pas toutes les règles de sécurité. Vérifiez les permissions sous-jacentes, les options de sécurité du moteur et les possibilités de mise à jour de la vue. Pour isoler des lignes selon l’utilisateur connecté, certains SGBD proposent des politiques de sécurité au niveau des lignes (row-level security).
+::h Sauvegarde et restauration
+::p
+Une sauvegarde est une copie exploitable des données et des éléments nécessaires à leur reconstruction. Une **sauvegarde logique** exporte des objets et des instructions SQL ; une **sauvegarde physique** copie les fichiers de données ou utilise les mécanismes natifs du moteur. Une sauvegarde complète couvre l’ensemble du périmètre ; une sauvegarde incrémentale ne conserve que les changements depuis une sauvegarde de référence.
+::def Sauvegarde
+Copie cohérente des données et des éléments nécessaires pour restaurer un système après suppression, corruption, panne ou incident de sécurité.
+::list
+- Définissez le périmètre : données, schéma, vues, procédures, déclencheurs, utilisateurs et paramètres utiles.
+- Choisissez une fréquence et une durée de conservation adaptées à la perte de données acceptable.
+- Chiffrez les sauvegardes et stockez au moins une copie séparément du serveur principal.
+- Contrôlez les journaux de sauvegarde et surveillez les échecs.
+- Testez régulièrement une restauration sur un environnement isolé.
+::code bash | Sauvegarde logique MySQL et restauration
+# Export cohérent des tables InnoDB
+mysqldump --single-transaction --routines --triggers \
+  --databases campus > campus_backup.sql
+
+# Restauration dans l’environnement prévu
+mysql < campus_backup.sql
+::note
+--single-transaction fournit un instantané cohérent pour les tables transactionnelles InnoDB dans les conditions prévues par MySQL. Cette option ne garantit pas la cohérence des tables non transactionnelles et ne protège pas contre toutes les modifications DDL concurrentes. Adaptez la commande au moteur et à la taille de la base.
+::diagram Cycle de sauvegarde et de restauration
+flowchart LR
+  D["Base de production"] --> B["Sauvegarde planifiée"]
+  B --> E["Chiffrement et copie externe"]
+  E --> T["Test de restauration"]
+  T --> V["Validation des données"]
+  V --> D
+::p
+La restauration doit être documentée : emplacement des sauvegardes, clés de déchiffrement, ordre de restauration, versions du moteur et contrôles après import. Pour une restauration à un instant précis, certaines architectures combinent une sauvegarde complète avec les journaux binaires ou journaux de transactions.
+::h Injection SQL et requêtes paramétrées
+::p
+Une **injection SQL** survient lorsqu’une entrée non fiable modifie la structure d’une requête construite par concaténation. Un attaquant peut alors contourner une vérification, lire des données non autorisées ou modifier des enregistrements. Le problème vient du mélange entre le code SQL et les valeurs fournies par l’utilisateur.
+::def Injection SQL
+Vulnérabilité dans laquelle une entrée contrôlée par l’utilisateur est interprétée comme une partie du code SQL au lieu d’être traitée comme une simple donnée.
+::code javascript | Construction vulnérable par concaténation
+const sql =
+  "SELECT id FROM users WHERE email = '" +
+  email +
+  "' AND password = '" +
+  password +
+  "'";
+::p
+Une entrée contenant des caractères SQL peut fermer une chaîne et ajouter une condition inattendue. Filtrer quelques caractères ou remplacer les apostrophes manuellement ne constitue pas une protection fiable.
+::diagram Requête vulnérable et requête paramétrée
+flowchart TB
+  I["Entrée utilisateur"] --> V["Concaténation dans SQL"]
+  V --> A["Code SQL modifié"]
+  I --> P["Paramètre séparé"]
+  P --> S["Requête préparée"]
+  S --> D["Valeur traitée comme donnée"]
+::p
+Les requêtes préparées séparent la structure SQL des valeurs. Les paramètres doivent être liés par l’API du langage, et non insérés par concaténation. Les noms de tables, de colonnes et les mots-clés de tri ne sont généralement pas des paramètres de valeur : choisissez-les dans une liste blanche contrôlée.
+::code php | Requête paramétrée avec PDO
+$stmt = $pdo->prepare(
+    'SELECT id, password_hash
+       FROM users
+      WHERE email = :email'
+);
+
+$stmt->execute(['email' => $email]);
+$user = $stmt->fetch();
+
+if ($user && password_verify($password, $user['password_hash'])) {
+    // Authentification réussie
+}
+::example Corriger une recherche vulnérable
+::p
+Une page de connexion reçoit une adresse e-mail et un mot de passe. La version vulnérable construit une requête par concaténation. La version sûre prépare une requête avec un paramètre pour l’adresse e-mail, récupère le hachage enregistré puis vérifie le mot de passe avec la fonction de vérification adaptée.
+::list
+- Ne concaténez jamais une entrée utilisateur dans une requête SQL.
+- Utilisez une requête préparée et liez chaque valeur.
+- Hachez les mots de passe avec une fonction dédiée et un sel approprié.
+- Limitez les privilèges du compte utilisé par l’application.
+- Ne retournez pas les détails SQL internes à l’utilisateur final.
+::end
+::h Chiffrement, audit et supervision
+::p
+Le chiffrement protège les données contre certaines formes d’accès non autorisé. Le **chiffrement en transit** protège les échanges entre client et serveur, généralement avec TLS. Le **chiffrement au repos** protège les fichiers, sauvegardes ou volumes stockés, selon les capacités du moteur et de l’infrastructure. Il faut aussi protéger les clés : un fichier chiffré dont la clé est accessible au même compte compromis n’offre qu’une protection limitée.
+::p
+Le hachage et le chiffrement ont des objectifs différents. Le hachage des mots de passe doit être lent et adapté à cet usage (Argon2id, bcrypt ou scrypt, selon la plateforme). Le chiffrement est réversible avec une clé et convient à des données qui doivent être relues. Ne stockez jamais un mot de passe en clair ni avec un simple hachage rapide non salé.
+::p
+L’audit conserve les événements pertinents : connexions, échecs d’authentification, changements de privilèges, accès sensibles et modifications administratives. La supervision suit notamment les connexions, les requêtes lentes, les erreurs, l’espace disque, les sauvegardes et les journaux. Une journalisation trop large peut exposer des données personnelles ou des secrets ; définissez une durée de conservation et contrôlez l’accès aux journaux.
+::h Plan de sécurité opérationnel
+::p
+La sécurité est un processus continu. Une base sécurisée aujourd’hui peut devenir vulnérable après un changement d’équipe, une nouvelle application, une mise à jour ou la fuite d’un secret.
+::list
+- Inventoriez les comptes, rôles et privilèges ; désactivez les comptes inutilisés.
+- Appliquez les correctifs du SGBD et limitez l’exposition réseau.
+- Séparez les comptes d’administration, de développement et d’application.
+- Utilisez TLS, des secrets gérés et des sauvegardes chiffrées.
+- Testez les restaurations et documentez les objectifs RPO et RTO.
+- Surveillez les journaux et préparez une procédure de réponse à incident.
+::exercise 1
+Un stagiaire doit consulter les noms et programmes des étudiants actifs, sans modifier les données ni voir les numéros de téléphone. Proposez une vue et les privilèges minimaux à lui accorder.
+::hint
+Exposez seulement les colonnes nécessaires et accordez SELECT sur la vue.
+::solution
+::code sql
+CREATE VIEW active_student_public AS
+SELECT student_id, full_name, programme
+FROM Student
+WHERE status = 'ACTIVE';
+
+GRANT SELECT ON active_student_public
+TO 'trainee'@'localhost';
+::p
+Le stagiaire ne reçoit pas de privilège UPDATE, DELETE ou SELECT sur la table complète. La vue limite les colonnes et les lignes exposées ; les permissions doivent être vérifiées selon le SGBD utilisé.
+::end
+::exercise 2
+Expliquez la différence entre un privilège objet, un privilège système et un rôle. Donnez un exemple de chaque.
+::hint
+Distinguez l’action sur le SGBD, l’action sur une table et le regroupement de droits.
+::solution
+::p
+Un privilège système autorise une action d’administration ou de création, par exemple CREATE USER. Un privilège objet autorise une opération sur un objet précis, par exemple SELECT sur campus.Student. Un rôle regroupe plusieurs privilèges, par exemple campus_reader, puis est attribué à un ou plusieurs comptes.
+::end
+::exercise 2
+Une équipe doit sauvegarder chaque nuit une base MySQL contenant des tables InnoDB, puis restaurer la base après une suppression accidentelle. Proposez une commande d’export et trois vérifications à effectuer.
+::hint
+Pensez à la cohérence de l’export, aux routines et déclencheurs, puis à un test de restauration.
+::solution
+::code bash
+mysqldump --single-transaction --routines --triggers \
+  --databases campus > campus_backup.sql
+mysql < campus_backup.sql
+::p
+Vérifiez que la sauvegarde s’est terminée sans erreur, que le fichier est chiffré et stocké séparément, puis restaurez-le sur un environnement isolé. Contrôlez le nombre de tables, les données importantes, les routines et les déclencheurs. La restauration doit être testée, pas seulement supposée à partir de l’existence du fichier.
+::end
+::exercise 3
+Une application construit une requête SQL en concaténant l’adresse e-mail fournie dans un formulaire. Expliquez le risque et proposez la correction à appliquer.
+::hint
+Le code SQL et les données utilisateur doivent être transmis séparément.
+::solution
+::p
+La concaténation peut permettre à une entrée de modifier la structure de la requête : c’est une injection SQL. Remplacez-la par une requête préparée avec un paramètre lié par l’API, par exemple PDO prepare puis execute avec un tableau de valeurs. N’utilisez pas un simple filtre de caractères comme unique défense.
+::end
+::exercise 3
+Une base conserve les mots de passe des utilisateurs en texte clair et transmet les connexions sans TLS. Identifiez les deux risques et proposez les protections adaptées.
+::hint
+Distinguez protection des secrets stockés et protection des échanges réseau.
+::solution
+::p
+Le texte clair expose les mots de passe en cas de fuite de la base ou d’accès interne abusif. Utilisez un hachage de mot de passe dédié, salé et lent, comme Argon2id ou bcrypt, puis vérifiez avec la fonction correspondante. L’absence de TLS expose les identifiants pendant le transport ; activez TLS entre les clients et le serveur, vérifiez les certificats et protégez les clés.
+::end
+::recap
+- Le DBA gère la disponibilité, la sécurité, les comptes, les sauvegardes et la supervision.
+- Le moindre privilège et la séparation des responsabilités réduisent l’impact d’un compte compromis.
+- GRANT attribue les privilèges, REVOKE les retire et les rôles regroupent des droits.
+- Les vues peuvent limiter les colonnes et les lignes accessibles.
+- Une sauvegarde doit être chiffrée, stockée séparément et testée par une restauration réelle.
+- Les requêtes préparées séparent le code SQL des valeurs et préviennent l’injection SQL.
+- Le hachage protège les mots de passe stockés ; TLS protège les échanges ; le chiffrement protège certaines données au repos.
+- L’audit et la supervision aident à détecter les incidents et à vérifier les opérations.
+
+@en
+::objectives
+- Describe the essential responsibilities of a database administrator
+- Create accounts and apply the principle of least privilege
+- Distinguish system privileges, object privileges and roles
+- Restrict data access with views and appropriate permissions
+- Perform a logical backup and restore a database
+- Recognize SQL injection and prevent it with parameterized queries
+- Explain password hashing, encryption and auditing
+
+::h DBA role and security principles
+::p
+The database administrator (DBA) ensures data availability, consistency, performance and security. The DBA manages accounts, permissions, backups, restores, database-engine updates, monitoring and incidents. In a small organization, these tasks may be shared by several people; responsibilities must nevertheless be clearly assigned.
+::def Database administrator (DBA)
+A person responsible for operating and protecting a DBMS: configuration, accounts, privileges, backup, recovery, monitoring and service continuity.
+::p
+Security relies on several complementary principles:
+::list
+- **Least privilege**: each user receives only the permissions required for the task.
+- **Separation of duties**: administration, development, operations and reporting should not share an all-powerful account.
+- **Defence in depth**: combine authentication, authorization, network controls, encryption, logging and backups.
+- **Traceability**: retain useful events to understand who accessed what and when.
+- **Periodic review**: remove unused accounts and permissions that are no longer required.
+::h User accounts and authentication
+::p
+An account identifies a person or service to the DBMS. Use individual accounts when actions must be attributable to a person. Application accounts are separate from administrator accounts and have only the permissions required by the application. Avoid shared accounts and everyday use of root, SYS or a DBA account.
+::code sql | Create a MySQL account
+=
+::p
+Syntax and authentication methods vary by DBMS. Secrets must be generated, stored and rotated in an appropriate manager, never written in plain text in the code repository. Use a separate service account and secret for each application environment.
+::note
+A user password is not a value that should be encrypted and then decrypted: it is normally verified using an appropriate password-hashing mechanism. The DBMS manages authentication storage; applications must avoid keeping passwords in plain text.
+::h Privileges, GRANT, REVOKE and roles
+::p
+A privilege authorizes an operation. **System privileges** concern administration or object-creation actions; **object privileges** concern a table, view, procedure or another object. GRANT assigns a right and REVOKE removes it. GRANT OPTION allows a grantee, when explicitly provided, to pass certain rights to other accounts.
+::def Privilege
+An explicit authorization granted to an account or role to perform an operation on the DBMS or on a database object.
+::code sql | Grant and revoke object privileges
+=
+::p
+A role groups several privileges so that they can be assigned more easily to a team or function. When a team member changes position, changing the role is simpler than editing a long list of individual permissions.
+::code sql | Create a read-only role in MySQL
+=
+::diagram Account and permission hierarchy
+flowchart TB
+  A["DBA"] --> R["Roles"]
+  R --> P["Privileges"]
+  P --> O["Tables, views and procedures"]
+  U["User account"] --> R
+  S["Application account"] --> R
+::p
+Roles and GRANT syntax differ between MySQL, PostgreSQL and Oracle. Check the engine, version and account host before applying a command. Avoid GRANT ALL PRIVILEGES and WITH GRANT OPTION unless there is a documented administrative need.
+::h Views and access restriction
+::p
+A view is a stored query that presents part of the data. It can hide sensitive columns or restrict visible rows. An account may receive SELECT on a view without receiving direct privileges on every underlying table, depending on DBMS security rules and options.
+::code sql | Public view without sensitive information
+=
+::p
+A view does not replace every security rule. Check underlying permissions, engine security options and view update capabilities. To isolate rows according to the connected user, some DBMS products provide row-level security policies.
+::h Backup and restore
+::p
+A backup is a usable copy of the data and the components required to rebuild it. A **logical backup** exports objects and SQL statements; a **physical backup** copies data files or uses native engine mechanisms. A full backup covers the entire scope; an incremental backup stores only changes since a reference backup.
+::def Backup
+A consistent copy of data and the components required to restore a system after deletion, corruption, failure or a security incident.
+::list
+- Define the scope: data, schema, views, procedures, triggers, users and relevant settings.
+- Choose a frequency and retention period that match acceptable data loss.
+- Encrypt backups and store at least one copy separately from the primary server.
+- Check backup logs and monitor failures.
+- Regularly test a restore in an isolated environment.
+::code bash | MySQL logical backup and restore
+=
+::note
+--single-transaction provides a consistent snapshot for InnoDB transactional tables under the conditions supported by MySQL. It does not guarantee consistency for non-transactional tables and does not protect against every concurrent DDL change. Adapt the command to the engine and database size.
+::diagram Backup and restore cycle
+flowchart LR
+  D["Production database"] --> B["Scheduled backup"]
+  B --> E["Encryption and off-site copy"]
+  E --> T["Restore test"]
+  T --> V["Data validation"]
+  V --> D
+::p
+The restore procedure must be documented: backup location, decryption keys, restore order, engine versions and post-import checks. For point-in-time recovery, some architectures combine a full backup with binary logs or transaction logs.
+::h SQL injection and parameterized queries
+::p
+**SQL injection** occurs when untrusted input changes the structure of a query built through concatenation. An attacker may bypass a check, read unauthorized data or modify records. The problem comes from mixing SQL code with values supplied by the user.
+::def SQL injection
+A vulnerability in which user-controlled input is interpreted as part of SQL code instead of being treated as ordinary data.
+::code javascript | Vulnerable string concatenation
+=
+::p
+Input containing SQL syntax can close a string and add an unexpected condition. Filtering a few characters or manually replacing apostrophes is not a reliable protection.
+::diagram Vulnerable query and parameterized query
+flowchart TB
+  I["User input"] --> V["Concatenation into SQL"]
+  V --> A["SQL code is changed"]
+  I --> P["Separate parameter"]
+  P --> S["Prepared statement"]
+  S --> D["Value treated as data"]
+::p
+Prepared statements separate SQL structure from values. Parameters must be bound through the language API, not inserted through concatenation. Table names, column names and sort keywords generally cannot be value parameters: select them from a controlled allowlist.
+::code php | Parameterized query with PDO
+=
+::example Fixing a vulnerable login search
+::p
+A login page receives an email address and a password. The vulnerable version builds a query through concatenation. The secure version prepares a query with a parameter for the email address, retrieves the stored hash and then verifies the password with the appropriate verification function.
+::list
+- Never concatenate user input into an SQL query.
+- Use a prepared statement and bind every value.
+- Hash passwords with a dedicated function and an appropriate salt.
+- Limit the privileges of the account used by the application.
+- Do not expose internal SQL details to the end user.
+::end
+::h Encryption, auditing and monitoring
+::p
+Encryption protects data against some forms of unauthorized access. **Encryption in transit** protects client-server communication, usually with TLS. **Encryption at rest** protects stored data files, backups or volumes, depending on the engine and infrastructure. Keys must also be protected: an encrypted file whose key is accessible to the same compromised account offers limited protection.
+::p
+Hashing and encryption have different purposes. Password hashing must be slow and designed for this purpose (Argon2id, bcrypt or scrypt, depending on the platform). Encryption is reversible with a key and suits data that must be read again. Never store a password in plain text or with a fast, unsalted hash.
+::p
+Auditing retains relevant events: logins, authentication failures, privilege changes, sensitive access and administrative modifications. Monitoring tracks connections, slow queries, errors, disk space, backups and logs. Excessive logging can expose personal data or secrets; define a retention period and restrict access to logs.
+::h Operational security plan
+::p
+Security is an ongoing process. A database that is secure today may become vulnerable after a team change, a new application, an update or a leaked secret.
+::list
+- Inventory accounts, roles and privileges; disable unused accounts.
+- Apply DBMS patches and limit network exposure.
+- Separate administration, development and application accounts.
+- Use TLS, managed secrets and encrypted backups.
+- Test restores and document RPO and RTO objectives.
+- Monitor logs and prepare an incident-response procedure.
+::exercise 1
+A trainee must view active students’ names and programmes, without changing data or seeing phone numbers. Propose a view and the minimum privileges to grant.
+::hint
+Expose only the required columns and grant SELECT on the view.
+::solution
+::code sql
+CREATE VIEW active_student_public AS
+SELECT student_id, full_name, programme
+FROM Student
+WHERE status = 'ACTIVE';
+
+GRANT SELECT ON active_student_public
+TO 'trainee'@'localhost';
+::p
+The trainee receives no UPDATE, DELETE or SELECT privilege on the full table. The view limits the exposed columns and rows; permissions must be checked for the DBMS in use.
+::end
+::exercise 2
+Explain the difference between an object privilege, a system privilege and a role. Give one example of each.
+::hint
+Distinguish an action on the DBMS, an action on a table and a grouping of rights.
+::solution
+::p
+A system privilege authorizes an administrative or creation action, such as CREATE USER. An object privilege authorizes an operation on a specific object, such as SELECT on campus.Student. A role groups several privileges, for example campus_reader, and is then assigned to one or more accounts.
+::end
+::exercise 2
+A team must back up a MySQL database containing InnoDB tables every night, then restore it after accidental deletion. Propose an export command and three checks to perform.
+::hint
+Consider export consistency, routines and triggers, then a restore test.
+::solution
+::code bash
+mysqldump --single-transaction --routines --triggers \
+  --databases campus > campus_backup.sql
+mysql < campus_backup.sql
+::p
+Check that the backup completed without errors, that the file is encrypted and stored separately, and then restore it in an isolated environment. Check table counts, important data, routines and triggers. The restore must be tested, not merely assumed from the file’s existence.
+::end
+::exercise 3
+An application builds an SQL query by concatenating the email address submitted in a form. Explain the risk and propose the required correction.
+::hint
+SQL code and user data must be transmitted separately.
+::solution
+::p
+Concatenation may allow input to change the query structure: this is SQL injection. Replace it with a prepared statement and a parameter bound through the API, for example PDO prepare followed by execute with a value array. Do not rely on a simple character filter as the only defence.
+::end
+::exercise 3
+A database stores users’ passwords in plain text and sends connections without TLS. Identify both risks and propose suitable protections.
+::hint
+Distinguish protection of stored secrets from protection of network traffic.
+::solution
+::p
+Plain-text storage exposes passwords if the database leaks or an insider gains access. Use a dedicated, salted and slow password hash such as Argon2id or bcrypt, then verify it with the matching function. Lack of TLS exposes credentials in transit; enable TLS between clients and the server, verify certificates and protect keys.
+::end
+::recap
+- The DBA manages availability, security, accounts, backups and monitoring.
+- Least privilege and separation of duties reduce the impact of a compromised account.
+- GRANT assigns privileges, REVOKE removes them and roles group permissions.
+- Views can restrict the columns and rows that users can access.
+- A backup must be encrypted, stored separately and tested through an actual restore.
+- Prepared statements separate SQL code from values and prevent SQL injection.
+- Password hashing protects stored passwords; TLS protects communication; encryption protects some data at rest.
+- Auditing and monitoring help detect incidents and verify operations.
