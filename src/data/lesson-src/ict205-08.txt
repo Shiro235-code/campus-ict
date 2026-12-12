@@ -1,0 +1,774 @@
+@fr
+::objectives
+- Définir un algorithme (entrées, sorties, étapes finies et non ambiguës) et l’écrire en pseudo-code puis en Python
+- Programmer les algorithmes de base : somme, moyenne, maximum, comptage, inversion d’une liste
+- Comparer la recherche séquentielle et la recherche dichotomique dans une liste triée
+- Dérouler les tris par sélection, par insertion et à bulles, et utiliser `sort` et `sorted`
+- Écrire des fonctions récursives (Fibonacci, tours de Hanoï, tri fusion) et reconnaître le diviser pour régner
+- Estimer la complexité (O(1), O(log n), O(n), O(n log n), O(n²)), justifier un algorithme par un invariant de boucle et une preuve de terminaison, et mesurer un temps avec `time` et `timeit`
+
+::h Qu’est-ce qu’un algorithme ?
+::def Algorithme
+Suite **finie** d’étapes **non ambiguës** qui transforme des **entrées** en **sorties** pour résoudre un problème. Chaque étape doit être exécutable mécaniquement, et la suite doit se terminer.
+::p
+Une recette de cuisine est un algorithme informel ; un programme en est la version exécutable par une machine. Avant de coder, on décrit la méthode en **pseudo-code**, un français structuré sans syntaxe stricte, ou on la dessine en **organigramme** (losange pour un test, rectangle pour une action). Le même algorithme peut ensuite s’écrire dans n’importe quel langage.
+::code text | Pseudo-code de la recherche du maximum
+ALGORITHME maximum
+ENTRÉE : liste L non vide de nombres
+SORTIE : le plus grand élément de L
+  m ← L[0]
+  POUR CHAQUE x DANS L :
+      SI x > m ALORS
+          m ← x
+  RETOURNER m
+::note
+Un algorithme correct doit répondre à trois questions : donne-t-il le bon résultat (**correction**) ? s’arrête-t-il (**terminaison**) ? coûte-t-il raisonnablement cher (**complexité**) ? Les sections suivantes traitent chacune de ces questions.
+::h Algorithmes de base
+::p
+Cinq algorithmes servent de briques à presque tous les autres : la **somme** (accumulateur), la **moyenne** (somme divisée par le nombre d’éléments), le **maximum** (on part du premier élément réel), le **comptage** (compteur conditionnel) et l’**inversion** (on échange les éléments symétriques avec deux indices qui se rejoignent).
+::code python | Les algorithmes de base
+def total_of(t):
+    total = 0
+    for x in t:
+        total += x
+    return total
+
+def average(t):
+    if not t:
+        return None
+    return total_of(t) / len(t)
+
+def maximum(t):
+    m = t[0]
+    for x in t[1:]:
+        if x > m:
+            m = x
+    return m
+
+def count_value(t, v):
+    c = 0
+    for x in t:
+        if x == v:
+            c += 1
+    return c
+
+def reverse_in_place(t):
+    i, j = 0, len(t) - 1
+    while i < j:
+        t[i], t[j] = t[j], t[i]
+        i += 1
+        j -= 1
+
+notes = [12, 7, 15, 9, 18, 15]
+print(total_of(notes), round(average(notes), 2), maximum(notes), count_value(notes, 15))
+# 76 12.67 18 2
+reverse_in_place(notes)
+print(notes)        # [15, 18, 9, 15, 7, 12]
+::h Recherche séquentielle et dichotomique
+::p
+La **recherche séquentielle** parcourt la liste élément par élément et renvoie l’indice trouvé, ou `-1`. Elle marche sur toute liste, mais peut examiner les n éléments. Si la liste est **triée**, la **recherche dichotomique** fait mieux : on regarde l’élément du milieu ; s’il est trop petit, la cible ne peut se trouver que dans la moitié droite, sinon dans la moitié gauche. À chaque tour, la zone de recherche est divisée par deux.
+::diagram Organigramme de la recherche dichotomique : milieu, comparaison, moitié retenue
+flowchart TB
+  S["lo = 0, hi = len(t) - 1"] --> W{"lo <= hi ?"}
+  W -->|"non"| NF["Renvoyer -1 (absent)"]
+  W -->|"oui"| M["mid = (lo + hi) // 2"]
+  M --> C{"t[mid] == x ?"}
+  C -->|"oui"| F["Renvoyer mid"]
+  C -->|"non"| L{"t[mid] < x ?"}
+  L -->|"oui : moitié droite"| R["lo = mid + 1"]
+  L -->|"non : moitié gauche"| Lf["hi = mid - 1"]
+  R --> W
+  Lf --> W
+::code python | Les deux recherches
+def linear_search(t, x):
+    for i, v in enumerate(t):
+        if v == x:
+            return i
+    return -1
+
+def binary_search(t, x):
+    lo, hi = 0, len(t) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if t[mid] == x:
+            return mid
+        if t[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+t = [3, 8, 15, 21, 34, 55, 89]
+print(linear_search(t, 55), binary_search(t, 55))   # 5 5
+print(binary_search(t, 10), binary_search([], 5))   # -1 -1
+::example Retrouver un membre dans un registre d’un million de lignes
+::p
+Une coopérative tient un registre de 1 000 000 de numéros de membre triés. Avec la recherche séquentielle, le pire cas demande 1 000 000 de comparaisons. Avec la dichotomie, on divise par deux à chaque tour : 1 000 000 → 500 000 → 250 000 → … → 1, soit au plus **20 comparaisons**, car 2²⁰ = 1 048 576 > 1 000 000.
+::code python
+big = list(range(1_000_000))
+count = 0
+lo, hi = 0, len(big) - 1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    count += 1
+    if big[mid] == 999_999:
+        break
+    if big[mid] < 999_999:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+print(count)    # 20
+::p
+Le gain n’existe que si la liste est triée : trier coûte lui-même du temps, ce qui compte si l’on ne cherche qu’une fois.
+::end
+::h Tris élémentaires
+::p
+Trier, c’est ranger les éléments dans l’ordre croissant. Trois méthodes simples, toutes en place :
+::list
+- **Sélection** : on cherche le plus petit élément du reste et on l’échange avec la première position non triée.
+- **Insertion** : on prend l’élément suivant et on le glisse à sa place dans la partie déjà triée (comme on range des cartes dans la main).
+- **À bulles** : on compare les voisins et on les échange s’ils sont mal ordonnés, en répétant ; les plus grands « remontent » en fin de liste. Un drapeau permet de s’arrêter si un passage ne fait aucun échange.
+::diagram Étapes du tri par insertion sur un tableau de cinq éléments
+flowchart LR
+  A0["Départ<br/>[7] [3 9 1 5]"] -->|"insérer 3"| A1["[3 7] [9 1 5]"]
+  A1 -->|"insérer 9"| A2["[3 7 9] [1 5]"]
+  A2 -->|"insérer 1"| A3["[1 3 7 9] [5]"]
+  A3 -->|"insérer 5"| A4["Trié<br/>[1 3 5 7 9]"]
+::code python | Les trois tris
+def selection_sort(t):
+    n = len(t)
+    for i in range(n - 1):
+        m = i
+        for j in range(i + 1, n):
+            if t[j] < t[m]:
+                m = j
+        t[i], t[m] = t[m], t[i]
+
+def insertion_sort(t):
+    for i in range(1, len(t)):
+        key = t[i]
+        j = i - 1
+        while j >= 0 and t[j] > key:
+            t[j + 1] = t[j]
+            j -= 1
+        t[j + 1] = key
+
+def bubble_sort(t):
+    n = len(t)
+    for p in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - p):
+            if t[j] > t[j + 1]:
+                t[j], t[j + 1] = t[j + 1], t[j]
+                swapped = True
+        if not swapped:
+            break
+
+a = [7, 3, 9, 1, 5]
+insertion_sort(a)
+print(a)    # [1, 3, 5, 7, 9]
+::p
+Python fournit ses propres tris, bien plus rapides (algorithme Timsort, en O(n log n)) : `liste.sort()` trie **en place** et renvoie `None`, alors que `sorted(iterable)` renvoie une **nouvelle** liste. Le paramètre `key` choisit le critère, `reverse=True` inverse l’ordre. Le tri est **stable** : deux éléments égaux gardent leur ordre d’origine.
+::code python | sort et sorted
+data = [5, 2, 9, 1]
+print(sorted(data))                       # [1, 2, 5, 9]
+print(data)                               # [5, 2, 9, 1]  (inchangée)
+data.sort()
+print(data)                               # [1, 2, 5, 9]
+words = ["banane", "kiwi", "mangue", "fig"]
+print(sorted(words, key=len))             # ['fig', 'kiwi', 'banane', 'mangue']
+print(sorted(words, reverse=True))        # ['mangue', 'kiwi', 'fig', 'banane']
+::h Récursivité et diviser pour régner
+::p
+Une fonction **récursive** s’appelle elle-même sur un problème plus petit, avec un cas de base qui arrête les appels (voir le chapitre sur les fonctions). La stratégie **diviser pour régner** découpe le problème en sous-problèmes indépendants, les résout récursivement, puis combine les résultats.
+::p
+**Fibonacci** : `fib(n) = fib(n-1) + fib(n-2)`, avec `fib(0) = 0` et `fib(1) = 1`. La version directe est élégante mais recalcule sans cesse les mêmes valeurs, comme le montre l’arbre des appels de `fib(4)`, où `fib(2)` est calculé deux fois.
+::diagram Arbre des appels récursifs de fibonacci(4) avec les calculs répétés
+flowchart TB
+  F4["fib(4)"] --> F3["fib(3)"]
+  F4 --> F2a["fib(2)"]
+  F3 --> F2b["fib(2)"]
+  F3 --> F1a["fib(1) = 1"]
+  F2a --> F1b["fib(1) = 1"]
+  F2a --> F0a["fib(0) = 0"]
+  F2b --> F1c["fib(1) = 1"]
+  F2b --> F0b["fib(0) = 0"]
+::p
+Le nombre d’appels explose : 9 pour `fib(4)`, 21 891 pour `fib(20)`, 2 692 537 pour `fib(30)`. La **mémoïsation** (mémoriser chaque résultat dans un cache) ramène `fib(30)` à 31 appels.
+::code python | Fibonacci, tours de Hanoï et tri fusion
+import functools
+
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+@functools.lru_cache(maxsize=None)
+def fib_memo(n):
+    if n < 2:
+        return n
+    return fib_memo(n - 1) + fib_memo(n - 2)
+
+def hanoi(n, a, b, c, moves):
+    if n == 0:
+        return
+    hanoi(n - 1, a, c, b, moves)     # n-1 disques de a vers b
+    moves.append((a, c))             # le plus grand disque de a vers c
+    hanoi(n - 1, b, a, c, moves)     # n-1 disques de b vers c
+
+def merge(a, b):
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            out.append(a[i]); i += 1
+        else:
+            out.append(b[j]); j += 1
+    return out + a[i:] + b[j:]
+
+def merge_sort(t):
+    if len(t) <= 1:
+        return t
+    mid = len(t) // 2
+    return merge(merge_sort(t[:mid]), merge_sort(t[mid:]))
+
+print(fib(4), fib_memo(30))            # 3 832040
+m = []
+hanoi(2, "A", "B", "C", m)
+print(m)                               # [('A', 'B'), ('A', 'C'), ('B', 'C')]
+print(merge_sort([7, 3, 9, 1, 5, 3]))  # [1, 3, 3, 5, 7, 9]
+::p
+Aux **tours de Hanoï**, déplacer n disques demande 2ⁿ − 1 mouvements : 7 pour n = 3 et 1 023 pour n = 10. Le **tri fusion** coupe la liste en deux, trie chaque moitié récursivement, puis **fusionne** deux listes triées en une seule en ne comparant que leurs premiers éléments. Il fait environ n log n comparaisons, quelle que soit la liste.
+::example Fibonacci naïf contre Fibonacci mémoïsé
+::p
+Quel est le coût de `fib(30)` ? La version naïve fait 2 692 537 appels. Chaque appel de `fib(n)` pour n ≥ 2 en lance deux autres, d’où un nombre d’appels qui croît presque comme 1,6ⁿ (exponentiel). Avec le cache, chaque valeur de 0 à 30 n’est calculée qu’une fois : 31 appels réels, et `fib_memo(90)` répond instantanément avec 2 880 067 194 370 816 120. Mémoriser les résultats déjà calculés transforme un coût exponentiel en coût linéaire.
+::end
+::h Complexité : compter les opérations
+::p
+Pour comparer deux algorithmes sans dépendre de la machine, on compte leurs **opérations élémentaires** en fonction de la taille n des données.
+::def Complexité (notation O)
+Ordre de grandeur du nombre d’opérations quand n devient grand, en ignorant les constantes et les termes secondaires. Une boucle de 2n tours et une de n + 7 tours sont toutes deux en O(n).
+::list
+- **O(1)** : constant, indépendant de n (`t[i]`).
+- **O(log n)** : on divise le problème par 2 à chaque tour (recherche dichotomique).
+- **O(n)** : un passage sur les données (somme, maximum, recherche séquentielle).
+- **O(n log n)** : tri fusion, `sorted`.
+- **O(n²)** : deux boucles imbriquées sur n (tris par sélection, insertion et à bulles dans le pire cas).
+::diagram Hiérarchie des classes de complexité, de la plus rapide à la plus lente
+flowchart LR
+  A["O(1)<br/>constant<br/>t[i]"] -->|"plus lent"| B["O(log n)<br/>dichotomie"]
+  B -->|"plus lent"| C["O(n)<br/>parcours simple"]
+  C -->|"plus lent"| D["O(n log n)<br/>tri fusion, sorted"]
+  D -->|"plus lent"| E["O(n²)<br/>double boucle"]
+::code text | Nombre d’opérations selon n
+        n | log2(n) |  n·log2(n) |             n²
+       10 |     3,3 |         33 |            100
+    1 000 |    10,0 |      9 966 |      1 000 000
+1 000 000 |    19,9 | 19 931 569 | 1 000 000 000 000
+::p
+À un million d’éléments, une courbe en n² exige mille milliards d’opérations, là où n log n en demande une vingtaine de millions : c’est la différence entre un programme instantané et un programme inutilisable. Pour compter, repérez les boucles : deux boucles **successives** s’additionnent (n + n = 2n, donc O(n)), deux boucles **imbriquées** se multiplient.
+::code python | Compter les exécutions du corps
+def count_nested(n):
+    c = 0
+    for i in range(n):
+        for j in range(i):
+            c += 1
+    return c
+
+print(count_nested(10), count_nested(100))   # 45 4950   (n(n-1)/2)
+::h Invariant, terminaison et cas limites
+::def Invariant de boucle
+Propriété vraie avant la boucle, conservée par chaque itération, et qui, combinée à la condition d’arrêt, prouve que le résultat est correct.
+::p
+Pour la somme, l’invariant est : « au début du tour i, `total` vaut la somme des i premiers éléments ». Il est vrai au départ (i = 0, total = 0), chaque tour le conserve, et à la fin il donne la somme complète. Pour la dichotomie : « si `x` est dans la liste, son indice est compris entre `lo` et `hi` ».
+::p
+La **terminaison** se prouve par une quantité qui décroît strictement et ne peut pas descendre indéfiniment : dans la dichotomie, `hi - lo` diminue à chaque tour ; dans `while i < j`, l’écart `j - i` diminue de 2. Enfin, testez toujours les **cas limites** : liste vide, un seul élément, doublons, élément absent, élément en première ou en dernière position.
+::code python | Vérifier un invariant avec assert, et les cas limites
+def total_inv(t):
+    total = 0
+    for i in range(len(t)):
+        assert total == sum(t[:i])      # invariant
+        total += t[i]
+    assert total == sum(t)
+    return total
+
+print(total_inv([4, 5, 6]), total_inv([]))     # 15 0
+print(binary_search([4, 4, 4], 4))             # 1  (un des indices valides)
+# maximum([])  ->  IndexError: list index out of range
+# average([])  ->  None  (garde-fou contre ZeroDivisionError)
+::note
+Avec des doublons, la dichotomie renvoie **un** indice valide, pas forcément le premier. Si vous avez besoin du premier, il faut une variante qui continue à chercher à gauche.
+::h Mesurer le temps d’exécution
+::p
+La théorie annonce, la mesure vérifie. `time.perf_counter()` donne un chronomètre précis : on le lit avant et après le code. `timeit` répète une instruction plusieurs fois et réduit le bruit. Les durées dépendent de la machine : seuls les **rapports** sont significatifs.
+::code python | Chronométrer et comparer à la théorie
+import time, timeit
+
+n = 200_000
+data = list(range(n))
+t0 = time.perf_counter()
+linear_search(data, n - 1)           # pire cas
+t1 = time.perf_counter()
+binary_search(data, n - 1)
+t2 = time.perf_counter()
+print(f"{(t1 - t0) * 1000:.2f} ms contre {(t2 - t1) * 1e6:.1f} µs")
+# exemple de résultat : 4.93 ms contre 9.7 µs (varie selon la machine)
+
+def quad(n):
+    c = 0
+    for i in range(n):
+        for j in range(n):
+            c += 1
+
+a1 = timeit.timeit(lambda: quad(300), number=3)
+a2 = timeit.timeit(lambda: quad(600), number=3)
+print(round(a2 / a1, 1))             # 3.9 (≈ 4)
+::p
+Doubler n multiplie par environ 4 le temps d’un algorithme en O(n²) : c’est exactement ce que la théorie prévoit. Le rapport mesuré est proche de 4 sans l’égaler, à cause du bruit et du système.
+::h Algorithmes classiques : PGCD et crible
+::p
+L’**algorithme d’Euclide** calcule le plus grand diviseur commun (PGCD) de deux entiers : `pgcd(a, b) = pgcd(b, a mod b)`, jusqu’à ce que le reste soit nul. Le **crible d’Ératosthène** trouve tous les nombres premiers jusqu’à n : on barre les multiples de chaque nombre premier, en commençant à son carré, et ce qui reste est premier. Il suffit de tester les p jusqu’à √n.
+::code python | Euclide et crible d’Ératosthène
+def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+def sieve(n):
+    is_prime = [True] * (n + 1)
+    is_prime[0:2] = [False, False]
+    for p in range(2, int(n ** 0.5) + 1):
+        if is_prime[p]:
+            for m in range(p * p, n + 1, p):
+                is_prime[m] = False
+    return [i for i, ok in enumerate(is_prime) if ok]
+
+print(gcd(252, 105), gcd(48, 18))   # 21 6
+print(sieve(50))
+# [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+::example Découper un terrain en carrés égaux
+::p
+Un terrain rectangulaire mesure 252 m sur 105 m. On veut le diviser en carrés identiques, les plus grands possible, sans reste. Le côté est le PGCD des deux dimensions. Trace d’Euclide : (252, 105) → 252 mod 105 = 42 → (105, 42) → 105 mod 42 = 21 → (42, 21) → 42 mod 21 = 0 → (21, 0). Le PGCD est **21**.
+::code python
+side = gcd(252, 105)
+print(side, 252 // side, 105 // side, (252 // side) * (105 // side))   # 21 12 5 60
+::p
+Carrés de 21 m de côté : 12 sur la longueur, 5 sur la largeur, soit 60 carrés.
+::end
+::exercise 1
+Écrivez `average(t)` qui renvoie la moyenne d’une liste de notes, ou `None` si la liste est vide. Pourquoi ce garde-fou est-il nécessaire ? Donnez le résultat pour `[12, 7, 15]` arrondi à 2 décimales.
+::hint
+Testez `if not t:` avant de diviser.
+::solution
+::code python
+def average(t):
+    if not t:
+        return None
+    return sum(t) / len(t)
+
+print(round(average([12, 7, 15]), 2))   # 11.33
+print(average([]))                      # None
+::p
+Sans le test, `sum([]) / len([])` divise par zéro et lève `ZeroDivisionError`. Une liste vide est un cas limite à toujours prévoir.
+::end
+::exercise 1
+Déroulez la recherche dichotomique de `34` dans `[3, 8, 15, 21, 34, 55, 89]`. Notez `lo`, `hi`, `mid` et la comparaison à chaque tour.
+::hint
+Au départ `lo = 0` et `hi = 6`. Utilisez `mid = (lo + hi) // 2`.
+::solution
+::code text
+tour | lo | hi | mid | t[mid] | décision
+  1  |  0 |  6 |  3  |   21   | 21 < 34 : lo = 4
+  2  |  4 |  6 |  5  |   55   | 55 > 34 : hi = 4
+  3  |  4 |  4 |  4  |   34   | trouvé : renvoie 4
+::p
+La cible est à l’indice 4, trouvée en 3 comparaisons seulement, contre 5 pour la recherche séquentielle.
+::end
+::exercise 2
+Déroulez le tri par insertion sur `[4, 2, 7, 1]` : donnez la liste après chaque valeur de `i` et le nombre total de décalages d’éléments.
+::hint
+À chaque tour, on décale vers la droite les éléments de la partie triée qui sont plus grands que la clé.
+::solution
+::code text
+i = 1, clé 2 : on décale 4            -> [2, 4, 7, 1]   (1 décalage)
+i = 2, clé 7 : rien à décaler         -> [2, 4, 7, 1]   (0 décalage)
+i = 3, clé 1 : on décale 7, 4 et 2    -> [1, 2, 4, 7]   (3 décalages)
+::p
+Total : 1 + 0 + 3 = 4 décalages. Plus la liste est proche de l’ordre inverse, plus le nombre de décalages augmente : c’est ce qui rend le tri par insertion rapide sur une liste presque triée et lent, en O(n²), sur une liste inversée.
+::end
+::exercise 2
+Donnez le nombre d’exécutions du corps et la classe de complexité pour : (a) `for i in range(n): for j in range(i): …` avec n = 100 ; (b) deux boucles `for` successives de n tours chacune, avec n = 100 ; (c) `while n > 1: n //= 2` avec n = 1024.
+::hint
+Pour (a), sommez 0 + 1 + … + (n − 1). Pour (c), comptez combien de fois on peut diviser 1024 par 2.
+::solution
+::code python
+def a(n):
+    c = 0
+    for i in range(n):
+        for j in range(i):
+            c += 1
+    return c
+
+def b(n):
+    c = 0
+    for i in range(n):
+        c += 1
+    for j in range(n):
+        c += 1
+    return c
+
+def halvings(n):
+    c = 0
+    while n > 1:
+        n //= 2
+        c += 1
+    return c
+
+print(a(100), b(100), halvings(1024))   # 4950 200 10
+::p
+(a) n(n − 1)/2 = 4 950 exécutions : O(n²). (b) 2n = 200 : O(n), car deux boucles successives s’additionnent. (c) 1024 = 2¹⁰ donc 10 tours : O(log n).
+::end
+::exercise 3
+Cette recherche dichotomique ne s’arrête pas pour `t = [1, 3]` et `x = 3`. Trouvez pourquoi, avec une preuve de non-terminaison, puis corrigez-la. Le corps du `while lo <= hi` est : `mid = (lo + hi) // 2` ; si `t[mid] == x` renvoyer `mid` ; si `t[mid] < x` alors `lo = mid` ; sinon `hi = mid - 1`.
+::hint
+Suivez `lo`, `hi` et `mid` à la main sur deux tours.
+::solution
+::code text
+tour 1 : lo = 0, hi = 1, mid = 0, t[0] = 1 < 3  -> lo = mid = 0
+tour 2 : lo = 0, hi = 1, mid = 0, ...            -> mêmes valeurs
+::p
+Au tour 1, `lo` reçoit `mid`, qui vaut déjà `lo` : rien ne change, donc la boucle recommence à l’identique sans fin. La quantité `hi - lo` **ne décroît pas strictement**, ce qui viole la preuve de terminaison. Il faut exclure `mid`, déjà examiné, de la zone de recherche :
+::code python
+def binary_search(t, x):
+    lo, hi = 0, len(t) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if t[mid] == x:
+            return mid
+        if t[mid] < x:
+            lo = mid + 1        # et non lo = mid
+        else:
+            hi = mid - 1
+    return -1
+
+print(binary_search([1, 3], 3))   # 1
+::p
+Avec `lo = mid + 1`, `hi - lo` diminue à chaque tour d’au moins 1 : la boucle se termine.
+::end
+::recap
+- Un algorithme est une suite finie d’étapes non ambiguës ; on le décrit en pseudo-code ou en organigramme avant de le programmer.
+- Somme, moyenne, maximum, comptage et inversion reposent sur l’accumulateur, le compteur et deux indices ; pensez toujours à la liste vide.
+- La recherche dichotomique exige une liste triée et divise la zone par deux à chaque tour : au plus 20 comparaisons pour un million d’éléments.
+- Sélection, insertion et à bulles sont en O(n²) ; `sorted` et `sort` (Timsort) sont en O(n log n), stables, avec `key` et `reverse`.
+- La récursivité demande un cas de base ; Fibonacci naïf est exponentiel, la mémoïsation le rend linéaire ; le tri fusion illustre diviser pour régner.
+- La complexité compte les opérations selon n : O(1) < O(log n) < O(n) < O(n log n) < O(n²) ; boucles successives s’additionnent, imbriquées se multiplient.
+- Un invariant de boucle prouve la correction, une quantité strictement décroissante prouve la terminaison, et les cas limites (vide, doublons) se testent toujours.
+- Mesurez avec `time.perf_counter` et `timeit`, et comparez les rapports à la théorie ; Euclide (PGCD) et le crible d’Ératosthène sont deux classiques à connaître.
+
+@en
+::objectives
+- Define an algorithm (inputs, outputs, finite and unambiguous steps) and write it in pseudocode, then in Python
+- Program the basic algorithms: sum, average, maximum, counting, reversing a list
+- Compare linear search and binary search in a sorted list
+- Walk through selection, insertion and bubble sort, and use `sort` and `sorted`
+- Write recursive functions (Fibonacci, Tower of Hanoi, merge sort) and recognise divide and conquer
+- Estimate complexity (O(1), O(log n), O(n), O(n log n), O(n²)), justify an algorithm with a loop invariant and a termination proof, and measure a time with `time` and `timeit`
+
+::h What is an algorithm?
+::def Algorithm
+A **finite** sequence of **unambiguous** steps that turns **inputs** into **outputs** to solve a problem. Each step must be executable mechanically, and the sequence must end.
+::p
+A cooking recipe is an informal algorithm; a program is its machine-executable version. Before coding, you describe the method in **pseudocode**, structured English without strict syntax, or draw it as a **flowchart** (diamond for a test, rectangle for an action). The same algorithm can then be written in any language.
+::code text | Pseudocode for finding the maximum
+ALGORITHM maximum
+INPUT: non-empty list L of numbers
+OUTPUT: the largest element of L
+  m ← L[0]
+  FOR EACH x IN L:
+      IF x > m THEN
+          m ← x
+  RETURN m
+::note
+A correct algorithm must answer three questions: does it give the right result (**correctness**)? does it stop (**termination**)? does it cost a reasonable amount (**complexity**)? The following sections deal with each of them.
+::h Basic algorithms
+::p
+Five algorithms are the building blocks of almost all others: the **sum** (accumulator), the **average** (sum divided by the number of items), the **maximum** (start from the first real item), **counting** (conditional counter) and **reversal** (swap symmetric items with two indices that meet in the middle).
+::code python | The basic algorithms
+=
+::h Linear and binary search
+::p
+**Linear search** walks through the list item by item and returns the index found, or `-1`. It works on any list but may examine all n items. If the list is **sorted**, **binary search** does better: look at the middle item; if it is too small, the target can only be in the right half, otherwise in the left half. At each turn the search zone is divided by two.
+::diagram Flowchart of binary search: midpoint, comparison, half kept
+flowchart TB
+  S["lo = 0, hi = len(t) - 1"] --> W{"lo <= hi ?"}
+  W -->|"no"| NF["Return -1 (absent)"]
+  W -->|"yes"| M["mid = (lo + hi) // 2"]
+  M --> C{"t[mid] == x ?"}
+  C -->|"yes"| F["Return mid"]
+  C -->|"no"| L{"t[mid] < x ?"}
+  L -->|"yes: right half"| R["lo = mid + 1"]
+  L -->|"no: left half"| Lf["hi = mid - 1"]
+  R --> W
+  Lf --> W
+::code python | The two searches
+=
+::example Finding a member in a register of one million rows
+::p
+A cooperative keeps a register of 1,000,000 sorted member numbers. With linear search, the worst case takes 1,000,000 comparisons. With binary search, we halve the zone at each turn: 1,000,000 → 500,000 → 250,000 → … → 1, so at most **20 comparisons**, because 2²⁰ = 1,048,576 > 1,000,000.
+::code python
+=
+::p
+The gain exists only if the list is sorted: sorting itself takes time, which matters if you search only once.
+::end
+::h Elementary sorts
+::p
+Sorting means arranging the items in increasing order. Three simple methods, all in place:
+::list
+- **Selection**: find the smallest item of the rest and swap it with the first unsorted position.
+- **Insertion**: take the next item and slide it into its place in the already sorted part (like arranging cards in your hand).
+- **Bubble**: compare neighbours and swap them if they are out of order, repeatedly; the largest items “bubble up” to the end of the list. A flag lets you stop if a pass makes no swap.
+::diagram Steps of insertion sort on a five-element array
+flowchart LR
+  A0["Start<br/>[7] [3 9 1 5]"] -->|"insert 3"| A1["[3 7] [9 1 5]"]
+  A1 -->|"insert 9"| A2["[3 7 9] [1 5]"]
+  A2 -->|"insert 1"| A3["[1 3 7 9] [5]"]
+  A3 -->|"insert 5"| A4["Sorted<br/>[1 3 5 7 9]"]
+::code python | The three sorts
+=
+::p
+Python provides its own sorts, much faster (the Timsort algorithm, O(n log n)): `list.sort()` sorts **in place** and returns `None`, whereas `sorted(iterable)` returns a **new** list. The `key` parameter chooses the criterion, `reverse=True` reverses the order. The sort is **stable**: two equal items keep their original order.
+::code python | sort and sorted
+data = [5, 2, 9, 1]
+print(sorted(data))                       # [1, 2, 5, 9]
+print(data)                               # [5, 2, 9, 1]  (unchanged)
+data.sort()
+print(data)                               # [1, 2, 5, 9]
+words = ["banane", "kiwi", "mangue", "fig"]
+print(sorted(words, key=len))             # ['fig', 'kiwi', 'banane', 'mangue']
+print(sorted(words, reverse=True))        # ['mangue', 'kiwi', 'fig', 'banane']
+::h Recursion and divide and conquer
+::p
+A **recursive** function calls itself on a smaller problem, with a base case that stops the calls (see the chapter on functions). The **divide and conquer** strategy splits the problem into independent subproblems, solves them recursively, then combines the results.
+::p
+**Fibonacci**: `fib(n) = fib(n-1) + fib(n-2)`, with `fib(0) = 0` and `fib(1) = 1`. The direct version is elegant but keeps recomputing the same values, as the call tree of `fib(4)` shows, where `fib(2)` is computed twice.
+::diagram Recursive call tree of fibonacci(4) showing the repeated computations
+=
+::p
+The number of calls explodes: 9 for `fib(4)`, 21,891 for `fib(20)`, 2,692,537 for `fib(30)`. **Memoisation** (remembering each result in a cache) brings `fib(30)` down to 31 calls.
+::code python | Fibonacci, Tower of Hanoi and merge sort
+import functools
+
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+@functools.lru_cache(maxsize=None)
+def fib_memo(n):
+    if n < 2:
+        return n
+    return fib_memo(n - 1) + fib_memo(n - 2)
+
+def hanoi(n, a, b, c, moves):
+    if n == 0:
+        return
+    hanoi(n - 1, a, c, b, moves)     # n-1 disks from a to b
+    moves.append((a, c))             # the largest disk from a to c
+    hanoi(n - 1, b, a, c, moves)     # n-1 disks from b to c
+
+def merge(a, b):
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            out.append(a[i]); i += 1
+        else:
+            out.append(b[j]); j += 1
+    return out + a[i:] + b[j:]
+
+def merge_sort(t):
+    if len(t) <= 1:
+        return t
+    mid = len(t) // 2
+    return merge(merge_sort(t[:mid]), merge_sort(t[mid:]))
+
+print(fib(4), fib_memo(30))            # 3 832040
+m = []
+hanoi(2, "A", "B", "C", m)
+print(m)                               # [('A', 'B'), ('A', 'C'), ('B', 'C')]
+print(merge_sort([7, 3, 9, 1, 5, 3]))  # [1, 3, 3, 5, 7, 9]
+::p
+In the **Tower of Hanoi**, moving n disks takes 2ⁿ − 1 moves: 7 for n = 3 and 1,023 for n = 10. **Merge sort** cuts the list in two, sorts each half recursively, then **merges** two sorted lists into one by comparing only their first items. It makes about n log n comparisons whatever the list.
+::example Naive Fibonacci versus memoised Fibonacci
+::p
+What does `fib(30)` cost? The naive version makes 2,692,537 calls. Each call of `fib(n)` for n ≥ 2 starts two more, so the number of calls grows almost like 1.6ⁿ (exponential). With the cache, each value from 0 to 30 is computed only once: 31 real calls, and `fib_memo(90)` answers instantly with 2,880,067,194,370,816,120. Remembering results already computed turns an exponential cost into a linear one.
+::end
+::h Complexity: counting operations
+::p
+To compare two algorithms without depending on the machine, we count their **elementary operations** as a function of the data size n.
+::def Complexity (O notation)
+The order of magnitude of the number of operations when n becomes large, ignoring constants and secondary terms. A loop of 2n turns and one of n + 7 turns are both O(n).
+::list
+- **O(1)**: constant, independent of n (`t[i]`).
+- **O(log n)**: the problem is divided by 2 at each turn (binary search).
+- **O(n)**: one pass over the data (sum, maximum, linear search).
+- **O(n log n)**: merge sort, `sorted`.
+- **O(n²)**: two nested loops over n (selection, insertion and bubble sorts in the worst case).
+::diagram Hierarchy of complexity classes, from fastest to slowest
+flowchart LR
+  A["O(1)<br/>constant<br/>t[i]"] -->|"slower"| B["O(log n)<br/>binary search"]
+  B -->|"slower"| C["O(n)<br/>single pass"]
+  C -->|"slower"| D["O(n log n)<br/>merge sort, sorted"]
+  D -->|"slower"| E["O(n²)<br/>double loop"]
+::code text | Number of operations by n
+        n | log2(n) |  n·log2(n) |             n²
+       10 |     3.3 |         33 |            100
+    1,000 |    10.0 |      9,966 |      1,000,000
+1,000,000 |    19.9 | 19,931,569 | 1,000,000,000,000
+::p
+At one million items, an n² curve demands a thousand billion operations, where n log n needs about twenty million: that is the difference between an instant program and an unusable one. To count, look at the loops: two **successive** loops add up (n + n = 2n, so O(n)), two **nested** loops multiply.
+::code python | Counting executions of the body
+=
+::h Invariant, termination and edge cases
+::def Loop invariant
+A property that is true before the loop, preserved by each iteration, and which, combined with the stopping condition, proves that the result is correct.
+::p
+For the sum, the invariant is: “at the start of turn i, `total` equals the sum of the first i items”. It is true at the start (i = 0, total = 0), each turn preserves it, and at the end it gives the complete sum. For binary search: “if `x` is in the list, its index lies between `lo` and `hi`”.
+::p
+**Termination** is proved by a quantity that strictly decreases and cannot go down forever: in binary search, `hi - lo` decreases at every turn; in `while i < j`, the gap `j - i` decreases by 2. Finally, always test the **edge cases**: empty list, a single item, duplicates, absent item, item in first or last position.
+::code python | Checking an invariant with assert, and edge cases
+def total_inv(t):
+    total = 0
+    for i in range(len(t)):
+        assert total == sum(t[:i])      # invariant
+        total += t[i]
+    assert total == sum(t)
+    return total
+
+print(total_inv([4, 5, 6]), total_inv([]))     # 15 0
+print(binary_search([4, 4, 4], 4))             # 1  (one of the valid indices)
+# maximum([])  ->  IndexError: list index out of range
+# average([])  ->  None  (guard against ZeroDivisionError)
+::note
+With duplicates, binary search returns **an** index that is valid, not necessarily the first. If you need the first one, you need a variant that keeps searching to the left.
+::h Measuring running time
+::p
+Theory predicts, measurement checks. `time.perf_counter()` gives a precise stopwatch: read it before and after the code. `timeit` repeats a statement several times and reduces noise. Durations depend on the machine: only the **ratios** are meaningful.
+::code python | Timing and comparing with the theory
+import time, timeit
+
+n = 200_000
+data = list(range(n))
+t0 = time.perf_counter()
+linear_search(data, n - 1)           # worst case
+t1 = time.perf_counter()
+binary_search(data, n - 1)
+t2 = time.perf_counter()
+print(f"{(t1 - t0) * 1000:.2f} ms versus {(t2 - t1) * 1e6:.1f} µs")
+# example result: 4.93 ms versus 9.7 µs (varies with the machine)
+
+def quad(n):
+    c = 0
+    for i in range(n):
+        for j in range(n):
+            c += 1
+
+a1 = timeit.timeit(lambda: quad(300), number=3)
+a2 = timeit.timeit(lambda: quad(600), number=3)
+print(round(a2 / a1, 1))             # 3.9 (≈ 4)
+::p
+Doubling n multiplies the time of an O(n²) algorithm by about 4: this is exactly what the theory predicts. The measured ratio is close to 4 without equalling it, because of noise and the operating system.
+::h Classic algorithms: GCD and sieve
+::p
+**Euclid’s algorithm** computes the greatest common divisor (GCD) of two integers: `gcd(a, b) = gcd(b, a mod b)`, until the remainder is zero. The **sieve of Eratosthenes** finds all prime numbers up to n: cross out the multiples of each prime, starting at its square, and what remains is prime. It is enough to test the p up to √n.
+::code python | Euclid and the sieve of Eratosthenes
+=
+::example Cutting a plot of land into equal squares
+::p
+A rectangular plot measures 252 m by 105 m. We want to divide it into identical squares, as large as possible, with nothing left over. The side is the GCD of the two dimensions. Euclid trace: (252, 105) → 252 mod 105 = 42 → (105, 42) → 105 mod 42 = 21 → (42, 21) → 42 mod 21 = 0 → (21, 0). The GCD is **21**.
+::code python
+=
+::p
+Squares with a 21 m side: 12 along the length, 5 along the width, so 60 squares.
+::end
+::exercise 1
+Write `average(t)` that returns the average of a list of marks, or `None` if the list is empty. Why is this guard necessary? Give the result for `[12, 7, 15]` rounded to 2 decimals.
+::hint
+Test `if not t:` before dividing.
+::solution
+::code python
+=
+::p
+Without the test, `sum([]) / len([])` divides by zero and raises `ZeroDivisionError`. An empty list is an edge case to always plan for.
+::end
+::exercise 1
+Trace binary search for `34` in `[3, 8, 15, 21, 34, 55, 89]`. Write down `lo`, `hi`, `mid` and the comparison at each turn.
+::hint
+At the start `lo = 0` and `hi = 6`. Use `mid = (lo + hi) // 2`.
+::solution
+::code text
+turn | lo | hi | mid | t[mid] | decision
+  1  |  0 |  6 |  3  |   21   | 21 < 34: lo = 4
+  2  |  4 |  6 |  5  |   55   | 55 > 34: hi = 4
+  3  |  4 |  4 |  4  |   34   | found: return 4
+::p
+The target is at index 4, found in only 3 comparisons, against 5 for linear search.
+::end
+::exercise 2
+Trace insertion sort on `[4, 2, 7, 1]`: give the list after each value of `i` and the total number of item shifts.
+::hint
+At each turn, shift to the right the items of the sorted part that are larger than the key.
+::solution
+::code text
+i = 1, key 2: shift 4              -> [2, 4, 7, 1]   (1 shift)
+i = 2, key 7: nothing to shift     -> [2, 4, 7, 1]   (0 shifts)
+i = 3, key 1: shift 7, 4 and 2     -> [1, 2, 4, 7]   (3 shifts)
+::p
+Total: 1 + 0 + 3 = 4 shifts. The closer the list is to reverse order, the more shifts there are: this is why insertion sort is fast on an almost sorted list and slow, O(n²), on a reversed one.
+::end
+::exercise 2
+Give the number of executions of the body and the complexity class for: (a) `for i in range(n): for j in range(i): …` with n = 100; (b) two successive `for` loops of n turns each, with n = 100; (c) `while n > 1: n //= 2` with n = 1024.
+::hint
+For (a), add 0 + 1 + … + (n − 1). For (c), count how many times 1024 can be divided by 2.
+::solution
+::code python
+=
+::p
+(a) n(n − 1)/2 = 4,950 executions: O(n²). (b) 2n = 200: O(n), because two successive loops add up. (c) 1024 = 2¹⁰ so 10 turns: O(log n).
+::end
+::exercise 3
+This binary search never stops for `t = [1, 3]` and `x = 3`. Find out why, with a proof of non-termination, then fix it. The body of `while lo <= hi` is: `mid = (lo + hi) // 2`; if `t[mid] == x` return `mid`; if `t[mid] < x` then `lo = mid`; otherwise `hi = mid - 1`.
+::hint
+Follow `lo`, `hi` and `mid` by hand over two turns.
+::solution
+::code text
+turn 1: lo = 0, hi = 1, mid = 0, t[0] = 1 < 3  -> lo = mid = 0
+turn 2: lo = 0, hi = 1, mid = 0, ...            -> same values
+::p
+At turn 1, `lo` receives `mid`, which already equals `lo`: nothing changes, so the loop starts again identically, forever. The quantity `hi - lo` **does not strictly decrease**, which breaks the termination proof. You must exclude `mid`, already examined, from the search zone:
+::code python
+def binary_search(t, x):
+    lo, hi = 0, len(t) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if t[mid] == x:
+            return mid
+        if t[mid] < x:
+            lo = mid + 1        # and not lo = mid
+        else:
+            hi = mid - 1
+    return -1
+
+print(binary_search([1, 3], 3))   # 1
+::p
+With `lo = mid + 1`, `hi - lo` decreases by at least 1 at each turn: the loop ends.
+::end
+::recap
+- An algorithm is a finite sequence of unambiguous steps; describe it in pseudocode or a flowchart before programming it.
+- Sum, average, maximum, counting and reversal rely on the accumulator, the counter and two indices; always think of the empty list.
+- Binary search needs a sorted list and halves the zone at each turn: at most 20 comparisons for a million items.
+- Selection, insertion and bubble sorts are O(n²); `sorted` and `sort` (Timsort) are O(n log n), stable, with `key` and `reverse`.
+- Recursion needs a base case; naive Fibonacci is exponential, memoisation makes it linear; merge sort illustrates divide and conquer.
+- Complexity counts operations according to n: O(1) < O(log n) < O(n) < O(n log n) < O(n²); successive loops add, nested loops multiply.
+- A loop invariant proves correctness, a strictly decreasing quantity proves termination, and edge cases (empty, duplicates) must always be tested.
+- Measure with `time.perf_counter` and `timeit`, and compare the ratios with the theory; Euclid (GCD) and the sieve of Eratosthenes are two classics to know.

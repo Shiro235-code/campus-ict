@@ -1,0 +1,797 @@
+@fr
+::objectives
+- Décrire Python comme langage interprété, de haut niveau et à typage dynamique, et situer son origine (Guido van Rossum, 1991)
+- Installer Python 3 et vérifier la version avec `python --version`
+- Distinguer l’interpréteur interactif (REPL, invite `>>>`) de l’exécution d’un script avec `python fichier.py`
+- Écrire un premier programme avec `print` (paramètres `sep` et `end`) et lire une saisie avec `input()`
+- Lire un message d’erreur (`SyntaxError`, traceback) et corriger un programme grâce au cycle écrire, exécuter, corriger
+- Faire la trace d’exécution d’un programme en notant l’état de chaque variable ligne par ligne
+
+::h Qu’est-ce que Python ?
+::p
+**Python** est un langage de programmation créé par Guido van Rossum, un informaticien néerlandais, et publié pour la première fois en 1991. Son nom vient de la troupe comique des Monty Python, pas du serpent. Il a été conçu pour que le code se lise presque comme une phrase : peu de symboles, une structure visible grâce à l’indentation. Aujourd’hui on l’emploie pour l’analyse de données, l’intelligence artificielle, le web, l’automatisation de tâches et l’enseignement de la programmation.
+::p
+Trois mots résument sa nature. Python est **interprété** : un programme, le *CPython* que vous installez, lit votre code et l’exécute directement, sans que vous lanciez une étape de compilation à la main. Il est de **haut niveau** : vous manipulez des notions proches de votre problème (un texte, une liste, un dictionnaire) sans gérer la mémoire de la machine. Il est à **typage dynamique** : le type (entier, texte…) est attaché à la valeur et se vérifie pendant l’exécution, pas à la déclaration.
+::def Langage interprété
+Langage dont les programmes sont exécutés par un autre programme, l’interpréteur, au moment où on les lance. En réalité, CPython traduit d’abord votre fichier en un code intermédiaire appelé **bytecode**, puis une machine virtuelle l’exécute instruction par instruction.
+::def Typage dynamique
+Le type d’une valeur est connu à l’exécution et non déclaré à l’avance : une même variable peut désigner d’abord un entier, puis un texte.
+::diagram Du code source à l’exécution
+flowchart LR
+  S["Fichier source<br/>bonjour.py"] -->|"python bonjour.py"| C["Compilation automatique<br/>en bytecode"]
+  C --> B["Bytecode<br/>en mémoire"]
+  B --> V["Machine virtuelle Python<br/>(PVM) exécute le bytecode"]
+  V --> R["Résultat<br/>affichage, fichier, réseau…"]
+  B -.->|"modules importés"| P["Dossier __pycache__<br/>fichiers .pyc en cache"]
+::p
+Le schéma se lit de gauche à droite. Vous écrivez un fichier texte `.py`. Au lancement, Python le compile en bytecode en mémoire (cette étape est invisible), puis la machine virtuelle Python, la **PVM**, exécute ce bytecode. Pour les modules que vous importez (chapitre 11), le bytecode est conservé dans un dossier `__pycache__` afin d’accélérer le prochain démarrage ; le script principal n’est pas mis en cache.
+::code python | Le type suit la valeur, pas la variable
+x = 42                    # x désigne un entier
+print(type(x))            # <class 'int'>
+x = "quarante-deux"       # même nom, maintenant un texte : aucune erreur
+print(type(x))            # <class 'str'>
+::note
+Python 2 a pris fin le 1er janvier 2020 et n’est plus maintenu. Tout ce cours utilise **Python 3** (Python 3.0 date de 2008). Si un tutoriel écrit `print "texte"` sans parenthèses, il est écrit pour Python 2 et provoque un `SyntaxError` chez vous.
+::h Installer Python 3 et vérifier la version
+::p
+Il existe plusieurs façons d’obtenir Python. Dans tous les cas, l’objectif est le même : pouvoir taper une commande dans un terminal et voir la version s’afficher.
+::list
+- **Windows** : téléchargez l’installateur sur python.org. Sur le premier écran, cochez **Add python.exe to PATH** avant de cliquer sur Install, sinon le terminal ne trouvera pas la commande. Le lanceur `py` est aussi installé.
+- **Linux (Ubuntu, Debian, Kali)** : Python 3 est souvent déjà présent. Sinon : `sudo apt update` puis `sudo apt install python3 python3-pip python3-venv idle3`.
+- **macOS** : installateur de python.org, ou Homebrew (`brew install python`).
+- **Android** : l’application Termux permet d’installer Python avec `pkg install python`, utile quand on n’a pas d’ordinateur sous la main.
+::p
+Ouvrez ensuite un terminal (Invite de commandes ou PowerShell sous Windows) et demandez la version. Sous Windows la commande s’appelle en général `python` (ou `py`), sous Linux et macOS `python3`.
+::code bash | Vérifier la version installée
+python --version      # Windows ; essayez aussi : py --version
+python3 --version     # Linux, macOS, Termux
+::code text | Résultat attendu (le numéro dépend de votre installation)
+Python 3.12.3
+::note
+Si Windows répond « Python was not found » ou ouvre le Microsoft Store, Python n’est pas installé ou n’est pas dans le PATH : relancez l’installateur et cochez la case **Add python.exe to PATH**. Fermez puis rouvrez le terminal après l’installation. Tout numéro commençant par `3.` convient pour ce cours ; la partie sur `match` (chapitre 3) demande Python 3.10 ou plus.
+::h L’interpréteur interactif (REPL) et les scripts
+::p
+Python s’utilise de deux façons. Tapez `python` (ou `python3`) sans rien d’autre : vous entrez dans l’**interpréteur interactif**, appelé **REPL** pour *Read, Eval, Print, Loop* (lire, évaluer, afficher, recommencer). L’invite `>>>` signifie que Python attend une instruction.
+::def REPL
+Boucle interactive de Python : elle **lit** la ligne tapée, l’**évalue**, **affiche** le résultat de l’expression, puis **recommence** en réaffichant l’invite `>>>`.
+::diagram La boucle du REPL
+flowchart LR
+  R["Read<br/>vous tapez une ligne après >>>"] --> E["Eval<br/>Python évalue l’expression"]
+  E --> P["Print<br/>la valeur est affichée"]
+  P --> L["Loop<br/>nouvelle invite >>>"]
+  L --> R
+  L -.->|"exit() ou Ctrl+D"| Q["Sortie du REPL"]
+::p
+Le REPL est idéal pour essayer une idée en quelques secondes. Remarquez que la valeur d’une expression est affichée **automatiquement** ; la variable spéciale `_` retient le dernier résultat affiché. Une ligne qui ouvre un bloc (comme `for`) fait apparaître l’invite de continuation `...` ; une ligne vide termine le bloc.
+::code text | Une session dans le REPL
+>>> 7 * 6
+42
+>>> _ + 8
+50
+>>> nom = "Awa"
+>>> nom
+'Awa'
+>>> print(nom)
+Awa
+>>> for i in range(2):
+...     print(i)
+...
+0
+1
+>>> exit()
+::p
+Pour quitter : `exit()`, ou **Ctrl+D** sous Linux et macOS, ou **Ctrl+Z** puis Entrée sous Windows. Quand le programme dépasse quelques lignes, on l’écrit dans un fichier, un **script**, que l’on exécute en entier avec `python fichier.py`. Le script se garde, se modifie et se relance autant de fois que nécessaire.
+::code python | Contenu du fichier bonjour.py
+print("Bonjour depuis un script")
+print(7 * 6)
+::code bash | Exécution du script depuis le terminal (dans le dossier du fichier)
+python bonjour.py
+::code text | Résultat
+Bonjour depuis un script
+42
+::note
+Différence importante : dans le REPL, `7 * 6` seul affiche `42`. Dans un script, la ligne `7 * 6` seule calcule 42 puis le jette sans rien montrer. Dans un fichier, il faut `print(7 * 6)` pour voir le résultat.
+::h Premier programme : print, sep et end
+::p
+La fonction `print()` affiche ses arguments à l’écran. Les textes (chaînes de caractères) s’écrivent entre guillemets simples ou doubles. Plusieurs valeurs séparées par des virgules sont affichées sur la même ligne, séparées par une espace, puis `print` passe à la ligne.
+::code python | Afficher du texte et des nombres
+print("Bonjour")
+print("Bonjour", "Yaoundé")
+print("Total :", 2500, "FCFA")
+::code text | Résultat
+Bonjour
+Bonjour Yaoundé
+Total : 2500 FCFA
+::p
+Deux paramètres nommés modifient ce comportement. **`sep`** est le séparateur placé entre les valeurs (une espace par défaut). **`end`** est ce qui est ajouté à la fin de l’affichage (un retour à la ligne `\n` par défaut). Les séquences d’échappement `\n` (nouvelle ligne) et `\t` (tabulation) peuvent se glisser dans un texte.
+::code python | sep, end et échappements
+print("10", "12", "2026", sep="/")   # 10/12/2026
+print("Chargement", end="...")       # pas de retour à la ligne
+print("terminé")                     # Chargement...terminé
+print("a", "b", "c", sep="")         # abc
+print("Ligne 1\nLigne 2")            # deux lignes
+print("Col1\tCol2")                  # Col1	Col2 (une tabulation)
+print()                              # une ligne vide
+print("fin")
+::h Lire une saisie avec input()
+::p
+`input("message")` affiche le message, attend que l’utilisateur tape une ligne puis appuie sur Entrée, et **renvoie ce qu’il a tapé sous forme de chaîne de caractères**, même s’il a tapé des chiffres. C’est la source d’erreur la plus fréquente des débutants : `"17"` n’est pas le nombre 17. Pour calculer, il faut convertir avec `int()` (entier) ou `float()` (nombre décimal).
+::code python | Une saisie est toujours une chaîne
+nom = input("Votre nom : ")
+age = input("Votre âge : ")
+print("Bonjour", nom)
+print(type(age))        # <class 'str'>
+print(age + age)        # 1717 : deux chaînes se collent, rien n'est additionné
+print(int(age) + 1)     # 18  : après conversion, c'est un vrai calcul
+::code text | Exécution (ce que l’utilisateur tape est après chaque invite)
+Votre nom : Awa
+Votre âge : 17
+Bonjour Awa
+<class 'str'>
+1717
+18
+::example Quel sera l’âge l’an prochain ?
+::p
+Cahier des charges : demander l’âge d’une personne et afficher son âge dans un an. Raisonnement : `input` renvoie `"17"` (texte), il faut donc convertir avant d’ajouter 1. On peut empiler les appels : `int(input(...))` lit puis convertit en une ligne.
+::code python
+age = int(input("Votre âge : "))
+print("Dans un an, vous aurez", age + 1, "ans")
+::code text | Exécution avec 17
+Votre âge : 17
+Dans un an, vous aurez 18 ans
+::p
+Si l’utilisateur tape `dix-sept`, `int("dix-sept")` déclenche une erreur `ValueError` : nous apprendrons à la gérer aux chapitres 2 et 9.
+::end
+::h Commentaires, indentation et messages d’erreur
+::p
+Un **commentaire** commence par `#` et s’étend jusqu’à la fin de la ligne : Python l’ignore, il est écrit pour les humains. Un bon commentaire explique le **pourquoi**, pas ce que le code dit déjà.
+::code python | Commentaires
+# Calcul du prix TTC (TVA de 19,25 % au Cameroun)
+prix_ht = 10000
+prix_ttc = prix_ht * 1.1925    # on multiplie par 1 + 0,1925
+print(prix_ttc)                # 11925.0
+::p
+En Python, l’**indentation** n’est pas décorative : c’est la syntaxe. Les lignes décalées de la même quantité forment un **bloc**. La convention (PEP 8) est de **4 espaces** par niveau, jamais un mélange d’espaces et de tabulations. Ici le bloc suivant `if` (une condition, étudiée au chapitre 3) contient deux lignes ; la dernière ligne, non décalée, est hors du bloc.
+::code python | L’indentation délimite le bloc
+age = 17
+if age >= 18:
+    print("Majeur")
+    print("Vous pouvez voter")
+print("Fin")    # ligne hors du bloc : toujours exécutée (affiche Fin)
+::p
+Quand Python ne comprend pas votre programme, il s’arrête et affiche une erreur. Il y a deux familles. Une erreur de **syntaxe** (`SyntaxError`, `IndentationError`) est détectée **avant** toute exécution : rien ne s’affiche, le fichier est refusé. Une erreur d’**exécution** (`NameError`, `TypeError`, `ZeroDivisionError`, `ValueError`…) survient en cours de route, après les lignes qui ont déjà fonctionné ; Python affiche alors un **traceback**.
+::def Traceback
+Compte rendu d’une erreur d’exécution : la liste des appels en cours (fichier, numéro de ligne, ligne de code), du premier appel jusqu’à celui qui a échoué, terminée par le **type de l’erreur** et son **message**.
+::code python | demo.py : une erreur trois appels plus bas
+def diviser(a, b):
+    return a / b
+
+def calculer():
+    return diviser(10, 0)
+
+calculer()
+::code text | Résultat : le traceback
+Traceback (most recent call last):
+  File "demo.py", line 7, in <module>
+    calculer()
+    ~~~~~~~~^^
+  File "demo.py", line 5, in calculer
+    return diviser(10, 0)
+  File "demo.py", line 2, in diviser
+    return a / b
+           ~~^~~
+ZeroDivisionError: division by zero
+::diagram Anatomie d’un traceback
+flowchart TB
+  T["Traceback (most recent call last)<br/>en-tête fixe"] --> F1["File demo.py, ligne 7, dans le module<br/>premier appel : le point de départ"]
+  F1 --> F2["File demo.py, ligne 5, dans calculer<br/>appel suivant"]
+  F2 --> F3["File demo.py, ligne 2, dans diviser<br/>dernier appel : là où ça casse"]
+  F3 --> E["ZeroDivisionError : division by zero<br/>type de l’erreur, puis message"]
+  E -.->|"on lit de bas en haut"| F3
+::p
+Lisez toujours de **bas en haut**. La dernière ligne donne le type et le message : ici une division par zéro. Juste au-dessus, la ligne de code fautive (`return a / b`, ligne 2 de `demo.py`). Les lignes plus haut racontent comment on est arrivé là. Les signes `~~^~~` sous la ligne de code sont des repères que Python 3.11 et plus ajoutent pour montrer la partie de l’expression en cause ; ils n’existent pas dans les versions plus anciennes.
+::example Lire un traceback pas à pas
+::p
+Voici un programme court et l’erreur qu’il produit.
+::code python
+prix = 750
+print(prx)
+::code text | Résultat
+Traceback (most recent call last):
+  File "prix.py", line 2, in <module>
+    print(prx)
+          ^^^
+NameError: name 'prx' is not defined. Did you mean: 'prix'?
+::list
+- Dernière ligne : type `NameError`, message « le nom `prx` n’est pas défini ». Un nom est utilisé sans avoir reçu de valeur.
+- Ligne au-dessus : `print(prx)` à la **ligne 2** du fichier `prix.py`. Les `^^^` désignent `prx`.
+- Diagnostic : faute de frappe, `prx` au lieu de `prix`. Python propose même la correction (« Did you mean »).
+- Correction : écrire `print(prix)`.
+::end
+::note
+Une erreur de syntaxe n’affiche pas de « Traceback » : le fichier est refusé avant l’exécution. Python montre la ligne, un repère `^` et un message, par exemple `SyntaxError: unterminated string literal (detected at line 1)` pour un texte dont on a oublié le guillemet fermant. Si le repère pointe une ligne apparemment correcte, regardez la ligne **précédente** : parenthèse, guillemet ou deux-points oublié.
+::h Éditeurs, IDE et le cycle écrire, exécuter, corriger
+::p
+Un script s’écrit dans un **éditeur de texte**. Un **IDE** (environnement de développement intégré) ajoute l’exécution en un clic, la coloration du code, l’aide à la saisie et un outil de débogage. Trois choix courants pour débuter :
+::list
+- **Thonny** : très simple, fourni avec son propre Python, avec un panneau qui montre les variables et un mode pas à pas. Idéal pour apprendre à tracer un programme.
+- **IDLE** : livré avec Python sur Windows et macOS (paquet `idle3` sous Linux). Un REPL et un éditeur, sans rien à configurer.
+- **Visual Studio Code** : éditeur gratuit et populaire ; installez l’extension *Python* de Microsoft. C’est le plus puissant des trois et il sert aussi pour les autres langages.
+::p
+Quel que soit l’outil, on travaille en boucle : on **écrit** quelques lignes, on **enregistre**, on **exécute**, on **lit** le résultat ou le message d’erreur, puis on **corrige**. Exécutez souvent, après chaque petite modification : une erreur est facile à trouver quand on vient d’écrire trois lignes, difficile quand on en a écrit quarante.
+::diagram Le cycle écrire, exécuter, corriger
+flowchart LR
+  W["1. Écrire<br/>quelques lignes"] --> S["2. Enregistrer<br/>Ctrl+S"]
+  S --> X["3. Exécuter<br/>python fichier.py"]
+  X --> L["4. Lire<br/>résultat ou erreur"]
+  L -->|"résultat faux ou erreur"| F["5. Corriger<br/>une cause à la fois"]
+  F --> S
+  L -->|"résultat attendu"| N["Ajouter la suite"]
+  N --> W
+::h La trace d’exécution
+::p
+Lire un programme, c’est jouer le rôle de l’ordinateur : on suit les lignes **dans l’ordre**, et après chaque ligne on note la **valeur de chaque variable**. Cette **trace d’exécution** est la meilleure façon de comprendre un programme, et de trouver pourquoi il ne fait pas ce qu’on attendait. On la présente sous forme de tableau : une ligne par instruction exécutée, une colonne par variable.
+::def Trace d’exécution
+Suivi à la main (ou par un outil) d’un programme instruction par instruction, avec l’état des variables et les affichages après chaque ligne.
+::example Tracer un total avec remise
+::p
+Un commerçant vend 4 articles à 750 FCFA et accorde une remise de 10 % (calculée avec `//`, la division entière, étudiée au chapitre 2).
+::code python
+prix = 750
+quantite = 4
+total = prix * quantite
+remise = total // 10
+total = total - remise
+print(total)
+::code text | Tableau de trace (un tiret signifie : variable pas encore créée)
+Ligne | Instruction             | prix | quantite | total | remise | Affichage
+  1   | prix = 750              | 750  |    -     |   -   |   -    |
+  2   | quantite = 4            | 750  |    4     |   -   |   -    |
+  3   | total = prix * quantite | 750  |    4     | 3000  |   -    |
+  4   | remise = total // 10    | 750  |    4     | 3000  |  300   |
+  5   | total = total - remise  | 750  |    4     | 2700  |  300   |
+  6   | print(total)            | 750  |    4     | 2700  |  300   | 2700
+::p
+Observez la ligne 5 : `total` change de valeur (3000 devient 2700). Le signe `=` n’est pas une égalité mathématique, c’est une **affectation** : on calcule le côté droit avec les valeurs actuelles, puis on range le résultat dans la variable de gauche. Le programme affiche **2700**.
+::end
+::exercise 1
+Prévoyez exactement ce qu’affiche ce programme (attention aux espaces et aux retours à la ligne), puis vérifiez dans le REPL ou un script.
+::code python
+print("a", "b", sep="-", end="!")
+print("c")
+print()
+print("d", "e")
+::hint
+`end="!"` remplace le retour à la ligne de la première instruction : le `c` s’affichera donc juste après le `!`.
+::hint
+`print()` sans argument n’affiche rien, mais ajoute son retour à la ligne : cela produit une ligne vide.
+::solution
+::code text | Affichage
+a-b!c
+
+d e
+::p
+Première instruction : `a` et `b` sont séparés par `-`, puis le texte se termine par `!` sans retour à la ligne. La deuxième instruction écrit `c` à la suite, puis passe à la ligne. `print()` produit la ligne vide. La dernière écrit `d e` (séparateur par défaut : une espace).
+::end
+::exercise 1
+Quel est le résultat de chaque ligne (a) dans le REPL, (b) dans un script exécuté avec `python fichier.py` ? Lignes : `2 + 3`, `print(2 + 3)`, `x = 5`, `x`.
+::hint
+Le REPL affiche automatiquement la valeur d’une expression, mais pas celle d’une affectation. Un script n’affiche que ce que `print` affiche.
+::solution
+::code text
+Ligne          REPL        Script
+2 + 3          5           (rien)
+print(2 + 3)   5           5
+x = 5          (rien)      (rien)
+x              5           (rien)
+::p
+Dans le REPL, une expression (`2 + 3`, `x`) voit sa valeur affichée ; une affectation (`x = 5`) ne produit aucune valeur à afficher. Dans un script, seul `print` écrit à l’écran : le script n’affiche donc que le `5` de la deuxième ligne.
+::end
+::exercise 2
+Faites la trace d’exécution du programme suivant sous forme de tableau (une ligne par instruction, une colonne par variable), puis donnez l’affichage.
+::code python
+a = 5
+b = a * 2
+a = b - 3
+b = a + b
+print(a, b)
+::hint
+Après chaque ligne, recopiez la valeur actuelle de `a` et de `b`. Une variable garde sa valeur tant qu’on ne la réaffecte pas.
+::hint
+À la ligne 4, le côté droit `a + b` est calculé avec les valeurs de `a` et `b` **avant** l’affectation.
+::solution
+::code text
+Ligne | Instruction | a | b  | Affichage
+  1   | a = 5       | 5 | -  |
+  2   | b = a * 2   | 5 | 10 |
+  3   | a = b - 3   | 7 | 10 |
+  4   | b = a + b   | 7 | 17 |
+  5   | print(a, b) | 7 | 17 | 7 17
+::p
+Ligne 3 : `b - 3` vaut `10 - 3 = 7`, que l’on range dans `a` (l’ancienne valeur 5 est perdue). Ligne 4 : `a + b` vaut `7 + 10 = 17`, rangé dans `b`. Affichage : `7 17`.
+::end
+::exercise 2
+Un étudiant exécute le fichier `notes.py` et obtient le message ci-dessous. Indiquez : le fichier et la ligne en cause, le type d’erreur, sa cause, puis proposez la correction.
+::code text
+Traceback (most recent call last):
+  File "/home/etudiant/notes.py", line 2, in <module>
+    moyenne = notes + 2
+              ~~~~~~^~~
+TypeError: can only concatenate str (not "int") to str
+::hint
+Lisez la dernière ligne en premier. « concatenate str » : on essaie d’additionner un texte et un nombre.
+::hint
+Dans `notes = "14"`, que contiennent les guillemets ? Pensez à ce que renvoie `input()`.
+::solution
+::p
+Fichier `/home/etudiant/notes.py`, **ligne 2** (`moyenne = notes + 2`). Type : `TypeError`, une opération appliquée à des types incompatibles. Cause : `notes` est une **chaîne** (`"14"`, par exemple lue avec `input()`) et `2` est un entier ; Python ne sait pas additionner un texte et un nombre. Correction : convertir avant de calculer.
+::code python
+notes = "14"
+moyenne = int(notes) + 2
+print(moyenne)   # 16
+::end
+::exercise 3
+Ce programme contient plusieurs erreurs. Python les révèle **l’une après l’autre**. Indiquez dans l’ordre chaque message obtenu et sa correction, puis donnez le programme final. L’utilisateur saisira `Awa` puis `2008`.
+::code python
+nom = input("Votre nom : )
+annee = input("Année de naissance : ")
+age = 2026 - annee
+if age >= 18:
+print(nom, "est majeur")
+::hint
+Les erreurs de syntaxe (ligne 1, puis l’indentation) bloquent le fichier avant toute exécution : elles apparaissent en premier.
+::hint
+Une fois le fichier accepté, souvenez-vous de ce que renvoie `input()` : le calcul `2026 - annee` posera problème.
+::solution
+::list
+- **Erreur 1** : `SyntaxError: unterminated string literal (detected at line 1)`. Le guillemet fermant manque dans `input("Votre nom : )`. Correction : `input("Votre nom : ")`.
+- **Erreur 2** : `IndentationError: expected an indented block after 'if' statement on line 4`. Le `print` doit être décalé de 4 espaces sous le `if`.
+- **Erreur 3** (à l’exécution, avec `2008` saisi) : `TypeError: unsupported operand type(s) for -: 'int' and 'str'`. `annee` est une chaîne. Correction : `int(input(...))`.
+::code python | Programme corrigé
+nom = input("Votre nom : ")
+annee = int(input("Année de naissance : "))
+age = 2026 - annee
+if age >= 18:
+    print(nom, "est majeur")
+::p
+Avec `Awa` et `2008` : `age` vaut `2026 - 2008 = 18`, la condition `18 >= 18` est vraie, le programme affiche `Awa est majeur`. Remarque : ce calcul ne tient compte que de l’année, il est donc approximatif (l’anniversaire n’est pas forcément passé).
+::end
+::exercise 3
+Écrivez un programme de « ticket de caisse » : il demande le nom d’un article, son prix unitaire en FCFA et la quantité, puis affiche deux lignes : `Article : savon` puis `4 x 750 FCFA = 3000 FCFA` (pour les saisies `savon`, `750`, `4`). Utilisez `end` pour construire la deuxième ligne avec deux appels à `print`. Faites ensuite la trace de l’exécution pour ces saisies.
+::hint
+Le prix et la quantité doivent être convertis avec `int(input(...))` avant de les multiplier.
+::hint
+Premier `print` de la ligne : `print(quantite, "x", prix, "FCFA", end=" = ")`. Le second affiche le produit et se termine normalement.
+::solution
+::code python
+article = input("Article : ")
+prix = int(input("Prix unitaire (FCFA) : "))
+quantite = int(input("Quantité : "))
+print("Article :", article)
+print(quantite, "x", prix, "FCFA", end=" = ")
+print(quantite * prix, "FCFA")
+::code text | Exécution et trace
+Article : savon
+Prix unitaire (FCFA) : 750
+Quantité : 4
+Article : savon
+4 x 750 FCFA = 3000 FCFA
+
+Ligne | article | prix | quantite | Affichage
+  1   | savon   |  -   |    -     |
+  2   | savon   | 750  |    -     |
+  3   | savon   | 750  |    4     |
+  4   | savon   | 750  |    4     | Article : savon
+  5   | savon   | 750  |    4     | 4 x 750 FCFA =   (sans retour à la ligne)
+  6   | savon   | 750  |    4     | 3000 FCFA        (suite de la même ligne)
+::p
+Les deux saisies numériques sont converties en `int` : sans cela, `quantite * prix` produirait un texte répété 750 fois ou une erreur. La ligne 5 se termine par `" = "` au lieu d’un retour à la ligne, donc le résultat de la ligne 6 vient s’ajouter à la même ligne d’écran.
+::end
+::recap
+- Python est interprété (bytecode exécuté par la machine virtuelle), de haut niveau et à typage dynamique ; il a été créé par Guido van Rossum en 1991. Ce cours utilise Python 3.
+- `python --version` (ou `python3 --version`) vérifie l’installation ; sous Windows, cochez Add python.exe to PATH.
+- Le REPL (invite `>>>`) évalue et affiche chaque ligne ; un script s’exécute avec `python fichier.py` et n’affiche que ce que `print` écrit.
+- `print` accepte plusieurs valeurs, avec `sep` (séparateur) et `end` (fin de ligne) ; `input()` renvoie toujours une chaîne : convertissez avec `int()` ou `float()`.
+- Les commentaires commencent par `#` ; l’indentation de 4 espaces est la syntaxe qui délimite les blocs.
+- Un message d’erreur se lit de bas en haut : type et message d’abord, puis fichier et ligne ; une erreur de syntaxe est détectée avant l’exécution.
+- On progresse en boucle : écrire un peu, enregistrer, exécuter, lire, corriger.
+- La trace d’exécution (tableau ligne par ligne des variables) permet de comprendre ou de déboguer un programme.
+
+@en
+::objectives
+- Describe Python as an interpreted, high-level, dynamically typed language and place its origin (Guido van Rossum, 1991)
+- Install Python 3 and check the version with `python --version`
+- Tell the interactive interpreter (REPL, `>>>` prompt) apart from running a script with `python file.py`
+- Write a first program with `print` (the `sep` and `end` parameters) and read input with `input()`
+- Read an error message (`SyntaxError`, traceback) and fix a program with the write, run, fix cycle
+- Trace the execution of a program by noting the state of each variable line by line
+
+::h What is Python?
+::p
+**Python** is a programming language created by Guido van Rossum, a Dutch computer scientist, and first released in 1991. Its name comes from the Monty Python comedy troupe, not from the snake. It was designed so that code reads almost like a sentence: few symbols, and a structure made visible by indentation. Today it is used for data analysis, artificial intelligence, the web, task automation and teaching programming.
+::p
+Three words sum up its nature. Python is **interpreted**: a program, the *CPython* you install, reads your code and runs it directly, without you launching a compilation step by hand. It is **high-level**: you handle notions close to your problem (a text, a list, a dictionary) without managing the machine’s memory. It is **dynamically typed**: the type (integer, text…) belongs to the value and is checked while the program runs, not at declaration time.
+::def Interpreted language
+A language whose programs are run by another program, the interpreter, at the moment you launch them. In practice, CPython first translates your file into an intermediate code called **bytecode**, then a virtual machine runs it instruction by instruction.
+::def Dynamic typing
+The type of a value is known at run time rather than declared in advance: the same variable may first refer to an integer, then to a text.
+::diagram From source code to execution
+flowchart LR
+  S["Source file<br/>hello.py"] -->|"python hello.py"| C["Automatic compilation<br/>to bytecode"]
+  C --> B["Bytecode<br/>in memory"]
+  B --> V["Python virtual machine<br/>(PVM) runs the bytecode"]
+  V --> R["Result<br/>screen, file, network…"]
+  B -.->|"imported modules"| P["__pycache__ folder<br/>cached .pyc files"]
+::p
+Read the diagram from left to right. You write a `.py` text file. When you launch it, Python compiles it to bytecode in memory (an invisible step), then the Python virtual machine, the **PVM**, runs that bytecode. For modules you import (chapter 11), the bytecode is kept in a `__pycache__` folder to speed up the next start; the main script is not cached.
+::code python | The type follows the value, not the variable
+x = 42                    # x refers to an integer
+print(type(x))            # <class 'int'>
+x = "forty-two"           # same name, now a text: no error
+print(type(x))            # <class 'str'>
+::note
+Python 2 reached its end of life on 1 January 2020 and is no longer maintained. This whole course uses **Python 3** (Python 3.0 dates from 2008). If a tutorial writes `print "text"` without parentheses, it was written for Python 2 and raises a `SyntaxError` on your machine.
+::h Installing Python 3 and checking the version
+::p
+There are several ways to get Python. In every case the goal is the same: to type a command in a terminal and see the version appear.
+::list
+- **Windows**: download the installer from python.org. On the first screen, tick **Add python.exe to PATH** before clicking Install, otherwise the terminal will not find the command. The `py` launcher is installed too.
+- **Linux (Ubuntu, Debian, Kali)**: Python 3 is often already there. Otherwise: `sudo apt update` then `sudo apt install python3 python3-pip python3-venv idle3`.
+- **macOS**: the python.org installer, or Homebrew (`brew install python`).
+- **Android**: the Termux app lets you install Python with `pkg install python`, useful when no computer is at hand.
+::p
+Then open a terminal (Command Prompt or PowerShell on Windows) and ask for the version. On Windows the command is usually `python` (or `py`), on Linux and macOS it is `python3`.
+::code bash | Checking the installed version
+python --version      # Windows; also try: py --version
+python3 --version     # Linux, macOS, Termux
+::code text | Expected result (the number depends on your installation)
+Python 3.12.3
+::note
+If Windows answers “Python was not found” or opens the Microsoft Store, Python is not installed or is not in the PATH: run the installer again and tick **Add python.exe to PATH**. Close and reopen the terminal after installing. Any number starting with `3.` works for this course; the part on `match` (chapter 3) needs Python 3.10 or later.
+::h The interactive interpreter (REPL) and scripts
+::p
+Python can be used in two ways. Type `python` (or `python3`) alone: you enter the **interactive interpreter**, called the **REPL** for *Read, Eval, Print, Loop*. The `>>>` prompt means Python is waiting for a statement.
+::def REPL
+Python’s interactive loop: it **reads** the line you typed, **evaluates** it, **prints** the result of the expression, then **loops** by showing the `>>>` prompt again.
+::diagram The REPL loop
+flowchart LR
+  R["Read<br/>you type a line after >>>"] --> E["Eval<br/>Python evaluates the expression"]
+  E --> P["Print<br/>the value is displayed"]
+  P --> L["Loop<br/>new >>> prompt"]
+  L --> R
+  L -.->|"exit() or Ctrl+D"| Q["Leave the REPL"]
+::p
+The REPL is ideal for trying an idea in a few seconds. Notice that the value of an expression is displayed **automatically**; the special variable `_` remembers the last displayed result. A line that opens a block (such as `for`) brings up the continuation prompt `...`; an empty line ends the block.
+::code text | A REPL session
+>>> 7 * 6
+42
+>>> _ + 8
+50
+>>> name = "Awa"
+>>> name
+'Awa'
+>>> print(name)
+Awa
+>>> for i in range(2):
+...     print(i)
+...
+0
+1
+>>> exit()
+::p
+To quit: `exit()`, or **Ctrl+D** on Linux and macOS, or **Ctrl+Z** then Enter on Windows. When a program grows beyond a few lines, you write it in a file, a **script**, which you run as a whole with `python file.py`. The script can be saved, edited and rerun as often as needed.
+::code python | Contents of the file hello.py
+print("Hello from a script")
+print(7 * 6)
+::code bash | Running the script from the terminal (in the file’s folder)
+python hello.py
+::code text | Result
+Hello from a script
+42
+::note
+An important difference: in the REPL, `7 * 6` alone displays `42`. In a script, the line `7 * 6` alone computes 42 and throws it away without showing anything. In a file you need `print(7 * 6)` to see the result.
+::h A first program: print, sep and end
+::p
+The `print()` function displays its arguments on screen. Texts (strings) are written between single or double quotes. Several values separated by commas are displayed on the same line, separated by a space, then `print` moves to the next line.
+::code python | Displaying text and numbers
+print("Hello")
+print("Hello", "Yaoundé")
+print("Total:", 2500, "FCFA")
+::code text | Result
+Hello
+Hello Yaoundé
+Total: 2500 FCFA
+::p
+Two named parameters change this behaviour. **`sep`** is the separator placed between the values (a space by default). **`end`** is what is added at the end of the output (a newline `\n` by default). The escape sequences `\n` (new line) and `\t` (tab) can be slipped into a text.
+::code python | sep, end and escapes
+print("10", "12", "2026", sep="/")   # 10/12/2026
+print("Loading", end="...")          # no newline
+print("done")                        # Loading...done
+print("a", "b", "c", sep="")         # abc
+print("Line 1\nLine 2")              # two lines
+print("Col1\tCol2")                  # Col1	Col2 (one tab)
+print()                              # an empty line
+print("end")
+::h Reading input with input()
+::p
+`input("message")` displays the message, waits for the user to type a line and press Enter, then **returns what was typed as a string**, even if digits were typed. This is the most frequent beginner mistake: `"17"` is not the number 17. To calculate, you must convert with `int()` (integer) or `float()` (decimal number).
+::code python | Input is always a string
+name = input("Your name: ")
+age = input("Your age: ")
+print("Hello", name)
+print(type(age))        # <class 'str'>
+print(age + age)        # 1717: two strings stick together, nothing is added
+print(int(age) + 1)     # 18: after conversion, a real calculation
+::code text | Run (what the user types follows each prompt)
+Your name: Awa
+Your age: 17
+Hello Awa
+<class 'str'>
+1717
+18
+::example What will the age be next year?
+::p
+Specification: ask a person’s age and display their age in one year. Reasoning: `input` returns `"17"` (text), so we must convert before adding 1. Calls can be nested: `int(input(...))` reads then converts in one line.
+::code python
+age = int(input("Your age: "))
+print("In a year you will be", age + 1)
+::code text | Run with 17
+Your age: 17
+In a year you will be 18
+::p
+If the user types `seventeen`, `int("seventeen")` raises a `ValueError`: we will learn to handle it in chapters 2 and 9.
+::end
+::h Comments, indentation and error messages
+::p
+A **comment** starts with `#` and runs to the end of the line: Python ignores it, it is written for humans. A good comment explains the **why**, not what the code already says.
+::code python | Comments
+# Price including VAT (19.25 % in Cameroon)
+price_excl = 10000
+price_incl = price_excl * 1.1925    # multiply by 1 + 0.1925
+print(price_incl)                   # 11925.0
+::p
+In Python, **indentation** is not decoration: it is the syntax. Lines shifted by the same amount form a **block**. The convention (PEP 8) is **4 spaces** per level, never a mix of spaces and tabs. Here the block after `if` (a condition, studied in chapter 3) holds two lines; the last line, not shifted, is outside the block.
+::code python | Indentation delimits the block
+age = 17
+if age >= 18:
+    print("Adult")
+    print("You can vote")
+print("End")    # outside the block: always run (prints End)
+::p
+When Python does not understand your program, it stops and shows an error. There are two families. A **syntax** error (`SyntaxError`, `IndentationError`) is detected **before** anything runs: nothing is displayed, the file is rejected. A **run-time** error (`NameError`, `TypeError`, `ZeroDivisionError`, `ValueError`…) occurs along the way, after the lines that already worked; Python then displays a **traceback**.
+::def Traceback
+The report of a run-time error: the list of calls in progress (file, line number, line of code), from the first call down to the one that failed, ending with the **error type** and its **message**.
+::code python | demo.py: an error three calls down
+def diviser(a, b):
+    return a / b
+
+def calculer():
+    return diviser(10, 0)
+
+calculer()
+::code text | Result: the traceback
+Traceback (most recent call last):
+  File "demo.py", line 7, in <module>
+    calculer()
+    ~~~~~~~~^^
+  File "demo.py", line 5, in calculer
+    return diviser(10, 0)
+  File "demo.py", line 2, in diviser
+    return a / b
+           ~~^~~
+ZeroDivisionError: division by zero
+::diagram Anatomy of a traceback
+flowchart TB
+  T["Traceback (most recent call last)<br/>fixed header"] --> F1["File demo.py, line 7, in the module<br/>first call: the starting point"]
+  F1 --> F2["File demo.py, line 5, in calculer<br/>next call"]
+  F2 --> F3["File demo.py, line 2, in diviser<br/>last call: where it breaks"]
+  F3 --> E["ZeroDivisionError: division by zero<br/>error type, then message"]
+  E -.->|"read from the bottom up"| F3
+::p
+Always read from the **bottom up**. The last line gives the type and the message: here a division by zero. Just above, the faulty line of code (`return a / b`, line 2 of `demo.py`). The lines further up tell how we got there. The `~~^~~` signs under the code line are markers that Python 3.11 and later add to show the part of the expression at fault; older versions do not have them.
+::example Reading a traceback step by step
+::p
+Here is a short program and the error it produces.
+::code python
+price = 750
+print(prce)
+::code text | Result
+Traceback (most recent call last):
+  File "price.py", line 2, in <module>
+    print(prce)
+          ^^^^
+NameError: name 'prce' is not defined. Did you mean: 'price'?
+::list
+- Last line: type `NameError`, message “the name `prce` is not defined”. A name is used without having been given a value.
+- Line above: `print(prce)` at **line 2** of the file `price.py`. The `^^^^` mark `prce`.
+- Diagnosis: a typing slip, `prce` instead of `price`. Python even suggests the fix (“Did you mean”).
+- Fix: write `print(price)`.
+::end
+::note
+A syntax error does not display a “Traceback”: the file is rejected before running. Python shows the line, a `^` marker and a message, for example `SyntaxError: unterminated string literal (detected at line 1)` for a text whose closing quote was forgotten. If the marker points at an apparently correct line, look at the **previous** line: a forgotten parenthesis, quote or colon.
+::h Editors, IDEs and the write, run, fix cycle
+::p
+A script is written in a **text editor**. An **IDE** (integrated development environment) adds one-click execution, syntax colouring, typing assistance and a debugging tool. Three common choices to start with:
+::list
+- **Thonny**: very simple, ships with its own Python, with a panel that shows the variables and a step-by-step mode. Ideal for learning to trace a program.
+- **IDLE**: bundled with Python on Windows and macOS (the `idle3` package on Linux). A REPL and an editor, nothing to configure.
+- **Visual Studio Code**: a free, popular editor; install Microsoft’s *Python* extension. It is the most powerful of the three and also serves for other languages.
+::p
+Whatever the tool, you work in a loop: you **write** a few lines, **save**, **run**, **read** the result or the error message, then **fix**. Run often, after each small change: an error is easy to find when you have just written three lines, hard when you have written forty.
+::diagram The write, run, fix cycle
+flowchart LR
+  W["1. Write<br/>a few lines"] --> S["2. Save<br/>Ctrl+S"]
+  S --> X["3. Run<br/>python file.py"]
+  X --> L["4. Read<br/>result or error"]
+  L -->|"wrong result or error"| F["5. Fix<br/>one cause at a time"]
+  F --> S
+  L -->|"expected result"| N["Add the next part"]
+  N --> W
+::h Execution tracing
+::p
+Reading a program means playing the computer’s part: you follow the lines **in order**, and after each line you note the **value of each variable**. This **execution trace** is the best way to understand a program, and to find out why it does not do what you expected. It is presented as a table: one row per executed statement, one column per variable.
+::def Execution trace
+Following a program by hand (or with a tool) statement by statement, with the state of the variables and the outputs after each line.
+::example Tracing a total with a discount
+::p
+A shopkeeper sells 4 items at 750 FCFA and grants a 10% discount (computed with `//`, floor division, studied in chapter 2).
+::code python
+price = 750
+quantity = 4
+total = price * quantity
+discount = total // 10
+total = total - discount
+print(total)
+::code text | Trace table (a dash means: variable not created yet)
+Line | Statement                | price | quantity | total | discount | Output
+  1  | price = 750              | 750   |    -     |   -   |    -     |
+  2  | quantity = 4             | 750   |    4     |   -   |    -     |
+  3  | total = price * quantity | 750   |    4     | 3000  |    -     |
+  4  | discount = total // 10   | 750   |    4     | 3000  |   300    |
+  5  | total = total - discount | 750   |    4     | 2700  |   300    |
+  6  | print(total)             | 750   |    4     | 2700  |   300    | 2700
+::p
+Look at line 5: `total` changes value (3000 becomes 2700). The `=` sign is not a mathematical equality, it is an **assignment**: the right-hand side is computed with the current values, then the result is stored in the variable on the left. The program prints **2700**.
+::end
+::exercise 1
+Predict exactly what this program prints (mind the spaces and the line breaks), then check in the REPL or a script.
+::code python
+print("a", "b", sep="-", end="!")
+print("c")
+print()
+print("d", "e")
+::hint
+`end="!"` replaces the newline of the first statement: the `c` will therefore appear right after the `!`.
+::hint
+`print()` with no argument prints nothing, but adds its newline: this produces an empty line.
+::solution
+::code text | Output
+a-b!c
+
+d e
+::p
+First statement: `a` and `b` are separated by `-`, then the text ends with `!` and no newline. The second statement writes `c` right after, then moves to the next line. `print()` produces the empty line. The last one writes `d e` (default separator: one space).
+::end
+::exercise 1
+What is the result of each line (a) in the REPL, (b) in a script run with `python file.py`? Lines: `2 + 3`, `print(2 + 3)`, `x = 5`, `x`.
+::hint
+The REPL automatically displays the value of an expression, but not that of an assignment. A script only shows what `print` displays.
+::solution
+::code text
+Line           REPL        Script
+2 + 3          5           (nothing)
+print(2 + 3)   5           5
+x = 5          (nothing)   (nothing)
+x              5           (nothing)
+::p
+In the REPL, an expression (`2 + 3`, `x`) has its value displayed; an assignment (`x = 5`) produces no value to display. In a script only `print` writes to the screen: the script therefore shows just the `5` of the second line.
+::end
+::exercise 2
+Trace the execution of the following program as a table (one row per statement, one column per variable), then give the output.
+::code python
+a = 5
+b = a * 2
+a = b - 3
+b = a + b
+print(a, b)
+::hint
+After each line, copy the current value of `a` and `b`. A variable keeps its value until it is assigned again.
+::hint
+On line 4, the right-hand side `a + b` is computed with the values of `a` and `b` **before** the assignment.
+::solution
+::code text
+Line | Statement   | a | b  | Output
+  1  | a = 5       | 5 | -  |
+  2  | b = a * 2   | 5 | 10 |
+  3  | a = b - 3   | 7 | 10 |
+  4  | b = a + b   | 7 | 17 |
+  5  | print(a, b) | 7 | 17 | 7 17
+::p
+Line 3: `b - 3` is `10 - 3 = 7`, stored in `a` (the old value 5 is lost). Line 4: `a + b` is `7 + 10 = 17`, stored in `b`. Output: `7 17`.
+::end
+::exercise 2
+A student runs the file `notes.py` and gets the message below. State: the file and line at fault, the error type, its cause, then propose the fix.
+::code text
+Traceback (most recent call last):
+  File "/home/etudiant/notes.py", line 2, in <module>
+    moyenne = notes + 2
+              ~~~~~~^~~
+TypeError: can only concatenate str (not "int") to str
+::hint
+Read the last line first. “concatenate str”: we are trying to add a text and a number.
+::hint
+In `notes = "14"`, what do the quotes contain? Think about what `input()` returns.
+::solution
+::p
+File `/home/etudiant/notes.py`, **line 2** (`moyenne = notes + 2`). Type: `TypeError`, an operation applied to incompatible types. Cause: `notes` is a **string** (`"14"`, for instance read with `input()`) and `2` is an integer; Python cannot add a text and a number. Fix: convert before calculating.
+::code python
+notes = "14"
+moyenne = int(notes) + 2
+print(moyenne)   # 16
+::end
+::exercise 3
+This program contains several errors. Python reveals them **one after the other**. Give, in order, each message you get and its fix, then give the final program. The user will type `Awa` then `2008`.
+::code python
+name = input("Your name: )
+year = input("Year of birth: ")
+age = 2026 - year
+if age >= 18:
+print(name, "is an adult")
+::hint
+Syntax errors (line 1, then the indentation) block the file before anything runs: they appear first.
+::hint
+Once the file is accepted, remember what `input()` returns: the calculation `2026 - year` will be a problem.
+::solution
+::list
+- **Error 1**: `SyntaxError: unterminated string literal (detected at line 1)`. The closing quote is missing in `input("Your name: )`. Fix: `input("Your name: ")`.
+- **Error 2**: `IndentationError: expected an indented block after 'if' statement on line 4`. The `print` must be shifted by 4 spaces under the `if`.
+- **Error 3** (at run time, with `2008` typed): `TypeError: unsupported operand type(s) for -: 'int' and 'str'`. `year` is a string. Fix: `int(input(...))`.
+::code python | Corrected program
+name = input("Your name: ")
+year = int(input("Year of birth: "))
+age = 2026 - year
+if age >= 18:
+    print(name, "is an adult")
+::p
+With `Awa` and `2008`: `age` is `2026 - 2008 = 18`, the condition `18 >= 18` is true, the program prints `Awa is an adult`. Note: this calculation only uses the year, so it is approximate (the birthday may not have happened yet).
+::end
+::exercise 3
+Write a “till receipt” program: it asks for an item name, its unit price in FCFA and the quantity, then prints two lines: `Item: soap` then `4 x 750 FCFA = 3000 FCFA` (for the inputs `soap`, `750`, `4`). Use `end` to build the second line with two `print` calls. Then trace the execution for these inputs.
+::hint
+The price and the quantity must be converted with `int(input(...))` before multiplying them.
+::hint
+First `print` of the line: `print(quantity, "x", price, "FCFA", end=" = ")`. The second prints the product and ends normally.
+::solution
+::code python
+item = input("Item: ")
+price = int(input("Unit price (FCFA): "))
+quantity = int(input("Quantity: "))
+print("Item:", item)
+print(quantity, "x", price, "FCFA", end=" = ")
+print(quantity * price, "FCFA")
+::code text | Run and trace
+Item: soap
+Unit price (FCFA): 750
+Quantity: 4
+Item: soap
+4 x 750 FCFA = 3000 FCFA
+
+Line | item | price | quantity | Output
+  1  | soap |   -   |    -     |
+  2  | soap |  750  |    -     |
+  3  | soap |  750  |    4     |
+  4  | soap |  750  |    4     | Item: soap
+  5  | soap |  750  |    4     | 4 x 750 FCFA =   (no newline)
+  6  | soap |  750  |    4     | 3000 FCFA        (same line continues)
+::p
+The two numeric inputs are converted to `int`: without that, `quantity * price` would produce a text repeated 750 times or an error. Line 5 ends with `" = "` instead of a newline, so the result of line 6 is added to the same screen line.
+::end
+::recap
+- Python is interpreted (bytecode run by the virtual machine), high-level and dynamically typed; it was created by Guido van Rossum in 1991. This course uses Python 3.
+- `python --version` (or `python3 --version`) checks the installation; on Windows, tick Add python.exe to PATH.
+- The REPL (`>>>` prompt) evaluates and displays each line; a script is run with `python file.py` and only shows what `print` writes.
+- `print` accepts several values, with `sep` (separator) and `end` (line ending); `input()` always returns a string: convert with `int()` or `float()`.
+- Comments start with `#`; 4-space indentation is the syntax that delimits blocks.
+- An error message is read from the bottom up: type and message first, then file and line; a syntax error is detected before execution.
+- Progress comes from a loop: write a little, save, run, read, fix.
+- The execution trace (a line-by-line table of the variables) lets you understand or debug a program.

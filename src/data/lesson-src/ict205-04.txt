@@ -1,0 +1,583 @@
+@fr
+::objectives
+- Écrire une boucle `while` correcte (condition, corps, variable de contrôle) et repérer le risque de boucle infinie
+- Parcourir une chaîne ou une liste avec `for` et fabriquer des suites avec `range(début, fin, pas)`
+- Obtenir l’indice et la valeur avec `enumerate()` et parcourir deux séquences avec `zip()`
+- Employer `break`, `continue` et la clause `else` d’une boucle à bon escient
+- Écrire des boucles imbriquées (table de multiplication, motifs en étoiles) et estimer leur coût
+- Appliquer les motifs classiques (compteur, accumulateur, maximum, drapeau, validation de saisie), tracer une boucle et corriger les erreurs classiques
+
+::h Répéter sans recopier : la boucle while
+::p
+Une **boucle** répète un bloc d’instructions. Sans elle, afficher les nombres de 1 à 1000 demanderait 1000 lignes ; avec elle, trois lignes suffisent. La boucle `while` (« tant que ») répète son corps tant que sa condition est vraie.
+::def Boucle
+Structure qui exécute un bloc d’instructions plusieurs fois. Chaque exécution du corps s’appelle une **itération**.
+::def Variable de contrôle
+Variable que la condition teste et que le corps modifie, pour que la condition finisse par devenir fausse.
+::p
+Le déroulement est toujours le même : Python teste la condition ; si elle est vraie, il exécute le corps puis revient au test ; si elle est fausse, il passe à l’instruction qui suit la boucle. Si la condition est fausse dès le départ, le corps ne s’exécute **jamais**.
+::diagram Organigramme d’une boucle while : test, corps, retour au test
+flowchart TB
+  S["Début"] --> T{"Condition vraie ?"}
+  T -->|"oui"| C["Exécuter le corps<br/>et modifier la variable de contrôle"]
+  C --> T
+  T -->|"non"| F["Instruction après la boucle"]
+::code python | Compter de 1 à 3
+n = 1
+while n <= 3:
+    print("tour", n)
+    n += 1
+print("fin")
+# tour 1
+# tour 2
+# tour 3
+# fin
+::note
+**Boucle infinie.** Si le corps ne modifie jamais la variable de contrôle (oubli de `n += 1`), la condition reste vraie et le programme ne s’arrête plus. Dans un terminal, interrompez-le avec Ctrl+C.
+::h La boucle for et range()
+::p
+Quand on connaît d’avance ce qu’on parcourt, `for` est plus sûr que `while` : il n’y a pas de variable de contrôle à oublier de mettre à jour. Il parcourt un **itérable**, c’est-à-dire un objet dont on peut tirer les éléments un par un.
+::def Itérable
+Objet qui peut fournir ses éléments successivement : chaîne, liste, tuple, dictionnaire, `range`, fichier…
+::code python | for sur une chaîne et sur une liste
+for lettre in "Awa":
+    print(lettre)           # A, puis w, puis a
+
+for ville in ["Yaoundé", "Douala", "Bafoussam"]:
+    print(ville)            # une ville par ligne
+::p
+En coulisses, `for` demande un **itérateur** à l’objet, puis lui réclame l’élément suivant à chaque tour. Quand il n’y en a plus, l’itérateur signale la fin par l’exception `StopIteration`, que `for` attrape silencieusement : la boucle s’arrête.
+::diagram Fonctionnement d’un for : l’itérateur fournit l’élément suivant jusqu’à StopIteration
+sequenceDiagram
+  participant F as Boucle for
+  participant I as Itérateur
+  participant C as Corps
+  F->>I: iter(objet)
+  F->>I: next()
+  I-->>F: premier élément
+  F->>C: exécuter le corps
+  F->>I: next()
+  I-->>F: dernier élément
+  F->>C: exécuter le corps
+  F->>I: next()
+  I-->>F: StopIteration
+  Note over F,I: plus d'élément : la boucle se termine
+::p
+Pour répéter un nombre de fois ou parcourir des nombres, on utilise `range(début, fin, pas)`. Le **début** est inclus, la **fin** est **exclue**, le pas vaut 1 par défaut et peut être négatif. `range(5)` équivaut à `range(0, 5)`.
+::code python | Les formes de range
+print(list(range(5)))          # [0, 1, 2, 3, 4]
+print(list(range(2, 8)))       # [2, 3, 4, 5, 6, 7]
+print(list(range(10, 0, -3)))  # [10, 7, 4, 1]
+print(list(range(3, 3)))       # []  (suite vide : le corps ne s'exécute pas)
+::h enumerate() et zip()
+::p
+Pour avoir à la fois la position et la valeur, n’écrivez pas `range(len(liste))` : `enumerate()` fournit des couples (indice, valeur). Son argument `start` change le premier indice, pratique pour numéroter à partir de 1. Pour parcourir deux séquences en parallèle, `zip()` associe leurs éléments deux à deux et s’arrête à la plus courte.
+::code python | enumerate et zip
+villes = ["Yaoundé", "Douala", "Garoua"]
+for i, v in enumerate(villes, start=1):
+    print(i, v)             # 1 Yaoundé / 2 Douala / 3 Garoua
+
+noms = ["Awa", "Paul", "Rose"]
+notes = [14, 9, 17]
+for nom, note in zip(noms, notes):
+    print(nom, note)        # Awa 14 / Paul 9 / Rose 17
+
+print(list(zip([1, 2, 3], ["a", "b"])))   # [(1, 'a'), (2, 'b')]
+::h break, continue et la clause else
+::p
+Trois outils modifient le déroulement normal d’une boucle. **`break`** quitte la boucle immédiatement. **`continue`** abandonne l’itération en cours et passe à la suivante. La clause **`else`** d’une boucle s’exécute quand la boucle se termine **normalement**, c’est-à-dire sans `break` : elle exprime « je n’ai rien trouvé ».
+::diagram break, continue et else dans une boucle for
+flowchart TB
+  N["Élément suivant"] --> Q{"Reste-t-il<br/>un élément ?"}
+  Q -->|"non"| E["Clause else<br/>(aucun break)"]
+  Q -->|"oui"| K{"Condition<br/>de recherche ?"}
+  K -->|"break"| X["Sortie sans else"]
+  K -->|"continue"| N
+  K -->|"sinon"| B["Reste du corps"]
+  B --> N
+::code python | Chercher un diviseur
+for d in range(2, 7):
+    if 7 % d == 0:
+        print("diviseur", d)
+        break
+else:
+    print("aucun diviseur : 7 est premier")   # affiché : aucun break
+
+for d in range(2, 9):
+    if 9 % d == 0:
+        print("diviseur", d)                  # diviseur 3
+        break
+else:
+    print("aucun diviseur")                   # non affiché : il y a eu un break
+
+for n in range(1, 8):
+    if n % 2 == 0:
+        continue                              # on saute les nombres pairs
+    print(n, end=" ")                         # 1 3 5 7
+::h Boucles imbriquées
+::p
+Une boucle peut contenir une autre boucle. La boucle **intérieure** est entièrement rejouée à chaque tour de la boucle **extérieure**. Si l’extérieure fait 5 tours et l’intérieure 4, le corps interne s’exécute 5 × 4 = 20 fois : le coût se **multiplie**. Avec trois boucles de 100 tours imbriquées, on atteint déjà un million d’exécutions.
+::code python | Table de multiplication et triangle d’étoiles
+for i in range(1, 4):
+    for j in range(1, 4):
+        print(i * j, end="\t")
+    print()                 # retour à la ligne après chaque ligne
+# 1  2  3
+# 2  4  6
+# 3  6  9
+
+for ligne in range(1, 5):
+    print("*" * ligne)      # *, puis **, puis ***, puis ****
+::p
+Dans un motif en étoiles, le numéro de la ligne règle le nombre de caractères ; le `print()` vide de la boucle extérieure ferme chaque ligne.
+::h Motifs classiques
+::p
+La plupart des boucles sont des variantes de quelques motifs. Un **accumulateur** est une variable initialisée avant la boucle et enrichie à chaque tour (somme, produit, texte construit). Un **compteur** est un accumulateur qui ajoute 1. Le **maximum** retient le meilleur élément vu jusqu’ici. Un **drapeau** est un booléen mis à `True` dès qu’un cas particulier apparaît.
+::code python | Compteur, accumulateur, maximum et drapeau
+notes = [12, 7, 15, 9, 18, 4]
+compteur = 0
+somme = 0
+maximum = notes[0]          # on part d'un élément réel, jamais de 0
+a_echoue = False
+for n in notes:
+    compteur += 1
+    somme += n
+    if n > maximum:
+        maximum = n
+    if n < 10:
+        a_echoue = True
+print(compteur, somme, somme / compteur, maximum, a_echoue)
+# 6 65 10.833333333333334 18 True
+::p
+La **validation de saisie** répète une question tant que la réponse est invalide. On pose la question une première fois, puis on la repose dans la boucle.
+::code python | Redemander tant que la saisie est invalide
+age = input("Age : ")
+while not age.isdigit():
+    print("Entrée invalide")
+    age = input("Age : ")
+print("Age retenu :", int(age))
+# si l'on tape abc, -4 puis 21 : deux fois « Entrée invalide », puis « Age retenu : 21 »
+::p
+On rencontre aussi le motif `while True:` suivi d’un `break` : la boucle est volontairement sans fin et l’on en sort dès que la saisie est valable. Il évite de poser la question deux fois, mais le `break` doit être atteignable. Pour choisir entre les deux boucles : `for` quand l’ensemble parcouru ou le nombre de tours est connu d’avance (parcourir une liste, répéter 10 fois) ; `while` quand on ignore combien de tours seront nécessaires (épargne qui double, saisie à répéter, calcul qui converge).
+::h Tracer une boucle
+::p
+Pour comprendre ou déboguer une boucle, on la **trace** : on dresse un tableau qui donne, à chaque itération, la valeur des variables et le résultat du test. C’est l’outil le plus fiable pour trouver une erreur ; Python Tutor fait la même chose automatiquement.
+::code python | Boucle à tracer
+total = 0
+for i in range(1, 5):
+    total += i
+::code text | Tableau de trace
+itération | i | total avant | total après
+----------|---|-------------|------------
+    1     | 1 |      0      |      1
+    2     | 2 |      1      |      3
+    3     | 3 |      3      |      6
+    4     | 4 |      6      |     10
+fin       | range épuisé : la boucle s'arrête, total = 10
+::example Combien de mois pour doubler une épargne ?
+::p
+Une tontine rémunère 3 % par mois. Partie de 50 000 FCFA, au bout de combien de mois l’épargne dépasse-t-elle 100 000 FCFA ? On ne connaît pas le nombre de tours : c’est un cas pour `while`.
+::code python
+capital = 50000
+mois = 0
+while capital < 100000:
+    capital = capital * 1.03   # intérêt d'un mois
+    mois += 1
+print(mois, round(capital))    # 24 101640
+::p
+Variable de contrôle : `capital`. Elle croît à chaque tour, donc la condition finit par être fausse. Résultat : 24 mois, pour 101 640 FCFA.
+::end
+::example Total des entrées d’argent d’un compte Mobile Money
+::p
+Une liste contient des opérations : positives pour les dépôts, négatives pour les retraits. On additionne seulement les dépôts, avec `continue` pour ignorer les retraits.
+::code python
+operations = [5000, -2000, 12000, -500, 3000]
+total_entrees = 0
+for op in operations:
+    if op < 0:
+        continue            # retrait : on passe à l'opération suivante
+    total_entrees += op
+print(total_entrees)        # 20000
+::p
+Le motif est celui de l’accumulateur, filtré par `continue`. On aurait pu écrire `if op > 0:` autour de l’addition : les deux formes sont équivalentes.
+::end
+::h Erreurs classiques
+::p
+Trois erreurs reviennent sans cesse. D’abord le **décalage d’une unité** (off-by-one) : `range(1, 10)` s’arrête à 9, donc `sum(range(1, 10))` vaut 45 et non 55 ; pour inclure 10, écrivez `range(1, 11)`. Ensuite la **variable jamais mise à jour** : le test ne change plus, la boucle est infinie. Enfin la **liste modifiée pendant le parcours** : en retirant un élément, les suivants glissent d’une place et l’un d’eux est sauté.
+::code python | Supprimer pendant le parcours : un élément est sauté
+notes = [8, 5, 12, 15, 9]
+for n in notes:
+    if n < 10:
+        notes.remove(n)
+print(notes)                              # [5, 12, 15]  <- le 5 est resté !
+
+print([n for n in [8, 5, 12, 15, 9] if n >= 10])   # [12, 15]  (version correcte)
+::note
+Ne modifiez jamais une liste que vous parcourez. Construisez une **nouvelle** liste (compréhension, ou boucle avec `append`) ou parcourez une copie (`for n in notes[:]`).
+::exercise 1
+Écrivez une boucle `for` qui calcule la somme des entiers de 1 à 100 inclus, puis affichez-la.
+::hint
+Initialisez `total = 0` avant la boucle. La borne de fin de `range` est exclue.
+::solution
+::code python
+total = 0
+for i in range(1, 101):     # 101, car la fin est exclue
+    total += i
+print(total)                # 5050
+::end
+::exercise 1
+Affichez les multiples de 5 de 0 à 50 inclus avec un seul `range`.
+::hint
+Le troisième argument de `range` est le pas.
+::solution
+::code python
+for m in range(0, 51, 5):   # 51 pour inclure 50
+    print(m, end=" ")       # 0 5 10 ... 50
+::p
+Avec `range(0, 50, 5)`, le 50 serait absent : c’est le décalage d’une unité.
+::end
+::exercise 2
+Programme étudié : `total = 0`, `i = 1`, puis `while i < 20:` avec dans le corps `total += i` et `i *= 2`. Dressez le tableau de trace, puis donnez le nombre de tours et la valeur finale de `total`.
+::hint
+Notez `i` avant le test, puis `total` et `i` après le corps.
+::solution
+::code text
+tour | i avant | test i < 20 | total après | i après
+  1  |    1    |    vrai     |      1      |    2
+  2  |    2    |    vrai     |      3      |    4
+  3  |    4    |    vrai     |      7      |    8
+  4  |    8    |    vrai     |     15      |   16
+  5  |   16    |    vrai     |     31      |   32
+fin  |   32    |    faux     |     31      |
+::p
+La boucle fait 5 tours et `total` vaut 31 (1 + 2 + 4 + 8 + 16). Comme `i` double à chaque tour, le test `i < 20` devient faux : la boucle s’arrête bien.
+::end
+::exercise 2
+Sans utiliser `max()`, trouvez la plus grande note de `[11, 16, 9, 16, 13]` et **sa position** (indice) avec `enumerate`.
+::hint
+Gardez deux variables : le meilleur score et son indice. Mettez-les à jour avec `>` (strict).
+::solution
+::code python
+notes = [11, 16, 9, 16, 13]
+meilleur = notes[0]
+position = 0
+for i, n in enumerate(notes):
+    if n > meilleur:            # strict : en cas d'égalité on garde la première
+        meilleur, position = n, i
+print(meilleur, position)       # 16 1
+::p
+Le 16 apparaît aux indices 1 et 3. Avec `>`, on garde le premier ; avec `>=`, on obtiendrait l’indice 3.
+::end
+::exercise 3
+Trouvez l’erreur de chacun de ces trois programmes et corrigez-la. (a) `total = 0` puis `for i in range(1, n): total += i`, censé calculer 1 + 2 + … + n. (b) `i = 0` puis `while i < 5: print(i)`. (c) `for n in notes: if n < 10: notes.remove(n)`, censé garder les notes d’au moins 10 dans `notes = [8, 5, 12, 15, 9]`.
+::hint
+Pour (a), calculez le résultat pour n = 10. Pour (b), cherchez la variable de contrôle. Pour (c), dessinez la liste après chaque suppression.
+::solution
+::p
+(a) Décalage d’une unité : `range(1, n)` s’arrête à n − 1. Pour n = 10 on obtient 45 au lieu de 55. Correction : `range(1, n + 1)`.
+::p
+(b) `i` n’est jamais modifiée, donc `i < 5` reste vrai et le programme affiche 0 sans fin. Correction : ajouter `i += 1` à la fin du corps.
+::p
+(c) Après avoir retiré 8, la liste devient `[5, 12, 15, 9]` et l’itération passe à l’indice 1 : le 5, qui a glissé à l’indice 0, est sauté. Le résultat est `[5, 12, 15]`. Correction : `notes = [n for n in notes if n >= 10]`, qui donne `[12, 15]`.
+::end
+::recap
+- `while` répète tant que la condition est vraie ; le corps doit modifier la variable de contrôle, sinon la boucle est infinie.
+- `for` parcourt un itérable ; `range(début, fin, pas)` exclut la fin et produit une suite d’entiers.
+- `enumerate()` donne (indice, valeur) ; `zip()` associe deux séquences et s’arrête à la plus courte.
+- `break` quitte la boucle, `continue` passe à l’itération suivante, `else` s’exécute seulement s’il n’y a pas eu de `break`.
+- Dans des boucles imbriquées, les nombres de tours se multiplient : 5 × 4 = 20 exécutions du corps interne.
+- Motifs à connaître : compteur, accumulateur, maximum (initialisé avec un vrai élément), drapeau, validation de saisie.
+- Tracez la boucle dans un tableau pour comprendre ou déboguer ; cherchez d’abord le décalage d’une unité.
+- Ne modifiez pas une liste pendant que vous la parcourez : construisez-en une nouvelle.
+
+@en
+::objectives
+- Write a correct `while` loop (condition, body, control variable) and spot the risk of an infinite loop
+- Walk through a string or a list with `for` and build sequences with `range(start, stop, step)`
+- Get the index and the value with `enumerate()` and walk two sequences with `zip()`
+- Use `break`, `continue` and the loop `else` clause appropriately
+- Write nested loops (multiplication table, star patterns) and estimate their cost
+- Apply the classic patterns (counter, accumulator, maximum, flag, input validation), trace a loop and fix the classic mistakes
+
+::h Repeating without copying: the while loop
+::p
+A **loop** repeats a block of instructions. Without it, printing the numbers from 1 to 1000 would take 1000 lines; with it, three lines are enough. The `while` loop repeats its body as long as its condition is true.
+::def Loop
+A structure that runs a block of instructions several times. Each run of the body is called an **iteration**.
+::def Control variable
+A variable that the condition tests and the body changes, so that the condition eventually becomes false.
+::p
+The flow is always the same: Python tests the condition; if it is true, it runs the body and goes back to the test; if it is false, it moves on to the instruction after the loop. If the condition is false from the start, the body **never** runs.
+::diagram Flowchart of a while loop: test, body, back to the test
+flowchart TB
+  S["Start"] --> T{"Condition true?"}
+  T -->|"yes"| C["Run the body<br/>and change the control variable"]
+  C --> T
+  T -->|"no"| F["Instruction after the loop"]
+::code python | Counting from 1 to 3
+n = 1
+while n <= 3:
+    print("round", n)
+    n += 1
+print("end")
+# round 1
+# round 2
+# round 3
+# end
+::note
+**Infinite loop.** If the body never changes the control variable (the `n += 1` is forgotten), the condition stays true and the program never stops. In a terminal, interrupt it with Ctrl+C.
+::h The for loop and range()
+::p
+When you know in advance what you are walking through, `for` is safer than `while`: there is no control variable to forget to update. It walks through an **iterable**, an object from which items can be taken one by one.
+::def Iterable
+An object that can supply its items one after another: string, list, tuple, dictionary, `range`, file…
+::code python | for over a string and over a list
+for letter in "Awa":
+    print(letter)           # A, then w, then a
+
+for town in ["Yaoundé", "Douala", "Bafoussam"]:
+    print(town)             # one town per line
+::p
+Behind the scenes, `for` asks the object for an **iterator**, then requests the next item at every turn. When there are none left, the iterator signals the end with the `StopIteration` exception, which `for` catches silently: the loop stops.
+::diagram How a for loop works: the iterator yields the next item until StopIteration
+sequenceDiagram
+  participant F as for loop
+  participant I as Iterator
+  participant C as Body
+  F->>I: iter(object)
+  F->>I: next()
+  I-->>F: first item
+  F->>C: run the body
+  F->>I: next()
+  I-->>F: last item
+  F->>C: run the body
+  F->>I: next()
+  I-->>F: StopIteration
+  Note over F,I: no item left: the loop ends
+::p
+To repeat a number of times or to walk through numbers, use `range(start, stop, step)`. The **start** is included, the **stop** is **excluded**, the step is 1 by default and may be negative. `range(5)` is the same as `range(0, 5)`.
+::code python | The forms of range
+print(list(range(5)))          # [0, 1, 2, 3, 4]
+print(list(range(2, 8)))       # [2, 3, 4, 5, 6, 7]
+print(list(range(10, 0, -3)))  # [10, 7, 4, 1]
+print(list(range(3, 3)))       # []  (empty sequence: the body does not run)
+::h enumerate() and zip()
+::p
+To get both the position and the value, do not write `range(len(items))`: `enumerate()` supplies (index, value) pairs. Its `start` argument changes the first index, handy for numbering from 1. To walk two sequences in parallel, `zip()` pairs their items two by two and stops at the shortest.
+::code python | enumerate and zip
+towns = ["Yaoundé", "Douala", "Garoua"]
+for i, t in enumerate(towns, start=1):
+    print(i, t)             # 1 Yaoundé / 2 Douala / 3 Garoua
+
+names = ["Awa", "Paul", "Rose"]
+marks = [14, 9, 17]
+for name, mark in zip(names, marks):
+    print(name, mark)       # Awa 14 / Paul 9 / Rose 17
+
+print(list(zip([1, 2, 3], ["a", "b"])))   # [(1, 'a'), (2, 'b')]
+::h break, continue and the else clause
+::p
+Three tools change the normal flow of a loop. **`break`** leaves the loop at once. **`continue`** abandons the current iteration and moves on to the next one. The **`else`** clause of a loop runs when the loop ends **normally**, that is, without a `break`: it expresses “I found nothing”.
+::diagram break, continue and else in a for loop
+flowchart TB
+  N["Next item"] --> Q{"Any item<br/>left?"}
+  Q -->|"no"| E["else clause<br/>(no break)"]
+  Q -->|"yes"| K{"Search<br/>condition?"}
+  K -->|"break"| X["Exit without else"]
+  K -->|"continue"| N
+  K -->|"otherwise"| B["Rest of the body"]
+  B --> N
+::code python | Looking for a divisor
+for d in range(2, 7):
+    if 7 % d == 0:
+        print("divisor", d)
+        break
+else:
+    print("no divisor: 7 is prime")           # printed: no break happened
+
+for d in range(2, 9):
+    if 9 % d == 0:
+        print("divisor", d)                   # divisor 3
+        break
+else:
+    print("no divisor")                       # not printed: there was a break
+
+for n in range(1, 8):
+    if n % 2 == 0:
+        continue                              # skip the even numbers
+    print(n, end=" ")                         # 1 3 5 7
+::h Nested loops
+::p
+A loop can contain another loop. The **inner** loop is replayed entirely at every turn of the **outer** loop. If the outer loop makes 5 turns and the inner one 4, the inner body runs 5 × 4 = 20 times: the cost **multiplies**. With three nested loops of 100 turns each, we already reach a million executions.
+::code python | Multiplication table and star triangle
+for i in range(1, 4):
+    for j in range(1, 4):
+        print(i * j, end="\t")
+    print()                 # new line after each row
+# 1  2  3
+# 2  4  6
+# 3  6  9
+
+for row in range(1, 5):
+    print("*" * row)        # *, then **, then ***, then ****
+::p
+In a star pattern, the row number sets the number of characters; the empty `print()` of the outer loop ends each row.
+::h Classic patterns
+::p
+Most loops are variants of a few patterns. An **accumulator** is a variable initialised before the loop and enriched at every turn (sum, product, built text). A **counter** is an accumulator that adds 1. The **maximum** keeps the best item seen so far. A **flag** is a boolean set to `True` as soon as a special case appears.
+::code python | Counter, accumulator, maximum and flag
+notes = [12, 7, 15, 9, 18, 4]
+count = 0
+total = 0
+maximum = notes[0]          # start from a real item, never from 0
+has_failed = False
+for n in notes:
+    count += 1
+    total += n
+    if n > maximum:
+        maximum = n
+    if n < 10:
+        has_failed = True
+print(count, total, total / count, maximum, has_failed)
+# 6 65 10.833333333333334 18 True
+::p
+**Input validation** repeats a question as long as the answer is invalid. Ask the question once, then ask it again inside the loop.
+::code python | Asking again while the input is invalid
+age = input("Age: ")
+while not age.isdigit():
+    print("Invalid input")
+    age = input("Age: ")
+print("Age kept:", int(age))
+# if you type abc, -4 then 21: “Invalid input” twice, then “Age kept: 21”
+::p
+You will also meet the `while True:` pattern followed by a `break`: the loop is deliberately endless and you leave it as soon as the input is valid. It avoids asking the question twice, but the `break` must be reachable. To choose between the two loops: `for` when the set you walk through or the number of turns is known in advance (walking a list, repeating 10 times); `while` when you do not know how many turns will be needed (savings that double, input to repeat, a computation that converges).
+::h Tracing a loop
+::p
+To understand or debug a loop, you **trace** it: you draw a table giving, at each iteration, the value of the variables and the result of the test. It is the most reliable tool for finding an error; Python Tutor does the same thing automatically.
+::code python | Loop to trace
+total = 0
+for i in range(1, 5):
+    total += i
+::code text | Trace table
+iteration | i | total before | total after
+----------|---|--------------|------------
+    1     | 1 |      0       |      1
+    2     | 2 |      1       |      3
+    3     | 3 |      3       |      6
+    4     | 4 |      6       |     10
+end       | range exhausted: the loop stops, total = 10
+::example How many months to double a savings pot?
+::p
+A savings group (tontine) pays 3% per month. Starting from 50,000 FCFA, after how many months does the pot exceed 100,000 FCFA? We do not know the number of turns: this is a case for `while`.
+::code python
+capital = 50000
+months = 0
+while capital < 100000:
+    capital = capital * 1.03   # one month of interest
+    months += 1
+print(months, round(capital))  # 24 101640
+::p
+Control variable: `capital`. It grows at every turn, so the condition eventually becomes false. Result: 24 months, for 101,640 FCFA.
+::end
+::example Total of the money received on a Mobile Money account
+::p
+A list holds operations: positive for deposits, negative for withdrawals. We add up the deposits only, using `continue` to ignore withdrawals.
+::code python
+operations = [5000, -2000, 12000, -500, 3000]
+total_in = 0
+for op in operations:
+    if op < 0:
+        continue            # withdrawal: go to the next operation
+    total_in += op
+print(total_in)             # 20000
+::p
+The pattern is the accumulator, filtered by `continue`. We could have written `if op > 0:` around the addition: both forms are equivalent.
+::end
+::h Classic mistakes
+::p
+Three mistakes come back again and again. First the **off-by-one error**: `range(1, 10)` stops at 9, so `sum(range(1, 10))` is 45, not 55; to include 10, write `range(1, 11)`. Next the **variable never updated**: the test never changes and the loop is infinite. Finally the **list modified while being iterated**: when you remove an item, the following ones slide down one place and one of them is skipped.
+::code python | Removing while iterating: an item is skipped
+notes = [8, 5, 12, 15, 9]
+for n in notes:
+    if n < 10:
+        notes.remove(n)
+print(notes)                              # [5, 12, 15]  <- the 5 stayed!
+
+print([n for n in [8, 5, 12, 15, 9] if n >= 10])   # [12, 15]  (correct version)
+::note
+Never modify a list while you iterate over it. Build a **new** list (comprehension, or a loop with `append`) or iterate over a copy (`for n in notes[:]`).
+::exercise 1
+Write a `for` loop that computes the sum of the integers from 1 to 100 inclusive, then print it.
+::hint
+Initialise `total = 0` before the loop. The stop bound of `range` is excluded.
+::solution
+::code python
+total = 0
+for i in range(1, 101):     # 101, because the stop value is excluded
+    total += i
+print(total)                # 5050
+::end
+::exercise 1
+Print the multiples of 5 from 0 to 50 inclusive with a single `range`.
+::hint
+The third argument of `range` is the step.
+::solution
+::code python
+for m in range(0, 51, 5):   # 51 to include 50
+    print(m, end=" ")       # 0 5 10 ... 50
+::p
+With `range(0, 50, 5)`, the 50 would be missing: that is the off-by-one error.
+::end
+::exercise 2
+Program under study: `total = 0`, `i = 1`, then `while i < 20:` with `total += i` and `i *= 2` in the body. Draw the trace table, then give the number of turns and the final value of `total`.
+::hint
+Write down `i` before the test, then `total` and `i` after the body.
+::solution
+::code text
+turn | i before | test i < 20 | total after | i after
+  1  |    1     |    true     |      1      |    2
+  2  |    2     |    true     |      3      |    4
+  3  |    4     |    true     |      7      |    8
+  4  |    8     |    true     |     15      |   16
+  5  |   16     |    true     |     31      |   32
+end  |   32     |    false    |     31      |
+::p
+The loop makes 5 turns and `total` is 31 (1 + 2 + 4 + 8 + 16). Since `i` doubles at each turn, the test `i < 20` becomes false: the loop does stop.
+::end
+::exercise 2
+Without using `max()`, find the largest mark in `[11, 16, 9, 16, 13]` and **its position** (index) with `enumerate`.
+::hint
+Keep two variables: the best score and its index. Update them with `>` (strict).
+::solution
+::code python
+notes = [11, 16, 9, 16, 13]
+best = notes[0]
+position = 0
+for i, n in enumerate(notes):
+    if n > best:                # strict: on a tie we keep the first one
+        best, position = n, i
+print(best, position)           # 16 1
+::p
+The 16 appears at indices 1 and 3. With `>`, we keep the first one; with `>=`, we would get index 3.
+::end
+::exercise 3
+Find the mistake in each of these three programs and fix it. (a) `total = 0` then `for i in range(1, n): total += i`, meant to compute 1 + 2 + … + n. (b) `i = 0` then `while i < 5: print(i)`. (c) `for n in notes: if n < 10: notes.remove(n)`, meant to keep the marks of at least 10 in `notes = [8, 5, 12, 15, 9]`.
+::hint
+For (a), compute the result for n = 10. For (b), look for the control variable. For (c), draw the list after each removal.
+::solution
+::p
+(a) Off-by-one error: `range(1, n)` stops at n − 1. For n = 10 you get 45 instead of 55. Fix: `range(1, n + 1)`.
+::p
+(b) `i` is never changed, so `i < 5` stays true and the program prints 0 forever. Fix: add `i += 1` at the end of the body.
+::p
+(c) After removing 8, the list becomes `[5, 12, 15, 9]` and the iteration moves to index 1: the 5, which slid down to index 0, is skipped. The result is `[5, 12, 15]`. Fix: `notes = [n for n in notes if n >= 10]`, which gives `[12, 15]`.
+::end
+::recap
+- `while` repeats as long as the condition is true; the body must change the control variable, otherwise the loop is infinite.
+- `for` walks through an iterable; `range(start, stop, step)` excludes the stop value and produces a sequence of integers.
+- `enumerate()` gives (index, value); `zip()` pairs two sequences and stops at the shortest.
+- `break` leaves the loop, `continue` moves to the next iteration, `else` runs only if there was no `break`.
+- In nested loops, the numbers of turns multiply: 5 × 4 = 20 runs of the inner body.
+- Patterns to know: counter, accumulator, maximum (initialised with a real item), flag, input validation.
+- Trace the loop in a table to understand or debug it; look for the off-by-one error first.
+- Do not modify a list while walking through it: build a new one.

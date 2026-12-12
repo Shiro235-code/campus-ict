@@ -1,0 +1,305 @@
+{
+  "ue": "ue216",
+  "refs": [
+    { "title": "Cisco Networking / CCENT / Dynamic Routing - Wikiversity", "url": "https://en.wikiversity.org/wiki/Cisco_Networking/CCENT/Dynamic_Routing", "fr": "Présente le routage dynamique, la distinction vecteur de distance et état de liens, et les commandes de base d'OSPF.", "en": "Introduces dynamic routing, the distance-vector versus link-state split, and basic OSPF commands." },
+    { "title": "Network Address Translation (NAT) FAQ - Cisco", "url": "https://cisco.com/c/en/us/support/docs/ip/network-address-translation-nat/26704-nat-faq-00.html", "fr": "Définit NAT statique, dynamique et PAT, la terminologie inside/outside local/global et les limites de NAT.", "en": "Defines static NAT, dynamic NAT and PAT, the inside/outside local/global terminology and NAT limits." },
+    { "title": "NAT Overload (PAT) - NetworkAcademy.io", "url": "https://www.networkacademy.io/index.php/ccna/network-services/nat-overload-pat", "fr": "Explique PAT avec une table de traduction par ports et les trois étapes de configuration sur routeur.", "en": "Explains PAT with a port-based translation table and the three router configuration steps." },
+    { "title": "Enterprise Campus 3.0 Architecture: Overview and Framework - Cisco", "url": "https://www.cisco.com/c/en/us/td/docs/solutions/Enterprise/Campus/campover.html", "fr": "Référence de conception d'un réseau d'établissement : couches accès, distribution, cœur, modularité et résilience.", "en": "Campus design reference: access, distribution and core layers, modularity and resiliency." }
+  ],
+  "chapters": {
+    "ue216-01": {
+      "points": {
+        "fr": [
+          "Rôle d'un routeur : table de routage, correspondance du plus long préfixe, saut suivant",
+          "Types de routes : réseaux directement connectés, routes statiques, route par défaut, routes dynamiques",
+          "Configuration d'une route statique IPv4 : réseau, masque, adresse du saut suivant ou interface de sortie",
+          "Route par défaut 0.0.0.0/0 pour l'accès à Internet et routes statiques flottantes (distance administrative)",
+          "Distance administrative : comparer les sources de routes (connecté 0, statique 1, OSPF 110, RIP 120)",
+          "Routes statiques IPv6 et activation du routage unicast IPv6",
+          "Résumé de routes statiques pour réduire la taille de la table",
+          "Lecture de show ip route et dépannage avec ping, traceroute et vérification des deux sens"
+        ],
+        "en": [
+          "Router role: routing table, longest-prefix match, next hop",
+          "Route types: directly connected networks, static routes, default route, dynamic routes",
+          "Configuring an IPv4 static route: network, mask, next-hop address or exit interface",
+          "Default route 0.0.0.0/0 for Internet access and floating static routes (administrative distance)",
+          "Administrative distance: ranking route sources (connected 0, static 1, OSPF 110, RIP 120)",
+          "IPv6 static routes and enabling IPv6 unicast routing",
+          "Static route summarization to shrink the routing table",
+          "Reading show ip route and troubleshooting with ping, traceroute and checking both directions"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Topologie de trois routeurs en ligne avec réseaux et routes statiques annotés",
+          "Exemple de table de routage avec codes C, L, S et S*",
+          "Réseau d'une agence avec route par défaut vers le fournisseur d'accès"
+        ],
+        "en": [
+          "Three routers in a row with networks and annotated static routes",
+          "Sample routing table with codes C, L, S and S*",
+          "Branch network with a default route toward the ISP"
+        ]
+      }
+    },
+    "ue216-02": {
+      "points": {
+        "fr": [
+          "Pourquoi le routage dynamique : adaptation aux pannes, passage à l'échelle, moins de maintenance",
+          "Protocoles intérieurs (IGP) et extérieurs (EGP) ; notion de système autonome",
+          "Vecteur de distance (RIP, EIGRP) et état de liens (OSPF, IS-IS) : principes et différences",
+          "Métriques : nombre de sauts pour RIP, coût fondé sur la bande passante pour OSPF",
+          "RIPv2 : mises à jour périodiques, limite de 15 sauts, problème de boucles et horizon partagé",
+          "OSPFv2 : voisins, échange de LSA, base d'état de liens, algorithme de Dijkstra",
+          "OSPF en une seule aire : router-id, commande network avec masque générique, passive-interface",
+          "Élection du DR et du BDR sur les réseaux multi-accès, aire 0 et notion de multi-aires",
+          "Vérification et dépannage : show ip ospf neighbor, show ip route ospf, causes d'échec d'adjacence"
+        ],
+        "en": [
+          "Why dynamic routing: adapting to failures, scaling, less maintenance",
+          "Interior (IGP) and exterior (EGP) protocols; the autonomous system concept",
+          "Distance vector (RIP, EIGRP) versus link state (OSPF, IS-IS): principles and differences",
+          "Metrics: hop count for RIP, bandwidth-based cost for OSPF",
+          "RIPv2: periodic updates, 15-hop limit, loop problem and split horizon",
+          "OSPFv2: neighbors, LSA exchange, link-state database, Dijkstra algorithm",
+          "Single-area OSPF: router ID, network command with wildcard mask, passive-interface",
+          "DR and BDR election on multi-access networks, area 0 and the idea of multi-area",
+          "Verification and troubleshooting: show ip ospf neighbor, show ip route ospf, reasons for adjacency failure"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Topologie OSPF mono-aire avec identifiants de routeurs et coûts des liens",
+          "Machine à états d'une adjacence OSPF : Down, Init, 2-Way, ExStart, Exchange, Loading, Full",
+          "Comparaison vecteur de distance et état de liens : ce que chaque routeur annonce"
+        ],
+        "en": [
+          "Single-area OSPF topology with router IDs and link costs",
+          "OSPF adjacency state machine: Down, Init, 2-Way, ExStart, Exchange, Loading, Full",
+          "Distance vector versus link state: what each router advertises"
+        ]
+      }
+    },
+    "ue216-03": {
+      "points": {
+        "fr": [
+          "Pénurie d'adresses IPv4 et adresses privées RFC 1918 (10/8, 172.16/12, 192.168/16)",
+          "Principe de NAT : réécrire les adresses dans l'en-tête IP à la frontière du réseau",
+          "Terminologie : inside local, inside global, outside local, outside global",
+          "NAT statique : correspondance un pour un pour publier un serveur interne",
+          "NAT dynamique : réserve d'adresses publiques attribuées à la demande",
+          "PAT (surcharge) : plusieurs hôtes derrière une adresse, distinction par les numéros de port source",
+          "Configuration : interfaces inside et outside, liste d'accès des adresses à traduire, ip nat inside source",
+          "Vérification : show ip nat translations et statistiques ; limites (protocoles intégrant des adresses, connexions entrantes)",
+          "NAT64 et lien avec la transition vers IPv6"
+        ],
+        "en": [
+          "IPv4 address shortage and RFC 1918 private addresses (10/8, 172.16/12, 192.168/16)",
+          "NAT principle: rewriting addresses in the IP header at the network border",
+          "Terminology: inside local, inside global, outside local, outside global",
+          "Static NAT: one-to-one mapping to publish an internal server",
+          "Dynamic NAT: pool of public addresses assigned on demand",
+          "PAT (overload): many hosts behind one address, told apart by source port numbers",
+          "Configuration: inside and outside interfaces, access list of addresses to translate, ip nat inside source",
+          "Verification: show ip nat translations and statistics; limits (protocols embedding addresses, inbound connections)",
+          "NAT64 and the link with the move to IPv6"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Réseau privé, routeur NAT et Internet avec adresses avant et après traduction",
+          "Table de traduction PAT avec adresses et ports internes et externes",
+          "Publication d'un serveur web interne par NAT statique"
+        ],
+        "en": [
+          "Private network, NAT router and Internet with addresses before and after translation",
+          "PAT translation table with inside and outside addresses and ports",
+          "Publishing an internal web server with static NAT"
+        ]
+      }
+    },
+    "ue216-04": {
+      "points": {
+        "fr": [
+          "Définition d'un WAN et différences avec un LAN : opérateur, débit, coût, étendue géographique",
+          "Topologies WAN : point à point, hub and spoke, maillage complet et partiel",
+          "Technologies de liaison : ligne louée, MPLS, Metro Ethernet, VSAT, réseaux mobiles 4G/5G, fibre",
+          "Commutation de circuits et de paquets, VPN IPsec et tunnels GRE pour relier des sites via Internet",
+          "Encapsulation et protocole PPP : authentification PAP et CHAP, PPPoE pour l'accès ADSL",
+          "Équipements : CSU/DSU, modem, routeur de bordure, notions de CE et PE",
+          "Accès Internet en entreprise : double liaison, redondance et choix du fournisseur",
+          "Contexte camerounais et africain : câbles sous-marins, points d'échange Internet, coût de la bande passante"
+        ],
+        "en": [
+          "WAN definition and differences from a LAN: carrier, speed, cost, geographic reach",
+          "WAN topologies: point-to-point, hub and spoke, full and partial mesh",
+          "Link technologies: leased line, MPLS, Metro Ethernet, VSAT, 4G/5G mobile networks, fiber",
+          "Circuit versus packet switching, IPsec VPNs and GRE tunnels to link sites over the Internet",
+          "Encapsulation and PPP: PAP and CHAP authentication, PPPoE for DSL access",
+          "Equipment: CSU/DSU, modem, edge router, CE and PE notions",
+          "Enterprise Internet access: dual links, redundancy and provider choice",
+          "Cameroon and Africa context: submarine cables, Internet exchange points, cost of bandwidth"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Trois topologies WAN : point à point, hub and spoke, maillage complet",
+          "Siège et deux agences reliés par des tunnels VPN IPsec à travers Internet",
+          "Chaîne de liaison : site client, équipement CE, nuage de l'opérateur avec PE, autre site"
+        ],
+        "en": [
+          "Three WAN topologies: point-to-point, hub and spoke, full mesh",
+          "Head office and two branches linked by IPsec VPN tunnels across the Internet",
+          "Link chain: customer site, CE device, carrier cloud with PE, other site"
+        ]
+      }
+    },
+    "ue216-05": {
+      "points": {
+        "fr": [
+          "Rôle d'une liste de contrôle d'accès (ACL) : filtrer le trafic selon adresses, protocoles et ports",
+          "ACL standard (adresse source) et étendue (source, destination, protocole, port) ; ACL numérotées et nommées",
+          "Règles de fonctionnement : lecture de haut en bas, première correspondance, refus implicite en fin de liste",
+          "Masque générique (wildcard) et placement : standard près de la destination, étendue près de la source",
+          "Application sur une interface avec ip access-group, sens entrant ou sortant, et vérification avec show access-lists",
+          "Restreindre l'accès distant aux lignes VTY avec une ACL",
+          "Menaces de couche 2 : saturation de la table MAC, usurpation DHCP, ARP spoofing, VLAN hopping",
+          "Contre-mesures : sécurité des ports (port security), DHCP snooping, inspection ARP dynamique, désactivation des ports inutilisés"
+        ],
+        "en": [
+          "Role of an access control list (ACL): filtering traffic by address, protocol and port",
+          "Standard (source address) and extended (source, destination, protocol, port) ACLs; numbered and named ACLs",
+          "How they work: top-down reading, first match, implicit deny at the end",
+          "Wildcard mask and placement: standard near the destination, extended near the source",
+          "Applying on an interface with ip access-group, inbound or outbound, and checking with show access-lists",
+          "Restricting remote access to VTY lines with an ACL",
+          "Layer 2 threats: MAC table flooding, DHCP spoofing, ARP spoofing, VLAN hopping",
+          "Countermeasures: port security, DHCP snooping, dynamic ARP inspection, shutting down unused ports"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme de décision d'une ACL : lecture des règles, correspondance, autorisation ou refus implicite",
+          "Réseau avec ACL étendue placée près de la source et ACL standard près de la destination",
+          "Attaque par faux serveur DHCP bloquée par un port non fiable"
+        ],
+        "en": [
+          "ACL decision flowchart: rule reading, match, permit or implicit deny",
+          "Network with an extended ACL near the source and a standard ACL near the destination",
+          "Rogue DHCP server attack blocked by an untrusted port"
+        ]
+      }
+    },
+    "ue216-06": {
+      "points": {
+        "fr": [
+          "Principes du sans-fil : ondes radio, bandes 2,4 GHz et 5 GHz, canaux, interférences et chevauchement",
+          "Normes IEEE 802.11 : a, b, g, n, ac, ax (Wi-Fi 6), débits et portées comparés",
+          "Composants : point d'accès, SSID, BSS et ESS, modes infrastructure et ad hoc",
+          "Contrôleur de réseau sans fil (WLC), point d'accès léger et tunnel CAPWAP, point d'accès autonome",
+          "Accès au support : CSMA/CA, trames d'acquittement, nœud caché",
+          "Sécurité : WEP abandonné, WPA2 (AES-CCMP), WPA3, mode personnel (clé partagée) et entreprise (802.1X avec RADIUS)",
+          "Itinérance, couverture et planification de site : emplacement des points d'accès et recouvrement des cellules",
+          "Dépannage : signal faible, canal saturé, mauvais mot de passe, DHCP indisponible"
+        ],
+        "en": [
+          "Wireless principles: radio waves, 2.4 GHz and 5 GHz bands, channels, interference and overlap",
+          "IEEE 802.11 standards: a, b, g, n, ac, ax (Wi-Fi 6), speeds and ranges compared",
+          "Components: access point, SSID, BSS and ESS, infrastructure and ad hoc modes",
+          "Wireless LAN controller (WLC), lightweight access point and CAPWAP tunnel, autonomous access point",
+          "Medium access: CSMA/CA, acknowledgment frames, hidden node problem",
+          "Security: WEP deprecated, WPA2 (AES-CCMP), WPA3, personal (pre-shared key) and enterprise (802.1X with RADIUS) modes",
+          "Roaming, coverage and site survey: access point placement and cell overlap",
+          "Troubleshooting: weak signal, congested channel, wrong password, DHCP unavailable"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Canaux non chevauchants 1, 6 et 11 de la bande 2,4 GHz",
+          "Architecture avec contrôleur sans fil, points d'accès légers et tunnels CAPWAP",
+          "Cellules de couverture de plusieurs points d'accès avec zone de recouvrement pour l'itinérance"
+        ],
+        "en": [
+          "Non-overlapping channels 1, 6 and 11 of the 2.4 GHz band",
+          "Architecture with wireless controller, lightweight access points and CAPWAP tunnels",
+          "Coverage cells of several access points with an overlap zone for roaming"
+        ]
+      }
+    },
+    "ue216-07": {
+      "points": {
+        "fr": [
+          "Virtualisation des serveurs : hyperviseurs de type 1 et de type 2, machines virtuelles et conteneurs",
+          "Réseaux virtuels : commutateur virtuel, VLAN et VXLAN, interfaces virtuelles de machines",
+          "Infonuagique : modèles IaaS, PaaS, SaaS et déploiements public, privé, hybride",
+          "Plans de contrôle et de données : séparation du contrôle et de la retransmission",
+          "SDN : contrôleur centralisé, API nord et sud, protocole OpenFlow",
+          "Automatisation et programmabilité : API REST, formats JSON et XML, NETCONF et RESTCONF",
+          "Outils de gestion de configuration : Ansible, Puppet, Terraform, notion d'infrastructure en tant que code",
+          "Réseaux pilotés par l'intention et avantages : cohérence, rapidité de déploiement, moins d'erreurs manuelles"
+        ],
+        "en": [
+          "Server virtualization: type 1 and type 2 hypervisors, virtual machines and containers",
+          "Virtual networking: virtual switch, VLAN and VXLAN, virtual machine interfaces",
+          "Cloud computing: IaaS, PaaS, SaaS models and public, private, hybrid deployments",
+          "Control and data planes: separating control from forwarding",
+          "SDN: centralized controller, northbound and southbound APIs, OpenFlow protocol",
+          "Automation and programmability: REST APIs, JSON and XML formats, NETCONF and RESTCONF",
+          "Configuration management tools: Ansible, Puppet, Terraform, the infrastructure-as-code idea",
+          "Intent-based networking and benefits: consistency, deployment speed, fewer manual errors"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Hyperviseurs de type 1 et de type 2 avec leurs couches matérielles et logicielles",
+          "Architecture SDN : applications, contrôleur, commutateurs reliés par API nord et sud",
+          "Plan de contrôle et plan de données dans un équipement réseau traditionnel et en SDN"
+        ],
+        "en": [
+          "Type 1 and type 2 hypervisors with their hardware and software layers",
+          "SDN architecture: applications, controller, switches linked by northbound and southbound APIs",
+          "Control plane and data plane in a traditional network device and in SDN"
+        ]
+      }
+    },
+    "ue216-08": {
+      "points": {
+        "fr": [
+          "Démarche de conception : besoins, contraintes, budget, croissance prévue, documentation des exigences",
+          "Modèle hiérarchique à trois couches : accès, distribution, cœur ; cœur réduit pour un petit site",
+          "Principes de conception : hiérarchie, modularité, résilience et flexibilité",
+          "Plan d'adressage IP et découpage en sous-réseaux, VLAN par service et plan de nommage",
+          "Redondance : liens et équipements doublés, STP ou agrégation, protocoles de redondance de passerelle",
+          "Choix des équipements, du câblage (cuivre, fibre) et dimensionnement de la bande passante",
+          "Services transverses : bloc de services (DHCP, DNS, serveurs), DMZ, accès Wi-Fi et sortie Internet",
+          "Sécurité, supervision et sauvegarde, puis tests et documentation du réseau (schéma logique et physique)"
+        ],
+        "en": [
+          "Design approach: requirements, constraints, budget, expected growth, requirements documentation",
+          "Three-tier hierarchical model: access, distribution, core; collapsed core for a small site",
+          "Design principles: hierarchy, modularity, resiliency and flexibility",
+          "IP addressing plan and subnetting, VLAN per department and naming plan",
+          "Redundancy: duplicated links and devices, STP or link aggregation, gateway redundancy protocols",
+          "Choosing equipment, cabling (copper, fiber) and sizing bandwidth",
+          "Shared services: services block (DHCP, DNS, servers), DMZ, Wi-Fi access and Internet exit",
+          "Security, monitoring and backup, then testing and network documentation (logical and physical diagrams)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Modèle à trois couches : cœur, distribution, accès avec liens redondants",
+          "Modèle à cœur réduit pour un petit établissement",
+          "Plan d'adressage et de VLAN par bâtiment et par service",
+          "Schéma physique d'un campus avec salles de brassage et liaisons en fibre"
+        ],
+        "en": [
+          "Three-tier model: core, distribution, access with redundant links",
+          "Collapsed-core model for a small institution",
+          "Addressing and VLAN plan per building and department",
+          "Physical diagram of a campus with wiring closets and fiber links"
+        ]
+      }
+    }
+  }
+}

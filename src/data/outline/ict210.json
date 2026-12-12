@@ -1,0 +1,451 @@
+{
+  "ue": "ict210",
+  "refs": [
+    {
+      "title": "CMU 15-721 Advanced Database Systems (Fall 2025)",
+      "url": "https://csd.cs.cmu.edu/course/15721/f25",
+      "fr": "Plan d’un cours universitaire de bases de données avancées : optimisation, indexation, concurrence, reprise, systèmes répartis.",
+      "en": "Outline of a university advanced database course: optimization, indexing, concurrency, recovery, distributed systems."
+    },
+    {
+      "title": "PostgreSQL documentation : Window Functions",
+      "url": "https://postgresql.org/docs/18/tutorial-window.html",
+      "fr": "Tutoriel officiel sur les fonctions de fenêtrage (OVER, PARTITION BY, ORDER BY, cadre de fenêtre).",
+      "en": "Official tutorial on window functions (OVER, PARTITION BY, ORDER BY, window frames)."
+    },
+    {
+      "title": "PostgreSQL wiki : CTEReadme",
+      "url": "https://wiki.postgresql.org/wiki/CTEReadme",
+      "fr": "Explique les expressions de table communes (WITH) et les requêtes récursives avec un exemple hiérarchique.",
+      "en": "Explains common table expressions (WITH) and recursive queries with a hierarchy example."
+    },
+    {
+      "title": "Oracle Database PL/SQL Language Reference : Main Features of PL/SQL",
+      "url": "https://docs.oracle.com/en/database/oracle/oracle-database/23/lnpls/main-features-pl-sql.html",
+      "fr": "Présentation officielle de PL/SQL : blocs, sous-programmes, paquetages, déclencheurs, curseurs, exceptions, collections.",
+      "en": "Official overview of PL/SQL: blocks, subprograms, packages, triggers, cursors, exceptions, collections."
+    },
+    {
+      "title": "MongoDB Manual : Data Modeling",
+      "url": "https://www.mongodb.com/docs/manual/core/data-modeling/",
+      "fr": "Principes de modélisation documentaire : imbrication ou référence selon les accès, types de relations.",
+      "en": "Document modeling principles: embedding versus referencing based on access patterns, relationship types."
+    }
+  ],
+  "chapters": {
+    "ict210-01": {
+      "points": {
+        "fr": [
+          "Rappel : jointures internes, externes, croisées et auto-jointures",
+          "Sous-requêtes scalaires, corrélées, EXISTS et IN, et leurs pièges (NULL)",
+          "Agrégation avancée : GROUP BY, HAVING, GROUPING SETS, ROLLUP et CUBE",
+          "Fonctions de fenêtrage : OVER, PARTITION BY, ORDER BY et cadre de fenêtre",
+          "Classements et décalages : ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD",
+          "Expressions de table communes (WITH) pour structurer une requête complexe",
+          "Requêtes récursives (WITH RECURSIVE) pour parcourir hiérarchies et graphes",
+          "Opérateurs ensemblistes UNION, INTERSECT, EXCEPT et gestion des valeurs NULL"
+        ],
+        "en": [
+          "Review: inner, outer, cross joins and self-joins",
+          "Scalar and correlated subqueries, EXISTS versus IN, and NULL pitfalls",
+          "Advanced aggregation: GROUP BY, HAVING, GROUPING SETS, ROLLUP and CUBE",
+          "Window functions: OVER, PARTITION BY, ORDER BY and the window frame",
+          "Ranking and offsets: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD",
+          "Common table expressions (WITH) to structure a complex query",
+          "Recursive queries (WITH RECURSIVE) to walk hierarchies and graphs",
+          "Set operators UNION, INTERSECT, EXCEPT and NULL handling"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de Venn des types de jointures (interne, gauche, droite, complète)",
+          "Fenêtre de calcul : partitions et cadre glissant sur un tableau de lignes",
+          "Itérations d’une CTE récursive sur un organigramme"
+        ],
+        "en": [
+          "Venn diagram of join types (inner, left, right, full)",
+          "Window computation: partitions and a sliding frame over a table of rows",
+          "Iterations of a recursive CTE over an org chart"
+        ]
+      }
+    },
+    "ict210-02": {
+      "points": {
+        "fr": [
+          "Structure d’un bloc PL/SQL : DECLARE, BEGIN, EXCEPTION, END",
+          "Variables, constantes et types ancrés %TYPE et %ROWTYPE",
+          "Structures de contrôle : IF, CASE, boucles LOOP, WHILE et FOR",
+          "Curseurs implicites et explicites, attributs %FOUND et %ROWCOUNT",
+          "Procédures et fonctions stockées, paramètres IN, OUT et IN OUT",
+          "Gestion des exceptions : prédéfinies, définies par l’utilisateur, RAISE",
+          "Paquetages : spécification et corps, intérêt pour l’encapsulation",
+          "Déclencheurs (triggers) BEFORE et AFTER, niveau ligne ou instruction",
+          "Collections et traitement en masse : BULK COLLECT et FORALL"
+        ],
+        "en": [
+          "Structure of a PL/SQL block: DECLARE, BEGIN, EXCEPTION, END",
+          "Variables, constants and anchored types %TYPE and %ROWTYPE",
+          "Control structures: IF, CASE, LOOP, WHILE and FOR loops",
+          "Implicit and explicit cursors, %FOUND and %ROWCOUNT attributes",
+          "Stored procedures and functions, IN, OUT and IN OUT parameters",
+          "Exception handling: predefined, user-defined, RAISE",
+          "Packages: specification and body, benefits for encapsulation",
+          "Triggers BEFORE and AFTER, row-level or statement-level",
+          "Collections and bulk processing: BULK COLLECT and FORALL"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme d’exécution d’un bloc PL/SQL avec traitement d’exception",
+          "Cycle de vie d’un curseur explicite : OPEN, FETCH, CLOSE",
+          "Schéma d’un paquetage : spécification publique et corps privé"
+        ],
+        "en": [
+          "Flowchart of a PL/SQL block execution with exception handling",
+          "Life cycle of an explicit cursor: OPEN, FETCH, CLOSE",
+          "Package diagram: public specification and private body"
+        ]
+      }
+    },
+    "ict210-03": {
+      "points": {
+        "fr": [
+          "Stockage sur disque : pages (blocs), fichiers de données, tas et enregistrements",
+          "Coût d’accès : lecture séquentielle contre aléatoire, rôle du tampon (buffer)",
+          "Index dense et clairsemé, index primaire et secondaire",
+          "Arbres B et B+ : structure, recherche, insertion, éclatement de nœuds",
+          "Index de hachage : fonction de hachage, collisions, requêtes d’égalité seulement",
+          "Index composites : ordre des colonnes et règle du préfixe gauche",
+          "Index bitmap, index couvrants et index partiels",
+          "Index en pratique : CREATE INDEX, coût en écriture, quand ne pas indexer",
+          "Partitionnement de tables : par intervalle, liste ou hachage"
+        ],
+        "en": [
+          "Disk storage: pages (blocks), data files, heaps and records",
+          "Access cost: sequential versus random reads, role of the buffer pool",
+          "Dense and sparse indexes, primary and secondary indexes",
+          "B-trees and B+-trees: structure, search, insertion, node splitting",
+          "Hash indexes: hash function, collisions, equality lookups only",
+          "Composite indexes: column order and the leftmost prefix rule",
+          "Bitmap indexes, covering indexes and partial indexes",
+          "Indexes in practice: CREATE INDEX, write overhead, when not to index",
+          "Table partitioning: by range, list or hash"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arbre B+ à trois niveaux avec feuilles chaînées",
+          "Organisation d’une page de données : en-tête, emplacements, enregistrements",
+          "Fonction de hachage répartissant des clés dans des seaux"
+        ],
+        "en": [
+          "Three-level B+-tree with linked leaf nodes",
+          "Layout of a data page: header, slot array, records",
+          "Hash function spreading keys into buckets"
+        ]
+      }
+    },
+    "ict210-04": {
+      "points": {
+        "fr": [
+          "Étapes du traitement : analyse syntaxique, réécriture, optimisation, exécution",
+          "Algèbre relationnelle : sélection, projection, jointure, et règles d’équivalence",
+          "Heuristiques : pousser les sélections et projections vers les feuilles",
+          "Algorithmes de jointure : boucles imbriquées, tri-fusion, hachage",
+          "Estimation de coût : statistiques, cardinalité, sélectivité des prédicats",
+          "Choix du plan : ordre des jointures et optimisation fondée sur le coût",
+          "Lire un plan d’exécution avec EXPLAIN et EXPLAIN ANALYZE",
+          "Réécrire une requête lente : éviter les fonctions sur colonnes indexées, SELECT *",
+          "Pipeline de calcul, matérialisation et opérateurs bloquants"
+        ],
+        "en": [
+          "Processing steps: parsing, rewriting, optimization, execution",
+          "Relational algebra: selection, projection, join, and equivalence rules",
+          "Heuristics: push selections and projections toward the leaves",
+          "Join algorithms: nested loop, sort-merge, hash join",
+          "Cost estimation: statistics, cardinality, predicate selectivity",
+          "Plan choice: join ordering and cost-based optimization",
+          "Reading an execution plan with EXPLAIN and EXPLAIN ANALYZE",
+          "Rewriting a slow query: avoid functions on indexed columns, SELECT *",
+          "Pipelining, materialization and blocking operators"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arbre d’algèbre relationnelle avant et après optimisation",
+          "Chaîne de traitement d’une requête de l’analyseur à l’exécuteur",
+          "Arbre d’un plan d’exécution avec coûts estimés"
+        ],
+        "en": [
+          "Relational algebra tree before and after optimization",
+          "Query processing pipeline from parser to executor",
+          "Execution plan tree with estimated costs"
+        ]
+      }
+    },
+    "ict210-05": {
+      "points": {
+        "fr": [
+          "Rappel du modèle entité-association et passage au schéma relationnel",
+          "Associations ternaires et attributs d’association",
+          "Spécialisation et généralisation : héritage, disjonction, couverture",
+          "Traductions de l’héritage en tables : table unique, tables par classe, tables par feuille",
+          "Normalisation : dépendances fonctionnelles, 1FN, 2FN, 3FN et FNBC",
+          "Dénormalisation raisonnée pour la performance et ses risques",
+          "Modèle relationnel-objet : types structurés, tableaux et JSON dans une table",
+          "Modélisation temporelle et historisation des données",
+          "Contraintes d’intégrité avancées : CHECK, clés étrangères, assertions"
+        ],
+        "en": [
+          "Review of the entity-relationship model and mapping to relational schema",
+          "Ternary relationships and relationship attributes",
+          "Specialization and generalization: inheritance, disjointness, completeness",
+          "Mapping inheritance to tables: single table, table per class, table per leaf",
+          "Normalization: functional dependencies, 1NF, 2NF, 3NF and BCNF",
+          "Deliberate denormalization for performance and its risks",
+          "Object-relational model: structured types, arrays and JSON in a table",
+          "Temporal modeling and data history",
+          "Advanced integrity constraints: CHECK, foreign keys, assertions"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme entité-association étendu avec spécialisation (triangle ISA)",
+          "Trois schémas relationnels possibles pour une même hiérarchie d’héritage",
+          "Décomposition d’une relation vers la 3FN"
+        ],
+        "en": [
+          "Extended entity-relationship diagram with specialization (ISA triangle)",
+          "Three possible relational schemas for the same inheritance hierarchy",
+          "Decomposition of a relation into 3NF"
+        ]
+      }
+    },
+    "ict210-06": {
+      "points": {
+        "fr": [
+          "Propriétés ACID : atomicité, cohérence, isolation, durabilité",
+          "Ordonnancements : sérialisables, conflits, graphe de précédence",
+          "Verrouillage à deux phases (2PL), verrous partagés et exclusifs",
+          "Interblocage : détection par graphe d’attente, prévention, délai d’expiration",
+          "Niveaux d’isolation SQL : lectures sales, non répétables, fantômes",
+          "Contrôle multiversion (MVCC) et isolation par instantané",
+          "Journalisation : journal de transactions et règle WAL (write-ahead logging)",
+          "Reprise sur panne : points de contrôle, REDO et UNDO (idée d’ARIES)",
+          "Sauvegardes et restauration à un instant donné (point-in-time recovery)"
+        ],
+        "en": [
+          "ACID properties: atomicity, consistency, isolation, durability",
+          "Schedules: serializable, conflicts, precedence graph",
+          "Two-phase locking (2PL), shared and exclusive locks",
+          "Deadlock: wait-for graph detection, prevention, timeouts",
+          "SQL isolation levels: dirty, non-repeatable and phantom reads",
+          "Multiversion concurrency control (MVCC) and snapshot isolation",
+          "Logging: transaction log and the write-ahead logging (WAL) rule",
+          "Crash recovery: checkpoints, REDO and UNDO (the ARIES idea)",
+          "Backups and point-in-time recovery"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Graphe de précédence avec cycle révélant un ordonnancement non sérialisable",
+          "Graphe d’attente illustrant un interblocage",
+          "Chronologie d’une panne avec points de contrôle, REDO et UNDO"
+        ],
+        "en": [
+          "Precedence graph with a cycle revealing a non-serializable schedule",
+          "Wait-for graph illustrating a deadlock",
+          "Crash timeline with checkpoints, REDO and UNDO"
+        ]
+      }
+    },
+    "ict210-07": {
+      "points": {
+        "fr": [
+          "Motivations : performance, disponibilité, autonomie des sites, volume",
+          "Architectures : partagé-rien, disque partagé, client-serveur, pair à pair",
+          "Fragmentation horizontale, verticale et mixte, règles de correction",
+          "Allocation et réplication des fragments, transparence pour l’utilisateur",
+          "Requêtes réparties : semi-jointure et minimisation des transferts réseau",
+          "Validation en deux phases (2PC) : préparation, décision, limites en cas de panne",
+          "Réplication maître-esclave et multi-maître, cohérence forte ou à terme",
+          "Théorème CAP et compromis entre cohérence et disponibilité",
+          "Partitionnement (sharding) par clé ou par hachage"
+        ],
+        "en": [
+          "Motivations: performance, availability, site autonomy, volume",
+          "Architectures: shared-nothing, shared-disk, client-server, peer-to-peer",
+          "Horizontal, vertical and hybrid fragmentation, correctness rules",
+          "Fragment allocation and replication, transparency for the user",
+          "Distributed queries: semijoin and minimizing network transfers",
+          "Two-phase commit (2PC): prepare, decide, limits when failures occur",
+          "Primary-replica and multi-primary replication, strong versus eventual consistency",
+          "CAP theorem and the trade-off between consistency and availability",
+          "Sharding by key or by hash"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Relation fragmentée horizontalement et verticalement sur trois sites",
+          "Diagramme de séquence du protocole de validation en deux phases",
+          "Triangle CAP et positionnement de quelques systèmes"
+        ],
+        "en": [
+          "Relation fragmented horizontally and vertically across three sites",
+          "Sequence diagram of the two-phase commit protocol",
+          "CAP triangle and the placement of a few systems"
+        ]
+      }
+    },
+    "ict210-08": {
+      "points": {
+        "fr": [
+          "Différence entre OLTP (transactionnel) et OLAP (analytique)",
+          "Entrepôt de données : sujet, intégré, historisé, non volatil",
+          "Modèle dimensionnel : table de faits, dimensions et mesures",
+          "Schémas en étoile et en flocon, choix de la granularité",
+          "Processus ETL : extraction, transformation, chargement, qualité des données",
+          "Cube OLAP et opérations : roll-up, drill-down, slice, dice, pivot",
+          "Requêtes analytiques en SQL : ROLLUP, CUBE, fonctions de fenêtrage",
+          "Vues matérialisées et agrégats précalculés",
+          "Magasins de données (data marts), lacs de données et tableaux de bord"
+        ],
+        "en": [
+          "Difference between OLTP (transactional) and OLAP (analytical)",
+          "Data warehouse: subject-oriented, integrated, time-variant, non-volatile",
+          "Dimensional model: fact table, dimensions and measures",
+          "Star and snowflake schemas, choosing the grain",
+          "ETL process: extract, transform, load, data quality",
+          "OLAP cube and operations: roll-up, drill-down, slice, dice, pivot",
+          "Analytical SQL: ROLLUP, CUBE, window functions",
+          "Materialized views and precomputed aggregates",
+          "Data marts, data lakes and dashboards"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma en étoile : table de faits centrale et dimensions",
+          "Chaîne ETL : sources, zone de transit, entrepôt, outils de restitution",
+          "Cube OLAP à trois dimensions avec opérations de tranche et de forage"
+        ],
+        "en": [
+          "Star schema: central fact table and dimensions",
+          "ETL pipeline: sources, staging area, warehouse, reporting tools",
+          "Three-dimensional OLAP cube with slice and drill operations"
+        ]
+      }
+    },
+    "ict210-09": {
+      "points": {
+        "fr": [
+          "Pourquoi le NoSQL : volume, variété, vitesse, souplesse du schéma",
+          "Quatre familles : clé-valeur, documents, colonnes larges, graphes",
+          "Modèle documentaire MongoDB : documents BSON, collections, champ _id",
+          "Opérations CRUD : insertOne, find, updateOne, deleteOne et opérateurs de requête",
+          "Modélisation : imbriquer ou référencer selon les schémas d’accès",
+          "Pipeline d’agrégation : $match, $group, $project, $sort, $lookup",
+          "Index MongoDB et plan de requête avec explain",
+          "Propriétés BASE, cohérence à terme, théorème CAP",
+          "Réplication (jeux de réplicas) et partitionnement (sharding) dans MongoDB"
+        ],
+        "en": [
+          "Why NoSQL: volume, variety, velocity, schema flexibility",
+          "Four families: key-value, document, wide-column, graph",
+          "MongoDB document model: BSON documents, collections, the _id field",
+          "CRUD operations: insertOne, find, updateOne, deleteOne and query operators",
+          "Modeling: embed or reference depending on access patterns",
+          "Aggregation pipeline: $match, $group, $project, $sort, $lookup",
+          "MongoDB indexes and query plans with explain",
+          "BASE properties, eventual consistency, CAP theorem",
+          "Replication (replica sets) and sharding in MongoDB"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Comparaison d’une commande en tables relationnelles et en document imbriqué",
+          "Pipeline d’agrégation MongoDB en étapes successives",
+          "Jeu de réplicas : primaire, secondaires et élection"
+        ],
+        "en": [
+          "An order as relational tables versus one embedded document",
+          "MongoDB aggregation pipeline as successive stages",
+          "Replica set: primary, secondaries and election"
+        ]
+      }
+    },
+    "ict210-10": {
+      "points": {
+        "fr": [
+          "Rôle d’un administrateur de bases de données (DBA) et tâches courantes",
+          "Utilisateurs, rôles et privilèges : GRANT, REVOKE, moindre privilège",
+          "Injection SQL : principe, requêtes paramétrées comme parade",
+          "Chiffrement des données au repos et en transit, masquage des données sensibles",
+          "Audit et journalisation des accès",
+          "Sauvegarde logique et physique, plan de restauration testé",
+          "Surveillance : requêtes lentes, verrous, utilisation du disque et de la mémoire",
+          "Réglage des performances : index, statistiques, paramètres du serveur, pool de connexions",
+          "Maintenance : VACUUM, reconstruction d’index, mises à jour de version"
+        ],
+        "en": [
+          "Role of a database administrator (DBA) and routine tasks",
+          "Users, roles and privileges: GRANT, REVOKE, least privilege",
+          "SQL injection: principle, parameterized queries as the defense",
+          "Encryption of data at rest and in transit, masking of sensitive data",
+          "Auditing and access logging",
+          "Logical and physical backups, a restore plan that is actually tested",
+          "Monitoring: slow queries, locks, disk and memory usage",
+          "Performance tuning: indexes, statistics, server settings, connection pooling",
+          "Maintenance: VACUUM, index rebuilds, version upgrades"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Matrice rôles-privilèges sur les objets d’une base",
+          "Scénario d’injection SQL et requête paramétrée en regard",
+          "Boucle de réglage : mesurer, diagnostiquer, corriger, vérifier"
+        ],
+        "en": [
+          "Role-privilege matrix over database objects",
+          "SQL injection scenario beside the parameterized query",
+          "Tuning loop: measure, diagnose, fix, verify"
+        ]
+      }
+    },
+    "ict210-11": {
+      "points": {
+        "fr": [
+          "Cadrage : problème, périmètre, jeu de données et critères de réussite",
+          "Conception : modèle conceptuel, schéma relationnel normalisé et dictionnaire des données",
+          "Implémentation SQL : tables, contraintes, index, vues et jeu d’essai réaliste",
+          "Logique métier : procédures, fonctions et déclencheurs",
+          "Volet analytique : requêtes avancées, fenêtrage ou petit entrepôt en étoile",
+          "Volet NoSQL : une collection MongoDB justifiée pour un besoin précis",
+          "Sécurité et exploitation : rôles, sauvegarde, plan d’exécution commenté",
+          "Livrables : scripts versionnés, rapport, démonstration et soutenance"
+        ],
+        "en": [
+          "Scoping: problem, boundaries, dataset and success criteria",
+          "Design: conceptual model, normalized relational schema and data dictionary",
+          "SQL implementation: tables, constraints, indexes, views and realistic test data",
+          "Business logic: procedures, functions and triggers",
+          "Analytical part: advanced queries, window functions or a small star schema",
+          "NoSQL part: a MongoDB collection justified by a specific need",
+          "Security and operations: roles, backup, a commented execution plan",
+          "Deliverables: versioned scripts, report, demo and oral defense"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Architecture du projet : base relationnelle, entrepôt et collection NoSQL",
+          "Diagramme entité-association du cas d’étude",
+          "Diagramme de Gantt des étapes du projet"
+        ],
+        "en": [
+          "Project architecture: relational database, warehouse and NoSQL collection",
+          "Entity-relationship diagram of the case study",
+          "Gantt chart of the project stages"
+        ]
+      }
+    }
+  }
+}

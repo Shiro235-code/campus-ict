@@ -1,0 +1,357 @@
+{
+  "ue": "ict203eng",
+  "refs": [
+    {
+      "title": "Technical English for Computer Science, programme (Ca' Foscari, Venise)",
+      "url": "https://www.unive.it/data/course/521409/programma",
+      "fr": "Programme d'un cours d'anglais technique niveau B2 : définitions, description de processus et de données, relatives, voix passive, présentations orales.",
+      "en": "Syllabus of a B2 technical English course: definitions, describing processes and data, relative clauses, passive voice, oral presentations."
+    },
+    {
+      "title": "SIT110 : Technical English for ICT Studies (University of Split)",
+      "url": "https://www.oss.unist.hr/sites/default/files/dokumenti/courses/language_courses/SIT110_Technical%20English%20for%20ICT%20Studies.pdf",
+      "fr": "Fiche de cours d'anglais pour l'ICT : thèmes (matériel, Internet, sécurité, logiciels), grammaire, formation des mots, CV, lettres et exposés.",
+      "en": "Course sheet for English in ICT: themes (hardware, Internet, security, software), grammar, word formation, CVs, letters and talks."
+    },
+    {
+      "title": "Email Etiquette (Purdue OWL)",
+      "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/email_etiquette.html",
+      "fr": "Règles du courriel professionnel : objet, formule d'appel, corps du message, formule de politesse, ton et erreurs fréquentes.",
+      "en": "Rules for professional email: subject line, greeting, body, closing, tone and frequent mistakes."
+    },
+    {
+      "title": "CEFR can-do statements B1 and B2 (King's College London Language Centre)",
+      "url": "https://www.kcl.ac.uk/language-centre/assets/can-do-statements-cefr.pdf",
+      "fr": "Descripteurs « je peux » du CECR pour comprendre, parler et écrire aux niveaux B1 et B2, utiles pour viser un objectif réaliste.",
+      "en": "CEFR can-do descriptors for listening, reading, speaking and writing at B1 and B2, useful for setting a realistic target."
+    },
+    {
+      "title": "English for IT Professionals (Karlstad University)",
+      "url": "https://www.kau.se/en/education/programmes-and-courses/courses/ISAD28",
+      "fr": "Présentation d'un cours d'anglais pour l'informatique : ateliers d'interaction orale, séminaires de lecture et constitution d'un vocabulaire spécialisé.",
+      "en": "Overview of an English-for-IT course: oral interaction workshops, reading seminars and building specialised vocabulary."
+    }
+  ],
+  "chapters": {
+    "ict203eng-01": {
+      "points": {
+        "fr": [
+          "Saluer et prendre congé : formules formelles et informelles en anglais et en français",
+          "Se présenter : nom, âge, origine, ville, langues parlées (I am from… / Je viens de…)",
+          "Verbe être et verbe avoir au présent : be / have et être / avoir",
+          "Parler de sa filière : année d'études, établissement, matières (I study ICT… / J'étudie les TIC…)",
+          "Exprimer ses goûts et ses projets : I like, I want to / j'aime, je voudrais",
+          "Épeler son nom et son adresse électronique, dire les nombres",
+          "Poser des questions simples : who, what, where, why / qui, quoi, où, pourquoi",
+          "Écouter une présentation et en noter les informations clés"
+        ],
+        "en": [
+          "Greeting and saying goodbye: formal and informal phrases in English and French",
+          "Introducing yourself: name, age, origin, town, languages spoken (I am from… / Je viens de…)",
+          "The verbs be and have in the present tense: be / have and être / avoir",
+          "Talking about your program: year, institution, subjects (I study ICT… / J'étudie les TIC…)",
+          "Expressing likes and plans: I like, I want to / j'aime, je voudrais",
+          "Spelling your name and email address, saying numbers",
+          "Asking simple questions: who, what, where, why / qui, quoi, où, pourquoi",
+          "Listening to a self-introduction and noting the key facts"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Tableau de conjugaison de be / have et être / avoir au présent",
+          "Modèle de présentation en quatre étapes (salutation, identité, filière, projet)"
+        ],
+        "en": [
+          "Conjugation table of be / have and être / avoir in the present",
+          "Four-step self-introduction model (greeting, identity, program, goal)"
+        ]
+      }
+    },
+    "ict203eng-02": {
+      "points": {
+        "fr": [
+          "Vocabulaire des composants : processor / processeur, RAM / mémoire vive, motherboard / carte mère",
+          "Périphériques d'entrée et de sortie : keyboard, mouse, screen, printer / clavier, souris, écran, imprimante",
+          "Stockage : hard disk, SSD, flash drive / disque dur, disque SSD, clé USB",
+          "Décrire une caractéristique : capacité, vitesse, taille (8 GB of RAM / 8 Go de mémoire vive)",
+          "Comparer deux appareils : faster than, cheaper than / plus rapide que, moins cher que",
+          "Décrire la fonction d'un composant avec to + verbe ou used for + -ing",
+          "Lire une fiche technique d'ordinateur ou de téléphone",
+          "Unités et abréviations : bit, byte, GHz, MB, GB, TB"
+        ],
+        "en": [
+          "Component vocabulary: processor / processeur, RAM / mémoire vive, motherboard / carte mère",
+          "Input and output devices: keyboard, mouse, screen, printer / clavier, souris, écran, imprimante",
+          "Storage: hard disk, SSD, flash drive / disque dur, disque SSD, clé USB",
+          "Describing a feature: capacity, speed, size (8 GB of RAM / 8 Go de mémoire vive)",
+          "Comparing two devices: faster than, cheaper than / plus rapide que, moins cher que",
+          "Describing a component's function with to + verb or used for + -ing",
+          "Reading the spec sheet of a computer or phone",
+          "Units and abbreviations: bit, byte, GHz, MB, GB, TB"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma d'un ordinateur étiqueté dans les deux langues (processeur, mémoire, stockage, périphériques)",
+          "Tableau des comparatifs et superlatifs réguliers et irréguliers"
+        ],
+        "en": [
+          "Computer diagram labelled in both languages (processor, memory, storage, peripherals)",
+          "Table of regular and irregular comparatives and superlatives"
+        ]
+      }
+    },
+    "ict203eng-03": {
+      "points": {
+        "fr": [
+          "Vocabulaire : software / logiciel, application, operating system / système d'exploitation, driver / pilote",
+          "Types de logiciels : open source / libre, proprietary / propriétaire, freeware, commercial",
+          "Verbes d'action des interfaces : install, update, download, open, save / installer, mettre à jour, télécharger",
+          "Donner et comprendre des instructions à l'impératif : Click…, Choose… / Cliquez…, Choisissez…",
+          "Décrire une procédure par étapes : first, then, finally / d'abord, ensuite, enfin",
+          "Voix passive pour décrire un logiciel : is installed, is stored / est installé, est stocké",
+          "Lire un message d'erreur et un mode d'emploi",
+          "Comparer Windows, Linux et Android avec les structures de comparaison"
+        ],
+        "en": [
+          "Vocabulary: software / logiciel, application, operating system / système d'exploitation, driver / pilote",
+          "Software types: open source / libre, proprietary / propriétaire, freeware, commercial",
+          "Interface action verbs: install, update, download, open, save / installer, mettre à jour, télécharger",
+          "Giving and understanding imperative instructions: Click…, Choose… / Cliquez…, Choisissez…",
+          "Describing a procedure in steps: first, then, finally / d'abord, ensuite, enfin",
+          "Passive voice to describe software: is installed, is stored / est installé, est stocké",
+          "Reading an error message and a user manual",
+          "Comparing Windows, Linux and Android with comparison structures"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Couches : matériel, système d'exploitation, applications, utilisateur, avec les termes en deux langues",
+          "Frise d'une installation logicielle avec connecteurs de séquence",
+          "Tableau actif / passif pour dix phrases informatiques"
+        ],
+        "en": [
+          "Layers: hardware, operating system, applications, user, with terms in both languages",
+          "Timeline of a software installation with sequence connectors",
+          "Active / passive table for ten computing sentences"
+        ]
+      }
+    },
+    "ict203eng-04": {
+      "points": {
+        "fr": [
+          "Vocabulaire : network / réseau, router / routeur, server / serveur, bandwidth / débit, Wi-Fi",
+          "Le Web, un navigateur, une adresse URL et un moteur de recherche : expliquer ces notions",
+          "Définir un terme avec « is a… that… » et « est un… qui… » (propositions relatives)",
+          "Décrire un schéma de réseau : is connected to, sends data to / est relié à, envoie des données à",
+          "Présent simple pour les faits généraux et présent continu pour une action en cours",
+          "Parler de l'accès à Internet et de la fracture numérique au Cameroun",
+          "Lire un court article sur un thème réseau et en dégager l'idée principale",
+          "Vocabulaire des réseaux sociaux et du courrier électronique"
+        ],
+        "en": [
+          "Vocabulary: network / réseau, router / routeur, server / serveur, bandwidth / débit, Wi-Fi",
+          "Explaining the Web, a browser, a URL and a search engine",
+          "Defining a term with 'is a… that…' and « est un… qui… » (relative clauses)",
+          "Describing a network diagram: is connected to, sends data to / est relié à, envoie des données à",
+          "Present simple for general facts and present continuous for ongoing actions",
+          "Talking about Internet access and the digital divide in Cameroon",
+          "Reading a short article on a networking topic and finding the main idea",
+          "Vocabulary of social media and email"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Topologie en étoile légendée avec les mots-clés dans les deux langues",
+          "Structure d'une définition : terme, classe, caractéristique distinctive",
+          "Tableau comparatif présent simple et présent continu"
+        ],
+        "en": [
+          "Star topology labelled with key terms in both languages",
+          "Structure of a definition: term, class, distinguishing feature",
+          "Comparison table of present simple and present continuous"
+        ]
+      }
+    },
+    "ict203eng-05": {
+      "points": {
+        "fr": [
+          "Vocabulaire : program / programme, code, variable, loop / boucle, function / fonction, bug",
+          "Les langages de programmation : Python, Java, C, JavaScript, présentés dans les deux langues",
+          "Décrire un algorithme : if / si, else / sinon, while / tant que, for each / pour chaque",
+          "Phrases conditionnelles de type 0 et 1 : If the user clicks…, the page loads…",
+          "Parler d'un bug : cause, symptôme et correction (fix, debug / corriger, déboguer)",
+          "Passé simple et present perfect pour raconter un projet : I have built… / J'ai développé…",
+          "Lire une documentation technique et un commentaire de code",
+          "Vocabulaire du cycle de développement : requirements, design, testing, deployment"
+        ],
+        "en": [
+          "Vocabulary: program / programme, code, variable, loop / boucle, function / fonction, bug",
+          "Programming languages: Python, Java, C, JavaScript, introduced in both languages",
+          "Describing an algorithm: if / si, else / sinon, while / tant que, for each / pour chaque",
+          "Zero and first conditional sentences: If the user clicks…, the page loads…",
+          "Talking about a bug: cause, symptom and fix (fix, debug / corriger, déboguer)",
+          "Past simple and present perfect to tell a project story: I have built… / J'ai développé…",
+          "Reading technical documentation and code comments",
+          "Development-cycle vocabulary: requirements, design, testing, deployment"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme d'un algorithme annoté en deux langues",
+          "Frise du cycle de développement avec les verbes au passé",
+          "Tableau des conditionnelles de type 0 et 1"
+        ],
+        "en": [
+          "Flowchart of an algorithm annotated in two languages",
+          "Development-cycle timeline with past-tense verbs",
+          "Table of zero and first conditionals"
+        ]
+      }
+    },
+    "ict203eng-06": {
+      "points": {
+        "fr": [
+          "Vocabulaire : database / base de données, table, row / ligne, column / colonne, record, query / requête",
+          "Les verbes de la donnée : store, retrieve, update, delete / stocker, récupérer, modifier, supprimer",
+          "Lire une requête SQL à voix haute : SELECT name FROM students WHERE… en anglais",
+          "Dénombrables et indénombrables : data, information, a piece of data / des données, une information",
+          "Quantificateurs : many, much, a lot of, few, little / beaucoup de, peu de",
+          "Décrire un graphique ou un tableau : increase, decrease, remain stable / augmenter, diminuer, rester stable",
+          "Chiffres, pourcentages et fractions pour présenter des résultats",
+          "Rédiger deux ou trois phrases de synthèse à partir d'un tableau de données"
+        ],
+        "en": [
+          "Vocabulary: database / base de données, table, row / ligne, column / colonne, record, query / requête",
+          "Data verbs: store, retrieve, update, delete / stocker, récupérer, modifier, supprimer",
+          "Reading a SQL query aloud: SELECT name FROM students WHERE… in English",
+          "Countable and uncountable nouns: data, information, a piece of data / des données, une information",
+          "Quantifiers: many, much, a lot of, few, little / beaucoup de, peu de",
+          "Describing a chart or table: increase, decrease, remain stable / augmenter, diminuer, rester stable",
+          "Numbers, percentages and fractions for presenting results",
+          "Writing two or three summary sentences from a data table"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Table de base de données avec lignes et colonnes légendées dans les deux langues",
+          "Courbe annotée avec le vocabulaire des tendances",
+          "Tableau des mots dénombrables et indénombrables du domaine"
+        ],
+        "en": [
+          "Database table with rows and columns labelled in both languages",
+          "Line chart annotated with trend vocabulary",
+          "Table of countable and uncountable words from the field"
+        ]
+      }
+    },
+    "ict203eng-07": {
+      "points": {
+        "fr": [
+          "Vocabulaire : password / mot de passe, firewall / pare-feu, malware / logiciel malveillant, phishing / hameçonnage, encryption / chiffrement",
+          "Donner des conseils avec should / ought to et devrait / il faut",
+          "Exprimer l'obligation et l'interdiction : must, must not, have to / devoir, ne pas devoir",
+          "Décrire un risque et sa conséquence : if + présent, will + verbe / si + présent, futur",
+          "Expliquer comment reconnaître un courriel d'hameçonnage",
+          "Voix passive pour décrire une attaque : the data was stolen / les données ont été volées",
+          "Lire un avis de sécurité ou une politique d'usage d'un site",
+          "Rédiger une courte mise en garde destinée à des utilisateurs non spécialistes"
+        ],
+        "en": [
+          "Vocabulary: password / mot de passe, firewall / pare-feu, malware / logiciel malveillant, phishing / hameçonnage, encryption / chiffrement",
+          "Giving advice with should / ought to and devrait / il faut",
+          "Expressing obligation and prohibition: must, must not, have to / devoir, ne pas devoir",
+          "Describing a risk and its consequence: if + present, will + verb / si + présent, futur",
+          "Explaining how to recognise a phishing email",
+          "Passive voice to describe an attack: the data was stolen / les données ont été volées",
+          "Reading a security notice or a website usage policy",
+          "Writing a short warning aimed at non-specialist users"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Tableau des verbes modaux de conseil et d'obligation avec équivalents français",
+          "Schéma d'une attaque d'hameçonnage en étapes, légendé dans les deux langues"
+        ],
+        "en": [
+          "Table of modal verbs for advice and obligation with French equivalents",
+          "Step diagram of a phishing attack, labelled in both languages"
+        ]
+      }
+    },
+    "ict203eng-08": {
+      "points": {
+        "fr": [
+          "Structure d'un courriel : objet, formule d'appel, corps, formule de politesse, signature",
+          "Formules d'appel et de clôture selon le destinataire : Dear Sir / Madam, Monsieur / Madame",
+          "Registre formel et informel : éviter les abréviations, les majuscules et les familiarités",
+          "Formuler une demande polie : Could you…? Would it be possible…? / Pourriez-vous…?",
+          "Joindre un fichier, relancer, remercier, s'excuser : formules types dans les deux langues",
+          "Connecteurs logiques : however, therefore, in addition / cependant, donc, de plus",
+          "CV et lettre de motivation pour un stage en informatique",
+          "Relire : orthographe, ponctuation, concision et vérification du champ À"
+        ],
+        "en": [
+          "Structure of an email: subject, greeting, body, closing, signature",
+          "Greetings and closings by recipient: Dear Sir / Madam, Monsieur / Madame",
+          "Formal and informal register: avoiding abbreviations, capitals and over-familiarity",
+          "Making a polite request: Could you…? Would it be possible…? / Pourriez-vous…?",
+          "Attaching a file, following up, thanking, apologising: set phrases in both languages",
+          "Logical connectors: however, therefore, in addition / cependant, donc, de plus",
+          "CV and cover letter for a computing internship",
+          "Proofreading: spelling, punctuation, concision and checking the To field"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Modèle annoté d'un courriel professionnel (objet, appel, corps, clôture, signature)",
+          "Tableau des formules formelles et informelles avec équivalents anglais et français",
+          "Plan d'une lettre de motivation en trois paragraphes"
+        ],
+        "en": [
+          "Annotated model of a professional email (subject, greeting, body, closing, signature)",
+          "Table of formal and informal phrases with English and French equivalents",
+          "Three-paragraph outline of a cover letter"
+        ]
+      }
+    },
+    "ict203eng-09": {
+      "points": {
+        "fr": [
+          "Structure d'un exposé : introduction, plan, développement, conclusion, questions",
+          "Phrases de transition et de balisage : Let's move on to… / Passons à…",
+          "Décrire un projet : objectif, outils, étapes, résultats, difficultés",
+          "Présenter une diapositive : texte court, schéma lisible, regard vers le public",
+          "Prononciation, rythme, intonation et gestion du trac",
+          "Répondre aux questions : reformuler, demander de préciser, admettre qu'on ne sait pas",
+          "Animer une réunion : ouvrir, suivre l'ordre du jour, donner la parole, conclure",
+          "Exprimer accord, désaccord et suggestion : I agree / I'm afraid I disagree / Je suis d'accord",
+          "Rédiger un compte rendu de réunion avec décisions et actions à mener"
+        ],
+        "en": [
+          "Structure of a talk: introduction, outline, body, conclusion, questions",
+          "Transition and signposting phrases: Let's move on to… / Passons à…",
+          "Describing a project: aim, tools, steps, results, difficulties",
+          "Presenting a slide: short text, readable diagram, eye contact with the audience",
+          "Pronunciation, pace, intonation and managing nerves",
+          "Answering questions: rephrasing, asking for clarification, admitting you do not know",
+          "Leading a meeting: opening, following the agenda, giving the floor, closing",
+          "Expressing agreement, disagreement and suggestion: I agree / I'm afraid I disagree / Je suis d'accord",
+          "Writing meeting minutes with decisions and action items"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Plan type d'un exposé en cinq parties avec la durée de chacune",
+          "Exemple de diapositive bien construite en deux langues",
+          "Modèle d'ordre du jour et de compte rendu de réunion"
+        ],
+        "en": [
+          "Five-part talk outline with the time for each part",
+          "Example of a well-built slide in two languages",
+          "Template of a meeting agenda and minutes"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,670 @@
+{
+ "objectives": [
+  {
+   "fr": "Écrire une structure `if` / `elif` / `else` correcte (deux-points, bloc indenté, une seule branche exécutée)",
+   "en": "Write a correct `if` / `elif` / `else` structure (colon, indented block, a single branch executed)"
+  },
+  {
+   "fr": "Construire des expressions booléennes avec comparaisons, `and`, `or`, `not` et expliquer l’évaluation paresseuse (court-circuit)",
+   "en": "Build boolean expressions with comparisons, `and`, `or`, `not` and explain lazy evaluation (short-circuit)"
+  },
+  {
+   "fr": "Prévoir les valeurs « vraies » et « fausses » d’un objet (`0`, `''`, `[]`, `None`)",
+   "en": "Predict the truthy and falsy values of an object (`0`, `''`, `[]`, `None`)"
+  },
+  {
+   "fr": "Choisir entre conditions imbriquées et chaîne d’`elif`, puis utiliser comparaisons chaînées, `in`, `not in`, `is`, `is not`",
+   "en": "Choose between nested conditions and an `elif` chain, then use chained comparisons, `in`, `not in`, `is`, `is not`"
+  },
+  {
+   "fr": "Écrire une expression conditionnelle et une instruction `match` / `case`",
+   "en": "Write a conditional expression and a `match` / `case` statement"
+  },
+  {
+   "fr": "Repérer les erreurs classiques (`=` pour `==`, flottants, branches qui se chevauchent) et valider une condition par les cas limites et une table de vérité",
+   "en": "Spot the classic mistakes (`=` for `==`, floats, overlapping branches) and validate a condition with edge cases and a truth table"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "if / elif / else : faire un choix",
+    "en": "if / elif / else: making a choice"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un programme qui exécute toujours les mêmes lignes est peu utile. Une **condition** permet de choisir quoi faire selon la situation. Python l’exprime avec `if`, suivi d’une expression booléenne, d’un **deux-points** et d’un **bloc indenté** (4 espaces). Les branches `elif` (« sinon si ») ajoutent des cas, et `else` récupère tout le reste.",
+    "en": "A program that always runs the same lines is not very useful. A **condition** lets it choose what to do depending on the situation. Python expresses it with `if`, followed by a boolean expression, a **colon** and an **indented block** (4 spaces). `elif` branches (“else if”) add cases, and `else` catches everything left."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Condition",
+    "en": "Condition"
+   },
+   "text": {
+    "fr": "Expression dont la valeur, vraie ou fausse, décide si un bloc d’instructions s’exécute.",
+    "en": "An expression whose value, true or false, decides whether a block of statements runs."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La règle essentielle : Python teste les conditions **dans l’ordre**, exécute le bloc de la **première** qui est vraie, puis saute tout le reste. Une seule branche s’exécute au plus ; `else`, facultatif, s’exécute si aucune condition n’était vraie.",
+    "en": "The essential rule: Python tests the conditions **in order**, runs the block of the **first** one that is true, then skips all the rest. At most one branch runs; `else`, which is optional, runs if no condition was true."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  S([\"Début\"]) --> C1{\"note >= 16 ?\"}\n  C1 -->|\"oui\"| B1[\"mention = Très bien\"]\n  C1 -->|\"non\"| C2{\"note >= 10 ?\"}\n  C2 -->|\"oui\"| B2[\"mention = Passable\"]\n  C2 -->|\"non\"| B3[\"else : mention = Insuffisant\"]\n  B1 --> F([\"Suite du programme\"])\n  B2 --> F\n  B3 --> F",
+    "en": "flowchart TB\n  S([\"Start\"]) --> C1{\"note >= 16 ?\"}\n  C1 -->|\"yes\"| B1[\"mention = Excellent\"]\n  C1 -->|\"no\"| C2{\"note >= 10 ?\"}\n  C2 -->|\"yes\"| B2[\"mention = Pass\"]\n  C2 -->|\"no\"| B3[\"else: mention = Fail\"]\n  B1 --> F([\"Rest of the program\"])\n  B2 --> F\n  B3 --> F"
+   },
+   "caption": {
+    "fr": "Organigramme d’un if / elif / else",
+    "en": "Flowchart of an if / elif / else"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def mention(note):\n    if note >= 16:\n        return \"Très bien\"\n    elif note >= 14:\n        return \"Bien\"\n    elif note >= 10:\n        return \"Passable\"\n    else:\n        return \"Insuffisant\"\n\nprint(mention(17), mention(12), mention(9.99))   # Très bien Passable Insuffisant",
+   "code_en": "def mention(note):\n    if note >= 16:\n        return \"Excellent\"\n    elif note >= 14:\n        return \"Good\"\n    elif note >= 10:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\nprint(mention(17), mention(12), mention(9.99))   # Excellent Pass Fail",
+   "caption": {
+    "fr": "Une mention selon la note sur 20",
+    "en": "A grade label from a mark out of 20"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Oublier le deux-points ou mal indenter le bloc donne une `SyntaxError` ou une `IndentationError`. Contrairement à d’autres langages, l’indentation fait partie de la syntaxe : c’est elle qui délimite le bloc.",
+    "en": "Forgetting the colon or mis-indenting the block gives a `SyntaxError` or an `IndentationError`. Unlike some other languages, indentation is part of the syntax: it is what delimits the block."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Expressions booléennes et court-circuit",
+    "en": "Boolean expressions and short-circuit"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une condition est une expression qui produit un booléen : comparaisons (`==`, `!=`, `<`, `<=`, `>`, `>=`) combinées avec `and`, `or` et `not`. Voici leurs tables de vérité, où `V` signifie vrai et `F` faux.",
+    "en": "A condition is an expression that produces a boolean: comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`) combined with `and`, `or` and `not`. Here are their truth tables, where `T` means true and `F` false."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "A  B  | A and B | A or B        A | not A\nV  V  |    V    |   V           V |   F\nV  F  |    F    |   V           F |   V\nF  V  |    F    |   V\nF  F  |    F    |   F",
+   "code_en": "A  B  | A and B | A or B        A | not A\nT  T  |    T    |   T           T |   F\nT  F  |    F    |   T           F |   T\nF  T  |    F    |   T\nF  F  |    F    |   F",
+   "caption": {
+    "fr": "Tables de vérité de and, or et not",
+    "en": "Truth tables for and, or and not"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python évalue les opérandes de gauche à droite et **s’arrête dès que le résultat est connu**. C’est le **court-circuit**. Avec `A and B`, si `A` est faux, le résultat est faux quoi que vaille `B` : `B` n’est jamais évalué. Avec `A or B`, si `A` est vrai, `B` est ignoré. Ce n’est pas une subtilité : on s’en sert pour se protéger d’une erreur, comme dans `x != 0 and 10 / x > 2`, qui ne divise jamais par zéro.",
+    "en": "Python evaluates the operands from left to right and **stops as soon as the result is known**. This is **short-circuit** evaluation. With `A and B`, if `A` is false the result is false whatever `B` is: `B` is never evaluated. With `A or B`, if `A` is true, `B` is ignored. This is not a subtlety: it is used to guard against an error, as in `x != 0 and 10 / x > 2`, which never divides by zero."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Évaluation paresseuse (court-circuit)",
+    "en": "Lazy evaluation (short-circuit)"
+   },
+   "text": {
+    "fr": "Principe selon lequel un opérateur logique n’évalue son second opérande que si le premier ne suffit pas à déterminer le résultat. Le résultat de `and` ou de `or` est d’ailleurs l’un des deux **opérandes**, pas forcément un booléen.",
+    "en": "The principle that a logical operator evaluates its second operand only if the first is not enough to determine the result. The result of `and` or `or` is in fact one of the two **operands**, not necessarily a boolean."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  subgraph AND[\"A and B\"]\n    a1{\"A est faux ?\"} -->|\"oui\"| ra[\"résultat : A<br/>B jamais évalué\"]\n    a1 -->|\"non\"| eb[\"évaluer B\"] --> rb[\"résultat : B\"]\n  end\n  subgraph OR[\"A or B\"]\n    o1{\"A est vrai ?\"} -->|\"oui\"| ro[\"résultat : A<br/>B jamais évalué\"]\n    o1 -->|\"non\"| ob[\"évaluer B\"] --> rob[\"résultat : B\"]\n  end",
+    "en": "flowchart LR\n  subgraph AND[\"A and B\"]\n    a1{\"A is false?\"} -->|\"yes\"| ra[\"result: A<br/>B never evaluated\"]\n    a1 -->|\"no\"| eb[\"evaluate B\"] --> rb[\"result: B\"]\n  end\n  subgraph OR[\"A or B\"]\n    o1{\"A is true?\"} -->|\"yes\"| ro[\"result: A<br/>B never evaluated\"]\n    o1 -->|\"no\"| ob[\"evaluate B\"] --> rob[\"result: B\"]\n  end"
+   },
+   "caption": {
+    "fr": "Court-circuit de and et de or",
+    "en": "Short-circuit of and and or"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "x = 0\nprint(x != 0 and 10 / x > 2)       # False  (aucune division par zéro)\n\ndef f():\n    print(\"f appelée\")\n    return True\n\nprint(False and f())               # False  (f n'est pas appelée)\nprint(True and f())                # f appelée, puis True\nprint(True or f())                 # True   (f n'est pas appelée)\nprint(\"\" or \"Anonyme\", 0 and 5, 3 and 5)   # Anonyme 0 5",
+   "code_en": "x = 0\nprint(x != 0 and 10 / x > 2)       # False  (no division by zero)\n\ndef f():\n    print(\"f called\")\n    return True\n\nprint(False and f())               # False  (f is not called)\nprint(True and f())                # f called, then True\nprint(True or f())                 # True   (f is not called)\nprint(\"\" or \"Anonymous\", 0 and 5, 3 and 5)   # Anonymous 0 5",
+   "caption": {
+    "fr": "Le court-circuit en action",
+    "en": "Short-circuit in action"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Valeurs « vraies » et « fausses »",
+    "en": "Truthy and falsy values"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans un `if`, Python n’exige pas un booléen : il convertit n’importe quel objet comme le ferait `bool()`. Sont **faux** : `0`, `0.0`, la chaîne vide `''`, les conteneurs vides (`[]`, `()`, `{}`) et `None`. **Tout le reste est vrai**, y compris `' '` (un espace), `'0'`, `'False'` et `[0]`.",
+    "en": "In an `if`, Python does not require a boolean: it converts any object as `bool()` would. The following are **false**: `0`, `0.0`, the empty string `''`, empty containers (`[]`, `()`, `{}`) and `None`. **Everything else is true**, including `' '` (a space), `'0'`, `'False'` and `[0]`."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Truthy / falsy",
+    "en": "Truthy / falsy"
+   },
+   "text": {
+    "fr": "Un objet est dit « truthy » (vrai) ou « falsy » (faux) selon le résultat de `bool(objet)` lorsqu’il est utilisé comme condition.",
+    "en": "An object is called “truthy” or “falsy” according to the result of `bool(object)` when it is used as a condition."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "liste = []\nif not liste:\n    print(\"liste vide\")        # liste vide\n\nnom = \"\"\nprint(nom or \"Anonyme\")        # Anonyme (valeur par défaut)\nprint(bool(\" \"), bool(\"0\"), bool([0]))   # True True True",
+   "code_en": "liste = []\nif not liste:\n    print(\"empty list\")        # empty list\n\nnom = \"\"\nprint(nom or \"Anonymous\")      # Anonymous (default value)\nprint(bool(\" \"), bool(\"0\"), bool([0]))   # True True True",
+   "caption": {
+    "fr": "Tester qu’une liste ou un texte est vide",
+    "en": "Testing that a list or a text is empty"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne confondez pas « faux » et « égal à `False` » : `0 == False` est vrai, mais `[] == False` ne l’est pas, alors que `bool([])` est `False`. Pour savoir si une variable vaut `None`, écrivez `is None`, jamais `== 0` ou `not x` : `0` et `''` sont aussi « faux ».",
+    "en": "Do not confuse “falsy” with “equal to `False`”: `0 == False` is true, but `[] == False` is not, even though `bool([])` is `False`. To know whether a variable is `None`, write `is None`, never `== 0` or `not x`: `0` and `''` are also “falsy”."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Conditions imbriquées ou chaîne d’elif",
+    "en": "Nested conditions or an elif chain"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "On peut placer un `if` dans un autre. C’est parfois naturel, mais l’imbrication creuse l’indentation et complique la lecture. Quand les cas sont **exclusifs**, une chaîne d’`elif` à plat est plus claire. Quand une seconde question n’a de sens que si la première est vraie, l’imbrication ou un `and` est justifié.",
+    "en": "You can put an `if` inside another one. It is sometimes natural, but nesting deepens the indentation and makes reading harder. When the cases are **mutually exclusive**, a flat `elif` chain is clearer. When a second question only makes sense if the first is true, nesting or an `and` is justified."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def tarif_imbrique(age, etudiant):\n    if age < 12:\n        return 0\n    else:\n        if etudiant:\n            return 500\n        else:\n            return 1000\n\ndef tarif_plat(age, etudiant):\n    if age < 12:\n        return 0\n    elif etudiant:\n        return 500\n    return 1000\n\nprint(tarif_plat(10, False), tarif_plat(20, True), tarif_plat(30, False))   # 0 500 1000",
+   "caption": {
+    "fr": "Même règle, deux écritures (tarif de transport)",
+    "en": "Same rule, two ways of writing it (transport fare)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les deux versions donnent les mêmes résultats ; la seconde utilise un « retour anticipé » : on traite les cas particuliers d’abord et on laisse le cas général pour la fin. Règle pratique : si vous dépassez deux niveaux d’indentation, cherchez à aplatir.",
+    "en": "Both versions give the same results; the second uses an “early return”: special cases are handled first and the general case is left for the end. Rule of thumb: if you go beyond two levels of indentation, try to flatten."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comparaisons chaînées, in et is",
+    "en": "Chained comparisons, in and is"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python permet d’écrire une condition d’intervalle comme en mathématiques : `0 <= x < 10` équivaut à `0 <= x and x < 10`, avec `x` évalué une seule fois. L’opérateur `in` teste l’appartenance à une chaîne, une liste, un dictionnaire (clés) ou un ensemble ; `not in` est son contraire.",
+    "en": "Python lets you write a range condition as in mathematics: `0 <= x < 10` is equivalent to `0 <= x and x < 10`, with `x` evaluated only once. The `in` operator tests membership of a string, a list, a dictionary (keys) or a set; `not in` is its opposite."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’opérateur `is` ne compare pas des valeurs mais des **identités** : « est-ce le même objet ? ». On l’emploie pour `None` (`x is None`, `x is not None`). Pour comparer des valeurs, utilisez `==`.",
+    "en": "The `is` operator does not compare values but **identities**: “is it the same object?”. Use it for `None` (`x is None`, `x is not None`). To compare values, use `==`."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "x = 7\nprint(0 <= x < 10, 10 <= x < 20)          # True False\nprint(\"a\" in \"banane\", 3 in [1, 2, 3])    # True True\nprint(\"z\" not in \"banane\")                # True\n\na = [1, 2]; b = [1, 2]; c = a\nprint(a == b, a is b, a is c)             # True False True\nv = None\nprint(v is None, v is not None)           # True False",
+   "caption": {
+    "fr": "Intervalle, appartenance, identité",
+    "en": "Range, membership, identity"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Expression conditionnelle",
+    "en": "Conditional expression"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Quand on veut seulement **choisir une valeur** parmi deux, on évite quatre lignes avec l’expression conditionnelle : `valeur_si_vrai if condition else valeur_si_faux`. C’est une expression, donc elle peut figurer dans une affectation, un `print` ou un `return`. Réservez-la aux cas simples ; au-delà de deux issues, préférez `if` / `elif`.",
+    "en": "When you only want to **pick a value** between two, avoid four lines with the conditional expression: `value_if_true if condition else value_if_false`. It is an expression, so it can appear in an assignment, a `print` or a `return`. Keep it for simple cases; beyond two outcomes, prefer `if` / `elif`."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "age = 17\nstatut = \"majeur\" if age >= 18 else \"mineur\"\nprint(statut)                              # mineur\nn = 5\nprint(\"pair\" if n % 2 == 0 else \"impair\")  # impair",
+   "code_en": "age = 17\nstatut = \"adult\" if age >= 18 else \"minor\"\nprint(statut)                              # minor\nn = 5\nprint(\"even\" if n % 2 == 0 else \"odd\")     # odd",
+   "caption": {
+    "fr": "Choisir une valeur en une ligne",
+    "en": "Picking a value in one line"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "match / case (Python 3.10 et plus)",
+    "en": "match / case (Python 3.10 and later)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’instruction **`match`** compare une valeur à des **motifs** (`case`) et exécute le premier qui convient. Elle ne se limite pas à l’égalité : un motif peut décrire la **forme** de la valeur (une liste de trois éléments, un couple dont le premier vaut 0) et en extraire des morceaux dans des variables. Elle exige Python 3.10 ou plus récent.",
+    "en": "The **`match`** statement compares a value to **patterns** (`case`) and runs the first one that fits. It is not limited to equality: a pattern can describe the **shape** of the value (a list of three items, a pair whose first element is 0) and extract pieces into variables. It requires Python 3.10 or newer."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "`case 200:` : motif littéral.",
+     "en": "`case 200:` : a literal pattern."
+    },
+    {
+     "fr": "`case 404 | 410:` : plusieurs valeurs possibles (`|` signifie « ou »).",
+     "en": "`case 404 | 410:` : several possible values (`|` means “or”)."
+    },
+    {
+     "fr": "`case [\"aller\", direction]:` : liste de deux éléments dont le premier est `\"aller\"` ; le second est capturé dans `direction`.",
+     "en": "`case [\"go\", direction]:` : a list of two items whose first is `\"go\"`; the second is captured into `direction`."
+    },
+    {
+     "fr": "`case int(c) if 500 <= c < 600:` : motif de type avec une **garde** (`if`).",
+     "en": "`case int(c) if 500 <= c < 600:` : a type pattern with a **guard** (`if`)."
+    },
+    {
+     "fr": "`case _:` : joker, correspond à tout (équivalent d’un `else`).",
+     "en": "`case _:` : wildcard, matches anything (the equivalent of an `else`)."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Interpréter les commandes d’un petit jeu",
+    "en": "Interpreting the commands of a small game"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un jeu d’aventure reçoit des phrases tapées par le joueur. On découpe la phrase en mots avec `split()` puis on fait correspondre la liste obtenue.",
+      "en": "An adventure game receives sentences typed by the player. We cut the sentence into words with `split()` and then match the resulting list."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def executer(commande):\n    match commande.split():\n        case [\"quitter\"]:\n            return \"Au revoir\"\n        case [\"aller\", direction]:\n            return \"Direction : \" + direction\n        case [\"prendre\", objet, quantite]:\n            return f\"Prendre {quantite} x {objet}\"\n        case []:\n            return \"Commande vide\"\n        case _:\n            return \"Commande inconnue\"\n\nprint(executer(\"aller nord\"))      # Direction : nord\nprint(executer(\"prendre cle 2\"))   # Prendre 2 x cle\nprint(executer(\"\"))                # Commande vide\nprint(executer(\"danser vite\"))     # Commande inconnue",
+     "code_en": "def executer(commande):\n    match commande.split():\n        case [\"quit\"]:\n            return \"Goodbye\"\n        case [\"go\", direction]:\n            return \"Direction: \" + direction\n        case [\"take\", objet, quantite]:\n            return f\"Take {quantite} x {objet}\"\n        case []:\n            return \"Empty command\"\n        case _:\n            return \"Unknown command\"\n\nprint(executer(\"go north\"))        # Direction: north\nprint(executer(\"take key 2\"))      # Take 2 x key\nprint(executer(\"\"))                # Empty command\nprint(executer(\"dance fast\"))      # Unknown command"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Chaque `case` décrit une forme précise. `\"aller nord\"` donne `[\"aller\", \"nord\"]`, qui convient au deuxième motif avec `direction = \"nord\"`. `\"danser vite\"` donne deux mots mais aucun motif ne commence par `\"danser\"` : le joker `_` répond. Avec une chaîne de `elif` et des tests sur `len()`, le même code serait nettement plus long.",
+      "en": "Each `case` describes a precise shape. `\"go north\"` gives `[\"go\", \"north\"]`, which fits the second pattern with `direction = \"north\"`. `\"dance fast\"` gives two words but no pattern starts with `\"dance\"`: the wildcard `_` answers. With an `elif` chain and tests on `len()`, the same code would be much longer."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Erreurs classiques",
+    "en": "Classic mistakes"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**`=` au lieu de `==`** : `if x = 5:` est une `SyntaxError` (Python signale « Maybe you meant '==' »). Un seul `=` affecte, deux `==` comparent.",
+     "en": "**`=` instead of `==`**: `if x = 5:` is a `SyntaxError` (Python hints “Maybe you meant '=='”). One `=` assigns, two `==` compare."
+    },
+    {
+     "fr": "**Flottants comparés avec `==`** : `0.1 + 0.2 == 0.3` est faux. Comparez avec une tolérance (`abs(a - b) < 1e-9`, `math.isclose`).",
+     "en": "**Floats compared with `==`**: `0.1 + 0.2 == 0.3` is false. Compare with a tolerance (`abs(a - b) < 1e-9`, `math.isclose`)."
+    },
+    {
+     "fr": "**Branches qui se chevauchent** : l’ordre des `elif` compte, car la première condition vraie gagne.",
+     "en": "**Overlapping branches**: the order of the `elif`s matters, because the first true condition wins."
+    },
+    {
+     "fr": "**Test sur `None` ou sur le vide mal choisi** : `if not x` traite `0` comme « absent ».",
+     "en": "**A badly chosen test on `None` or on emptiness**: `if not x` treats `0` as “absent”."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def mention_bug(note):\n    if note >= 10:\n        return \"Passable\"\n    elif note >= 14:\n        return \"Bien\"       # jamais atteint\n    elif note >= 16:\n        return \"Très bien\"  # jamais atteint\n    else:\n        return \"Insuffisant\"\n\nprint(mention_bug(17))   # Passable (au lieu de Très bien)",
+   "code_en": "def mention_bug(note):\n    if note >= 10:\n        return \"Pass\"\n    elif note >= 14:\n        return \"Good\"       # never reached\n    elif note >= 16:\n        return \"Excellent\"  # never reached\n    else:\n        return \"Fail\"\n\nprint(mention_bug(17))   # Pass (instead of Excellent)",
+   "caption": {
+    "fr": "Branches qui se chevauchent : un bug silencieux",
+    "en": "Overlapping branches: a silent bug"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le programme ne plante pas : il donne simplement une mauvaise réponse, ce qui est plus dangereux. Règle : testez d’abord le cas le plus **restrictif** (`>= 16`), puis les cas plus larges.",
+    "en": "The program does not crash: it simply gives a wrong answer, which is more dangerous. Rule: test the most **restrictive** case first (`>= 16`), then the wider ones."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Valider une condition : cas limites et table de vérité",
+    "en": "Validating a condition: edge cases and truth table"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une condition se valide en la **testant**, pas en la relisant. Pour chaque seuil, essayez la valeur juste en dessous, la valeur exacte et la valeur juste au-dessus ; ajoutez les valeurs absurdes (note négative, supérieure à 20). Ce sont les **cas limites**, source de la plupart des erreurs de décision.",
+    "en": "A condition is validated by **testing** it, not by rereading it. For each threshold, try the value just below, the exact value and the value just above; add absurd values (negative mark, mark above 20). These are the **edge cases**, the source of most decision errors."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  N{\"0 <= note <= 20 ?\"} -->|\"non\"| E[\"note invalide\"]\n  N -->|\"oui\"| A{\"note >= 14 ?\"}\n  A -->|\"oui\"| B{\"note >= 16 ?\"}\n  B -->|\"oui\"| TB1[\"Très bien\"]\n  B -->|\"non\"| BI[\"Bien : 14 à 15.99\"]\n  A -->|\"non\"| C{\"note >= 10 ?\"}\n  C -->|\"oui\"| PA[\"Passable : 10 à 13.99\"]\n  C -->|\"non\"| IN[\"Insuffisant : moins de 10\"]",
+    "en": "flowchart TB\n  N{\"0 <= note <= 20 ?\"} -->|\"no\"| E[\"invalid mark\"]\n  N -->|\"yes\"| A{\"note >= 14 ?\"}\n  A -->|\"yes\"| B{\"note >= 16 ?\"}\n  B -->|\"yes\"| TB1[\"Excellent\"]\n  B -->|\"no\"| BI[\"Good: 14 to 15.99\"]\n  A -->|\"no\"| C{\"note >= 10 ?\"}\n  C -->|\"yes\"| PA[\"Pass: 10 to 13.99\"]\n  C -->|\"no\"| IN[\"Fail: below 10\"]"
+   },
+   "caption": {
+    "fr": "Arbre de décision de la mention, avec ses seuils",
+    "en": "Decision tree of the grade label, with its thresholds"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour une condition composée, la **table de vérité** liste toutes les combinaisons d’entrées et le résultat attendu. Avec `n` conditions simples, il y a `2` puissance `n` lignes : 4 pour deux conditions, 8 pour trois. On peut même laisser Python l’énumérer.",
+    "en": "For a compound condition, the **truth table** lists every combination of inputs and the expected result. With `n` simple conditions there are `2` to the power `n` rows: 4 for two conditions, 8 for three. You can even let Python enumerate it."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "from itertools import product\n\nfor a, b in product([True, False], repeat=2):\n    print(a, b, \"|\", a and b, a or b)\n# True True | True True\n# True False | False True\n# False True | False True\n# False False | False False",
+   "caption": {
+    "fr": "Énumérer une table de vérité",
+    "en": "Enumerating a truth table"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Un bonus de recharge, avec ses cas limites",
+    "en": "A top-up bonus, with its edge cases"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un opérateur offre un bonus de 20 % pour une recharge d’au moins 5000 FCFA, 10 % à partir de 1000 FCFA, rien en dessous. On écrit la règle, puis on teste les valeurs autour de chaque seuil.",
+      "en": "An operator offers a 20% bonus for a top-up of at least 5000 FCFA, 10% from 1000 FCFA, nothing below. We write the rule, then test the values around each threshold."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def bonus(recharge):\n    if recharge >= 5000:\n        taux = 20\n    elif recharge >= 1000:\n        taux = 10\n    else:\n        taux = 0\n    return recharge * taux / 100\n\nfor r in (500, 999, 1000, 4999, 5000):\n    print(r, bonus(r))\n# 500 0.0\n# 999 0.0\n# 1000 100.0\n# 4999 499.9\n# 5000 1000.0"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les seuils 1000 et 5000 sont testés avec la valeur juste en dessous (999, 4999) et la valeur exacte : le choix de `>=` plutôt que `>` est ainsi vérifié. Un client qui recharge exactement 5000 FCFA obtient bien 1000 FCFA de bonus.",
+      "en": "The thresholds 1000 and 5000 are tested with the value just below (999, 4999) and the exact value: the choice of `>=` rather than `>` is thus checked. A customer who tops up exactly 5000 FCFA does get a 1000 FCFA bonus."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez un programme qui, pour un nombre `n`, affiche `positif`, `négatif` ou `nul`.",
+    "en": "Write a program that, for a number `n`, prints `positive`, `negative` or `zero`."
+   },
+   "hints": [
+    {
+     "fr": "Trois cas exclusifs : `if`, `elif`, `else`.",
+     "en": "Three mutually exclusive cases: `if`, `elif`, `else`."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def signe(n):\n    if n > 0:\n        return \"positif\"\n    elif n < 0:\n        return \"négatif\"\n    else:\n        return \"nul\"\n\nprint(signe(5), signe(-2), signe(0))   # positif négatif nul",
+     "code_en": "def signe(n):\n    if n > 0:\n        return \"positive\"\n    elif n < 0:\n        return \"negative\"\n    else:\n        return \"zero\"\n\nprint(signe(5), signe(-2), signe(0))   # positive negative zero"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le `else` traite le cas restant, donc `n == 0`. Inutile de le retester.",
+      "en": "The `else` handles the remaining case, so `n == 0`. There is no need to test it again."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Sans exécuter, donnez `bool(...)` de chaque valeur : `0`, `0.0`, `\"\"`, `\" \"`, `\"0\"`, `[]`, `[0]`, `None`, `-1`.",
+    "en": "Without running anything, give `bool(...)` of each value: `0`, `0.0`, `\"\"`, `\" \"`, `\"0\"`, `[]`, `[0]`, `None`, `-1`."
+   },
+   "hints": [
+    {
+     "fr": "Les valeurs fausses sont : zéro, texte vide, conteneur vide, `None`.",
+     "en": "The false values are: zero, empty text, empty container, `None`."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "0      -> False        \" \"   -> True  (un espace n'est pas vide)\n0.0    -> False        \"0\"   -> True  (texte non vide)\n\"\"     -> False        [0]   -> True  (liste non vide)\n[]     -> False        -1    -> True  (non nul)\nNone   -> False",
+     "code_en": "0      -> False        \" \"   -> True  (a space is not empty)\n0.0    -> False        \"0\"   -> True  (non-empty text)\n\"\"     -> False        [0]   -> True  (non-empty list)\n[]     -> False        -1    -> True  (non-zero)\nNone   -> False"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Seuls `0`, `0.0`, `\"\"`, `[]` et `None` sont faux dans cette liste.",
+      "en": "Only `0`, `0.0`, `\"\"`, `[]` and `None` are false in this list."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Une année est bissextile si elle est divisible par 4, sauf si elle est divisible par 100, à moins qu’elle ne soit divisible par 400. Écrivez `bissextile(a)` puis testez 1900, 2000, 2024 et 2026.",
+    "en": "A year is a leap year if it is divisible by 4, except if it is divisible by 100, unless it is divisible by 400. Write `bissextile(a)` then test 1900, 2000, 2024 and 2026."
+   },
+   "hints": [
+    {
+     "fr": "Transformez la règle en `a % 4 == 0 and (… or …)`.",
+     "en": "Turn the rule into `a % 4 == 0 and (… or …)`."
+    },
+    {
+     "fr": "« Sauf si divisible par 100, à moins que divisible par 400 » : `a % 100 != 0 or a % 400 == 0`.",
+     "en": "“Except if divisible by 100, unless divisible by 400”: `a % 100 != 0 or a % 400 == 0`."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def bissextile(a):\n    return a % 4 == 0 and (a % 100 != 0 or a % 400 == 0)\n\nprint([(a, bissextile(a)) for a in (1900, 2000, 2024, 2026)])\n# [(1900, False), (2000, True), (2024, True), (2026, False)]"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "1900 est divisible par 4 et par 100 mais pas par 400 : non bissextile. 2000 est divisible par 400 : bissextile. Les parenthèses sont indispensables, car `and` passe avant `or`.",
+      "en": "1900 is divisible by 4 and by 100 but not by 400: not a leap year. 2000 is divisible by 400: a leap year. The parentheses are essential, because `and` comes before `or`."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Montrez avec une table de vérité que `not (A and B)` est équivalent à `(not A) or (not B)` (loi de De Morgan). Écrivez ensuite un script qui le vérifie.",
+    "en": "Show with a truth table that `not (A and B)` is equivalent to `(not A) or (not B)` (De Morgan’s law). Then write a script that checks it."
+   },
+   "hints": [
+    {
+     "fr": "Quatre lignes : (V, V), (V, F), (F, V), (F, F). Calculez les deux colonnes.",
+     "en": "Four rows: (T, T), (T, F), (F, T), (F, F). Compute the two columns."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "A  B | A and B | not (A and B) | not A | not B | (not A) or (not B)\nV  V |    V    |       F       |   F   |   F   |         F\nV  F |    F    |       V       |   F   |   V   |         V\nF  V |    F    |       V       |   V   |   F   |         V\nF  F |    F    |       V       |   V   |   V   |         V",
+     "code_en": "A  B | A and B | not (A and B) | not A | not B | (not A) or (not B)\nT  T |    T    |       F       |   F   |   F   |         F\nT  F |    F    |       T       |   F   |   T   |         T\nF  T |    F    |       T       |   T   |   F   |         T\nF  F |    F    |       T       |   T   |   T   |         T"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les colonnes 3 et 6 sont identiques sur les quatre lignes : les deux expressions sont équivalentes. Vérification par programme :",
+      "en": "Columns 3 and 6 are identical on the four rows: the two expressions are equivalent. Check by program:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "from itertools import product\n\nprint(all((not (a and b)) == ((not a) or (not b))\n          for a, b in product([True, False], repeat=2)))   # True"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Cette fonction doit renvoyer la mention. Pourquoi `mention_bug(17)` renvoie-t-il `Passable` ? Corrigez-la, puis proposez une liste de dix valeurs de test qui couvre tous les seuils et les valeurs invalides.",
+    "en": "This function is meant to return the grade label. Why does `mention_bug(17)` return `Pass`? Fix it, then propose a list of ten test values that covers every threshold and the invalid values."
+   },
+   "hints": [
+    {
+     "fr": "Que se passe-t-il pour 17 dès la première condition ?",
+     "en": "What happens for 17 at the very first condition?"
+    },
+    {
+     "fr": "Il faut tester d’abord le seuil le plus élevé.",
+     "en": "The highest threshold has to be tested first."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def mention_bug(note):\n    if note >= 10:\n        return \"Passable\"\n    elif note >= 14:\n        return \"Bien\"\n    elif note >= 16:\n        return \"Très bien\"\n    else:\n        return \"Insuffisant\"",
+     "code_en": "def mention_bug(note):\n    if note >= 10:\n        return \"Pass\"\n    elif note >= 14:\n        return \"Good\"\n    elif note >= 16:\n        return \"Excellent\"\n    else:\n        return \"Fail\""
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "`17 >= 10` est vrai : la première branche s’exécute et Python ne regarde jamais les suivantes. Il faut inverser l’ordre et rejeter les notes hors de l’intervalle 0 à 20.",
+      "en": "`17 >= 10` is true: the first branch runs and Python never looks at the following ones. You must reverse the order and reject marks outside the 0 to 20 range."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def mention(note):\n    if not 0 <= note <= 20:\n        return \"invalide\"\n    if note >= 16:\n        return \"Très bien\"\n    if note >= 14:\n        return \"Bien\"\n    if note >= 10:\n        return \"Passable\"\n    return \"Insuffisant\"\n\ntests = [(-1, \"invalide\"), (0, \"Insuffisant\"), (9.99, \"Insuffisant\"),\n         (10, \"Passable\"), (13.99, \"Passable\"), (14, \"Bien\"),\n         (15.99, \"Bien\"), (16, \"Très bien\"), (20, \"Très bien\"),\n         (21, \"invalide\")]\nprint(all(mention(n) == attendu for n, attendu in tests))   # True",
+     "code_en": "def mention(note):\n    if not 0 <= note <= 20:\n        return \"invalid\"\n    if note >= 16:\n        return \"Excellent\"\n    if note >= 14:\n        return \"Good\"\n    if note >= 10:\n        return \"Pass\"\n    return \"Fail\"\n\ntests = [(-1, \"invalid\"), (0, \"Fail\"), (9.99, \"Fail\"),\n         (10, \"Pass\"), (13.99, \"Pass\"), (14, \"Good\"),\n         (15.99, \"Good\"), (16, \"Excellent\"), (20, \"Excellent\"),\n         (21, \"invalid\")]\nprint(all(mention(n) == expected for n, expected in tests))   # True"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les tests contiennent les valeurs extrêmes (0 et 20), les seuils (10, 14, 16), les valeurs juste en dessous (9.99, 13.99, 15.99) et les valeurs hors intervalle (-1, 21).",
+      "en": "The tests contain the extreme values (0 and 20), the thresholds (10, 14, 16), the values just below (9.99, 13.99, 15.99) and the values out of range (-1, 21)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "`if` / `elif` / `else` : deux-points, bloc indenté, et **une seule** branche exécutée (la première condition vraie).",
+     "en": "`if` / `elif` / `else`: colon, indented block, and **a single** branch executed (the first true condition)."
+    },
+    {
+     "fr": "`and`, `or` et `not` combinent des booléens ; `and` et `or` court-circuitent et peuvent protéger d’une erreur.",
+     "en": "`and`, `or` and `not` combine booleans; `and` and `or` short-circuit and can guard against an error."
+    },
+    {
+     "fr": "Sont faux : `0`, `0.0`, `''`, `[]`, `()`, `{}` et `None` ; tout le reste est vrai.",
+     "en": "These are false: `0`, `0.0`, `''`, `[]`, `()`, `{}` and `None`; everything else is true."
+    },
+    {
+     "fr": "À plat avec `elif` quand les cas sont exclusifs ; imbriquer seulement si la seconde question dépend de la première.",
+     "en": "Flat with `elif` when cases are exclusive; nest only if the second question depends on the first."
+    },
+    {
+     "fr": "`0 <= x < 10` est une comparaison chaînée ; `in` teste l’appartenance, `is None` teste l’identité.",
+     "en": "`0 <= x < 10` is a chained comparison; `in` tests membership, `is None` tests identity."
+    },
+    {
+     "fr": "`a if cond else b` choisit une valeur ; `match` / `case` (Python 3.10+) choisit selon la forme d’une valeur.",
+     "en": "`a if cond else b` picks a value; `match` / `case` (Python 3.10+) chooses according to the shape of a value."
+    },
+    {
+     "fr": "Erreurs classiques : `=` pour `==`, flottants comparés avec `==`, branches qui se chevauchent (le plus restrictif d’abord).",
+     "en": "Classic mistakes: `=` for `==`, floats compared with `==`, overlapping branches (most restrictive first)."
+    },
+    {
+     "fr": "Validez par les cas limites (sous le seuil, au seuil, au-dessus) et par une table de vérité.",
+     "en": "Validate with edge cases (below the threshold, at it, above it) and with a truth table."
+    }
+   ]
+  }
+ ]
+}

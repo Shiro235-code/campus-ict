@@ -1,0 +1,541 @@
+{
+  "ue": "ict205",
+  "refs": [
+    {
+      "title": "The Python Tutorial (docs.python.org)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "fr": "Le tutoriel officiel de Python : interpréteur, contrôle de flux, structures de données, modules, fichiers, exceptions, classes et environnements virtuels.",
+      "en": "The official Python tutorial: interpreter, control flow, data structures, modules, files, exceptions, classes and virtual environments."
+    },
+    {
+      "title": "CS50P : Introduction to Programming with Python (Harvard)",
+      "url": "https://cs50.harvard.edu/python",
+      "fr": "Plan d'un cours d'introduction à Python en dix semaines (conditions, boucles, exceptions, bibliothèques, tests unitaires, fichiers, expressions régulières, POO).",
+      "en": "Outline of a ten-week introductory Python course (conditionals, loops, exceptions, libraries, unit tests, files, regular expressions, OOP)."
+    },
+    {
+      "title": "MIT 6.0001 : Introduction to Computer Science and Programming in Python",
+      "url": "https://www.ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/pages/syllabus",
+      "fr": "Programme séance par séance d'un cours du MIT : algorithmes, récursivité, tests, POO, efficacité, recherche et tri.",
+      "en": "Session-by-session syllabus of an MIT course: algorithms, recursion, testing, OOP, efficiency, searching and sorting."
+    },
+    {
+      "title": "PEP 8 : Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/",
+      "fr": "Le guide de style officiel : indentation, longueur des lignes, imports, conventions de nommage, commentaires et docstrings.",
+      "en": "The official style guide: indentation, line length, imports, naming conventions, comments and docstrings."
+    },
+    {
+      "title": "unittest : Unit testing framework (docs.python.org)",
+      "url": "https://docs.python.org/3/library/unittest.html?highlight=testcase",
+      "fr": "Référence du module unittest : cas de test, fixtures, méthodes assert, découverte des tests et ligne de commande.",
+      "en": "Reference for the unittest module: test cases, fixtures, assert methods, test discovery and command line."
+    },
+    {
+      "title": "Packaging Python Projects (Python Packaging User Guide)",
+      "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+      "fr": "Tutoriel pas à pas pour structurer, construire (wheel, sdist) et publier un projet Python avec pyproject.toml et twine.",
+      "en": "Step-by-step tutorial to lay out, build (wheel, sdist) and publish a Python project with pyproject.toml and twine."
+    }
+  ],
+  "chapters": {
+    "ict205-01": {
+      "points": {
+        "fr": [
+          "Python : langage interprété, de haut niveau et à typage dynamique, créé par Guido van Rossum en 1991",
+          "Installer Python 3 et vérifier la version avec python --version",
+          "Interpréteur interactif (REPL, invite >>>) et exécution d’un script avec python fichier.py",
+          "Premier programme : print('Bonjour') et affichage de plusieurs valeurs avec sep et end",
+          "Lecture d’une saisie avec input() : le résultat est toujours une chaîne de caractères",
+          "Commentaires (#), indentation de 4 espaces comme syntaxe, lecture d’un message d’erreur (SyntaxError, traceback)",
+          "Éditeurs et IDE (VS Code, IDLE, Thonny) et cycle écrire, exécuter, corriger",
+          "Trace d’exécution : suivre un programme ligne par ligne en notant l’état de chaque variable"
+        ],
+        "en": [
+          "Python: an interpreted, high-level, dynamically typed language created by Guido van Rossum in 1991",
+          "Installing Python 3 and checking the version with python --version",
+          "The interactive interpreter (REPL, >>> prompt) versus running a script with python file.py",
+          "A first program: print('Hello') and printing several values with sep and end",
+          "Reading input with input(): the result is always a string",
+          "Comments (#), 4-space indentation as syntax, reading an error message (SyntaxError, traceback)",
+          "Editors and IDEs (VS Code, IDLE, Thonny) and the write, run, fix cycle",
+          "Execution trace: following a program line by line while noting the state of each variable"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Du code source à l’exécution : fichier .py, compilation en bytecode, machine virtuelle Python",
+          "Boucle du REPL : lire, évaluer, afficher, recommencer",
+          "Anatomie d’un traceback : fichier, ligne, type d’erreur, message"
+        ],
+        "en": [
+          "From source code to execution: .py file, compilation to bytecode, Python virtual machine",
+          "The REPL loop: read, evaluate, print, repeat",
+          "Anatomy of a traceback: file, line, error type, message"
+        ]
+      }
+    },
+    "ict205-02": {
+      "points": {
+        "fr": [
+          "Variable : un nom lié à un objet par l’affectation =, noms valides, sensibles à la casse, convention snake_case",
+          "Types de base : int, float, str, bool et None, inspectés avec type()",
+          "Conversions explicites int(), float(), str(), bool() et ValueError sur une saisie invalide",
+          "Opérateurs arithmétiques + - * / // % ** : différence entre / (flottant) et // (division entière)",
+          "Priorité des opérateurs, parenthèses et affectations augmentées (+=, -=, *=)",
+          "Opérateurs de comparaison (==, !=, <, >=) et logiques (and, or, not) qui produisent un booléen",
+          "Imprécision des flottants (0.1 + 0.2 n’égale pas 0.3), round() et module decimal",
+          "Affectation multiple et échange de valeurs : a, b = b, a",
+          "Typage dynamique : une variable peut changer de type, et TypeError si l’on additionne str et int"
+        ],
+        "en": [
+          "Variable: a name bound to an object by the = assignment, valid names, case sensitivity, snake_case convention",
+          "Basic types: int, float, str, bool and None, inspected with type()",
+          "Explicit conversions int(), float(), str(), bool() and ValueError on invalid input",
+          "Arithmetic operators + - * / // % **: the difference between / (float) and // (floor division)",
+          "Operator precedence, parentheses and augmented assignments (+=, -=, *=)",
+          "Comparison (==, !=, <, >=) and logical (and, or, not) operators that produce a boolean",
+          "Floating-point imprecision (0.1 + 0.2 does not equal 0.3), round() and the decimal module",
+          "Multiple assignment and swapping values: a, b = b, a",
+          "Dynamic typing: a variable can change type, and TypeError when adding a str and an int"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Variables comme étiquettes pointant vers des objets (x = 3 puis y = x)",
+          "Hiérarchie des types de base : nombres (int, float), texte (str), booléen, None",
+          "Tableau de priorité des opérateurs, de ** jusqu’à or"
+        ],
+        "en": [
+          "Variables as labels pointing to objects (x = 3 then y = x)",
+          "Hierarchy of basic types: numbers (int, float), text (str), boolean, None",
+          "Operator precedence table, from ** down to or"
+        ]
+      }
+    },
+    "ict205-03": {
+      "points": {
+        "fr": [
+          "Structure if / elif / else : deux-points, bloc indenté et exécution d’une seule branche",
+          "Expressions booléennes : comparaisons, and, or, not et évaluation paresseuse (court-circuit)",
+          "Valeurs « vraies » et « fausses » : 0, '', [], None sont faux, tout le reste est vrai",
+          "Conditions imbriquées ou chaîne d’elif : choisir la forme la plus lisible",
+          "Comparaisons chaînées (0 <= x < 10) et opérateurs in, not in, is, is not",
+          "Expression conditionnelle : valeur_si_vrai if condition else valeur_si_faux",
+          "Instruction match / case (Python 3.10 et plus) pour choisir selon la forme d’une valeur",
+          "Erreurs classiques : = au lieu de ==, flottants comparés avec ==, branches qui se chevauchent",
+          "Tester les cas limites et construire une table de vérité pour valider une condition"
+        ],
+        "en": [
+          "The if / elif / else structure: colon, indented block and execution of a single branch",
+          "Boolean expressions: comparisons, and, or, not and lazy evaluation (short-circuit)",
+          "Truthy and falsy values: 0, '', [], None are false, everything else is true",
+          "Nested conditions or an elif chain: choosing the most readable form",
+          "Chained comparisons (0 <= x < 10) and the in, not in, is, is not operators",
+          "Conditional expression: value_if_true if condition else value_if_false",
+          "The match / case statement (Python 3.10 and later) to branch on the shape of a value",
+          "Classic mistakes: = instead of ==, floats compared with ==, overlapping branches",
+          "Testing edge cases and building a truth table to validate a condition"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme d’un if / elif / else avec ses losanges de décision",
+          "Tables de vérité de and, or et not",
+          "Arbre de décision : note, mention et cas limites aux seuils"
+        ],
+        "en": [
+          "Flowchart of an if / elif / else with its decision diamonds",
+          "Truth tables for and, or and not",
+          "Decision tree: grade, mention and edge cases at the thresholds"
+        ]
+      }
+    },
+    "ict205-04": {
+      "points": {
+        "fr": [
+          "Boucle while : condition, corps, variable de contrôle et risque de boucle infinie",
+          "Boucle for sur un itérable (chaîne, liste) et fonction range(début, fin, pas)",
+          "enumerate() pour obtenir l’indice et la valeur, zip() pour parcourir deux séquences en parallèle",
+          "break, continue et clause else d’une boucle (exécutée si aucun break)",
+          "Boucles imbriquées : table de multiplication, motifs en étoiles, coût qui se multiplie",
+          "Motifs classiques : compteur, accumulateur (somme), maximum, drapeau, validation de saisie répétée",
+          "Trace d’une boucle : tableau des valeurs des variables à chaque itération",
+          "Erreurs classiques : décalage d’une unité (off-by-one), variable jamais mise à jour, liste modifiée pendant le parcours"
+        ],
+        "en": [
+          "The while loop: condition, body, control variable and the risk of an infinite loop",
+          "The for loop over an iterable (string, list) and the range(start, stop, step) function",
+          "enumerate() to get index and value, zip() to walk two sequences in parallel",
+          "break, continue and the loop else clause (run when no break happened)",
+          "Nested loops: multiplication table, star patterns, cost that multiplies",
+          "Classic patterns: counter, accumulator (sum), maximum, flag, repeated input validation",
+          "Tracing a loop: a table of variable values at each iteration",
+          "Classic mistakes: off-by-one errors, a variable never updated, a list modified while being iterated"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme d’une boucle while : test, corps, retour au test",
+          "Fonctionnement d’un for : l’itérateur fournit l’élément suivant jusqu’à StopIteration",
+          "Tableau de trace d’une boucle : itération, variables, condition"
+        ],
+        "en": [
+          "Flowchart of a while loop: test, body, back to the test",
+          "How a for loop works: the iterator yields the next item until StopIteration",
+          "Trace table of a loop: iteration, variables, condition"
+        ]
+      }
+    },
+    "ict205-05": {
+      "points": {
+        "fr": [
+          "Chaîne : séquence immuable de caractères Unicode, guillemets simples, doubles ou triples, échappements \\n et \\t",
+          "Indexation positive et négative, longueur avec len(), découpage s[début:fin:pas] et inversion s[::-1]",
+          "Immuabilité : on ne modifie pas une chaîne, on en crée une nouvelle ; concaténation + et répétition *",
+          "Méthodes courantes : upper, lower, strip, replace, find, count, startswith, endswith",
+          "split() et join() pour passer d’une chaîne à une liste de mots, et inversement",
+          "Formatage : f-strings avec spécificateurs ({x:.2f}, {n:>5}), méthode format()",
+          "Comparaison lexicographique, ord() et chr(), encodage UTF-8 et caractères accentués",
+          "Introduction aux expressions régulières avec le module re : search, findall, sub",
+          "Algorithmes sur chaînes : palindrome, comptage de voyelles, anagrammes"
+        ],
+        "en": [
+          "String: an immutable sequence of Unicode characters, single, double or triple quotes, escapes \\n and \\t",
+          "Positive and negative indexing, len(), slicing s[start:stop:step] and reversal s[::-1]",
+          "Immutability: a string is never modified, a new one is created; concatenation + and repetition *",
+          "Common methods: upper, lower, strip, replace, find, count, startswith, endswith",
+          "split() and join() to go from a string to a list of words and back",
+          "Formatting: f-strings with format specifiers ({x:.2f}, {n:>5}), the format() method",
+          "Lexicographic comparison, ord() and chr(), UTF-8 encoding and accented characters",
+          "Introduction to regular expressions with the re module: search, findall, sub",
+          "String algorithms: palindrome, vowel counting, anagrams"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Indices positifs et négatifs d’une chaîne avec les tranches s[1:4] et s[-3:]",
+          "Schéma de split puis join : phrase, liste de mots, phrase reconstruite",
+          "Du caractère au code Unicode puis aux octets UTF-8"
+        ],
+        "en": [
+          "Positive and negative indices of a string with the slices s[1:4] and s[-3:]",
+          "Split then join: sentence, list of words, rebuilt sentence",
+          "From character to Unicode code point to UTF-8 bytes"
+        ]
+      }
+    },
+    "ict205-06": {
+      "points": {
+        "fr": [
+          "Listes : création, indexation, append, insert, remove, pop, del, tri avec sort() et sorted()",
+          "Tuples : séquences immuables, dépaquetage (unpacking) et retour de plusieurs valeurs",
+          "Ensembles (set) : unicité des éléments, union, intersection, différence, test d’appartenance rapide",
+          "Dictionnaires : paires clé-valeur, get(), items(), mise à jour et comptage de fréquences",
+          "Mutabilité et aliasing : deux noms vers la même liste, copie superficielle et deepcopy",
+          "Compréhensions de listes, d’ensembles et de dictionnaires, avec condition",
+          "Structures imbriquées : matrices, dictionnaires de listes, données de type JSON",
+          "Choisir la bonne structure : ordre, doublons, recherche par clé, immuabilité",
+          "Piles et files avec list et collections.deque"
+        ],
+        "en": [
+          "Lists: creation, indexing, append, insert, remove, pop, del, sorting with sort() and sorted()",
+          "Tuples: immutable sequences, unpacking and returning several values",
+          "Sets: unique elements, union, intersection, difference, fast membership test",
+          "Dictionaries: key-value pairs, get(), items(), updating and counting frequencies",
+          "Mutability and aliasing: two names for the same list, shallow copy and deepcopy",
+          "List, set and dictionary comprehensions, with a condition",
+          "Nested structures: matrices, dictionaries of lists, JSON-like data",
+          "Choosing the right structure: order, duplicates, lookup by key, immutability",
+          "Stacks and queues with list and collections.deque"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Aliasing : deux variables pointant vers la même liste en mémoire, puis copie",
+          "Diagramme de Venn des opérations sur les ensembles (union, intersection, différence)",
+          "Tableau comparatif list, tuple, set, dict : ordre, mutabilité, doublons",
+          "Pile (LIFO) et file (FIFO) avec leurs opérations"
+        ],
+        "en": [
+          "Aliasing: two variables pointing to the same list in memory, then a copy",
+          "Venn diagram of set operations (union, intersection, difference)",
+          "Comparison table of list, tuple, set, dict: order, mutability, duplicates",
+          "Stack (LIFO) and queue (FIFO) with their operations"
+        ]
+      }
+    },
+    "ict205-07": {
+      "points": {
+        "fr": [
+          "Définir une fonction avec def et return ; différence entre print et return, None par défaut",
+          "Paramètres et arguments : positionnels, nommés, valeurs par défaut",
+          "Piège classique : une valeur par défaut mutable (def f(x, liste=[])) est partagée entre les appels",
+          "*args et **kwargs pour un nombre variable d’arguments",
+          "Portée des variables : locale, englobante, globale, intégrée (règle LEGB) et danger de global",
+          "Docstrings et annotations de type (def f(x: int) -> int)",
+          "Fonctions comme objets : lambda, sorted(key=...), map, filter",
+          "Récursivité simple (factorielle) : cas de base, cas récursif et pile d’appels",
+          "Générateurs avec yield pour produire des valeurs une à une",
+          "Décomposer un problème en petites fonctions réutilisables et testables"
+        ],
+        "en": [
+          "Defining a function with def and return; print versus return, None by default",
+          "Parameters and arguments: positional, keyword, default values",
+          "Classic pitfall: a mutable default value (def f(x, items=[])) is shared between calls",
+          "*args and **kwargs for a variable number of arguments",
+          "Variable scope: local, enclosing, global, built-in (LEGB rule) and the danger of global",
+          "Docstrings and type annotations (def f(x: int) -> int)",
+          "Functions as objects: lambda, sorted(key=...), map, filter",
+          "Simple recursion (factorial): base case, recursive case and the call stack",
+          "Generators with yield to produce values one at a time",
+          "Breaking a problem into small reusable, testable functions"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Flux d’une fonction : arguments, corps, valeur de retour",
+          "Pile d’appels pour factorielle(3) : empilement puis dépilement",
+          "Portées emboîtées LEGB : local, englobant, global, intégré"
+        ],
+        "en": [
+          "Flow of a function: arguments, body, return value",
+          "Call stack for factorial(3): pushing then popping frames",
+          "Nested LEGB scopes: local, enclosing, global, built-in"
+        ]
+      }
+    },
+    "ict205-08": {
+      "points": {
+        "fr": [
+          "Algorithme : entrées, sorties, étapes finies et non ambiguës ; pseudo-code et organigramme",
+          "Algorithmes de base : somme, moyenne, maximum, comptage, inversion d’une liste",
+          "Recherche séquentielle et recherche dichotomique dans une liste triée",
+          "Tris élémentaires : sélection, insertion, à bulles ; tris de Python (sort, sorted)",
+          "Récursivité et diviser pour régner : Fibonacci, tours de Hanoï, tri fusion",
+          "Complexité : O(1), O(log n), O(n), O(n log n), O(n²) et comptage des opérations",
+          "Invariant de boucle, preuve de terminaison et cas limites (liste vide, doublons)",
+          "Mesurer un temps d’exécution avec time et timeit et le comparer à la théorie",
+          "Algorithmes classiques : PGCD d’Euclide, nombres premiers (crible d’Ératosthène)"
+        ],
+        "en": [
+          "Algorithm: inputs, outputs, finite and unambiguous steps; pseudocode and flowchart",
+          "Basic algorithms: sum, average, maximum, counting, reversing a list",
+          "Linear search and binary search in a sorted list",
+          "Elementary sorts: selection, insertion, bubble; Python's sorts (sort, sorted)",
+          "Recursion and divide and conquer: Fibonacci, Tower of Hanoi, merge sort",
+          "Complexity: O(1), O(log n), O(n), O(n log n), O(n²) and counting operations",
+          "Loop invariant, termination proof and edge cases (empty list, duplicates)",
+          "Measuring running time with time and timeit and comparing it to theory",
+          "Classic algorithms: Euclid's GCD, prime numbers (sieve of Eratosthenes)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme de la recherche dichotomique : milieu, comparaison, moitié retenue",
+          "Arbre des appels récursifs de fibonacci(4) avec les calculs répétés",
+          "Courbes de croissance de O(log n), O(n) et O(n²)",
+          "Étapes du tri par insertion sur un tableau de cinq éléments"
+        ],
+        "en": [
+          "Flowchart of binary search: midpoint, comparison, half kept",
+          "Recursive call tree of fibonacci(4) showing the repeated computations",
+          "Growth curves of O(log n), O(n) and O(n²)",
+          "Steps of insertion sort on a five-element array"
+        ]
+      }
+    },
+    "ict205-09": {
+      "points": {
+        "fr": [
+          "Ouvrir un fichier texte avec open() : modes r, w, a, et rôle de close()",
+          "with open(...) as f : fermeture automatique ; read(), readline() et lecture ligne par ligne",
+          "Encodage (encoding='utf-8') et chemins de fichiers avec pathlib",
+          "Écrire et lire des données structurées : fichiers CSV avec csv et JSON avec json.load et json.dump",
+          "Exceptions : traceback et hiérarchie (ValueError, TypeError, ZeroDivisionError, FileNotFoundError, KeyError)",
+          "try / except / else / finally : capturer une exception précise, jamais un except nu",
+          "Lever une exception avec raise, créer une exception personnalisée",
+          "Valider une saisie utilisateur avec une boucle try / except",
+          "Distinguer erreurs de syntaxe, erreurs d’exécution et erreurs de logique"
+        ],
+        "en": [
+          "Opening a text file with open(): modes r, w, a, and the role of close()",
+          "with open(...) as f: automatic closing; read(), readline() and line-by-line reading",
+          "Encoding (encoding='utf-8') and file paths with pathlib",
+          "Writing and reading structured data: CSV files with csv and JSON with json.load and json.dump",
+          "Exceptions: traceback and hierarchy (ValueError, TypeError, ZeroDivisionError, FileNotFoundError, KeyError)",
+          "try / except / else / finally: catching a specific exception, never a bare except",
+          "Raising an exception with raise, creating a custom exception",
+          "Validating user input with a try / except loop",
+          "Telling syntax errors, runtime errors and logic errors apart"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Flux d’exécution de try / except / else / finally",
+          "Hiérarchie des exceptions : BaseException, Exception, ValueError, OSError...",
+          "Cycle ouvrir, lire ou écrire, fermer avec le gestionnaire with"
+        ],
+        "en": [
+          "Execution flow of try / except / else / finally",
+          "Exception hierarchy: BaseException, Exception, ValueError, OSError...",
+          "Open, read or write, close cycle with the with statement"
+        ]
+      }
+    },
+    "ict205-10": {
+      "points": {
+        "fr": [
+          "Pourquoi la POO : regrouper données et comportements ; différence entre classe et objet (instance)",
+          "Définir une classe : class, constructeur __init__, paramètre self, attributs d’instance, méthodes",
+          "Attributs de classe et attributs d’instance : portée et partage",
+          "Méthodes spéciales : __str__, __repr__, __eq__, __len__, __lt__ et surcharge d’opérateurs",
+          "Encapsulation : convention _attribut, __privé (name mangling), property et setter",
+          "Héritage : class Enfant(Parent), super() et redéfinition de méthodes",
+          "Polymorphisme et duck typing ; classes abstraites avec abc ; héritage multiple et MRO",
+          "Composition (« a un ») contre héritage (« est un ») : critères de choix",
+          "@classmethod, @staticmethod et dataclasses pour des classes de données concises"
+        ],
+        "en": [
+          "Why OOP: bundling data and behavior; the difference between a class and an object (instance)",
+          "Defining a class: class, the __init__ constructor, self parameter, instance attributes, methods",
+          "Class attributes versus instance attributes: scope and sharing",
+          "Special methods: __str__, __repr__, __eq__, __len__, __lt__ and operator overloading",
+          "Encapsulation: _attribute convention, __private (name mangling), property and setter",
+          "Inheritance: class Child(Parent), super() and method overriding",
+          "Polymorphism and duck typing; abstract classes with abc; multiple inheritance and MRO",
+          "Composition (\"has a\") versus inheritance (\"is a\"): how to choose",
+          "@classmethod, @staticmethod and dataclasses for concise data classes"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de classes UML avec héritage : Animal, Chien, Chat",
+          "Une classe comme moule et ses instances comme objets distincts en mémoire",
+          "Diagramme d’objets : deux instances de Compte avec leurs attributs et leur self",
+          "Composition : une Voiture contient un Moteur (losange plein UML)"
+        ],
+        "en": [
+          "UML class diagram with inheritance: Animal, Dog, Cat",
+          "A class as a mold and its instances as separate objects in memory",
+          "Object diagram: two Account instances with their attributes and their self",
+          "Composition: a Car contains an Engine (filled UML diamond)"
+        ]
+      }
+    },
+    "ict205-11": {
+      "points": {
+        "fr": [
+          "Module : un fichier .py ; import, from ... import, import ... as et chemin de recherche sys.path",
+          "if __name__ == '__main__' : distinguer l’exécution d’un script de son import",
+          "Packages : dossier avec __init__.py, imports absolus et relatifs",
+          "Bibliothèque standard : math, random, datetime, os, sys, pathlib, collections, itertools, argparse",
+          "Environnements virtuels : python -m venv, activation et isolation des dépendances",
+          "pip : install, uninstall, freeze, requirements.txt et dépôt PyPI",
+          "Bibliothèques tierces courantes : requests (HTTP), NumPy et pandas (données), matplotlib (graphiques)",
+          "Lire la documentation d’une bibliothèque : help(), dir() et pages officielles",
+          "Erreurs classiques : ModuleNotFoundError, import circulaire, fichier nommé comme un module (random.py)"
+        ],
+        "en": [
+          "Module: a .py file; import, from ... import, import ... as and the sys.path search path",
+          "if __name__ == '__main__': telling script execution apart from an import",
+          "Packages: a folder with __init__.py, absolute and relative imports",
+          "Standard library: math, random, datetime, os, sys, pathlib, collections, itertools, argparse",
+          "Virtual environments: python -m venv, activation and dependency isolation",
+          "pip: install, uninstall, freeze, requirements.txt and the PyPI repository",
+          "Common third-party libraries: requests (HTTP), NumPy and pandas (data), matplotlib (charts)",
+          "Reading a library's documentation: help(), dir() and official pages",
+          "Classic mistakes: ModuleNotFoundError, circular import, a file named like a module (random.py)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arborescence d’un package Python avec __init__.py et sous-modules",
+          "Chemin de recherche d’un import : dossier courant, bibliothèque standard, site-packages",
+          "Environnement virtuel isolé : projet, venv et paquets installés par pip"
+        ],
+        "en": [
+          "Folder tree of a Python package with __init__.py and submodules",
+          "Search path of an import: current folder, standard library, site-packages",
+          "Isolated virtual environment: project, venv and packages installed by pip"
+        ]
+      }
+    },
+    "ict205-12": {
+      "points": {
+        "fr": [
+          "Lire un traceback de bas en haut : type d’erreur, message, ligne fautive",
+          "Débogage : print, module logging, débogueur pdb (breakpoint(), n, s, c, p) et débogueur de l’IDE",
+          "Méthode de débogage : reproduire, isoler, formuler une hypothèse, corriger, vérifier",
+          "Assertions : assert condition, 'message' pour contrôler les invariants d’un programme",
+          "Tests unitaires avec unittest : TestCase, assertEqual, assertRaises, setUp et tearDown, python -m unittest",
+          "pytest : fonctions test_*, assert simple, fixtures et paramétrage des cas de test",
+          "Choisir les cas de test : cas nominal, cas limites, cas d’erreur ; TDD (rouge, vert, refactorisation)",
+          "PEP 8 : 4 espaces, snake_case, lignes de 79 caractères au plus, imports groupés ; outils flake8, black, ruff",
+          "Docstrings, annotations de type et commentaires utiles : expliquer le pourquoi plutôt que le comment"
+        ],
+        "en": [
+          "Reading a traceback from the bottom up: error type, message, offending line",
+          "Debugging: print, the logging module, the pdb debugger (breakpoint(), n, s, c, p) and the IDE debugger",
+          "Debugging method: reproduce, isolate, form a hypothesis, fix, verify",
+          "Assertions: assert condition, 'message' to check a program's invariants",
+          "Unit tests with unittest: TestCase, assertEqual, assertRaises, setUp and tearDown, python -m unittest",
+          "pytest: test_* functions, plain assert, fixtures and parametrized test cases",
+          "Choosing test cases: nominal case, edge cases, error cases; TDD (red, green, refactor)",
+          "PEP 8: 4 spaces, snake_case, lines of at most 79 characters, grouped imports; tools flake8, black, ruff",
+          "Docstrings, type annotations and useful comments: explain the why rather than the how"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle de débogage : reproduire, isoler, hypothèse, correction, vérification",
+          "Cycle TDD : test qui échoue (rouge), code minimal (vert), refactorisation",
+          "Structure d’un TestCase : setUp, méthodes test_*, tearDown"
+        ],
+        "en": [
+          "Debugging cycle: reproduce, isolate, hypothesis, fix, verify",
+          "TDD cycle: failing test (red), minimal code (green), refactoring",
+          "Structure of a TestCase: setUp, test_* methods, tearDown"
+        ]
+      }
+    },
+    "ict205-13": {
+      "points": {
+        "fr": [
+          "Structurer un projet : dossiers src/ et tests/, README.md, LICENSE, requirements.txt ou pyproject.toml",
+          "Git : init, add, commit, branches, .gitignore (venv, __pycache__) et dépôt distant sur GitHub",
+          "Dépendances reproductibles : environnement virtuel et versions épinglées",
+          "Configuration et secrets : variables d’environnement, jamais de mot de passe dans le dépôt",
+          "Point d’entrée : script en ligne de commande avec argparse, ou petite application web (Flask, FastAPI)",
+          "Empaquetage : pyproject.toml, python -m build, wheel et sdist, publication sur TestPyPI avec twine",
+          "Déploiement : serveur ou plateforme cloud, conteneur Docker pour exécuter partout à l’identique",
+          "Intégration continue : lancer tests et vérifications à chaque push (GitHub Actions)",
+          "Maintenance : journalisation, documentation, versionnage sémantique MAJEUR.MINEUR.CORRECTIF"
+        ],
+        "en": [
+          "Structuring a project: src/ and tests/ folders, README.md, LICENSE, requirements.txt or pyproject.toml",
+          "Git: init, add, commit, branches, .gitignore (venv, __pycache__) and a remote repository on GitHub",
+          "Reproducible dependencies: virtual environment and pinned versions",
+          "Configuration and secrets: environment variables, never a password in the repository",
+          "Entry point: a command-line script with argparse, or a small web application (Flask, FastAPI)",
+          "Packaging: pyproject.toml, python -m build, wheel and sdist, publishing to TestPyPI with twine",
+          "Deployment: a server or cloud platform, a Docker container to run identically anywhere",
+          "Continuous integration: running tests and checks on every push (GitHub Actions)",
+          "Maintenance: logging, documentation, semantic versioning MAJOR.MINOR.PATCH"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arborescence d’un projet Python prêt à publier : src, tests, pyproject.toml, README",
+          "Chaîne de livraison : code, Git, intégration continue (tests), build, déploiement",
+          "Conteneur Docker autour de l’application : image, conteneur, ports exposés"
+        ],
+        "en": [
+          "Folder tree of a Python project ready to publish: src, tests, pyproject.toml, README",
+          "Delivery pipeline: code, Git, continuous integration (tests), build, deployment",
+          "Docker container around the application: image, container, exposed ports"
+        ]
+      }
+    }
+  }
+}

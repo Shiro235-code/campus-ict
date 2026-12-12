@@ -1,0 +1,581 @@
+{
+  "ue": "ict218",
+  "refs": [
+    {
+      "title": "Dart documentation",
+      "url": "https://dart.dev/docs",
+      "fr": "Sommaire officiel de Dart : tour du langage, types, null safety, classes, concurrence et bibliothèques de base.",
+      "en": "Official Dart index: language tour, types, null safety, classes, concurrency and core libraries."
+    },
+    {
+      "title": "Building user interfaces with Flutter",
+      "url": "https://docs.flutter.dev/ui",
+      "fr": "Introduction officielle à l'interface Flutter : widgets, mise en page, Material, gestes, StatefulWidget et clés.",
+      "en": "Official introduction to Flutter UI: widgets, layout, Material, gestures, StatefulWidget and keys."
+    },
+    {
+      "title": "State management (Flutter)",
+      "url": "https://docs.flutter.dev/development/data-and-backend/state-mgmt",
+      "fr": "Plan officiel de la gestion d'état : approche déclarative, état éphémère contre état d'application, approches possibles.",
+      "en": "Official state management outline: declarative thinking, ephemeral vs app state, available approaches."
+    },
+    {
+      "title": "Fetch data from the internet",
+      "url": "https://docs.flutter.dev/cookbook/networking/fetch-data",
+      "fr": "Recette officielle : requête HTTP avec le paquet http, modèle fromJson, Future et FutureBuilder.",
+      "en": "Official recipe: HTTP request with the http package, fromJson model, Future and FutureBuilder."
+    },
+    {
+      "title": "Flutter's build modes",
+      "url": "https://docs.flutter.dev/testing/build-modes",
+      "fr": "Différences entre les modes debug, profile et release, et quand utiliser chacun pour déboguer, mesurer ou publier.",
+      "en": "Differences between debug, profile and release modes, and when to use each to debug, measure or ship."
+    }
+  ],
+  "chapters": {
+    "ict218-01": {
+      "points": {
+        "fr": [
+          "Rôle de Dart : langage typé, compilé en natif (AOT) ou en JIT pour le rechargement à chaud de Flutter",
+          "Point d'entrée main() et affichage avec print() et l'interpolation de chaînes '$nom' et '${a + b}'",
+          "Variables : var, final et const ; inférence de type et types int, double, String, bool",
+          "Null safety : types non nullables, type nullable String?, opérateurs ?., ??, ??= et !",
+          "Opérateurs arithmétiques, de comparaison, logiques et opérateur de cascade ..",
+          "Contrôle de flux : if/else, switch, boucles for, for-in, while et do-while, break et continue",
+          "Fonctions : paramètres positionnels, nommés, requis (required) et optionnels, valeurs par défaut",
+          "Fonctions fléchées => et fonctions anonymes passées en argument",
+          "Collections de base : List, Set et Map, avec for et if dans les littéraux de collection"
+        ],
+        "en": [
+          "Role of Dart: a typed language compiled to native code (AOT) or run with JIT for Flutter's hot reload",
+          "Entry point main() and output with print() and string interpolation '$name' and '${a + b}'",
+          "Variables: var, final and const; type inference and the int, double, String, bool types",
+          "Null safety: non-nullable types, nullable type String?, and the ?., ??, ??= and ! operators",
+          "Arithmetic, comparison and logical operators, and the cascade operator ..",
+          "Control flow: if/else, switch, for, for-in, while and do-while loops, break and continue",
+          "Functions: positional, named, required and optional parameters, default values",
+          "Arrow functions => and anonymous functions passed as arguments",
+          "Basic collections: List, Set and Map, with for and if inside collection literals"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chaîne d'exécution Dart : code source, compilation JIT (développement) ou AOT (production)",
+          "Arbre de décision de la null safety : valeur nulle possible, ?, ?? ou !"
+        ],
+        "en": [
+          "Dart execution pipeline: source code, JIT compilation (development) or AOT (production)",
+          "Null safety decision tree: possibly null value, ?, ?? or !"
+        ]
+      }
+    },
+    "ict218-02": {
+      "points": {
+        "fr": [
+          "Classes et objets : champs, méthodes, constructeurs, constructeurs nommés et constructeurs factory",
+          "Constructeurs à paramètres initialisants (this.x) et listes d'initialisation",
+          "Héritage avec extends, super, redéfinition de méthodes et classes abstraites",
+          "Interfaces implicites avec implements et réutilisation de comportements avec les mixins (with)",
+          "Énumérations améliorées, extensions de méthodes et modificateurs de classe (sealed, final, base)",
+          "Génériques : List<T>, fonctions génériques et contraintes avec extends",
+          "Programmation asynchrone : Future, async et await, et gestion des erreurs avec try/catch",
+          "Flux de données (Stream), async* et yield, et écoute avec listen ou await for",
+          "Records et pattern matching : déstructuration, switch avec motifs, et isolates pour le calcul parallèle"
+        ],
+        "en": [
+          "Classes and objects: fields, methods, constructors, named constructors and factory constructors",
+          "Initializing-formal constructor parameters (this.x) and initializer lists",
+          "Inheritance with extends, super, method overriding and abstract classes",
+          "Implicit interfaces with implements and behavior reuse with mixins (with)",
+          "Enhanced enums, extension methods and class modifiers (sealed, final, base)",
+          "Generics: List<T>, generic functions and bounds with extends",
+          "Asynchronous programming: Future, async and await, and error handling with try/catch",
+          "Data streams (Stream), async* and yield, and listening with listen or await for",
+          "Records and pattern matching: destructuring, switch with patterns, and isolates for parallel work"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de classes UML : classe abstraite, sous-classes, interface et mixin",
+          "Boucle d'événements Dart : file d'événements, file de microtâches et Future",
+          "Chronologie d'un Future : attente, await, résultat ou erreur"
+        ],
+        "en": [
+          "UML class diagram: abstract class, subclasses, interface and mixin",
+          "Dart event loop: event queue, microtask queue and Future",
+          "Future timeline: pending, await, result or error"
+        ]
+      }
+    },
+    "ict218-03": {
+      "points": {
+        "fr": [
+          "Flutter : boîte à outils d'interface multiplateforme, un seul code pour Android, iOS, web et bureau",
+          "Installation du SDK, flutter doctor, création de projet avec flutter create et structure du dossier lib/",
+          "Tout est widget : runApp() place un widget à la racine de l'arbre de widgets",
+          "StatelessWidget contre StatefulWidget : l'objet State, setState() et la méthode build()",
+          "Cycle de vie d'un State : initState(), didChangeDependencies(), build(), dispose()",
+          "Les trois arbres : widgets (configuration), éléments et objets de rendu, et rôle des clés (Key)",
+          "Rechargement à chaud (hot reload) contre redémarrage à chaud (hot restart)",
+          "Premières applications : MaterialApp, Scaffold, AppBar et le compteur d'exemple"
+        ],
+        "en": [
+          "Flutter: a cross-platform UI toolkit, one codebase for Android, iOS, web and desktop",
+          "SDK installation, flutter doctor, creating a project with flutter create and the lib/ folder structure",
+          "Everything is a widget: runApp() puts a widget at the root of the widget tree",
+          "StatelessWidget vs StatefulWidget: the State object, setState() and the build() method",
+          "State lifecycle: initState(), didChangeDependencies(), build(), dispose()",
+          "The three trees: widgets (configuration), elements and render objects, and the role of keys (Key)",
+          "Hot reload versus hot restart",
+          "First apps: MaterialApp, Scaffold, AppBar and the sample counter app"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arbre de widgets d'une application : MaterialApp, Scaffold, AppBar, body",
+          "Cycle de vie d'un StatefulWidget : createState, initState, build, setState, dispose",
+          "Les trois arbres Flutter : widget, élément, objet de rendu"
+        ],
+        "en": [
+          "Widget tree of an app: MaterialApp, Scaffold, AppBar, body",
+          "StatefulWidget lifecycle: createState, initState, build, setState, dispose",
+          "The three Flutter trees: widget, element, render object"
+        ]
+      }
+    },
+    "ict218-04": {
+      "points": {
+        "fr": [
+          "Principe de Flutter : les contraintes descendent, les tailles remontent, le parent positionne",
+          "Row et Column : mainAxisAlignment, crossAxisAlignment et mainAxisSize",
+          "Expanded, Flexible et Spacer pour répartir l'espace restant",
+          "Container, Padding, SizedBox, Align et Center : marges, tailles, décoration et alignement",
+          "Stack et Positioned pour superposer des widgets",
+          "Listes défilantes : ListView, ListView.builder, GridView et SingleChildScrollView",
+          "Erreur classique : débordement (overflow) dans une Row ou Column sans Expanded ni défilement",
+          "Mise en page adaptative : MediaQuery, LayoutBuilder et OrientationBuilder pour tous les écrans"
+        ],
+        "en": [
+          "Flutter's rule: constraints go down, sizes go up, the parent sets the position",
+          "Row and Column: mainAxisAlignment, crossAxisAlignment and mainAxisSize",
+          "Expanded, Flexible and Spacer to share the remaining space",
+          "Container, Padding, SizedBox, Align and Center: margins, sizes, decoration and alignment",
+          "Stack and Positioned to overlap widgets",
+          "Scrolling lists: ListView, ListView.builder, GridView and SingleChildScrollView",
+          "Classic error: overflow in a Row or Column with no Expanded or scrolling",
+          "Adaptive layout: MediaQuery, LayoutBuilder and OrientationBuilder for every screen size"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Contraintes qui descendent et tailles qui remontent dans l'arbre de widgets",
+          "Axes principal et transversal d'une Row et d'une Column",
+          "Maquette d'écran décomposée en Column, Row, Stack et ListView"
+        ],
+        "en": [
+          "Constraints going down and sizes going up the widget tree",
+          "Main and cross axes of a Row and a Column",
+          "Screen mockup broken down into Column, Row, Stack and ListView"
+        ]
+      }
+    },
+    "ict218-05": {
+      "points": {
+        "fr": [
+          "Material 3 : Scaffold, AppBar, Card, ListTile, FloatingActionButton, Drawer et NavigationBar",
+          "Boutons : ElevatedButton, FilledButton, OutlinedButton, TextButton et IconButton avec onPressed",
+          "Widgets Cupertino pour l'apparence iOS : CupertinoApp, CupertinoButton, CupertinoNavigationBar",
+          "Widgets adaptatifs : choisir l'apparence selon la plateforme (Switch.adaptive, Theme.of(context).platform)",
+          "Thèmes : ThemeData, ColorScheme.fromSeed, TextTheme et Theme.of(context)",
+          "Mode clair et mode sombre avec theme, darkTheme et themeMode",
+          "Images, icônes et polices personnalisées : déclarer les assets dans pubspec.yaml",
+          "Accessibilité : Semantics, taille de texte, contraste et zones tactiles suffisantes"
+        ],
+        "en": [
+          "Material 3: Scaffold, AppBar, Card, ListTile, FloatingActionButton, Drawer and NavigationBar",
+          "Buttons: ElevatedButton, FilledButton, OutlinedButton, TextButton and IconButton with onPressed",
+          "Cupertino widgets for the iOS look: CupertinoApp, CupertinoButton, CupertinoNavigationBar",
+          "Adaptive widgets: choosing the look by platform (Switch.adaptive, Theme.of(context).platform)",
+          "Themes: ThemeData, ColorScheme.fromSeed, TextTheme and Theme.of(context)",
+          "Light and dark mode with theme, darkTheme and themeMode",
+          "Images, icons and custom fonts: declaring assets in pubspec.yaml",
+          "Accessibility: Semantics, text scaling, contrast and large enough touch targets"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Anatomie d'un écran Material : AppBar, body, FloatingActionButton, NavigationBar",
+          "Propagation d'un thème : ThemeData à la racine, lu par Theme.of(context)",
+          "Comparaison côte à côte d'un même écran Material et Cupertino"
+        ],
+        "en": [
+          "Anatomy of a Material screen: AppBar, body, FloatingActionButton, NavigationBar",
+          "Theme propagation: ThemeData at the root, read with Theme.of(context)",
+          "Side-by-side comparison of the same screen in Material and Cupertino"
+        ]
+      }
+    },
+    "ict218-06": {
+      "points": {
+        "fr": [
+          "Navigator et pile d'écrans (routes) : push pour ouvrir, pop pour revenir",
+          "MaterialPageRoute et transmission de données à l'écran suivant par constructeur",
+          "Retour d'un résultat avec await Navigator.push() et Navigator.pop(context, valeur)",
+          "Routes nommées et onGenerateRoute pour centraliser la navigation",
+          "Routeur déclaratif go_router : chemins, paramètres, liens profonds et redirections",
+          "Navigation à onglets : BottomNavigationBar ou NavigationBar, TabBar et TabBarView",
+          "Tiroir de navigation (Drawer), boîtes de dialogue, feuilles basses et SnackBar",
+          "Conserver l'état des onglets avec IndexedStack ou AutomaticKeepAliveClientMixin"
+        ],
+        "en": [
+          "Navigator and the stack of screens (routes): push to open, pop to go back",
+          "MaterialPageRoute and passing data to the next screen through its constructor",
+          "Returning a result with await Navigator.push() and Navigator.pop(context, value)",
+          "Named routes and onGenerateRoute to centralize navigation",
+          "Declarative router go_router: paths, parameters, deep links and redirects",
+          "Tab navigation: BottomNavigationBar or NavigationBar, TabBar and TabBarView",
+          "Navigation drawer (Drawer), dialogs, bottom sheets and SnackBar",
+          "Keeping tab state with IndexedStack or AutomaticKeepAliveClientMixin"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pile de navigation : push, pop et écran visible au sommet",
+          "Graphe de navigation d'une application : connexion, accueil, onglets, détail",
+          "Diagramme de séquence : écran A ouvre B, B renvoie un résultat à A"
+        ],
+        "en": [
+          "Navigation stack: push, pop and the visible screen on top",
+          "App navigation graph: login, home, tabs, detail",
+          "Sequence diagram: screen A opens B, B returns a result to A"
+        ]
+      }
+    },
+    "ict218-07": {
+      "points": {
+        "fr": [
+          "Widgets de saisie : TextField, TextFormField, Checkbox, Radio, Switch, Slider et DropdownButton",
+          "TextEditingController : lire, modifier et libérer (dispose) le texte saisi",
+          "Form et GlobalKey<FormState> : validate(), save() et reset()",
+          "Validateurs : champ obligatoire, format de courriel, longueur minimale de mot de passe",
+          "InputDecoration : libellé, indication, icône, message d'erreur et bordure",
+          "Types de clavier, textInputAction, obscureText et passage d'un champ à l'autre avec le focus (FocusNode)",
+          "Sélecteurs de date et d'heure : showDatePicker et showTimePicker",
+          "Retour à l'utilisateur : SnackBar, état de chargement et bouton désactivé pendant l'envoi"
+        ],
+        "en": [
+          "Input widgets: TextField, TextFormField, Checkbox, Radio, Switch, Slider and DropdownButton",
+          "TextEditingController: read, change and release (dispose) the entered text",
+          "Form and GlobalKey<FormState>: validate(), save() and reset()",
+          "Validators: required field, email format, minimum password length",
+          "InputDecoration: label, hint, icon, error message and border",
+          "Keyboard types, textInputAction, obscureText and moving between fields with focus (FocusNode)",
+          "Date and time pickers: showDatePicker and showTimePicker",
+          "User feedback: SnackBar, loading state and a disabled button while submitting"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Maquette d'un formulaire d'inscription avec ses messages de validation",
+          "Organigramme de validation : saisie, validate(), erreur ou enregistrement"
+        ],
+        "en": [
+          "Mockup of a sign-up form with its validation messages",
+          "Validation flowchart: input, validate(), error or save"
+        ]
+      }
+    },
+    "ict218-08": {
+      "points": {
+        "fr": [
+          "État éphémère (local à un widget) contre état d'application (partagé entre écrans)",
+          "Pensée déclarative : l'interface est une fonction de l'état, UI = f(état)",
+          "setState() et ses limites : « lifting state up » et passage par constructeurs",
+          "InheritedWidget : transmettre des données vers le bas de l'arbre sans les repasser à la main",
+          "Provider avec ChangeNotifier : notifyListeners(), Consumer, context.watch et context.read",
+          "Riverpod et Bloc/Cubit : états immuables, événements et séparation de la logique métier",
+          "Choisir une approche selon la taille de l'application et reconstruire seulement les widgets utiles",
+          "Erreurs classiques : modifier l'état sans notifier, appeler setState après dispose"
+        ],
+        "en": [
+          "Ephemeral state (local to one widget) versus app state (shared across screens)",
+          "Declarative thinking: the UI is a function of state, UI = f(state)",
+          "setState() and its limits: lifting state up and passing data through constructors",
+          "InheritedWidget: pass data down the tree without handing it over manually",
+          "Provider with ChangeNotifier: notifyListeners(), Consumer, context.watch and context.read",
+          "Riverpod and Bloc/Cubit: immutable states, events and separation of business logic",
+          "Choosing an approach by app size and rebuilding only the widgets that need it",
+          "Classic mistakes: changing state without notifying, calling setState after dispose"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma UI = f(état) : l'état change, l'interface est reconstruite",
+          "Remontée d'état (lifting state up) entre deux widgets frères et leur parent",
+          "Flux Provider : modèle ChangeNotifier, notifyListeners, widgets Consumer",
+          "Cycle Bloc : événement, Bloc, nouvel état, interface"
+        ],
+        "en": [
+          "UI = f(state) diagram: the state changes, the interface is rebuilt",
+          "Lifting state up between two sibling widgets and their parent",
+          "Provider flow: ChangeNotifier model, notifyListeners, Consumer widgets",
+          "Bloc cycle: event, Bloc, new state, interface"
+        ]
+      }
+    },
+    "ict218-09": {
+      "points": {
+        "fr": [
+          "API REST : ressources, URL, méthodes GET, POST, PUT, PATCH, DELETE et codes de statut HTTP",
+          "Ajouter le paquet http et la permission INTERNET dans AndroidManifest.xml",
+          "Requête avec http.get(Uri.parse(...)) qui renvoie un Future<Response>",
+          "Vérifier response.statusCode et lever une exception si la réponse n'est pas 200",
+          "Décoder le JSON avec jsonDecode et construire un modèle avec le constructeur factory fromJson",
+          "Envoyer des données : POST avec en-tête Content-Type et corps jsonEncode",
+          "FutureBuilder : afficher chargement, erreur et données ; lancer la requête dans initState, pas dans build",
+          "Gestion des erreurs réseau : délai d'attente (timeout), absence de connexion et nouvelle tentative",
+          "Bonnes pratiques : couche de service ou repository, et jetons d'accès dans les en-têtes"
+        ],
+        "en": [
+          "REST API: resources, URLs, GET, POST, PUT, PATCH, DELETE methods and HTTP status codes",
+          "Add the http package and the INTERNET permission in AndroidManifest.xml",
+          "Request with http.get(Uri.parse(...)) returning a Future<Response>",
+          "Check response.statusCode and throw an exception when the response is not 200",
+          "Decode JSON with jsonDecode and build a model with a fromJson factory constructor",
+          "Sending data: POST with a Content-Type header and a jsonEncode body",
+          "FutureBuilder: show loading, error and data; start the request in initState, not in build",
+          "Handling network errors: timeout, no connection and retry",
+          "Good practice: a service or repository layer, and access tokens in headers"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de séquence : application, client http, serveur REST, réponse JSON",
+          "Transformation JSON en objet Dart : jsonDecode, Map, fromJson, modèle",
+          "États d'un FutureBuilder : attente, erreur, données"
+        ],
+        "en": [
+          "Sequence diagram: app, http client, REST server, JSON response",
+          "JSON to Dart object conversion: jsonDecode, Map, fromJson, model",
+          "FutureBuilder states: waiting, error, data"
+        ]
+      }
+    },
+    "ict218-10": {
+      "points": {
+        "fr": [
+          "Panorama du stockage : mémoire, préférences, fichiers, base de données locale et nuage",
+          "shared_preferences : stocker de petites paires clé-valeur (thème, langue, drapeau d'accueil)",
+          "Lire et écrire des fichiers avec dart:io et path_provider (répertoires de documents et temporaire)",
+          "SQLite avec sqflite ou Drift : créer une table, insérer, interroger, mettre à jour, supprimer (CRUD)",
+          "Sérialisation : convertir objets Dart et Map, toMap() et fromMap(), JSON dans un fichier",
+          "Bases clé-valeur et objets : Hive ou Isar, et choix selon le volume et la complexité",
+          "Migration de schéma et versionnement de la base entre deux versions de l'application",
+          "Mode hors ligne : cache local et synchronisation avec le serveur"
+        ],
+        "en": [
+          "Storage overview: memory, preferences, files, local database and cloud",
+          "shared_preferences: storing small key-value pairs (theme, language, onboarding flag)",
+          "Reading and writing files with dart:io and path_provider (documents and temporary directories)",
+          "SQLite with sqflite or Drift: create a table, insert, query, update, delete (CRUD)",
+          "Serialization: converting Dart objects and Maps, toMap() and fromMap(), JSON in a file",
+          "Key-value and object stores: Hive or Isar, and choosing by volume and complexity",
+          "Schema migration and database versioning between two app versions",
+          "Offline mode: local cache and synchronization with the server"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Choix d'un stockage : arbre de décision selon la taille et la structure des données",
+          "Modèle entité-association d'une table SQLite locale",
+          "Schéma cache local et serveur : lecture locale puis synchronisation"
+        ],
+        "en": [
+          "Choosing a storage: decision tree by data size and structure",
+          "Entity-relationship model of a local SQLite table",
+          "Local cache and server diagram: local read then synchronization"
+        ]
+      }
+    },
+    "ict218-11": {
+      "points": {
+        "fr": [
+          "Authentification contre autorisation : prouver qui l'on est, puis ce que l'on a le droit de faire",
+          "Connexion par courriel et mot de passe avec un service tel que Firebase Authentication ou une API à jetons",
+          "Jeton JWT ou jeton d'accès : durée de vie, renouvellement (refresh token) et envoi dans l'en-tête Authorization",
+          "Stocker les secrets dans flutter_secure_storage (Keystore Android, Keychain iOS), jamais dans shared_preferences",
+          "Connexion sociale (OAuth 2.0, Google) et authentification biométrique avec local_auth",
+          "Protéger les écrans : redirection vers la connexion selon l'état de session",
+          "Toujours utiliser HTTPS et ne jamais coder en dur de clé API ou de mot de passe dans le code source",
+          "Bonnes pratiques : validation des entrées, obfuscation du code (--obfuscate) et OWASP Mobile Top 10"
+        ],
+        "en": [
+          "Authentication versus authorization: proving who you are, then what you may do",
+          "Email and password sign-in with a service such as Firebase Authentication or a token-based API",
+          "JWT or access token: lifetime, renewal (refresh token) and sending in the Authorization header",
+          "Store secrets in flutter_secure_storage (Android Keystore, iOS Keychain), never in shared_preferences",
+          "Social sign-in (OAuth 2.0, Google) and biometric authentication with local_auth",
+          "Protecting screens: redirecting to sign-in depending on the session state",
+          "Always use HTTPS and never hard-code an API key or password in the source code",
+          "Good practice: input validation, code obfuscation (--obfuscate) and the OWASP Mobile Top 10"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de séquence : connexion, émission du jeton, appel d'API avec jeton",
+          "Flux OAuth 2.0 : application, fournisseur d'identité, code, jeton",
+          "Schéma de stockage sécurisé : Keystore et Keychain contre préférences en clair"
+        ],
+        "en": [
+          "Sequence diagram: sign-in, token issuance, API call with the token",
+          "OAuth 2.0 flow: app, identity provider, code, token",
+          "Secure storage diagram: Keystore and Keychain versus plain-text preferences"
+        ]
+      }
+    },
+    "ict218-12": {
+      "points": {
+        "fr": [
+          "Plugins et paquets : pubspec.yaml, pub.dev et canaux de plateforme (MethodChannel)",
+          "Permissions d'exécution : AndroidManifest.xml, Info.plist et paquet permission_handler",
+          "Appareil photo et galerie avec camera ou image_picker",
+          "Localisation GPS avec geolocator et affichage d'une carte",
+          "Capteurs : accéléromètre et gyroscope avec sensors_plus",
+          "Notifications locales et notifications push (Firebase Cloud Messaging)",
+          "État du réseau avec connectivity_plus, vibration, partage et ouverture de liens (url_launcher)",
+          "Gérer le refus d'une permission et l'absence d'un capteur avec un message clair"
+        ],
+        "en": [
+          "Plugins and packages: pubspec.yaml, pub.dev and platform channels (MethodChannel)",
+          "Runtime permissions: AndroidManifest.xml, Info.plist and the permission_handler package",
+          "Camera and gallery with camera or image_picker",
+          "GPS location with geolocator and showing a map",
+          "Sensors: accelerometer and gyroscope with sensors_plus",
+          "Local notifications and push notifications (Firebase Cloud Messaging)",
+          "Network state with connectivity_plus, vibration, sharing and opening links (url_launcher)",
+          "Handling a denied permission and a missing sensor with a clear message"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Canal de plateforme : code Dart, MethodChannel, code natif Android ou iOS",
+          "Organigramme de demande de permission : accordée, refusée, refusée définitivement",
+          "Chaîne d'une notification push : serveur, FCM, appareil, application"
+        ],
+        "en": [
+          "Platform channel: Dart code, MethodChannel, native Android or iOS code",
+          "Permission request flowchart: granted, denied, permanently denied",
+          "Push notification chain: server, FCM, device, app"
+        ]
+      }
+    },
+    "ict218-13": {
+      "points": {
+        "fr": [
+          "Objectif de 60 images par seconde : 16 ms par image, et signes de saccade (jank)",
+          "Animations implicites : AnimatedContainer, AnimatedOpacity, AnimatedSwitcher et TweenAnimationBuilder",
+          "Animations explicites : AnimationController, Tween, CurvedAnimation et SingleTickerProviderStateMixin",
+          "Transitions de page, animation Hero entre deux écrans et paquet Lottie",
+          "Réduire les reconstructions : constructeurs const, découper les widgets, ValueListenableBuilder",
+          "Listes performantes : ListView.builder, itemExtent et chargement d'images en cache",
+          "Profilage avec DevTools en mode profile sur un vrai appareil (pas en debug ni sur émulateur)",
+          "Erreurs classiques : travail lourd dans build() et calcul lourd sur le fil principal (utiliser un isolate)"
+        ],
+        "en": [
+          "Target of 60 frames per second: 16 ms per frame, and signs of jank",
+          "Implicit animations: AnimatedContainer, AnimatedOpacity, AnimatedSwitcher and TweenAnimationBuilder",
+          "Explicit animations: AnimationController, Tween, CurvedAnimation and SingleTickerProviderStateMixin",
+          "Page transitions, Hero animation between two screens and the Lottie package",
+          "Reducing rebuilds: const constructors, splitting widgets, ValueListenableBuilder",
+          "Efficient lists: ListView.builder, itemExtent and cached image loading",
+          "Profiling with DevTools in profile mode on a real device (not in debug or on an emulator)",
+          "Classic mistakes: heavy work inside build() and heavy computation on the main thread (use an isolate)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Courbe d'animation : valeur de 0 à 1 selon le temps avec Curves.easeIn et easeOut",
+          "Chronogramme d'une image : build, layout, paint, raster dans 16 ms",
+          "Schéma d'une animation explicite : controller, Tween, widget animé"
+        ],
+        "en": [
+          "Animation curve: value from 0 to 1 over time with Curves.easeIn and easeOut",
+          "Frame timeline: build, layout, paint, raster within 16 ms",
+          "Explicit animation diagram: controller, Tween, animated widget"
+        ]
+      }
+    },
+    "ict218-14": {
+      "points": {
+        "fr": [
+          "Architecture en couches : présentation, domaine (logique métier), données",
+          "Modèles MVVM et MVC adaptés à Flutter : vue, ViewModel, repository, source de données",
+          "Organisation des dossiers : par fonctionnalité (feature-first) ou par couche",
+          "Injection de dépendances simple avec Provider ou get_it pour faciliter les tests",
+          "Trois types de tests : unitaires (test), de widget (flutter_test, WidgetTester) et d'intégration",
+          "Simuler (mock) une API avec mockito ou mocktail et mesurer la couverture avec flutter test --coverage",
+          "Débogage : print, debugPrint, points d'arrêt, DevTools (Inspector, Network, Memory) et modes debug, profile, release",
+          "Analyse statique : flutter analyze, règles de lint et gestion des exceptions (FlutterError.onError)"
+        ],
+        "en": [
+          "Layered architecture: presentation, domain (business logic), data",
+          "MVVM and MVC patterns adapted to Flutter: view, ViewModel, repository, data source",
+          "Folder organization: by feature (feature-first) or by layer",
+          "Simple dependency injection with Provider or get_it to ease testing",
+          "Three kinds of tests: unit (test), widget (flutter_test, WidgetTester) and integration",
+          "Mocking an API with mockito or mocktail and measuring coverage with flutter test --coverage",
+          "Debugging: print, debugPrint, breakpoints, DevTools (Inspector, Network, Memory) and debug, profile, release modes",
+          "Static analysis: flutter analyze, lint rules and exception handling (FlutterError.onError)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme en couches : interface, ViewModel, repository, API et base locale",
+          "Pyramide des tests : beaucoup de tests unitaires, moins de widgets, peu d'intégration",
+          "Arborescence de dossiers feature-first d'un projet Flutter"
+        ],
+        "en": [
+          "Layered diagram: UI, ViewModel, repository, API and local database",
+          "Test pyramid: many unit tests, fewer widget tests, few integration tests",
+          "Feature-first folder tree of a Flutter project"
+        ]
+      }
+    },
+    "ict218-15": {
+      "points": {
+        "fr": [
+          "Préparer l'application : nom, identifiant d'application (applicationId), icône, écran de lancement, version dans pubspec.yaml",
+          "Mode release : flutter build apk et flutter build appbundle, optimisés et sans débogage",
+          "Signature Android : création d'un keystore, key.properties et sauvegarde sécurisée de la clé",
+          "Android App Bundle (.aab) contre APK, et réduction de taille avec R8 et --split-per-abi",
+          "Publication sur Google Play Console : fiche, captures, politique de confidentialité, pistes de test",
+          "Publication iOS : compte Apple Developer, Xcode, certificats, TestFlight et App Store Connect (Mac requis)",
+          "Distribution alternative : APK direct, Firebase App Distribution et déploiement web avec flutter build web",
+          "Mises à jour : numéro de version et de build, notes de version, retours utilisateurs et correctifs"
+        ],
+        "en": [
+          "Preparing the app: name, application ID (applicationId), icon, launch screen, version in pubspec.yaml",
+          "Release mode: flutter build apk and flutter build appbundle, optimized and with no debugging",
+          "Android signing: creating a keystore, key.properties and safely backing up the key",
+          "Android App Bundle (.aab) versus APK, and size reduction with R8 and --split-per-abi",
+          "Publishing on Google Play Console: listing, screenshots, privacy policy, test tracks",
+          "iOS publishing: Apple Developer account, Xcode, certificates, TestFlight and App Store Connect (Mac required)",
+          "Alternative distribution: direct APK, Firebase App Distribution and web deployment with flutter build web",
+          "Updates: version and build number, release notes, user feedback and fixes"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chaîne de publication : code, build release, signature, console de publication, utilisateurs",
+          "Pistes Google Play : test interne, test fermé, test ouvert, production",
+          "Comparaison des modes debug, profile et release : outils, vitesse, taille"
+        ],
+        "en": [
+          "Release pipeline: code, release build, signing, store console, users",
+          "Google Play tracks: internal testing, closed testing, open testing, production",
+          "Comparison of debug, profile and release modes: tools, speed, size"
+        ]
+      }
+    }
+  }
+}

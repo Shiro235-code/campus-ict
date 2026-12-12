@@ -1,0 +1,462 @@
+@fr
+::objectives
+- Définir et appeler une fonction avec `def` et `return`, et distinguer `print` de `return`
+- Choisir entre arguments positionnels, nommés, valeurs par défaut, `*args` et `**kwargs`
+- Prévoir la portée d’une variable avec la règle LEGB et éviter `global`
+- Reconnaître le piège de la valeur par défaut mutable et le corriger
+- Écrire une fonction récursive correcte (cas de base, cas récursif) et un générateur avec `yield`
+- Découper un problème en petites fonctions documentées et testables
+
+::h Pourquoi des fonctions ?
+::p
+Une **fonction** regroupe des instructions sous un nom pour les réutiliser sans les recopier. On la **définit** une fois avec `def`, puis on l’**appelle** autant de fois que nécessaire. Sans fonctions, un programme de 300 lignes répète les mêmes calculs ; avec des fonctions, chaque idée s’écrit, se teste et se corrige à un seul endroit.
+::def Fonction
+Bloc de code nommé, qui reçoit éventuellement des valeurs en entrée (les paramètres) et qui peut en renvoyer une en sortie (avec `return`).
+::def Paramètre et argument
+Le **paramètre** est le nom écrit dans la définition (`def moyenne(a, b)`). L’**argument** est la valeur donnée à l’appel (`moyenne(12, 15)`).
+::diagram Le cycle d’une fonction : définition, appel, retour
+flowchart LR
+  D["Définition<br/>def moyenne(a, b)"] -->|"une seule fois"| M[("Mémoire de Python")]
+  A["Appel<br/>moyenne(12, 15)"] -->|"a = 12, b = 15"| C["Corps de la fonction<br/>calcul (a + b) / 2"]
+  M -.-> C
+  C -->|"return 13.5"| R["Valeur renvoyée<br/>resultat = 13.5"]
+::h Définir, appeler, renvoyer
+::p
+La syntaxe est toujours la même : le mot `def`, le nom, les paramètres entre parenthèses, deux-points, puis le corps **indenté** (4 espaces). L’instruction `return` termine la fonction et renvoie une valeur à l’appelant.
+::code python | Une fonction qui renvoie une valeur
+def moyenne(a, b):
+    return (a + b) / 2
+
+resultat = moyenne(12, 15)
+print(resultat)   # 13.5
+::note
+**`print` n’est pas `return`.** `print` affiche du texte à l’écran, mais la valeur n’est plus utilisable ensuite. `return` renvoie la valeur au code qui a appelé la fonction. Une fonction sans `return` renvoie `None`, la valeur « rien » de Python.
+::code python | Une fonction qui affiche renvoie None
+def afficher(x):
+    print(x)
+
+print(afficher(3) is None)   # affiche 3, puis True
+::example Calculer une moyenne pondérée
+::p
+Cahier des charges : une note de TP compte pour 40 %, l’examen pour 60 %. On veut une fonction réutilisable pour tous les étudiants.
+::code python
+def moyenne_ponderee(tp, examen):
+    return tp * 0.4 + examen * 0.6
+
+print(moyenne_ponderee(14, 11))   # 12.2
+print(moyenne_ponderee(8, 15))    # 12.2
+::p
+On écrit le calcul une seule fois. Si le barème change (50 % / 50 %), on modifie une seule ligne.
+::end
+::h Paramètres et arguments
+::p
+Python propose quatre façons de passer les valeurs. Elles se combinent, à condition de respecter l’ordre : positionnels d’abord, puis valeurs par défaut, puis `*args`, puis `**kwargs`.
+::list
+- **Positionnels** : l’ordre compte (`moyenne(12, 15)`).
+- **Nommés** : on écrit le nom du paramètre, l’ordre ne compte plus (`puissance(exposant=3, base=2)`).
+- **Valeurs par défaut** : un paramètre devient facultatif (`def puissance(base, exposant=2)`).
+- **Nombre variable** : `*args` rassemble les arguments positionnels en tuple, `**kwargs` les arguments nommés en dictionnaire.
+::code python | Valeurs par défaut et arguments nommés
+def puissance(base, exposant=2):
+    return base ** exposant
+
+print(puissance(5))                      # 25  (exposant = 2 par défaut)
+print(puissance(2, 10))                  # 1024
+print(puissance(exposant=3, base=2))     # 8
+::code python | *args et **kwargs
+def somme(*nombres):
+    return sum(nombres)          # nombres est un tuple
+
+def profil(nom, **infos):
+    return f"{nom} {infos}"      # infos est un dictionnaire
+
+print(somme(1, 2, 3, 4))                              # 10
+print(profil("Awa", ville="Yaoundé", niveau="L2"))    # Awa {'ville': 'Yaoundé', 'niveau': 'L2'}
+::h Le piège de la valeur par défaut mutable
+::p
+La valeur par défaut est évaluée **une seule fois**, quand `def` s’exécute, et non à chaque appel. Avec un objet modifiable comme une liste, tous les appels partagent le même objet.
+::code python | Le bug classique
+def ajouter_mauvais(x, liste=[]):
+    liste.append(x)
+    return liste
+
+print(ajouter_mauvais(1))   # [1]
+print(ajouter_mauvais(2))   # [1, 2]  <- la liste précédente est réutilisée !
+::p
+La correction standard consiste à utiliser `None` comme valeur par défaut, puis à créer la liste dans le corps de la fonction.
+::code python | La version correcte
+def ajouter(x, liste=None):
+    if liste is None:
+        liste = []
+    liste.append(x)
+    return liste
+
+print(ajouter(1))   # [1]
+print(ajouter(2))   # [2]
+::diagram Où vit la valeur par défaut ?
+flowchart TB
+  subgraph Def["À la définition (une seule fois)"]
+    L["liste = [ ]<br/>créée et stockée avec la fonction"]
+  end
+  subgraph Appels["Aux appels"]
+    A1["ajouter_mauvais(1)<br/>modifie la même liste"] --> L
+    A2["ajouter_mauvais(2)<br/>modifie la même liste"] --> L
+  end
+  L --> R["Résultat : [1, 2]<br/>l’état fuit d’un appel à l’autre"]
+::h Portée des variables : la règle LEGB
+::p
+La **portée** d’un nom dit où il est visible. Python cherche un nom dans quatre niveaux, du plus proche au plus lointain : **L**ocal (dans la fonction), **E**nglobant (fonction extérieure), **G**lobal (le fichier), **B**uilt-in (noms fournis par Python comme `len`).
+::diagram Python cherche un nom du plus proche au plus lointain
+flowchart LR
+  L["L · Local<br/>dans la fonction"] -->|"introuvable ?"| E["E · Englobant<br/>fonction extérieure"]
+  E -->|"introuvable ?"| G["G · Global<br/>le module (fichier)"]
+  G -->|"introuvable ?"| B["B · Built-in<br/>len, print, sum…"]
+  B -->|"introuvable ?"| X["NameError"]
+::code python | Une variable locale masque la globale
+x = "globale"
+
+def f():
+    x = "locale"      # crée une nouvelle variable, locale à f
+    return x
+
+print(f(), x)         # locale globale
+::p
+Pour **modifier** une variable globale depuis une fonction, il faut la déclarer avec `global`. Évitez-le : une fonction qui lit ou modifie des variables globales est difficile à tester. Préférez les paramètres et le `return`.
+::code python | global : possible, mais à éviter
+compteur = 0
+
+def incrementer():
+    global compteur
+    compteur += 1
+
+incrementer(); incrementer()
+print(compteur)   # 2
+::h Documenter : docstrings et annotations
+::p
+Une **docstring** est une chaîne placée en première ligne du corps ; elle décrit le rôle de la fonction et s’affiche avec `help(fonction)`. Les **annotations de type** (`n: int`, `-> int`) indiquent ce que la fonction attend et renvoie ; Python ne les vérifie pas à l’exécution, mais les éditeurs et les outils d’analyse s’en servent.
+::code python | Fonction documentée
+def facteur(n: int) -> int:
+    """Renvoie n! pour un entier n >= 0."""
+    if n == 0:
+        return 1
+    return n * facteur(n - 1)
+
+print(facteur(5))      # 120
+help(facteur)          # affiche la docstring
+::h Les fonctions sont des objets
+::p
+En Python, une fonction est une valeur comme une autre : on peut la stocker, la passer en argument, la renvoyer. Une **fonction lambda** est une petite fonction anonyme d’une seule expression. Elle est surtout utile comme argument de `sorted`, `map` ou `filter`.
+::code python | sorted, map et filter avec lambda
+etudiants = [("Awa", 14), ("Paul", 9), ("Rose", 17)]
+
+# trier par note décroissante
+print(sorted(etudiants, key=lambda e: e[1], reverse=True))
+# [('Rose', 17), ('Awa', 14), ('Paul', 9)]
+
+print(list(map(lambda n: n * n, [1, 2, 3])))      # [1, 4, 9]
+print(list(filter(lambda n: n % 2 == 0, range(7))))  # [0, 2, 4, 6]
+::h Récursivité et générateurs
+::p
+Une fonction **récursive** s’appelle elle-même. Elle a besoin d’un **cas de base** qui arrête les appels, sinon Python lève `RecursionError` (limite d’environ 1000 appels empilés). Chaque appel est empilé sur la **pile d’appels** et ne se termine qu’après les appels qu’il a lancés.
+::diagram Pile d’appels de facteur(3)
+sequenceDiagram
+  participant P as Programme
+  participant F3 as facteur(3)
+  participant F2 as facteur(2)
+  participant F1 as facteur(1)
+  participant F0 as facteur(0)
+  P->>F3: appel
+  F3->>F2: 3 * facteur(2)
+  F2->>F1: 2 * facteur(1)
+  F1->>F0: 1 * facteur(0)
+  F0-->>F1: 1 (cas de base)
+  F1-->>F2: 1
+  F2-->>F3: 2
+  F3-->>P: 6
+::p
+Un **générateur** est une fonction qui utilise `yield` au lieu de `return` : elle produit les valeurs une à une, à la demande, sans construire toute la liste en mémoire.
+::code python | Un générateur de carrés
+def carres(n):
+    for i in range(n):
+        yield i * i
+
+print(list(carres(5)))   # [0, 1, 4, 9, 16]
+::h Décomposer un problème en petites fonctions
+::p
+Une bonne fonction fait **une seule chose**, porte un nom qui dit laquelle, et se teste seule. Quand un problème est gros, on l’écrit comme une suite de petites fonctions qui s’appellent entre elles.
+::example Somme des nombres pairs d’une liste
+::code python
+def est_pair(n):
+    return n % 2 == 0
+
+def somme_des_pairs(liste):
+    return sum(n for n in liste if est_pair(n))
+
+print(somme_des_pairs([1, 2, 3, 4, 10]))   # 16
+::p
+`est_pair` peut être testée seule (`est_pair(4)` doit valoir `True`), puis réutilisée ailleurs. Si la définition de « pair » changeait, une seule fonction serait à corriger.
+::end
+::exercise 1
+Écrivez une fonction `carre(n)` qui **renvoie** le carré de `n` (elle ne l’affiche pas), puis affichez `carre(7)`.
+::hint
+Utilisez `return` et non `print` dans la fonction.
+::solution
+::code python
+def carre(n):
+    return n * n
+
+print(carre(7))   # 49
+::end
+::exercise 1
+Écrivez `salut(nom, politesse="Bonjour")` qui renvoie la chaîne `"Bonjour Awa !"`. Que renvoie `salut("Awa", "Salut")` ?
+::hint
+Une chaîne formatée s’écrit `f"{politesse} {nom} !"`.
+::solution
+::code python
+def salut(nom, politesse="Bonjour"):
+    return f"{politesse} {nom} !"
+
+print(salut("Awa"))            # Bonjour Awa !
+print(salut("Awa", "Salut"))   # Salut Awa !
+::end
+::exercise 2
+Écrivez `compter_voyelles(mot)` qui renvoie le nombre de voyelles (a, e, i, o, u, y) d’un mot, sans tenir compte des majuscules. Que renvoie `compter_voyelles("Yaoundé")` ? (Attention : `é` n’est pas dans la liste de lettres que vous testez.)
+::hint
+Mettez le mot en minuscules avec `.lower()` puis comptez les caractères présents dans la chaîne `"aeiouy"`.
+::hint
+`sum(1 for c in mot if condition)` compte les éléments qui vérifient une condition.
+::solution
+::code python
+def compter_voyelles(mot):
+    return sum(1 for c in mot.lower() if c in "aeiouy")
+
+print(compter_voyelles("Yaoundé"))   # 4 (y, a, o, u ; le é n'est pas compté)
+::p
+Pour compter aussi les lettres accentuées, il faudrait les ajouter à la chaîne testée (`"aeiouyéèêàù"`) ou normaliser le texte avec `unicodedata`.
+::end
+::exercise 2
+Prévoyez l’affichage, puis expliquez-le :
+::hint
+Souvenez-vous que la valeur par défaut est créée une seule fois.
+::solution
+::code python
+def ajouter(x, liste=[]):
+    liste.append(x)
+    return liste
+
+print(ajouter(1))
+print(ajouter(2))
+print(ajouter(3, []))
+::p
+Affichage : `[1]`, puis `[1, 2]`, puis `[3]`. Les deux premiers appels partagent la liste par défaut créée à la définition. Le troisième fournit sa propre liste vide, donc il ne touche pas à la liste partagée. Correction : `liste=None` et `if liste is None: liste = []`.
+::end
+::exercise 3
+Écrivez une fonction récursive `somme_chiffres(n)` qui renvoie la somme des chiffres d’un entier positif (`somme_chiffres(1234)` vaut `10`), puis dessinez la pile d’appels pour `somme_chiffres(123)`.
+::hint
+Cas de base : si `n < 10`, la somme est `n` lui-même.
+::hint
+Cas récursif : `n % 10` est le dernier chiffre, `n // 10` est le nombre sans ce chiffre.
+::solution
+::code python
+def somme_chiffres(n):
+    if n < 10:                      # cas de base
+        return n
+    return n % 10 + somme_chiffres(n // 10)
+
+print(somme_chiffres(1234))   # 10
+::p
+Pour 123 : `3 + somme_chiffres(12)` → `2 + somme_chiffres(1)` → cas de base `1`. Les retours remontent : `1`, puis `2 + 1 = 3`, puis `3 + 3 = 6`.
+::end
+::recap
+- Une fonction se définit avec `def`, se réutilise par appel, et renvoie une valeur avec `return` (sinon `None`).
+- `print` affiche, `return` transmet : une fonction utile renvoie sa valeur plutôt que de l’afficher.
+- Les paramètres peuvent être positionnels, nommés, avec valeur par défaut, `*args` ou `**kwargs`.
+- Ne mettez jamais un objet modifiable comme valeur par défaut : utilisez `None` puis créez l’objet dans la fonction.
+- Python résout les noms par la règle LEGB ; évitez `global` et passez les données par paramètres.
+- Une fonction récursive a toujours un cas de base ; un générateur produit ses valeurs avec `yield`.
+- Une bonne fonction fait une seule chose, est documentée par une docstring et se teste seule.
+
+@en
+::objectives
+- Define and call a function with `def` and `return`, and tell `print` from `return`
+- Choose between positional arguments, keyword arguments, default values, `*args` and `**kwargs`
+- Predict the scope of a variable with the LEGB rule and avoid `global`
+- Recognise the mutable default value trap and fix it
+- Write a correct recursive function (base case, recursive case) and a generator with `yield`
+- Split a problem into small, documented, testable functions
+
+::h Why functions?
+::p
+A **function** groups instructions under a name so you can reuse them without copying. You **define** it once with `def`, then **call** it as often as needed. Without functions, a 300-line program repeats the same calculations; with functions, each idea is written, tested and fixed in a single place.
+::def Function
+A named block of code that may receive values as input (the parameters) and may return one as output (with `return`).
+::def Parameter and argument
+The **parameter** is the name written in the definition (`def average(a, b)`). The **argument** is the value given at the call (`average(12, 15)`).
+::diagram The life cycle of a function: definition, call, return
+flowchart LR
+  D["Definition<br/>def average(a, b)"] -->|"only once"| M[("Python memory")]
+  A["Call<br/>average(12, 15)"] -->|"a = 12, b = 15"| C["Function body<br/>computes (a + b) / 2"]
+  M -.-> C
+  C -->|"return 13.5"| R["Returned value<br/>result = 13.5"]
+::h Define, call, return
+::p
+The syntax is always the same: the word `def`, the name, the parameters in parentheses, a colon, then the **indented** body (4 spaces). The `return` statement ends the function and sends a value back to the caller.
+::code python | A function that returns a value
+=
+::note
+**`print` is not `return`.** `print` shows text on screen, but the value can no longer be used afterwards. `return` hands the value back to the code that called the function. A function without `return` returns `None`, Python’s “nothing” value.
+::code python | A function that prints returns None
+=
+::example Computing a weighted average
+::p
+Specification: a lab mark counts for 40%, the exam for 60%. We want one reusable function for every student.
+::code python
+=
+::p
+The calculation is written once. If the grading scheme changes (50% / 50%), only one line has to change.
+::end
+::h Parameters and arguments
+::p
+Python offers four ways to pass values. They can be combined as long as the order is respected: positional first, then default values, then `*args`, then `**kwargs`.
+::list
+- **Positional**: order matters (`average(12, 15)`).
+- **Keyword**: you write the parameter name and the order no longer matters (`power(exponent=3, base=2)`).
+- **Default values**: a parameter becomes optional (`def power(base, exponent=2)`).
+- **Variable number**: `*args` gathers positional arguments into a tuple, `**kwargs` gathers keyword arguments into a dictionary.
+::code python | Default values and keyword arguments
+=
+::code python | *args and **kwargs
+=
+::h The mutable default value trap
+::p
+The default value is evaluated **only once**, when `def` runs, not at every call. With a modifiable object such as a list, every call shares the same object.
+::code python | The classic bug
+=
+::p
+The standard fix is to use `None` as the default, then create the list inside the function body.
+::code python | The correct version
+=
+::diagram Where does the default value live?
+flowchart TB
+  subgraph Def["At definition time (only once)"]
+    L["list = [ ]<br/>created and stored with the function"]
+  end
+  subgraph Calls["At call time"]
+    A1["add_bad(1)<br/>changes the same list"] --> L
+    A2["add_bad(2)<br/>changes the same list"] --> L
+  end
+  L --> R["Result: [1, 2]<br/>state leaks from one call to the next"]
+::h Variable scope: the LEGB rule
+::p
+The **scope** of a name tells where it is visible. Python looks a name up in four levels, from nearest to farthest: **L**ocal (inside the function), **E**nclosing (outer function), **G**lobal (the file), **B**uilt-in (names provided by Python such as `len`).
+::diagram Python looks a name up from nearest to farthest
+flowchart LR
+  L["L · Local<br/>inside the function"] -->|"not found?"| E["E · Enclosing<br/>outer function"]
+  E -->|"not found?"| G["G · Global<br/>the module (file)"]
+  G -->|"not found?"| B["B · Built-in<br/>len, print, sum…"]
+  B -->|"not found?"| X["NameError"]
+::code python | A local variable hides the global one
+=
+::p
+To **modify** a global variable from inside a function you must declare it with `global`. Avoid it: a function that reads or changes global variables is hard to test. Prefer parameters and `return`.
+::code python | global: possible, but avoid it
+=
+::h Documenting: docstrings and annotations
+::p
+A **docstring** is a string placed on the first line of the body; it describes what the function does and is shown by `help(function)`. **Type annotations** (`n: int`, `-> int`) state what the function expects and returns; Python does not check them at run time, but editors and analysis tools use them.
+::code python | A documented function
+=
+::h Functions are objects
+::p
+In Python a function is a value like any other: you can store it, pass it as an argument, return it. A **lambda** is a small anonymous function made of a single expression. It is mostly useful as an argument to `sorted`, `map` or `filter`.
+::code python | sorted, map and filter with lambda
+=
+::h Recursion and generators
+::p
+A **recursive** function calls itself. It needs a **base case** that stops the calls, otherwise Python raises `RecursionError` (limit of about 1000 stacked calls). Each call is pushed onto the **call stack** and only finishes after the calls it started.
+::diagram Call stack of facteur(3)
+sequenceDiagram
+  participant P as Program
+  participant F3 as facteur(3)
+  participant F2 as facteur(2)
+  participant F1 as facteur(1)
+  participant F0 as facteur(0)
+  P->>F3: call
+  F3->>F2: 3 * facteur(2)
+  F2->>F1: 2 * facteur(1)
+  F1->>F0: 1 * facteur(0)
+  F0-->>F1: 1 (base case)
+  F1-->>F2: 1
+  F2-->>F3: 2
+  F3-->>P: 6
+::p
+A **generator** is a function that uses `yield` instead of `return`: it produces values one at a time, on demand, without building the whole list in memory.
+::code python | A generator of squares
+=
+::h Splitting a problem into small functions
+::p
+A good function does **one thing**, has a name that says which, and can be tested alone. When a problem is large, write it as a series of small functions that call one another.
+::example Sum of the even numbers in a list
+::code python
+=
+::p
+`est_pair` can be tested alone (`est_pair(4)` must be `True`), then reused elsewhere. If the definition of “even” ever changed, only one function would need fixing.
+::end
+::exercise 1
+Write a function `carre(n)` that **returns** the square of `n` (it must not print it), then print `carre(7)`.
+::hint
+Use `return`, not `print`, inside the function.
+::solution
+::code python
+=
+::end
+::exercise 1
+Write `salut(nom, politesse="Bonjour")` that returns the string `"Bonjour Awa !"`. What does `salut("Awa", "Salut")` return?
+::hint
+A formatted string is written `f"{politesse} {nom} !"`.
+::solution
+::code python
+=
+::end
+::exercise 2
+Write `compter_voyelles(mot)` that returns the number of vowels (a, e, i, o, u, y) in a word, ignoring case. What does `compter_voyelles("Yaoundé")` return? (Careful: `é` is not among the letters you test.)
+::hint
+Lower-case the word with `.lower()` then count the characters found in the string `"aeiouy"`.
+::hint
+`sum(1 for c in mot if condition)` counts the items that satisfy a condition.
+::solution
+::code python
+=
+::p
+To count accented letters as well, add them to the tested string (`"aeiouyéèêàù"`) or normalise the text with `unicodedata`.
+::end
+::exercise 2
+Predict the output, then explain it:
+::hint
+Remember that the default value is created only once.
+::solution
+::code python
+=
+::p
+Output: `[1]`, then `[1, 2]`, then `[3]`. The first two calls share the default list created at definition time. The third call supplies its own empty list, so it does not touch the shared one. Fix: `liste=None` and `if liste is None: liste = []`.
+::end
+::exercise 3
+Write a recursive function `somme_chiffres(n)` that returns the sum of the digits of a positive integer (`somme_chiffres(1234)` is `10`), then draw the call stack for `somme_chiffres(123)`.
+::hint
+Base case: if `n < 10`, the sum is `n` itself.
+::hint
+Recursive case: `n % 10` is the last digit, `n // 10` is the number without that digit.
+::solution
+::code python
+=
+::p
+For 123: `3 + somme_chiffres(12)` → `2 + somme_chiffres(1)` → base case `1`. The returns unwind: `1`, then `2 + 1 = 3`, then `3 + 3 = 6`.
+::end
+::recap
+- A function is defined with `def`, reused by calling it, and returns a value with `return` (otherwise `None`).
+- `print` displays, `return` hands over: a useful function returns its value instead of printing it.
+- Parameters can be positional, keyword, with a default value, `*args` or `**kwargs`.
+- Never use a modifiable object as a default value: use `None` then create the object inside the function.
+- Python resolves names with the LEGB rule; avoid `global` and pass data through parameters.
+- A recursive function always has a base case; a generator produces its values with `yield`.
+- A good function does one thing, is documented with a docstring and can be tested alone.

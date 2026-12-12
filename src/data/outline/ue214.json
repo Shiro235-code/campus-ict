@@ -1,0 +1,335 @@
+{
+  "ue": "ue214",
+  "refs": [
+    {
+      "title": "OWASP Developer Guide : OWASP Top 10",
+      "url": "https://devguide.owasp.org/02-foundations/05-top-ten",
+      "fr": "Présente le Top 10 OWASP des risques applicatifs web (contrôle d’accès, injection, cryptographie, journalisation, SSRF…) et comment s’en servir.",
+      "en": "Presents the OWASP Top 10 of web application risks (access control, injection, cryptography, logging, SSRF…) and how to use it."
+    },
+    {
+      "title": "NIST FIPS 197 : Advanced Encryption Standard (AES)",
+      "url": "https://csrc.nist.gov/publications/detail/fips/197/final",
+      "fr": "Notice officielle du standard AES : blocs de 128 bits et clés de 128, 192 ou 256 bits.",
+      "en": "Official record of the AES standard: 128-bit blocks and 128-, 192- or 256-bit keys."
+    },
+    {
+      "title": "NIST SP 800-63B : Authentication and Authenticator Management",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html?locale=en",
+      "fr": "Référence sur les authentificateurs, les niveaux d’assurance AAL1 à AAL3, les règles de mots de passe et l’authentification multifacteur.",
+      "en": "Reference on authenticators, assurance levels AAL1 to AAL3, password rules and multi-factor authentication."
+    },
+    {
+      "title": "NIST SP 800-61 Rev. 2 : Computer Security Incident Handling Guide",
+      "url": "https://csrc.nist.gov/publications/detail/sp/800-61/rev-2/final",
+      "fr": "Notice du guide de gestion des incidents de sécurité (la page indique qu’il est remplacé par la révision 3 depuis 2025).",
+      "en": "Record of the incident handling guide (the page notes it was superseded by Revision 3 in 2025)."
+    }
+  ],
+  "chapters": {
+    "ue214-01": {
+      "points": {
+        "fr": [
+          "Triade CIA : confidentialité, intégrité, disponibilité, et notions de preuve et d’authenticité",
+          "Distinction entre sécurité de l’information, cybersécurité et sûreté",
+          "Défense en profondeur : superposer physique, réseau, système, application et humain",
+          "Principe du moindre privilège et séparation des tâches",
+          "Principe de sécurité dès la conception et de défaut sûr (fail-safe)",
+          "Le maillon faible : facteur humain, sensibilisation, hygiène numérique",
+          "Cycle de vie : prévenir, détecter, réagir, rétablir",
+          "Services de sécurité : authentification, autorisation, imputabilité (AAA), non-répudiation"
+        ],
+        "en": [
+          "CIA triad: confidentiality, integrity, availability, plus proof and authenticity",
+          "Difference between information security, cybersecurity and safety",
+          "Defense in depth: layering physical, network, system, application and human controls",
+          "Principle of least privilege and separation of duties",
+          "Secure by design and fail-safe defaults",
+          "The weakest link: human factor, awareness, digital hygiene",
+          "Life cycle: prevent, detect, respond, recover",
+          "Security services: authentication, authorization, accountability (AAA), non-repudiation"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Triangle CIA avec exemples d’atteinte à chaque sommet",
+          "Oignon de la défense en profondeur autour des données"
+        ],
+        "en": [
+          "CIA triangle with an example breach at each vertex",
+          "Defense-in-depth onion around the data"
+        ]
+      }
+    },
+    "ue214-02": {
+      "points": {
+        "fr": [
+          "Vocabulaire : menace, vulnérabilité, exploit, vecteur d’attaque, surface d’attaque",
+          "Logiciels malveillants : virus, vers, chevaux de Troie, rançongiciels, logiciels espions",
+          "Ingénierie sociale : hameçonnage, spear phishing, prétexte, appâtage",
+          "Attaques réseau : écoute (sniffing), usurpation ARP et IP, homme du milieu",
+          "Attaques par déni de service (DoS) et déni de service distribué (DDoS), botnets",
+          "Attaques sur les mots de passe : force brute, dictionnaire, bourrage d’identifiants",
+          "Menaces internes et chaîne d’approvisionnement logicielle",
+          "Acteurs : cybercriminels, hacktivistes, États, initiés",
+          "Chaîne d’attaque (Cyber Kill Chain) et cadre MITRE ATT&CK"
+        ],
+        "en": [
+          "Vocabulary: threat, vulnerability, exploit, attack vector, attack surface",
+          "Malware: viruses, worms, Trojans, ransomware, spyware",
+          "Social engineering: phishing, spear phishing, pretexting, baiting",
+          "Network attacks: sniffing, ARP and IP spoofing, man-in-the-middle",
+          "Denial of service (DoS) and distributed denial of service (DDoS), botnets",
+          "Password attacks: brute force, dictionary, credential stuffing",
+          "Insider threats and the software supply chain",
+          "Actors: cybercriminals, hacktivists, states, insiders",
+          "Attack chain (Cyber Kill Chain) and the MITRE ATT&CK framework"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma d’une attaque de l’homme du milieu entre client et serveur",
+          "Architecture d’un botnet pilotant une attaque DDoS",
+          "Étapes de la chaîne d’attaque de la reconnaissance à l’action sur objectifs"
+        ],
+        "en": [
+          "Man-in-the-middle attack between client and server",
+          "Botnet architecture driving a DDoS attack",
+          "Attack chain steps from reconnaissance to actions on objectives"
+        ]
+      }
+    },
+    "ue214-03": {
+      "points": {
+        "fr": [
+          "Objectifs : confidentialité, intégrité, authenticité, non-répudiation",
+          "Chiffrement symétrique : principe, clé partagée, chiffrement par flot et par blocs",
+          "AES : blocs de 128 bits, clés de 128, 192 ou 256 bits, modes ECB, CBC, GCM",
+          "Chiffrement asymétrique : paire clé publique et clé privée, RSA, courbes elliptiques",
+          "Échange de clés Diffie-Hellman et cryptographie hybride",
+          "Fonctions de hachage : SHA-256, propriétés, salage des mots de passe",
+          "Signature numérique : signer avec la clé privée, vérifier avec la clé publique",
+          "Certificats X.509, autorités de certification et infrastructure à clés publiques (PKI)",
+          "TLS : poignée de main et chiffrement des échanges web"
+        ],
+        "en": [
+          "Goals: confidentiality, integrity, authenticity, non-repudiation",
+          "Symmetric encryption: principle, shared key, stream and block ciphers",
+          "AES: 128-bit blocks, 128-, 192- or 256-bit keys, ECB, CBC, GCM modes",
+          "Asymmetric encryption: public and private key pair, RSA, elliptic curves",
+          "Diffie-Hellman key exchange and hybrid cryptography",
+          "Hash functions: SHA-256, properties, salting passwords",
+          "Digital signature: sign with the private key, verify with the public key",
+          "X.509 certificates, certificate authorities and public key infrastructure (PKI)",
+          "TLS: handshake and encryption of web traffic"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chiffrement symétrique entre Alice et Bob avec clé partagée",
+          "Chiffrement asymétrique et signature numérique côte à côte",
+          "Chaîne de certification de l’autorité racine au certificat du site",
+          "Diagramme de séquence de la poignée de main TLS"
+        ],
+        "en": [
+          "Symmetric encryption between Alice and Bob with a shared key",
+          "Asymmetric encryption and digital signature side by side",
+          "Certificate chain from root authority to the site certificate",
+          "Sequence diagram of the TLS handshake"
+        ]
+      }
+    },
+    "ue214-04": {
+      "points": {
+        "fr": [
+          "Identification, authentification et autorisation : trois étapes distinctes",
+          "Facteurs d’authentification : ce que l’on sait, possède, est",
+          "Mots de passe : longueur plutôt que complexité, liste de refus, stockage salé et haché",
+          "Authentification multifacteur : OTP, application d’authentification, clés de sécurité",
+          "Niveaux d’assurance d’authentification (AAL1 à AAL3) selon NIST 800-63B",
+          "Modèles de contrôle d’accès : DAC, MAC, RBAC, ABAC",
+          "Listes de contrôle d’accès (ACL) et droits Unix (rwx)",
+          "Authentification unique (SSO), OAuth 2.0, OpenID Connect, Kerberos",
+          "Gestion des sessions, jetons et révocation des accès"
+        ],
+        "en": [
+          "Identification, authentication and authorization: three distinct steps",
+          "Authentication factors: something you know, have, are",
+          "Passwords: length over complexity, blocklists, salted and hashed storage",
+          "Multi-factor authentication: OTP, authenticator app, security keys",
+          "Authentication assurance levels (AAL1 to AAL3) per NIST 800-63B",
+          "Access control models: DAC, MAC, RBAC, ABAC",
+          "Access control lists (ACL) and Unix permissions (rwx)",
+          "Single sign-on (SSO), OAuth 2.0, OpenID Connect, Kerberos",
+          "Session management, tokens and access revocation"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Matrice de contrôle d’accès sujets × objets avec droits",
+          "Diagramme de séquence d’une connexion avec mot de passe puis second facteur",
+          "Modèle RBAC : utilisateurs, rôles, permissions"
+        ],
+        "en": [
+          "Access control matrix subjects × objects with rights",
+          "Sequence diagram of a login with password then second factor",
+          "RBAC model: users, roles, permissions"
+        ]
+      }
+    },
+    "ue214-05": {
+      "points": {
+        "fr": [
+          "Pare-feu : filtrage de paquets, avec état, applicatif, règles et politique par défaut",
+          "Zones de sécurité : LAN, DMZ, WAN et segmentation du réseau",
+          "Systèmes de détection et de prévention d’intrusion (IDS, IPS)",
+          "VPN : IPsec et TLS, tunnels site à site et accès distant",
+          "Sécurité du Wi-Fi : WPA2 et WPA3, risques des points d’accès pirates",
+          "Sécurité des protocoles : HTTPS, SSH, DNSSEC, ARP, DHCP snooping",
+          "Sécurisation des équipements : mots de passe, services inutiles, journaux, mises à jour",
+          "Sécurité des commutateurs : VLAN, sécurité des ports, 802.1X",
+          "Supervision : journaux, SIEM et analyse du trafic"
+        ],
+        "en": [
+          "Firewalls: packet filtering, stateful, application-level, rules and default policy",
+          "Security zones: LAN, DMZ, WAN and network segmentation",
+          "Intrusion detection and prevention systems (IDS, IPS)",
+          "VPN: IPsec and TLS, site-to-site tunnels and remote access",
+          "Wi-Fi security: WPA2 and WPA3, rogue access point risks",
+          "Protocol security: HTTPS, SSH, DNSSEC, ARP, DHCP snooping",
+          "Hardening devices: passwords, unneeded services, logs, updates",
+          "Switch security: VLANs, port security, 802.1X",
+          "Monitoring: logs, SIEM and traffic analysis"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Topologie réseau avec pare-feu, zone démilitarisée et réseau interne",
+          "Tunnel VPN site à site entre deux agences",
+          "Positionnement d’un IDS et d’un IPS dans le réseau"
+        ],
+        "en": [
+          "Network topology with firewall, demilitarized zone and internal network",
+          "Site-to-site VPN tunnel between two branches",
+          "Placement of an IDS and an IPS in the network"
+        ]
+      }
+    },
+    "ue214-06": {
+      "points": {
+        "fr": [
+          "Top 10 de l’OWASP : liste de référence des risques des applications web",
+          "Injection SQL : principe et défense par requêtes paramétrées",
+          "XSS (Cross-Site Scripting) : types réfléchi, stocké et DOM, et échappement des sorties",
+          "CSRF et SSRF : principe et parades (jetons, listes autorisées)",
+          "Contrôle d’accès défaillant : IDOR, élévation de privilèges",
+          "Validation des entrées et encodage des sorties",
+          "Gestion sécurisée des secrets, des sessions et des cookies (HttpOnly, Secure, SameSite)",
+          "Composants vulnérables : dépendances, nomenclature logicielle (SBOM), mises à jour",
+          "Cycle de développement sécurisé (SDLC) : modélisation des menaces, revue de code, tests"
+        ],
+        "en": [
+          "OWASP Top 10: reference list of web application risks",
+          "SQL injection: principle and defense with parameterized queries",
+          "XSS (cross-site scripting): reflected, stored and DOM types, and output escaping",
+          "CSRF and SSRF: principle and countermeasures (tokens, allowlists)",
+          "Broken access control: IDOR, privilege escalation",
+          "Input validation and output encoding",
+          "Secure handling of secrets, sessions and cookies (HttpOnly, Secure, SameSite)",
+          "Vulnerable components: dependencies, software bill of materials (SBOM), updates",
+          "Secure development life cycle (SDLC): threat modeling, code review, testing"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Flux d’une injection SQL : requête construite par concaténation contre requête paramétrée",
+          "Scénario d’une attaque XSS stockée en séquence",
+          "Les étapes d’un cycle de développement sécurisé"
+        ],
+        "en": [
+          "Flow of a SQL injection: string concatenation versus parameterized query",
+          "Stored XSS attack scenario as a sequence",
+          "The stages of a secure development life cycle"
+        ]
+      }
+    },
+    "ue214-07": {
+      "points": {
+        "fr": [
+          "Vulnérabilité, CVE, CWE et score de gravité CVSS",
+          "Gestion des vulnérabilités : inventaire, analyse, priorisation, correction, vérification",
+          "Gestion des correctifs et mises à jour",
+          "Scanners de vulnérabilités (Nessus, OpenVAS) : usage et limites, faux positifs",
+          "Test d’intrusion : boîte noire, grise et blanche, périmètre et règles d’engagement",
+          "Phases : reconnaissance, balayage, exploitation, post-exploitation, rapport",
+          "Outils courants : Nmap, Wireshark, Burp Suite, Metasploit, John the Ripper",
+          "Aspects légaux et éthiques : autorisation écrite, divulgation responsable",
+          "Rapport : constats classés par gravité, preuves, recommandations"
+        ],
+        "en": [
+          "Vulnerability, CVE, CWE and the CVSS severity score",
+          "Vulnerability management: inventory, scan, prioritize, fix, verify",
+          "Patch and update management",
+          "Vulnerability scanners (Nessus, OpenVAS): usage and limits, false positives",
+          "Penetration testing: black, gray and white box, scope and rules of engagement",
+          "Phases: reconnaissance, scanning, exploitation, post-exploitation, reporting",
+          "Common tools: Nmap, Wireshark, Burp Suite, Metasploit, John the Ripper",
+          "Legal and ethical aspects: written authorization, responsible disclosure",
+          "Report: findings ranked by severity, evidence, recommendations"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Phases d’un test d’intrusion en cycle",
+          "Échelle de gravité CVSS de faible à critique",
+          "Résultat d’un balayage de ports Nmap annoté"
+        ],
+        "en": [
+          "Penetration test phases as a cycle",
+          "CVSS severity scale from low to critical",
+          "Annotated Nmap port scan result"
+        ]
+      }
+    },
+    "ue214-08": {
+      "points": {
+        "fr": [
+          "Définitions : événement, incident, violation de données",
+          "Cycle de réponse aux incidents : préparation, détection et analyse, confinement, éradication, reprise, retour d’expérience",
+          "Équipe de réponse (CSIRT, CERT), rôles et plan de réponse",
+          "Classification et priorisation des incidents",
+          "Sources de preuves : journaux, trafic réseau, mémoire vive, disques",
+          "Investigation numérique (forensique) : identification, préservation, analyse, présentation",
+          "Chaîne de traçabilité des preuves et copie bit à bit avec empreinte de hachage",
+          "Ordre de volatilité : mémoire, processus, réseau, disque",
+          "Outils : Autopsy, Volatility, Sleuth Kit, analyse de chronologie",
+          "Notification et obligations légales après un incident"
+        ],
+        "en": [
+          "Definitions: event, incident, data breach",
+          "Incident response cycle: preparation, detection and analysis, containment, eradication, recovery, lessons learned",
+          "Response team (CSIRT, CERT), roles and response plan",
+          "Incident classification and prioritization",
+          "Evidence sources: logs, network traffic, RAM, disks",
+          "Digital forensics: identification, preservation, analysis, presentation",
+          "Chain of custody and bit-for-bit copy with a hash fingerprint",
+          "Order of volatility: memory, processes, network, disk",
+          "Tools: Autopsy, Volatility, Sleuth Kit, timeline analysis",
+          "Notification and legal obligations after an incident"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle de réponse aux incidents en quatre grandes phases",
+          "Fiche de chaîne de traçabilité d’une preuve numérique",
+          "Chronologie reconstituée d’une intrusion à partir des journaux"
+        ],
+        "en": [
+          "Incident response cycle in four main phases",
+          "Chain of custody form for a piece of digital evidence",
+          "Intrusion timeline rebuilt from logs"
+        ]
+      }
+    }
+  }
+}

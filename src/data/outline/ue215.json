@@ -1,0 +1,276 @@
+{
+  "ue": "ue215",
+  "refs": [
+    { "title": "Switching, Routing and Wireless Essentials (SRWE) - objectifs du cours", "url": "https://intranet.cb.amrita.edu/sites/default/files/SRWE.pdf", "fr": "Plan type d'un cours de commutation : VLAN, STP, EtherChannel, adressage dynamique, FHRP, sécurité des commutateurs.", "en": "Typical switching course outline: VLANs, STP, EtherChannel, dynamic addressing, FHRP and switch security." },
+    { "title": "Spanning Tree Protocol (STP) Overview - Meraki", "url": "https://documentation.meraki.com/Switching/MS_-_Switches/Design_and_Configure/Configuration_Guides/Port_and_VLAN_Configuration/Spanning_Tree_Protocol_(STP)_Overview", "fr": "Explique l'élection du pont racine, les BPDU, les rôles et états des ports, et RSTP.", "en": "Explains root bridge election, BPDUs, port roles and states, and RSTP." },
+    { "title": "Understanding DHCP Snooping for Packets - Cisco", "url": "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9600-series-switches/226185-understanding-dhcp-snooping-for-packets.html", "fr": "Montre un échange DHCP réel avec relais, ports de confiance, option 82 et DHCP snooping.", "en": "Walks through a real DHCP exchange with relay, trusted ports, option 82 and DHCP snooping." },
+    { "title": "IPv6 - cours TELE301, University of Otago", "url": "https://www.cs.otago.ac.nz/tele301/lectures/2024/lecture3.pdf", "fr": "Cours universitaire sur le format des adresses IPv6, SLAAC, découverte de voisins, EUI-64 et mécanismes de transition.", "en": "University lecture on IPv6 address format, SLAAC, neighbour discovery, EUI-64 and transition mechanisms." },
+    { "title": "DHCP DORA process - ManageEngine", "url": "https://www.manageengine.com/products/oputils/tech-topics/dhcp-dora-process.html", "fr": "Décrit les quatre étapes Discover, Offer, Request, Acknowledge et le rôle de l'agent relais.", "en": "Describes the four steps Discover, Offer, Request, Acknowledge and the role of the relay agent." }
+  ],
+  "chapters": {
+    "ue215-01": {
+      "points": {
+        "fr": [
+          "Rappel du fonctionnement d'un commutateur : table d'adresses MAC, apprentissage, inondation et filtrage des trames",
+          "Domaines de collision et domaines de diffusion : ce que segmente un commutateur et ce que segmente un routeur",
+          "VLAN : segmentation logique d'un réseau, ports d'accès et affectation d'un VLAN à un port",
+          "Ports trunk et encapsulation IEEE 802.1Q : étiquette de 4 octets, VLAN natif, VLAN autorisés",
+          "Configuration d'un VLAN sur un commutateur (création, nommage, affectation) et vérification avec les commandes show",
+          "Agrégation de liens EtherChannel : LACP (802.3ad) et PAgP, équilibrage de charge et cohérence des paramètres",
+          "Erreurs classiques : VLAN natif différent aux deux extrémités, VLAN absent de la base, trunk non négocié",
+          "Bonnes pratiques de sécurité : désactiver les ports inutilisés, éviter le VLAN 1, VLAN de gestion dédié"
+        ],
+        "en": [
+          "Switch operation recap: MAC address table, learning, flooding and frame filtering",
+          "Collision domains versus broadcast domains: what a switch segments and what a router segments",
+          "VLANs: logical network segmentation, access ports and assigning a VLAN to a port",
+          "Trunk ports and IEEE 802.1Q encapsulation: 4-byte tag, native VLAN, allowed VLANs",
+          "Configuring a VLAN on a switch (create, name, assign) and verifying with show commands",
+          "EtherChannel link aggregation: LACP (802.3ad) and PAgP, load balancing and consistent settings",
+          "Classic mistakes: native VLAN mismatch between both ends, VLAN missing from the database, trunk not negotiated",
+          "Security best practices: shut down unused ports, avoid VLAN 1, dedicated management VLAN"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Réseau avec trois VLAN répartis sur deux commutateurs reliés par un trunk 802.1Q",
+          "Structure d'une trame Ethernet avec l'étiquette 802.1Q insérée",
+          "Deux commutateurs reliés par un EtherChannel de plusieurs liens physiques"
+        ],
+        "en": [
+          "Network with three VLANs spread over two switches linked by an 802.1Q trunk",
+          "Ethernet frame structure with the 802.1Q tag inserted",
+          "Two switches linked by an EtherChannel of several physical links"
+        ]
+      }
+    },
+    "ue215-02": {
+      "points": {
+        "fr": [
+          "Problème des boucles de couche 2 : tempêtes de diffusion, trames dupliquées, instabilité de la table MAC",
+          "Principe de STP (IEEE 802.1D) : construire un arbre sans boucle en bloquant certains ports redondants",
+          "Trames BPDU et identifiant de pont (priorité par défaut 32768 plus adresse MAC)",
+          "Élection du pont racine : le plus petit identifiant de pont l'emporte, influence par la priorité",
+          "Rôles des ports : racine, désigné, bloqué ; critères de départage (coût vers la racine, identifiant de l'émetteur, numéro de port)",
+          "États des ports STP : désactivé, blocage, écoute, apprentissage, retransmission, et temps de convergence",
+          "RSTP (802.1w) : convergence rapide, états rejet/apprentissage/retransmission, rôles alternatif et de secours",
+          "PVST+ et MSTP : un arbre par VLAN ou par groupe de VLAN, répartition de charge",
+          "Protections : PortFast, BPDU Guard, Root Guard et vérification avec show spanning-tree"
+        ],
+        "en": [
+          "The Layer 2 loop problem: broadcast storms, duplicate frames, MAC table instability",
+          "STP principle (IEEE 802.1D): build a loop-free tree by blocking some redundant ports",
+          "BPDU frames and the bridge ID (default priority 32768 plus MAC address)",
+          "Root bridge election: lowest bridge ID wins, influenced by the priority setting",
+          "Port roles: root, designated, blocked; tie-breakers (cost to root, sender bridge ID, port number)",
+          "STP port states: disabled, blocking, listening, learning, forwarding, and convergence time",
+          "RSTP (802.1w): fast convergence, discarding/learning/forwarding states, alternate and backup roles",
+          "PVST+ and MSTP: one tree per VLAN or per VLAN group, load sharing",
+          "Protections: PortFast, BPDU Guard, Root Guard and checking with show spanning-tree"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Triangle de trois commutateurs avec boucle, puis le même schéma avec un port bloqué",
+          "Arbre STP annoté : pont racine, ports racine (R), désignés (D) et bloqué (X) avec les coûts",
+          "Diagramme d'états des ports STP et durées des transitions"
+        ],
+        "en": [
+          "Triangle of three switches with a loop, then the same drawing with one blocked port",
+          "Annotated STP tree: root bridge, root (R), designated (D) and blocked (X) ports with costs",
+          "STP port state diagram with transition timers"
+        ]
+      }
+    },
+    "ue215-03": {
+      "points": {
+        "fr": [
+          "Pourquoi des VLAN différents ne communiquent pas sans équipement de couche 3",
+          "Méthode du routeur sur un bras (router-on-a-stick) : une interface physique, plusieurs sous-interfaces",
+          "Configuration d'une sous-interface : encapsulation dot1q, numéro de VLAN et adresse IP de passerelle",
+          "Commutateur de couche 3 : interfaces virtuelles de VLAN (SVI) et activation de ip routing",
+          "Comparaison entre routeur sur un bras et commutateur de couche 3 : performance, coût, évolutivité",
+          "Passerelle par défaut des hôtes et table de routage contenant les réseaux directement connectés",
+          "Redondance de la passerelle : principe des protocoles FHRP (HSRP, VRRP)",
+          "Dépannage : trunk absent, VLAN non autorisé, mauvaise passerelle, utilisation de ping et traceroute"
+        ],
+        "en": [
+          "Why different VLANs cannot talk without a Layer 3 device",
+          "Router-on-a-stick: one physical interface, several subinterfaces",
+          "Configuring a subinterface: dot1q encapsulation, VLAN number and gateway IP address",
+          "Layer 3 switch: switch virtual interfaces (SVI) and enabling ip routing",
+          "Router-on-a-stick versus Layer 3 switch: performance, cost, scalability",
+          "Host default gateway and the routing table holding directly connected networks",
+          "Gateway redundancy: principle of first-hop redundancy protocols (HSRP, VRRP)",
+          "Troubleshooting: missing trunk, VLAN not allowed, wrong gateway, using ping and traceroute"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Routeur sur un bras : routeur, trunk, commutateur et deux VLAN avec sous-interfaces",
+          "Commutateur de couche 3 avec interfaces SVI pour chaque VLAN",
+          "Chemin d'un paquet d'un VLAN 10 vers un VLAN 20 à travers le routeur"
+        ],
+        "en": [
+          "Router-on-a-stick: router, trunk, switch and two VLANs with subinterfaces",
+          "Layer 3 switch with one SVI per VLAN",
+          "Path of a packet from VLAN 10 to VLAN 20 through the router"
+        ]
+      }
+    },
+    "ue215-04": {
+      "points": {
+        "fr": [
+          "Rôle de DHCP : attribuer automatiquement adresse IP, masque, passerelle et serveur DNS",
+          "Échange DORA : Discover (diffusion), Offer, Request, Acknowledge",
+          "Bail d'adresse : durée, renouvellement à mi-bail (T1), second renouvellement (T2) et libération",
+          "Configuration d'un serveur DHCP : plage, adresses exclues, réservations par adresse MAC",
+          "Agent relais (ip helper-address) : atteindre un serveur situé sur un autre sous-réseau, champ giaddr",
+          "Une étendue (scope) par VLAN et placement du serveur DHCP dans un réseau d'entreprise",
+          "Menaces : faux serveur DHCP (rogue) et épuisement de l'étendue",
+          "DHCP snooping : ports de confiance et non fiables, table de correspondances, option 82",
+          "Dépannage : adresse APIPA 169.254.x.x, absence de réponse, conflits d'adresses"
+        ],
+        "en": [
+          "Role of DHCP: automatically assign IP address, mask, gateway and DNS server",
+          "The DORA exchange: Discover (broadcast), Offer, Request, Acknowledge",
+          "Address lease: duration, renewal at half-lease (T1), second renewal (T2) and release",
+          "Configuring a DHCP server: pool, excluded addresses, reservations by MAC address",
+          "Relay agent (ip helper-address): reaching a server on another subnet, giaddr field",
+          "One scope per VLAN and where to place the DHCP server in an enterprise network",
+          "Threats: rogue DHCP server and scope exhaustion",
+          "DHCP snooping: trusted and untrusted ports, binding table, option 82",
+          "Troubleshooting: APIPA address 169.254.x.x, no reply, address conflicts"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de séquence DORA entre client et serveur",
+          "Agent relais : client sur un VLAN, routeur relais et serveur DHCP sur un autre sous-réseau",
+          "Frise du bail DHCP avec les instants T1 (50 %) et T2 (87,5 %)"
+        ],
+        "en": [
+          "DORA sequence diagram between client and server",
+          "Relay agent: client on one VLAN, relay router and DHCP server on another subnet",
+          "DHCP lease timeline with T1 (50%) and T2 (87.5%) marks"
+        ]
+      }
+    },
+    "ue215-05": {
+      "points": {
+        "fr": [
+          "Rôle du DNS : traduire des noms de domaine en adresses IP et inversement",
+          "Espace de noms hiérarchique : racine, domaines de premier niveau, domaines et sous-domaines",
+          "Résolution : client (resolver), serveur récursif, serveurs racine, TLD et serveurs faisant autorité",
+          "Requêtes récursives et itératives, cache et durée de vie (TTL)",
+          "Types d'enregistrements : A, AAAA, CNAME, MX, NS, PTR, TXT, SOA",
+          "Zones directes et inverses, serveurs primaire et secondaire, transfert de zone",
+          "DNS en entreprise : serveur interne, redirecteurs (forwarders), vue interne et externe",
+          "Outils de diagnostic : nslookup, dig et lecture d'une réponse",
+          "Sécurité : empoisonnement de cache, DNSSEC et restriction des transferts de zone"
+        ],
+        "en": [
+          "Role of DNS: translating domain names to IP addresses and back",
+          "Hierarchical namespace: root, top-level domains, domains and subdomains",
+          "Resolution: client (resolver), recursive server, root servers, TLD and authoritative servers",
+          "Recursive versus iterative queries, caching and time to live (TTL)",
+          "Record types: A, AAAA, CNAME, MX, NS, PTR, TXT, SOA",
+          "Forward and reverse zones, primary and secondary servers, zone transfer",
+          "DNS in the enterprise: internal server, forwarders, split-horizon (internal and external views)",
+          "Diagnostic tools: nslookup, dig and reading a reply",
+          "Security: cache poisoning, DNSSEC and restricting zone transfers"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arbre de l'espace de noms DNS de la racine jusqu'à un nom d'hôte",
+          "Séquence de résolution : client, résolveur récursif, racine, TLD, serveur faisant autorité",
+          "Organisation DNS d'entreprise avec serveur interne, redirecteur et zones"
+        ],
+        "en": [
+          "DNS namespace tree from the root down to a host name",
+          "Resolution sequence: client, recursive resolver, root, TLD, authoritative server",
+          "Enterprise DNS layout with internal server, forwarder and zones"
+        ]
+      }
+    },
+    "ue215-06": {
+      "points": {
+        "fr": [
+          "Modèle client-serveur et ports de services bien connus (TCP et UDP)",
+          "HTTP et HTTPS : requêtes, méthodes, codes d'état, rôle de TLS",
+          "Messagerie : SMTP pour l'envoi, POP3 et IMAP pour la réception, enregistrements MX",
+          "Transfert de fichiers : FTP, FTPS et SFTP, modes actif et passif",
+          "Accès distant sécurisé : SSH contre Telnet, authentification par clés",
+          "Synchronisation de l'heure avec NTP et journalisation centralisée avec syslog",
+          "Supervision et gestion : SNMP (agents, MIB, traps) et notion de services de fichiers (SMB, NFS)",
+          "Annuaire et authentification centralisée : principes de LDAP et d'Active Directory",
+          "Proxy, équilibreur de charge et DMZ pour publier des services en sécurité"
+        ],
+        "en": [
+          "Client-server model and well-known service ports (TCP and UDP)",
+          "HTTP and HTTPS: requests, methods, status codes, role of TLS",
+          "Email: SMTP for sending, POP3 and IMAP for retrieval, MX records",
+          "File transfer: FTP, FTPS and SFTP, active and passive modes",
+          "Secure remote access: SSH versus Telnet, key-based authentication",
+          "Time synchronization with NTP and centralized logging with syslog",
+          "Monitoring and management: SNMP (agents, MIB, traps) and file services (SMB, NFS)",
+          "Directory and central authentication: principles of LDAP and Active Directory",
+          "Proxy, load balancer and DMZ to publish services safely"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma client-serveur avec ports de services bien connus",
+          "Chemin d'un courriel : client, serveur SMTP, serveur de destination, boîte IMAP",
+          "Architecture avec DMZ : Internet, pare-feu, serveurs publics, réseau interne"
+        ],
+        "en": [
+          "Client-server diagram with well-known service ports",
+          "Path of an email: client, SMTP server, destination server, IMAP mailbox",
+          "DMZ architecture: Internet, firewall, public servers, internal network"
+        ]
+      }
+    },
+    "ue215-07": {
+      "points": {
+        "fr": [
+          "Pourquoi IPv6 : épuisement des adresses IPv4, espace de 128 bits, simplification de l'en-tête",
+          "Notation : huit groupes hexadécimaux, suppression des zéros initiaux, abréviation « :: » une seule fois",
+          "Structure d'une adresse : préfixe de 64 bits et identifiant d'interface de 64 bits",
+          "Types d'adresses : global unicast 2000::/3, lien-local fe80::/10, local unique fc00::/7, bouclage ::1, multidiffusion ff00::/8",
+          "Absence de diffusion : ff02::1 (tous les nœuds) et ff02::2 (tous les routeurs)",
+          "Identifiant EUI-64 dérivé de l'adresse MAC (insertion de ff:fe, inversion du bit U/L)",
+          "Autoconfiguration SLAAC : sollicitation et annonce de routeur (RS/RA), drapeaux M et O",
+          "DHCPv6 avec et sans état, et découverte de voisins (NDP) qui remplace ARP, détection d'adresse dupliquée",
+          "Coexistence avec IPv4 : double pile, tunnels (6in4, 6to4, Teredo), NAT64 et DNS64"
+        ],
+        "en": [
+          "Why IPv6: IPv4 address exhaustion, 128-bit space, simplified header",
+          "Notation: eight hexadecimal groups, dropping leading zeros, using '::' only once",
+          "Address structure: 64-bit prefix and 64-bit interface identifier",
+          "Address types: global unicast 2000::/3, link-local fe80::/10, unique local fc00::/7, loopback ::1, multicast ff00::/8",
+          "No broadcast: ff02::1 (all nodes) and ff02::2 (all routers)",
+          "EUI-64 identifier derived from the MAC address (insert ff:fe, flip the U/L bit)",
+          "SLAAC autoconfiguration: router solicitation and advertisement (RS/RA), M and O flags",
+          "Stateful and stateless DHCPv6, and Neighbor Discovery (NDP) replacing ARP, duplicate address detection",
+          "Coexistence with IPv4: dual stack, tunnels (6in4, 6to4, Teredo), NAT64 and DNS64"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Découpage d'une adresse IPv6 : préfixe global, identifiant de sous-réseau, identifiant d'interface",
+          "Construction d'un EUI-64 à partir d'une adresse MAC de 48 bits",
+          "Séquence SLAAC : sollicitation de routeur, annonce de routeur, détection d'adresse dupliquée",
+          "Réseau en double pile avec un tunnel IPv6 sur IPv4"
+        ],
+        "en": [
+          "Breakdown of an IPv6 address: global prefix, subnet ID, interface ID",
+          "Building an EUI-64 from a 48-bit MAC address",
+          "SLAAC sequence: router solicitation, router advertisement, duplicate address detection",
+          "Dual-stack network with an IPv6-over-IPv4 tunnel"
+        ]
+      }
+    }
+  }
+}

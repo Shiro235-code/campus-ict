@@ -1,0 +1,920 @@
+@fr
+::objectives
+- Créer et modifier une liste (indexation, `append`, `insert`, `remove`, `pop`, `del`) et la trier avec `sort()` ou `sorted()`
+- Utiliser un tuple, le dépaquetage (unpacking) et le retour de plusieurs valeurs par une fonction
+- Appliquer l’union, l’intersection et la différence d’ensembles, et tester l’appartenance rapidement
+- Construire un dictionnaire clé-valeur, le parcourir avec `items()`, le lire avec `get()` et compter des fréquences
+- Expliquer la mutabilité et l’aliasing, puis choisir entre copie superficielle et `deepcopy`
+- Écrire des compréhensions, manipuler des structures imbriquées, choisir la bonne structure et simuler une pile et une file avec `list` et `collections.deque`
+
+::h Quatre structures pour ranger des données
+::p
+Un programme manipule rarement une seule valeur : il traite les notes d’une promotion, les clients d’une agence de transfert d’argent, les mots d’un texte. Python fournit quatre **structures de données** (conteneurs) intégrées : la **liste** (`list`), le **tuple** (`tuple`), l’**ensemble** (`set`) et le **dictionnaire** (`dict`). Chacune répond à un besoin précis : garder un ordre, interdire les doublons, retrouver une valeur par son nom.
+::def Séquence
+Collection dont les éléments sont rangés dans un ordre et repérés par un **indice** (0 pour le premier, -1 pour le dernier). Les listes, les tuples et les chaînes de caractères sont des séquences.
+::def Objet mutable / immuable
+Un objet **mutable** peut être modifié après sa création (liste, ensemble, dictionnaire). Un objet **immuable** ne peut plus changer : toute « modification » crée un nouvel objet (nombre, chaîne, tuple).
+::p
+Toute la suite du chapitre s’organise autour de deux questions : cette structure est-elle **ordonnée** ? est-elle **modifiable** ? Ces deux réponses déterminent ce qu’on peut faire avec elle, et les pièges à éviter.
+
+::h Les listes
+::p
+Une **liste** est une séquence ordonnée et modifiable, écrite entre crochets. Elle peut contenir des valeurs de types différents, et des doublons. L’indice 0 désigne le premier élément ; un indice négatif compte depuis la fin ; une **tranche** `liste[a:b]` extrait les éléments d’indice `a` inclus à `b` exclu.
+::code python | Créer, indexer, extraire une tranche
+notes = [12, 15, 9, 17]
+print(notes[0], notes[-1])   # 12 17
+print(notes[1:3])            # [15, 9]
+print(len(notes))            # 4
+::p
+Cinq opérations modifient une liste en place. `append(x)` ajoute à la fin ; `insert(i, x)` ajoute à la position `i` ; `remove(x)` supprime la **première occurrence** de la valeur `x` ; `pop()` retire et **renvoie** le dernier élément (`pop(i)` celui d’indice `i`) ; `del liste[i]` supprime l’élément d’indice `i` sans le renvoyer.
+::code python | Modifier une liste, étape par étape
+notes = [12, 15, 9, 17]
+notes.append(14)       # [12, 15, 9, 17, 14]
+notes.insert(1, 10)    # [12, 10, 15, 9, 17, 14]
+notes.remove(9)        # [12, 10, 15, 17, 14]
+dernier = notes.pop()  # dernier vaut 14 ; notes = [12, 10, 15, 17]
+premier = notes.pop(0) # premier vaut 12 ; notes = [10, 15, 17]
+del notes[1]           # notes = [10, 17]
+print(notes)           # [10, 17]
+::note
+`remove(x)` lève `ValueError` si `x` est absente, et `pop()` lève `IndexError` sur une liste vide. Testez d’abord avec `if x in liste:` ou `if liste:` quand l’absence est possible.
+::p
+Pour **trier**, Python offre deux outils qu’il ne faut pas confondre. `liste.sort()` trie la liste **en place** et renvoie `None`. `sorted(liste)` renvoie une **nouvelle liste** triée et laisse l’originale intacte. Les deux acceptent `reverse=True` (ordre décroissant) et `key=` (une fonction qui calcule la clé de comparaison).
+::code python | sort() contre sorted()
+a = [5, 2, 9, 1]
+b = sorted(a)
+print(b, a)               # [1, 2, 5, 9] [5, 2, 9, 1]
+r = a.sort()
+print(r, a)               # None [1, 2, 5, 9]
+print(sorted(a, reverse=True))   # [9, 5, 2, 1]
+
+mots = ["banane", "ananas", "Cerise"]
+print(sorted(mots))                  # ['Cerise', 'ananas', 'banane']  (les majuscules d'abord)
+print(sorted(mots, key=str.lower))   # ['ananas', 'banane', 'Cerise']
+print(sorted(["kiwi", "fig", "banane"], key=len))   # ['fig', 'kiwi', 'banane']
+::note
+Écrire `notes = notes.sort()` est une erreur très courante : `sort()` renvoie `None`, et la liste est alors perdue.
+::h Les tuples
+::p
+Un **tuple** est une séquence ordonnée et **immuable**, écrite entre parenthèses. On l’utilise pour un groupe de valeurs qui forment un tout et ne doivent pas changer : un point `(x, y)`, une date `(jour, mois, année)`. Un tuple d’un seul élément exige une virgule : `(5,)`, alors que `(5)` est simplement l’entier 5.
+::code python | Tuple, dépaquetage et échange de valeurs
+point = (3, 4)
+x, y = point             # dépaquetage : x = 3, y = 4
+print(x, y)              # 3 4
+
+a, b = 1, 2
+a, b = b, a              # échange sans variable temporaire
+print(a, b)              # 2 1
+
+premier, *reste = [1, 2, 3, 4]   # * rassemble le reste
+print(premier, reste)            # 1 [2, 3, 4]
+
+point[0] = 5   # TypeError: 'tuple' object does not support item assignment
+::p
+Le **dépaquetage** (unpacking) affecte chaque élément d’une séquence à une variable. Il rend possible le **retour de plusieurs valeurs** : une fonction qui écrit `return a, b` renvoie en réalité un seul tuple `(a, b)`, que l’appelant dépaquette.
+::code python | Une fonction qui renvoie plusieurs valeurs
+def min_max(valeurs):
+    return min(valeurs), max(valeurs)
+
+mini, maxi = min_max([12, 15, 9, 17])
+print(mini, maxi)              # 9 17
+print(min_max([12, 15, 9, 17]))   # (9, 17)
+::h Les ensembles
+::p
+Un **ensemble** (`set`) est une collection **sans ordre** et **sans doublons**, écrite entre accolades. Les éléments sont rangés de façon à rendre le test d’appartenance (`x in S`) très rapide, même avec des millions d’éléments, alors que sur une liste Python doit parcourir les éléments un à un. On ne peut donc ni indexer un ensemble, ni compter sur l’ordre d’affichage de ses éléments.
+::note
+`{}` crée un **dictionnaire** vide, pas un ensemble. Pour un ensemble vide, écrivez `set()`. Les éléments d’un ensemble doivent être non modifiables (on dit « hachables ») : `{[1, 2]}` lève `TypeError: unhashable type: 'list'`, mais `{(1, 2)}` est valide.
+::p
+Les opérations mathématiques sur les ensembles s’écrivent avec des opérateurs. Soit `A` les étudiants inscrits au TP et `B` ceux inscrits au rattrapage : `A | B` (union) contient ceux qui sont dans l’un **ou** l’autre ; `A & B` (intersection) ceux qui sont dans les **deux** ; `A - B` (différence) ceux qui sont dans A **mais pas** dans B ; `A ^ B` (différence symétrique) ceux qui sont dans exactement un des deux.
+::code python | Opérations sur les ensembles
+A = {"Awa", "Paul", "Rose", "Jean"}
+B = {"Rose", "Jean", "Marie"}
+
+print(sorted(A | B))   # ['Awa', 'Jean', 'Marie', 'Paul', 'Rose']
+print(sorted(A & B))   # ['Jean', 'Rose']
+print(sorted(A - B))   # ['Awa', 'Paul']
+print(sorted(A ^ B))   # ['Awa', 'Marie', 'Paul']
+print("Awa" in A, "Marie" in A)   # True False
+
+print(sorted(set([3, 1, 3, 2, 1])))   # [1, 2, 3] : les doublons disparaissent
+::p
+On affiche ici `sorted(...)` parce que l’ordre d’un ensemble de chaînes peut changer d’une exécution à l’autre. Le schéma ci-dessous montre les trois zones d’un diagramme de Venn et les opérations qui les combinent, avec deux listes de présence (TP1 et TP2).
+::diagram Les trois zones de deux ensembles et les opérations qui les combinent
+flowchart TB
+  subgraph Zones["TP1 = {C01, C02, C03, C05, C07} et TP2 = {C02, C03, C04, C07, C08}"]
+    Z1["Zone 1 : seulement TP1<br/>C01, C05"]
+    Z2["Zone 2 : TP1 et TP2<br/>C02, C03, C07"]
+    Z3["Zone 3 : seulement TP2<br/>C04, C08"]
+  end
+  Z1 --> D["TP1 - TP2 = zone 1"]
+  Z2 --> I["TP1 & TP2 = zone 2"]
+  Z1 --> U["TP1 | TP2 = zones 1, 2 et 3"]
+  Z2 --> U
+  Z3 --> U
+  Z1 --> S["TP1 ^ TP2 = zones 1 et 3"]
+  Z3 --> S
+::h Les dictionnaires
+::p
+Un **dictionnaire** (`dict`) associe une **clé** à une **valeur**, comme un annuaire associe un nom à un numéro. Les clés sont uniques et hachables (chaîne, nombre, tuple) ; les valeurs sont de n’importe quel type. Depuis Python 3.7, un dictionnaire conserve l’**ordre d’insertion** de ses clés. La recherche par clé est rapide, quelle que soit la taille du dictionnaire.
+::code python | Créer, lire et modifier un dictionnaire
+notes = {"Awa": 14, "Paul": 9}
+notes["Rose"] = 17                 # ajoute une paire
+print(notes["Awa"])                # 14
+print(notes.get("Jean"))           # None (clé absente, pas d'erreur)
+print(notes.get("Jean", 0))        # 0   (valeur par défaut)
+# notes["Jean"]  -> KeyError: 'Jean'
+
+for nom, note in notes.items():    # parcourt les paires (clé, valeur)
+    print(nom, note)               # Awa 14 / Paul 9 / Rose 17
+
+notes.update({"Paul": 11, "Marie": 13})   # modifie Paul, ajoute Marie
+del notes["Marie"]                 # supprime une clé
+print(notes)                       # {'Awa': 14, 'Paul': 11, 'Rose': 17}
+print("Awa" in notes, 14 in notes) # True False : `in` teste les clés, pas les valeurs
+::p
+`keys()`, `values()` et `items()` renvoient respectivement les clés, les valeurs et les paires. `d[cle]` lève `KeyError` si la clé manque, alors que `d.get(cle, defaut)` renvoie la valeur de repli : utilisez `get` quand l’absence est normale. Un usage très fréquent est le **comptage de fréquences** : pour chaque élément, on lit le compteur actuel (0 s’il n’existe pas encore) et on l’augmente de 1.
+::code python | Compter les lettres d'un mot
+freq = {}
+for c in "ananas":
+    freq[c] = freq.get(c, 0) + 1
+print(freq)   # {'a': 3, 'n': 2, 's': 1}
+
+from collections import Counter
+print(Counter("ananas").most_common(2))   # [('a', 3), ('n', 2)]
+::h Mutabilité et aliasing
+::p
+En Python, une variable n’est pas une boîte qui contient une valeur : c’est une **étiquette collée sur un objet**. Écrire `b = a` ne copie pas la liste : cela colle une deuxième étiquette sur le **même** objet.
+::def Aliasing
+Situation où deux noms (ou plus) désignent le même objet en mémoire. Si l’objet est mutable, une modification faite par un nom est visible par tous les autres.
+::code python | Deux noms, une seule liste
+a = [1, 2, 3]
+b = a                  # alias : pas de copie
+b.append(4)
+print(a)               # [1, 2, 3, 4]  : a a changé aussi
+print(a is b)          # True : même objet
+
+c = a.copy()           # vraie copie (équivalents : list(a), a[:])
+c.append(5)
+print(a, c)            # [1, 2, 3, 4] [1, 2, 3, 4, 5]
+
+x = 5
+y = x
+y += 1                 # un entier est immuable : y désigne un nouvel objet
+print(x, y)            # 5 6
+::diagram Aliasing : `b = a` ne copie rien, `a.copy()` crée un nouvel objet
+flowchart LR
+  subgraph Noms["Noms (variables)"]
+    a["a"]
+    b["b"]
+    c["c"]
+  end
+  subgraph Objets["Objets en mémoire"]
+    L1["liste n°1<br/>[1, 2, 3, 4]"]
+    L2["liste n°2<br/>[1, 2, 3, 4, 5]"]
+  end
+  a --> L1
+  b -->|"b = a : même objet"| L1
+  c -->|"c = a.copy()"| L2
+::p
+La copie `copy()` est **superficielle** : elle crée une nouvelle liste externe, mais les éléments qu’elle contient restent **partagés**. Si ces éléments sont eux-mêmes des listes, la copie et l’original partagent les sous-listes. Pour tout dupliquer en profondeur, utilisez `copy.deepcopy`.
+::code python | Copie superficielle contre deepcopy
+import copy
+
+m = [[1, 2], [3, 4]]
+s = m.copy()
+s[0].append(99)
+print(m)      # [[1, 2, 99], [3, 4]]  : la sous-liste est partagée
+print(m[0] is s[0])   # True
+
+d = copy.deepcopy(m)
+d[1].append(77)
+print(m)      # [[1, 2, 99], [3, 4]]  : inchangée
+print(d)      # [[1, 2, 99], [3, 4, 77]]
+::note
+Deux pièges liés à l’aliasing. (1) `grille = [[0] * 3] * 2` crée **deux fois la même sous-liste** ; écrivez `[[0] * 3 for _ in range(2)]`. (2) Pour une liste, `b += [3]` modifie la liste en place (donc `a` aussi si `b = a`), alors que `b = b + [3]` crée une nouvelle liste.
+::h Les compréhensions
+::p
+Une **compréhension** construit une liste, un ensemble ou un dictionnaire en une expression : on écrit la valeur à produire, puis la boucle, puis éventuellement une condition de filtrage. Elle remplace avantageusement une boucle qui ne fait qu’ajouter des éléments.
+::def Compréhension
+Expression de la forme `[expression for x in source if condition]` (crochets pour une liste, accolades pour un ensemble ou, avec `cle: valeur`, pour un dictionnaire). La condition `if` est facultative et filtre les éléments retenus.
+::code python | Trois formes de compréhension
+carres = [n * n for n in range(1, 6)]
+print(carres)                       # [1, 4, 9, 16, 25]
+print([n for n in range(10) if n % 2 == 0])   # [0, 2, 4, 6, 8]
+
+notes = {"Awa": 14, "Paul": 9, "Rose": 17}
+admis = {nom for nom, n in notes.items() if n >= 10}   # ensemble
+print(sorted(admis))                # ['Awa', 'Rose']
+
+print({n: n * n for n in range(4)})              # {0: 0, 1: 1, 2: 4, 3: 9}
+print({nom: n for nom, n in notes.items() if n >= 10})   # {'Awa': 14, 'Rose': 17}
+
+# if ... else placé AVANT le for : il transforme, il ne filtre pas
+print(["admis" if n >= 10 else "ajourné" for n in notes.values()])   # ['admis', 'ajourné', 'admis']
+::note
+Deux positions pour `if`. À la **fin** (`... for x in s if c`), il filtre : certains éléments disparaissent. Au **début** (`a if c else b for x in s`), il choisit entre deux valeurs : aucun élément ne disparaît. Si la compréhension devient illisible, utilisez une boucle classique.
+::h Structures imbriquées
+::p
+Les éléments d’une structure peuvent être eux-mêmes des structures. Une **matrice** est une liste de listes : `M[i][j]` désigne la ligne `i`, colonne `j`. Un **dictionnaire de listes** regroupe plusieurs valeurs sous une même clé. Une **liste de dictionnaires** décrit une série d’enregistrements : c’est exactement la forme des données **JSON** échangées par les API web.
+::code python | Matrice : accès, diagonale, transposée, sommes
+M = [[1, 2, 3],
+     [4, 5, 6],
+     [7, 8, 9]]
+print(M[1][2])                                   # 6
+print([M[i][i] for i in range(3)])               # [1, 5, 9] : la diagonale
+print([[M[i][j] for i in range(3)] for j in range(3)])   # [[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+print([sum(ligne) for ligne in M])               # [6, 15, 24] : somme de chaque ligne
+print([sum(col) for col in zip(*M)])             # [12, 15, 18] : somme de chaque colonne
+::code python | Dictionnaire de listes et données de type JSON
+par_ue = {"ICT205": [14, 16], "ICT206": [11, 9, 13]}
+print({ue: sum(v) / len(v) for ue, v in par_ue.items()})   # {'ICT205': 15.0, 'ICT206': 11.0}
+
+par_ue.setdefault("ICT207", []).append(12)   # crée la liste si la clé manque
+print(par_ue["ICT207"])                      # [12]
+
+etudiants = [
+    {"nom": "Awa", "ville": "Yaoundé", "notes": [14, 16]},
+    {"nom": "Paul", "ville": "Douala", "notes": [9, 12, 10]},
+]
+print(etudiants[1]["notes"][0])    # 9 : liste -> dict -> liste
+
+import json
+print(json.dumps(etudiants[0], ensure_ascii=False))
+# {"nom": "Awa", "ville": "Yaoundé", "notes": [14, 16]}
+print(json.loads('{"nom": "Awa", "notes": [14, 16]}')["notes"][1])   # 16
+::p
+Pour lire une valeur profonde, on enchaîne les accès de l’extérieur vers l’intérieur : `etudiants[1]["notes"][0]` signifie « le deuxième enregistrement, sa clé `notes`, son premier élément ». La lecture et l’écriture de fichiers JSON sont traitées au chapitre sur les fichiers.
+::example Analyser les notes d'une promotion
+::p
+Une enseignante garde les notes de quatre étudiants dans un dictionnaire de listes. Jean n’a encore aucune note. On veut les moyennes, la liste des admis (moyenne d’au moins 10) et le meilleur étudiant.
+::code python
+promo = {"Awa": [14, 16], "Paul": [9, 12, 10], "Rose": [17, 15, 18, 16], "Jean": []}
+
+moy = {nom: sum(v) / len(v) for nom, v in promo.items() if v}   # `if v` écarte la liste vide
+print(moy)   # {'Awa': 15.0, 'Paul': 10.333333333333334, 'Rose': 16.5}
+
+admis = sorted(nom for nom, m in moy.items() if m >= 10)
+print(admis)                     # ['Awa', 'Paul', 'Rose']
+
+meilleur = max(moy, key=moy.get)   # la clé dont la valeur est maximale
+print(meilleur, moy[meilleur])   # Rose 16.5
+::p
+Étapes : (1) la condition `if v` évite la division par zéro pour Jean, car une liste vide est fausse ; (2) la moyenne de Paul est (9 + 12 + 10) / 3, soit environ 10,33, donc il est admis ; (3) `max(moy, key=moy.get)` compare les clés selon leur valeur.
+::end
+::h Choisir la bonne structure
+::p
+Le bon choix dépend de quatre critères : l’**ordre** compte-t-il ? les **doublons** sont-ils permis ? cherche-t-on par **clé** ? le contenu doit-il rester **immuable** ? Le tableau suivant résume les quatre structures, puis un arbre de décision en tire la règle pratique.
+::code text | Comparaison des quatre structures
+Structure   Ordre               Doublons       Modifiable   Accès typique
+list        oui (indices)       oui            oui          par indice ; test `in` lent (parcours)
+tuple       oui (indices)       oui            non          par indice ; peut servir de clé
+set         non                 non            oui          test `in` très rapide
+dict        ordre d'insertion   clés uniques   oui          par clé, très rapide
+::diagram Quelle structure choisir ?
+flowchart TB
+  Q["Que faut-il stocker ?"] --> K{"Retrouver une valeur<br/>par une clé (nom, matricule) ?"}
+  K -->|"oui"| D["dict"]
+  K -->|"non"| U{"Les doublons sont-ils<br/>interdits, l'ordre sans importance ?"}
+  U -->|"oui"| S["set"]
+  U -->|"non"| M{"Le contenu doit-il<br/>changer ?"}
+  M -->|"oui"| L["list"]
+  M -->|"non"| T["tuple"]
+::example Éliminer les doublons et compter
+::p
+Un formulaire d’inscription en ligne a enregistré les codes `["C01", "C02", "C01", "C03", "C02"]` : certains candidats ont envoyé le formulaire deux fois. On veut le nombre de candidats distincts, sans perdre l’ordre d’arrivée.
+::code python
+inscrits = ["C01", "C02", "C01", "C03", "C02"]
+print(len(inscrits), len(set(inscrits)))   # 5 3
+print(sorted(set(inscrits)))               # ['C01', 'C02', 'C03']  (ordre alphabétique)
+print(list(dict.fromkeys(inscrits)))       # ['C01', 'C02', 'C03']  (ordre d'arrivée conservé)
+::p
+`set` élimine les doublons mais perd l’ordre. `dict.fromkeys` utilise les clés uniques d’un dictionnaire, qui garde l’ordre d’insertion : c’est l’astuce courante pour dédoublonner en conservant l’ordre.
+::end
+::h Piles et files
+::p
+Deux structures abstraites se construisent avec ce qu’on vient de voir. Une **pile** (LIFO, *Last In First Out*) ressemble à une pile d’assiettes : le dernier élément posé est le premier retiré. Une **file** (FIFO, *First In First Out*) ressemble à la file d’attente d’un guichet : le premier arrivé est le premier servi.
+::def Pile (LIFO)
+Collection où l’on n’ajoute (empiler) et ne retire (dépiler) que du même côté, le **sommet**. Le dernier élément entré sort en premier.
+::def File (FIFO)
+Collection où l’on ajoute (enfiler) d’un côté, la **queue**, et où l’on retire (défiler) de l’autre côté, la **tête**. Le premier élément entré sort en premier.
+::diagram Pile (LIFO) et file (FIFO) avec leurs opérations
+flowchart LR
+  subgraph Pile["Pile : un seul côté"]
+    direction TB
+    S3["c : sommet"]
+    S2["b"]
+    S1["a : fond"]
+    S3 --- S2 --- S1
+  end
+  subgraph File["File : entrée d'un côté, sortie de l'autre"]
+    direction LR
+    Q1["Awa : tête"] --- Q2["Paul"] --- Q3["Rose : queue"]
+  end
+  PUSH["append(x)<br/>empiler"] --> S3
+  S3 -->|"pop()"| POP["dépiler : c sort en premier"]
+  ENQ["append(x)<br/>enfiler"] --> Q3
+  Q1 -->|"popleft()"| DEQ["défiler : Awa sort en premier"]
+::p
+Une **liste** suffit pour une pile : `append` empile et `pop()` dépile, toutes deux en temps constant. Pour une file, évitez `liste.pop(0)` : retirer le premier élément oblige Python à décaler tous les autres. Le type `collections.deque` (file à double extrémité) retire à gauche aussi vite qu’à droite avec `popleft()`.
+::code python | Pile avec list, file avec deque
+pile = []
+pile.append("a"); pile.append("b"); pile.append("c")
+print(pile.pop())      # c : dernier entré, premier sorti
+print(pile[-1])        # b : le sommet est la dernière case
+
+from collections import deque
+file = deque(["Awa", "Paul", "Rose"])
+file.append("Jean")             # un client arrive
+print(file.popleft())           # Awa : premier arrivé, premier servi
+print(list(file), len(file))    # ['Paul', 'Rose', 'Jean'] 3
+::example Un guichet de paiement mobile
+::p
+Quatre clients attendent chez un agent de paiement mobile : Awa, Paul, Rose, puis Jean. L’agent sert toujours le client en tête de file.
+::code python
+from collections import deque
+
+file = deque(["Awa", "Paul", "Rose", "Jean"])
+while file:                       # tant que la file n'est pas vide
+    client = file.popleft()
+    print("servi :", client, "| restent :", len(file))
+# servi : Awa | restent : 3
+# servi : Paul | restent : 2
+# servi : Rose | restent : 1
+# servi : Jean | restent : 0
+::p
+La condition `while file:` utilise le fait qu’une file vide est fausse. Avec une pile à la place d’une file, Jean serait servi en premier : le choix de la structure change le comportement du programme.
+::end
+::exercise 1
+Soit `liste = [4, 8, 15, 16, 23, 42]`. On exécute dans l’ordre : `liste.append(7)`, `liste.insert(0, 1)`, `liste.remove(15)`, `x = liste.pop()`, `del liste[1]`, `liste.sort(reverse=True)`. Donnez la valeur de `x` et le contenu final de `liste`, en écrivant la liste après chaque instruction.
+::hint
+`pop()` sans argument retire le dernier élément. `del liste[1]` supprime l’élément d’indice 1 (le deuxième).
+::solution
+::code python
+liste = [4, 8, 15, 16, 23, 42]
+liste.append(7)           # [4, 8, 15, 16, 23, 42, 7]
+liste.insert(0, 1)        # [1, 4, 8, 15, 16, 23, 42, 7]
+liste.remove(15)          # [1, 4, 8, 16, 23, 42, 7]
+x = liste.pop()           # x = 7 ; liste = [1, 4, 8, 16, 23, 42]
+del liste[1]              # supprime le 4 : [1, 8, 16, 23, 42]
+liste.sort(reverse=True)  # [42, 23, 16, 8, 1]
+print(x, liste)           # 7 [42, 23, 16, 8, 1]
+::end
+::exercise 1
+Écrivez `stats(notes)` qui renvoie le minimum, le maximum et la moyenne d’une liste de notes. Récupérez les trois résultats avec un dépaquetage, puis donnez le résultat pour `[12, 15, 9, 17]`.
+::hint
+Une fonction peut écrire `return a, b, c` : elle renvoie un tuple.
+::hint
+La moyenne vaut `sum(notes) / len(notes)`.
+::solution
+::code python
+def stats(notes):
+    return min(notes), max(notes), sum(notes) / len(notes)
+
+mini, maxi, moy = stats([12, 15, 9, 17])
+print(mini, maxi, moy)   # 9 17 13.25
+::p
+La somme vaut 53 et il y a 4 notes : 53 / 4 = 13,25. La fonction renvoie un seul objet, le tuple `(9, 17, 13.25)`, que la ligne d’appel dépaquette en trois variables.
+::end
+::exercise 2
+Les présents au TP1 sont `{"C01", "C02", "C03", "C05", "C07"}` et ceux du TP2 `{"C02", "C03", "C04", "C07", "C08"}`. Avec des opérations d’ensembles, déterminez : (a) les étudiants présents aux deux TP ; (b) ceux présents au TP1 seulement ; (c) le nombre d’étudiants venus à au moins un TP ; (d) ceux qui ont manqué exactement un des deux TP, parmi ceux venus à au moins un.
+::hint
+Quatre opérateurs : `&`, `-`, `|`, `^`. Pour (c), pensez à `len`.
+::hint
+Pour (d), « exactement un des deux » est la différence symétrique.
+::solution
+::code python
+tp1 = {"C01", "C02", "C03", "C05", "C07"}
+tp2 = {"C02", "C03", "C04", "C07", "C08"}
+
+print(sorted(tp1 & tp2))    # (a) ['C02', 'C03', 'C07']
+print(sorted(tp1 - tp2))    # (b) ['C01', 'C05']
+print(len(tp1 | tp2))       # (c) 7
+print(sorted(tp1 ^ tp2))    # (d) ['C01', 'C04', 'C05', 'C08']
+::p
+Contrôle : l’union compte 5 + 5 - 3 = 7 éléments (on retire une fois les 3 communs, comptés deux fois). Le résultat (d) réunit la zone 1 (C01, C05) et la zone 3 (C04, C08) du schéma de Venn.
+::end
+::exercise 2
+Comptez les mots de la phrase `"le réseau mobile couvre le campus et le réseau fixe"` avec un dictionnaire, puis affichez les deux mots les plus fréquents, du plus fréquent au moins fréquent (à égalité, par ordre alphabétique).
+::hint
+Séparez la phrase avec `phrase.split()` et comptez avec `freq.get(mot, 0) + 1`.
+::hint
+`sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))` trie par fréquence décroissante puis par mot.
+::solution
+::code python
+phrase = "le réseau mobile couvre le campus et le réseau fixe"
+freq = {}
+for mot in phrase.split():
+    freq[mot] = freq.get(mot, 0) + 1
+print(freq)
+# {'le': 3, 'réseau': 2, 'mobile': 1, 'couvre': 1, 'campus': 1, 'et': 1, 'fixe': 1}
+
+top = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))
+print(top[:2])   # [('le', 3), ('réseau', 2)]
+::p
+La clé de tri est un tuple `(-fréquence, mot)` : le signe moins inverse l’ordre des fréquences, et le mot sert à départager les égalités. Variante courte : `Counter(phrase.split()).most_common(2)`, sans garantie d’ordre alphabétique à égalité.
+::end
+::exercise 3
+Un étudiant veut une grille de 2 lignes et 3 colonnes de zéros et écrit `g = [[0] * 3] * 2`, puis `g[0][0] = 1`. (a) Que contient `g` ? Pourquoi ? (b) Écrivez la version correcte. (c) Même question avec `a = [1, 2]`, `b = a`, `b += [3]` : que valent `a` et `b` ? Et si on écrit `b = b + [3]` à la place ?
+::hint
+Demandez-vous combien d’objets liste sont créés par `* 2`. Testez `g[0] is g[1]`.
+::hint
+Pour une liste, `+=` modifie l’objet existant, alors que `+` en crée un nouveau.
+::solution
+::code python
+g = [[0] * 3] * 2
+g[0][0] = 1
+print(g, g[0] is g[1])   # [[1, 0, 0], [1, 0, 0]] True
+
+g = [[0] * 3 for _ in range(2)]   # (b) une sous-liste neuve à chaque tour
+g[0][0] = 1
+print(g, g[0] is g[1])   # [[1, 0, 0], [0, 0, 0]] False
+
+a = [1, 2]; b = a; b += [3]
+print(a, b)              # [1, 2, 3] [1, 2, 3]   (modification en place)
+a = [1, 2]; b = a; b = b + [3]
+print(a, b)              # [1, 2] [1, 2, 3]      (nouvelle liste)
+::p
+(a) `[[0] * 3] * 2` répète **la même sous-liste** deux fois : `g[0]` et `g[1]` sont deux noms du même objet, d’où les deux lignes modifiées. (b) La compréhension recrée `[0] * 3` à chaque tour. (c) `b += [3]` agrandit l’objet partagé, donc `a` change ; `b = b + [3]` construit une nouvelle liste et rattache `b` à celle-ci, `a` reste intacte.
+::end
+::exercise 3
+Écrivez `equilibre(expr)` qui renvoie `True` si les parenthèses `()`, crochets `[]` et accolades `{}` d’une expression sont bien appariés et imbriqués, `False` sinon. Utilisez une pile. Testez `"(a+b)*[c-d]"`, `"((a+b)"`, `"(a+b))"`, `"[(a+b])"` et `"{[()]}"`.
+::hint
+Empilez chaque ouvrant. Sur un fermant, dépilez et vérifiez qu’il correspond ; une pile vide à ce moment est une erreur.
+::hint
+À la fin, la pile doit être vide : un ouvrant jamais refermé est aussi une erreur.
+::solution
+::code python
+def equilibre(expr):
+    paires = {")": "(", "]": "[", "}": "{"}
+    pile = []
+    for c in expr:
+        if c in "([{":
+            pile.append(c)                       # on empile l'ouvrant
+        elif c in paires:
+            if not pile or pile.pop() != paires[c]:
+                return False                     # fermant sans ouvrant, ou mauvais type
+    return not pile                              # vide = tout est refermé
+
+for e in ["(a+b)*[c-d]", "((a+b)", "(a+b))", "[(a+b])", "{[()]}"]:
+    print(e, equilibre(e))
+# (a+b)*[c-d] True / ((a+b) False / (a+b)) False / [(a+b]) False / {[()]} True
+::p
+`"((a+b)"` échoue car un ouvrant reste dans la pile à la fin ; `"(a+b))"` car le dernier `)` trouve une pile vide ; `"[(a+b])"` car le `]` dépile un `(` qui ne lui correspond pas. La pile convient parce que le **dernier** ouvrant doit être le **premier** refermé.
+::end
+::recap
+- Liste : séquence ordonnée et modifiable ; `sort()` modifie en place et renvoie `None`, `sorted()` renvoie une nouvelle liste.
+- Tuple : séquence immuable ; le dépaquetage `a, b = t` permet de renvoyer et de recevoir plusieurs valeurs.
+- Ensemble : sans doublons ni ordre, test `in` rapide ; `|` union, `&` intersection, `-` différence, `^` différence symétrique.
+- Dictionnaire : paires clé-valeur ; `get()` évite `KeyError`, `items()` parcourt les paires, et un dictionnaire sert à compter des fréquences.
+- `b = a` crée un alias, pas une copie ; `copy()` est superficielle, `copy.deepcopy()` duplique aussi les sous-objets.
+- Une compréhension (`[f(x) for x in s if c]`) construit liste, ensemble ou dictionnaire ; un `if` final filtre, un `if ... else` initial transforme.
+- Les structures s’imbriquent (matrice, dictionnaire de listes, liste de dictionnaires proche du JSON) ; on choisit selon ordre, doublons, clé et immuabilité.
+- Pile = liste (`append`, `pop`) ; file = `collections.deque` (`append`, `popleft`).
+
+@en
+::objectives
+- Create and modify a list (indexing, `append`, `insert`, `remove`, `pop`, `del`) and sort it with `sort()` or `sorted()`
+- Use a tuple, unpacking, and returning several values from a function
+- Apply set union, intersection and difference, and test membership quickly
+- Build a key-value dictionary, loop over it with `items()`, read it with `get()` and count frequencies
+- Explain mutability and aliasing, then choose between a shallow copy and `deepcopy`
+- Write comprehensions, handle nested structures, choose the right structure and simulate a stack and a queue with `list` and `collections.deque`
+
+::h Four structures to store data
+::p
+A program rarely handles a single value: it processes the marks of a class, the customers of a mobile money agency, the words of a text. Python provides four built-in **data structures** (containers): the **list** (`list`), the **tuple** (`tuple`), the **set** (`set`) and the **dictionary** (`dict`). Each answers a specific need: keeping an order, forbidding duplicates, finding a value by its name.
+::def Sequence
+A collection whose elements are stored in an order and located by an **index** (0 for the first, -1 for the last). Lists, tuples and strings are sequences.
+::def Mutable / immutable object
+A **mutable** object can be changed after it is created (list, set, dictionary). An **immutable** object can no longer change: every “modification” creates a new object (number, string, tuple).
+::p
+The rest of the chapter revolves around two questions: is this structure **ordered**? is it **modifiable**? Those two answers decide what you can do with it, and which traps to avoid.
+
+::h Lists
+::p
+A **list** is an ordered, modifiable sequence written between square brackets. It may hold values of different types, and duplicates. Index 0 is the first element; a negative index counts from the end; a **slice** `list[a:b]` extracts the elements from index `a` (included) to `b` (excluded).
+::code python | Create, index, take a slice
+=
+::p
+Five operations change a list in place. `append(x)` adds at the end; `insert(i, x)` adds at position `i`; `remove(x)` deletes the **first occurrence** of the value `x`; `pop()` removes and **returns** the last element (`pop(i)` the one at index `i`); `del list[i]` deletes the element at index `i` without returning it.
+::code python | Modifying a list, step by step
+notes = [12, 15, 9, 17]
+notes.append(14)       # [12, 15, 9, 17, 14]
+notes.insert(1, 10)    # [12, 10, 15, 9, 17, 14]
+notes.remove(9)        # [12, 10, 15, 17, 14]
+dernier = notes.pop()  # dernier is 14; notes = [12, 10, 15, 17]
+premier = notes.pop(0) # premier is 12; notes = [10, 15, 17]
+del notes[1]           # notes = [10, 17]
+print(notes)           # [10, 17]
+::note
+`remove(x)` raises `ValueError` if `x` is missing, and `pop()` raises `IndexError` on an empty list. Test first with `if x in list:` or `if list:` when absence is possible.
+::p
+To **sort**, Python has two tools that must not be confused. `list.sort()` sorts the list **in place** and returns `None`. `sorted(list)` returns a **new sorted list** and leaves the original untouched. Both accept `reverse=True` (descending order) and `key=` (a function that computes the comparison key).
+::code python | sort() versus sorted()
+a = [5, 2, 9, 1]
+b = sorted(a)
+print(b, a)               # [1, 2, 5, 9] [5, 2, 9, 1]
+r = a.sort()
+print(r, a)               # None [1, 2, 5, 9]
+print(sorted(a, reverse=True))   # [9, 5, 2, 1]
+
+mots = ["banane", "ananas", "Cerise"]
+print(sorted(mots))                  # ['Cerise', 'ananas', 'banane']  (capitals first)
+print(sorted(mots, key=str.lower))   # ['ananas', 'banane', 'Cerise']
+print(sorted(["kiwi", "fig", "banane"], key=len))   # ['fig', 'kiwi', 'banane']
+::note
+Writing `notes = notes.sort()` is a very common mistake: `sort()` returns `None`, and the list is then lost.
+::h Tuples
+::p
+A **tuple** is an ordered, **immutable** sequence written between parentheses. Use it for a group of values that form a whole and must not change: a point `(x, y)`, a date `(day, month, year)`. A one-element tuple needs a comma: `(5,)`, whereas `(5)` is simply the integer 5.
+::code python | Tuple, unpacking and swapping values
+point = (3, 4)
+x, y = point             # unpacking: x = 3, y = 4
+print(x, y)              # 3 4
+
+a, b = 1, 2
+a, b = b, a              # swap without a temporary variable
+print(a, b)              # 2 1
+
+premier, *reste = [1, 2, 3, 4]   # * gathers the rest
+print(premier, reste)            # 1 [2, 3, 4]
+
+point[0] = 5   # TypeError: 'tuple' object does not support item assignment
+::p
+**Unpacking** assigns each element of a sequence to a variable. It makes **returning several values** possible: a function that writes `return a, b` actually returns a single tuple `(a, b)`, which the caller unpacks.
+::code python | A function that returns several values
+=
+::h Sets
+::p
+A **set** (`set`) is a collection with **no order** and **no duplicates**, written between braces. Its elements are stored so that the membership test (`x in S`) is very fast, even with millions of elements, whereas on a list Python has to scan the elements one by one. You therefore cannot index a set, nor rely on the display order of its elements.
+::note
+`{}` creates an empty **dictionary**, not a set. For an empty set, write `set()`. The elements of a set must be unmodifiable (we say “hashable”): `{[1, 2]}` raises `TypeError: unhashable type: 'list'`, but `{(1, 2)}` is valid.
+::p
+Mathematical operations on sets are written with operators. Let `A` be the students enrolled in the lab and `B` those enrolled in the make-up session: `A | B` (union) holds those in one **or** the other; `A & B` (intersection) those in **both**; `A - B` (difference) those in A **but not** in B; `A ^ B` (symmetric difference) those in exactly one of the two.
+::code python | Operations on sets
+A = {"Awa", "Paul", "Rose", "Jean"}
+B = {"Rose", "Jean", "Marie"}
+
+print(sorted(A | B))   # ['Awa', 'Jean', 'Marie', 'Paul', 'Rose']
+print(sorted(A & B))   # ['Jean', 'Rose']
+print(sorted(A - B))   # ['Awa', 'Paul']
+print(sorted(A ^ B))   # ['Awa', 'Marie', 'Paul']
+print("Awa" in A, "Marie" in A)   # True False
+
+print(sorted(set([3, 1, 3, 2, 1])))   # [1, 2, 3]: duplicates disappear
+::p
+We print `sorted(...)` here because the order of a set of strings can change from one run to the next. The diagram below shows the three zones of a Venn diagram and the operations that combine them, with two attendance lists (Lab1 and Lab2).
+::diagram The three zones of two sets and the operations that combine them
+flowchart TB
+  subgraph Zones["Lab1 = {C01, C02, C03, C05, C07} and Lab2 = {C02, C03, C04, C07, C08}"]
+    Z1["Zone 1: Lab1 only<br/>C01, C05"]
+    Z2["Zone 2: Lab1 and Lab2<br/>C02, C03, C07"]
+    Z3["Zone 3: Lab2 only<br/>C04, C08"]
+  end
+  Z1 --> D["Lab1 - Lab2 = zone 1"]
+  Z2 --> I["Lab1 & Lab2 = zone 2"]
+  Z1 --> U["Lab1 | Lab2 = zones 1, 2 and 3"]
+  Z2 --> U
+  Z3 --> U
+  Z1 --> S["Lab1 ^ Lab2 = zones 1 and 3"]
+  Z3 --> S
+::h Dictionaries
+::p
+A **dictionary** (`dict`) associates a **key** with a **value**, like a phone book associates a name with a number. Keys are unique and hashable (string, number, tuple); values can be of any type. Since Python 3.7 a dictionary keeps the **insertion order** of its keys. Looking up a key is fast, whatever the size of the dictionary.
+::code python | Create, read and modify a dictionary
+notes = {"Awa": 14, "Paul": 9}
+notes["Rose"] = 17                 # adds a pair
+print(notes["Awa"])                # 14
+print(notes.get("Jean"))           # None (missing key, no error)
+print(notes.get("Jean", 0))        # 0   (default value)
+# notes["Jean"]  -> KeyError: 'Jean'
+
+for nom, note in notes.items():    # loops over (key, value) pairs
+    print(nom, note)               # Awa 14 / Paul 9 / Rose 17
+
+notes.update({"Paul": 11, "Marie": 13})   # changes Paul, adds Marie
+del notes["Marie"]                 # removes a key
+print(notes)                       # {'Awa': 14, 'Paul': 11, 'Rose': 17}
+print("Awa" in notes, 14 in notes) # True False: `in` tests keys, not values
+::p
+`keys()`, `values()` and `items()` return the keys, the values and the pairs respectively. `d[key]` raises `KeyError` when the key is missing, whereas `d.get(key, default)` returns the fallback value: use `get` when absence is normal. A very frequent use is **frequency counting**: for each element, read the current counter (0 if it does not exist yet) and add 1.
+::code python | Counting the letters of a word
+=
+::h Mutability and aliasing
+::p
+In Python a variable is not a box that contains a value: it is a **label stuck on an object**. Writing `b = a` does not copy the list: it sticks a second label on the **same** object.
+::def Aliasing
+A situation where two (or more) names refer to the same object in memory. If the object is mutable, a change made through one name is visible through all the others.
+::code python | Two names, one single list
+a = [1, 2, 3]
+b = a                  # alias: no copy
+b.append(4)
+print(a)               # [1, 2, 3, 4]: a changed too
+print(a is b)          # True: same object
+
+c = a.copy()           # real copy (equivalents: list(a), a[:])
+c.append(5)
+print(a, c)            # [1, 2, 3, 4] [1, 2, 3, 4, 5]
+
+x = 5
+y = x
+y += 1                 # an integer is immutable: y now refers to a new object
+print(x, y)            # 5 6
+::diagram Aliasing: `b = a` copies nothing, `a.copy()` creates a new object
+flowchart LR
+  subgraph Noms["Names (variables)"]
+    a["a"]
+    b["b"]
+    c["c"]
+  end
+  subgraph Objets["Objects in memory"]
+    L1["list no. 1<br/>[1, 2, 3, 4]"]
+    L2["list no. 2<br/>[1, 2, 3, 4, 5]"]
+  end
+  a --> L1
+  b -->|"b = a: same object"| L1
+  c -->|"c = a.copy()"| L2
+::p
+`copy()` makes a **shallow** copy: it creates a new outer list, but the elements it contains stay **shared**. If those elements are lists themselves, the copy and the original share the sub-lists. To duplicate everything in depth, use `copy.deepcopy`.
+::code python | Shallow copy versus deepcopy
+import copy
+
+m = [[1, 2], [3, 4]]
+s = m.copy()
+s[0].append(99)
+print(m)      # [[1, 2, 99], [3, 4]]: the sub-list is shared
+print(m[0] is s[0])   # True
+
+d = copy.deepcopy(m)
+d[1].append(77)
+print(m)      # [[1, 2, 99], [3, 4]]: unchanged
+print(d)      # [[1, 2, 99], [3, 4, 77]]
+::note
+Two traps linked to aliasing. (1) `grid = [[0] * 3] * 2` creates **the same sub-list twice**; write `[[0] * 3 for _ in range(2)]`. (2) For a list, `b += [3]` changes the list in place (so `a` too if `b = a`), whereas `b = b + [3]` creates a new list.
+::h Comprehensions
+::p
+A **comprehension** builds a list, a set or a dictionary in a single expression: you write the value to produce, then the loop, then optionally a filtering condition. It neatly replaces a loop whose only job is to add elements.
+::def Comprehension
+An expression of the form `[expression for x in source if condition]` (square brackets for a list, braces for a set or, with `key: value`, for a dictionary). The `if` condition is optional and filters the elements kept.
+::code python | Three forms of comprehension
+carres = [n * n for n in range(1, 6)]
+print(carres)                       # [1, 4, 9, 16, 25]
+print([n for n in range(10) if n % 2 == 0])   # [0, 2, 4, 6, 8]
+
+notes = {"Awa": 14, "Paul": 9, "Rose": 17}
+admis = {nom for nom, n in notes.items() if n >= 10}   # set
+print(sorted(admis))                # ['Awa', 'Rose']
+
+print({n: n * n for n in range(4)})              # {0: 0, 1: 1, 2: 4, 3: 9}
+print({nom: n for nom, n in notes.items() if n >= 10})   # {'Awa': 14, 'Rose': 17}
+
+# if ... else placed BEFORE the for: it transforms, it does not filter
+print(["admis" if n >= 10 else "ajourné" for n in notes.values()])   # ['admis', 'ajourné', 'admis']
+::note
+Two positions for `if`. At the **end** (`... for x in s if c`), it filters: some elements disappear. At the **start** (`a if c else b for x in s`), it chooses between two values: no element disappears. If the comprehension becomes unreadable, use a regular loop.
+::h Nested structures
+::p
+The elements of a structure can themselves be structures. A **matrix** is a list of lists: `M[i][j]` is row `i`, column `j`. A **dictionary of lists** gathers several values under one key. A **list of dictionaries** describes a series of records: it is exactly the shape of the **JSON** data exchanged by web APIs.
+::code python | Matrix: access, diagonal, transpose, sums
+=
+::code python | Dictionary of lists and JSON-like data
+par_ue = {"ICT205": [14, 16], "ICT206": [11, 9, 13]}
+print({ue: sum(v) / len(v) for ue, v in par_ue.items()})   # {'ICT205': 15.0, 'ICT206': 11.0}
+
+par_ue.setdefault("ICT207", []).append(12)   # creates the list if the key is missing
+print(par_ue["ICT207"])                      # [12]
+
+etudiants = [
+    {"nom": "Awa", "ville": "Yaoundé", "notes": [14, 16]},
+    {"nom": "Paul", "ville": "Douala", "notes": [9, 12, 10]},
+]
+print(etudiants[1]["notes"][0])    # 9: list -> dict -> list
+
+import json
+print(json.dumps(etudiants[0], ensure_ascii=False))
+# {"nom": "Awa", "ville": "Yaoundé", "notes": [14, 16]}
+print(json.loads('{"nom": "Awa", "notes": [14, 16]}')["notes"][1])   # 16
+::p
+To read a deep value, chain the accesses from the outside in: `etudiants[1]["notes"][0]` means “the second record, its `notes` key, its first element”. Reading and writing JSON files is covered in the chapter on files.
+::example Analysing the marks of a class
+::p
+A teacher keeps the marks of four students in a dictionary of lists. Jean has no mark yet. We want the averages, the list of students who passed (average of at least 10) and the best student.
+::code python
+promo = {"Awa": [14, 16], "Paul": [9, 12, 10], "Rose": [17, 15, 18, 16], "Jean": []}
+
+moy = {nom: sum(v) / len(v) for nom, v in promo.items() if v}   # `if v` skips the empty list
+print(moy)   # {'Awa': 15.0, 'Paul': 10.333333333333334, 'Rose': 16.5}
+
+admis = sorted(nom for nom, m in moy.items() if m >= 10)
+print(admis)                     # ['Awa', 'Paul', 'Rose']
+
+meilleur = max(moy, key=moy.get)   # the key whose value is the largest
+print(meilleur, moy[meilleur])   # Rose 16.5
+::p
+Steps: (1) the `if v` condition avoids division by zero for Jean, since an empty list is false; (2) Paul’s average is (9 + 12 + 10) / 3, about 10.33, so he passed; (3) `max(moy, key=moy.get)` compares the keys by their value.
+::end
+::h Choosing the right structure
+::p
+The right choice depends on four criteria: does **order** matter? are **duplicates** allowed? do we search by **key**? must the content stay **immutable**? The following table sums up the four structures, then a decision tree turns it into a practical rule.
+::code text | Comparison of the four structures
+Structure   Order               Duplicates     Modifiable   Typical access
+list        yes (indices)       yes            yes          by index; `in` test is slow (scan)
+tuple       yes (indices)       yes            no           by index; can serve as a key
+set         no                  no             yes          `in` test is very fast
+dict        insertion order     unique keys    yes          by key, very fast
+::diagram Which structure to choose?
+flowchart TB
+  Q["What must be stored?"] --> K{"Find a value<br/>by a key (name, ID) ?"}
+  K -->|"yes"| D["dict"]
+  K -->|"no"| U{"Are duplicates forbidden<br/>and order irrelevant?"}
+  U -->|"yes"| S["set"]
+  U -->|"no"| M{"Must the content<br/>change?"}
+  M -->|"yes"| L["list"]
+  M -->|"no"| T["tuple"]
+::example Removing duplicates and counting
+::p
+An online registration form recorded the codes `["C01", "C02", "C01", "C03", "C02"]`: some candidates submitted the form twice. We want the number of distinct candidates, without losing the order of arrival.
+::code python
+inscrits = ["C01", "C02", "C01", "C03", "C02"]
+print(len(inscrits), len(set(inscrits)))   # 5 3
+print(sorted(set(inscrits)))               # ['C01', 'C02', 'C03']  (alphabetical order)
+print(list(dict.fromkeys(inscrits)))       # ['C01', 'C02', 'C03']  (order of arrival kept)
+::p
+`set` removes duplicates but loses the order. `dict.fromkeys` uses the unique keys of a dictionary, which keeps insertion order: it is the usual trick to deduplicate while keeping the order.
+::end
+::h Stacks and queues
+::p
+Two abstract structures are built with what we have just seen. A **stack** (LIFO, *Last In First Out*) works like a pile of plates: the last element put on top is the first one removed. A **queue** (FIFO, *First In First Out*) works like the line at a counter: the first to arrive is the first to be served.
+::def Stack (LIFO)
+A collection where you add (push) and remove (pop) only on the same side, the **top**. The last element in comes out first.
+::def Queue (FIFO)
+A collection where you add (enqueue) on one side, the **tail**, and remove (dequeue) on the other side, the **head**. The first element in comes out first.
+::diagram Stack (LIFO) and queue (FIFO) with their operations
+flowchart LR
+  subgraph Pile["Stack: one single side"]
+    direction TB
+    S3["c: top"]
+    S2["b"]
+    S1["a: bottom"]
+    S3 --- S2 --- S1
+  end
+  subgraph File["Queue: in on one side, out on the other"]
+    direction LR
+    Q1["Awa: head"] --- Q2["Paul"] --- Q3["Rose: tail"]
+  end
+  PUSH["append(x)<br/>push"] --> S3
+  S3 -->|"pop()"| POP["pop: c comes out first"]
+  ENQ["append(x)<br/>enqueue"] --> Q3
+  Q1 -->|"popleft()"| DEQ["dequeue: Awa comes out first"]
+::p
+A **list** is enough for a stack: `append` pushes and `pop()` pops, both in constant time. For a queue, avoid `list.pop(0)`: removing the first element forces Python to shift all the others. The `collections.deque` type (double-ended queue) removes on the left as fast as on the right with `popleft()`.
+::code python | Stack with list, queue with deque
+pile = []
+pile.append("a"); pile.append("b"); pile.append("c")
+print(pile.pop())      # c: last in, first out
+print(pile[-1])        # b: the top is the last cell
+
+from collections import deque
+file = deque(["Awa", "Paul", "Rose"])
+file.append("Jean")             # a customer arrives
+print(file.popleft())           # Awa: first come, first served
+print(list(file), len(file))    # ['Paul', 'Rose', 'Jean'] 3
+::example A mobile payment counter
+::p
+Four customers wait at a mobile payment agent: Awa, Paul, Rose, then Jean. The agent always serves the customer at the head of the queue.
+::code python |
+from collections import deque
+
+file = deque(["Awa", "Paul", "Rose", "Jean"])
+while file:                       # as long as the queue is not empty
+    client = file.popleft()
+    print("servi :", client, "| restent :", len(file))
+# servi : Awa | restent : 3
+# servi : Paul | restent : 2
+# servi : Rose | restent : 1
+# servi : Jean | restent : 0
+::p
+The condition `while file:` relies on the fact that an empty queue is false. With a stack instead of a queue, Jean would be served first: the choice of structure changes the behavior of the program.
+::end
+::exercise 1
+Let `liste = [4, 8, 15, 16, 23, 42]`. The following are run in order: `liste.append(7)`, `liste.insert(0, 1)`, `liste.remove(15)`, `x = liste.pop()`, `del liste[1]`, `liste.sort(reverse=True)`. Give the value of `x` and the final content of `liste`, writing the list after each statement.
+::hint
+`pop()` without an argument removes the last element. `del liste[1]` deletes the element at index 1 (the second one).
+::solution
+::code python
+liste = [4, 8, 15, 16, 23, 42]
+liste.append(7)           # [4, 8, 15, 16, 23, 42, 7]
+liste.insert(0, 1)        # [1, 4, 8, 15, 16, 23, 42, 7]
+liste.remove(15)          # [1, 4, 8, 16, 23, 42, 7]
+x = liste.pop()           # x = 7; liste = [1, 4, 8, 16, 23, 42]
+del liste[1]              # removes the 4: [1, 8, 16, 23, 42]
+liste.sort(reverse=True)  # [42, 23, 16, 8, 1]
+print(x, liste)           # 7 [42, 23, 16, 8, 1]
+::end
+::exercise 1
+Write `stats(notes)` that returns the minimum, the maximum and the average of a list of marks. Collect the three results with unpacking, then give the result for `[12, 15, 9, 17]`.
+::hint
+A function can write `return a, b, c`: it returns a tuple.
+::hint
+The average is `sum(notes) / len(notes)`.
+::solution
+::code python
+=
+::p
+The sum is 53 and there are 4 marks: 53 / 4 = 13.25. The function returns one single object, the tuple `(9, 17, 13.25)`, which the calling line unpacks into three variables.
+::end
+::exercise 2
+The students present at Lab1 are `{"C01", "C02", "C03", "C05", "C07"}` and those at Lab2 are `{"C02", "C03", "C04", "C07", "C08"}`. Using set operations, find: (a) the students present at both labs; (b) those present at Lab1 only; (c) the number of students who came to at least one lab; (d) those who missed exactly one of the two labs, among those who came to at least one.
+::hint
+Four operators: `&`, `-`, `|`, `^`. For (c), think of `len`.
+::hint
+For (d), “exactly one of the two” is the symmetric difference.
+::solution
+::code python
+tp1 = {"C01", "C02", "C03", "C05", "C07"}
+tp2 = {"C02", "C03", "C04", "C07", "C08"}
+
+print(sorted(tp1 & tp2))    # (a) ['C02', 'C03', 'C07']
+print(sorted(tp1 - tp2))    # (b) ['C01', 'C05']
+print(len(tp1 | tp2))       # (c) 7
+print(sorted(tp1 ^ tp2))    # (d) ['C01', 'C04', 'C05', 'C08']
+::p
+Check: the union has 5 + 5 - 3 = 7 elements (the 3 common ones are subtracted once because they were counted twice). Result (d) gathers zone 1 (C01, C05) and zone 3 (C04, C08) of the Venn diagram.
+::end
+::exercise 2
+Count the words of the sentence `"le réseau mobile couvre le campus et le réseau fixe"` with a dictionary, then print the two most frequent words, from most to least frequent (alphabetical order on ties).
+::hint
+Split the sentence with `phrase.split()` and count with `freq.get(mot, 0) + 1`.
+::hint
+`sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))` sorts by decreasing frequency then by word.
+::solution
+::code python
+phrase = "le réseau mobile couvre le campus et le réseau fixe"
+freq = {}
+for mot in phrase.split():
+    freq[mot] = freq.get(mot, 0) + 1
+print(freq)
+# {'le': 3, 'réseau': 2, 'mobile': 1, 'couvre': 1, 'campus': 1, 'et': 1, 'fixe': 1}
+
+top = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))
+print(top[:2])   # [('le', 3), ('réseau', 2)]
+::p
+The sort key is a tuple `(-frequency, word)`: the minus sign reverses the order of the frequencies, and the word breaks ties. Short variant: `Counter(phrase.split()).most_common(2)`, with no guarantee of alphabetical order on ties.
+::end
+::exercise 3
+A student wants a grid of 2 rows and 3 columns of zeros and writes `g = [[0] * 3] * 2`, then `g[0][0] = 1`. (a) What does `g` contain? Why? (b) Write the correct version. (c) Same question with `a = [1, 2]`, `b = a`, `b += [3]`: what are `a` and `b`? And if we write `b = b + [3]` instead?
+::hint
+Ask yourself how many list objects `* 2` creates. Test `g[0] is g[1]`.
+::hint
+For a list, `+=` changes the existing object, whereas `+` creates a new one.
+::solution
+::code python
+g = [[0] * 3] * 2
+g[0][0] = 1
+print(g, g[0] is g[1])   # [[1, 0, 0], [1, 0, 0]] True
+
+g = [[0] * 3 for _ in range(2)]   # (b) a fresh sub-list at each turn
+g[0][0] = 1
+print(g, g[0] is g[1])   # [[1, 0, 0], [0, 0, 0]] False
+
+a = [1, 2]; b = a; b += [3]
+print(a, b)              # [1, 2, 3] [1, 2, 3]   (in-place change)
+a = [1, 2]; b = a; b = b + [3]
+print(a, b)              # [1, 2] [1, 2, 3]      (new list)
+::p
+(a) `[[0] * 3] * 2` repeats **the same sub-list** twice: `g[0]` and `g[1]` are two names for the same object, hence both rows change. (b) The comprehension recreates `[0] * 3` at each turn. (c) `b += [3]` grows the shared object, so `a` changes; `b = b + [3]` builds a new list and attaches `b` to it, and `a` stays intact.
+::end
+::exercise 3
+Write `equilibre(expr)` that returns `True` if the parentheses `()`, brackets `[]` and braces `{}` of an expression are correctly paired and nested, `False` otherwise. Use a stack. Test `"(a+b)*[c-d]"`, `"((a+b)"`, `"(a+b))"`, `"[(a+b])"` and `"{[()]}"`.
+::hint
+Push every opening symbol. On a closing symbol, pop and check that it matches; an empty stack at that moment is an error.
+::hint
+At the end the stack must be empty: an opening symbol that is never closed is also an error.
+::solution
+::code python
+def equilibre(expr):
+    paires = {")": "(", "]": "[", "}": "{"}
+    pile = []
+    for c in expr:
+        if c in "([{":
+            pile.append(c)                       # push the opening symbol
+        elif c in paires:
+            if not pile or pile.pop() != paires[c]:
+                return False                     # closing symbol without opening one, or wrong kind
+    return not pile                              # empty = everything is closed
+
+for e in ["(a+b)*[c-d]", "((a+b)", "(a+b))", "[(a+b])", "{[()]}"]:
+    print(e, equilibre(e))
+# (a+b)*[c-d] True / ((a+b) False / (a+b)) False / [(a+b]) False / {[()]} True
+::p
+`"((a+b)"` fails because an opening symbol is left in the stack at the end; `"(a+b))"` because the last `)` finds an empty stack; `"[(a+b])"` because the `]` pops a `(` that does not match it. A stack fits because the **last** opening symbol must be the **first** one closed.
+::end
+::recap
+- List: ordered, modifiable sequence; `sort()` changes in place and returns `None`, `sorted()` returns a new list.
+- Tuple: immutable sequence; unpacking `a, b = t` lets you return and receive several values.
+- Set: no duplicates and no order, fast `in` test; `|` union, `&` intersection, `-` difference, `^` symmetric difference.
+- Dictionary: key-value pairs; `get()` avoids `KeyError`, `items()` loops over the pairs, and a dictionary is used to count frequencies.
+- `b = a` creates an alias, not a copy; `copy()` is shallow, `copy.deepcopy()` also duplicates the sub-objects.
+- A comprehension (`[f(x) for x in s if c]`) builds a list, set or dictionary; a final `if` filters, an initial `if ... else` transforms.
+- Structures nest (matrix, dictionary of lists, list of dictionaries close to JSON); choose according to order, duplicates, key and immutability.
+- Stack = list (`append`, `pop`); queue = `collections.deque` (`append`, `popleft`).

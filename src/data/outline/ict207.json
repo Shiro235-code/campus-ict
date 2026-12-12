@@ -1,0 +1,489 @@
+{
+  "ue": "ict207",
+  "refs": [
+    {
+      "title": "Learning the Java Language (The Java Tutorials, Oracle)",
+      "url": "https://docs.oracle.com/javase/tutorial/java/index.html",
+      "fr": "Parcours officiel d’Oracle : concepts objet, bases du langage, classes, interfaces, héritage, génériques, paquetages.",
+      "en": "Oracle's official trail: OOP concepts, language basics, classes, interfaces, inheritance, generics, packages."
+    },
+    {
+      "title": "Lesson: Exceptions (The Java Tutorials, Oracle)",
+      "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/",
+      "fr": "Leçon officielle sur try, catch, finally, throw, try-with-resources et les exceptions non vérifiées.",
+      "en": "Official lesson on try, catch, finally, throw, try-with-resources and unchecked exceptions."
+    },
+    {
+      "title": "Lesson: JDBC Basics (The Java Tutorials, Oracle)",
+      "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/",
+      "fr": "Leçon officielle sur JDBC : connexion, requêtes, ResultSet, requêtes préparées, transactions et SQLException.",
+      "en": "Official lesson on JDBC: connections, queries, ResultSet, prepared statements, transactions and SQLException."
+    },
+    {
+      "title": "Oracle Java Tutorials — Collections: Interfaces",
+      "url": "https://docs.oracle.com/javase/tutorial/collections/interfaces/index.html",
+      "fr": "Les interfaces du framework de collections (Collection, List, Set, Queue, Map) et leurs hiérarchies.",
+      "en": "The Collections Framework interfaces (Collection, List, Set, Queue, Map) and their hierarchies."
+    }
+  ],
+  "chapters": {
+    "ict207-01": {
+      "points": {
+        "fr": [
+          "Présentation de Java : langage objet, typé, portable (écrire une fois, exécuter partout)",
+          "Compilation en bytecode puis exécution par la machine virtuelle Java (JVM)",
+          "JDK, JRE et JVM : rôle de chacun",
+          "Installer le JDK et vérifier avec java -version et javac -version",
+          "Premier programme Hello World : classe, méthode main, System.out.println",
+          "Compiler avec javac et exécuter avec java en ligne de commande",
+          "Structure d’un fichier source : un nom de classe publique par fichier, paquetage, import",
+          "Commentaires, conventions de nommage (CamelCase) et erreurs de compilation courantes",
+          "Utiliser un IDE : IntelliJ IDEA, Eclipse ou VS Code"
+        ],
+        "en": [
+          "What Java is: object-oriented, typed, portable (write once, run anywhere)",
+          "Compilation to bytecode then execution by the Java Virtual Machine (JVM)",
+          "JDK, JRE and JVM: the role of each",
+          "Installing the JDK and checking with java -version and javac -version",
+          "First program Hello World: class, main method, System.out.println",
+          "Compiling with javac and running with java on the command line",
+          "Source file structure: one public class per file, package, import",
+          "Comments, naming conventions (CamelCase) and common compile errors",
+          "Using an IDE: IntelliJ IDEA, Eclipse or VS Code"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chaîne de compilation : source .java, javac, bytecode .class, JVM",
+          "Emboîtement JDK, JRE et JVM"
+        ],
+        "en": [
+          "Build chain: .java source, javac, .class bytecode, JVM",
+          "Nesting of JDK, JRE and JVM"
+        ]
+      }
+    },
+    "ict207-02": {
+      "points": {
+        "fr": [
+          "Déclaration et initialisation d’une variable, portée locale",
+          "Types primitifs : byte, short, int, long, float, double, char, boolean",
+          "Littéraux, constantes avec final et inférence avec var",
+          "Types références : String et différence avec les primitifs",
+          "Opérateurs arithmétiques, division entière et modulo",
+          "Opérateurs de comparaison, logiques (&&, ||, !) et d’affectation composée",
+          "Conversions : élargissement implicite et cast explicite avec perte possible",
+          "Incrément et décrément, priorité des opérateurs",
+          "Lecture clavier avec Scanner et opérations usuelles sur String"
+        ],
+        "en": [
+          "Declaring and initializing a variable, local scope",
+          "Primitive types: byte, short, int, long, float, double, char, boolean",
+          "Literals, constants with final and inference with var",
+          "Reference types: String and how it differs from primitives",
+          "Arithmetic operators, integer division and modulo",
+          "Comparison, logical (&&, ||, !) and compound assignment operators",
+          "Conversions: implicit widening and explicit cast with possible loss",
+          "Increment and decrement, operator precedence",
+          "Keyboard input with Scanner and common String operations"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Tableau des types primitifs : taille et plage de valeurs",
+          "Pile et variables : primitif contre référence"
+        ],
+        "en": [
+          "Table of primitive types: size and value range",
+          "Stack and variables: primitive versus reference"
+        ]
+      }
+    },
+    "ict207-03": {
+      "points": {
+        "fr": [
+          "Instruction if, if-else et if-else if en chaîne",
+          "Conditions composées avec && et ||, négation avec !",
+          "Opérateur ternaire condition ? a : b",
+          "Instruction switch classique et ses break",
+          "Expression switch moderne avec flèches",
+          "Comparer des chaînes avec equals et non avec ==",
+          "Erreurs classiques : = à la place de ==, else pendant, oubli d’accolades",
+          "Exemples : calcul d’une moyenne avec mention, année bissextile"
+        ],
+        "en": [
+          "The if, if-else and chained if-else if statements",
+          "Compound conditions with && and ||, negation with !",
+          "The ternary operator condition ? a : b",
+          "The classic switch statement and its break",
+          "The modern switch expression with arrows",
+          "Comparing strings with equals rather than ==",
+          "Classic mistakes: = instead of ==, dangling else, missing braces",
+          "Examples: computing an average with a grade label, leap year"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme d’un if-else if avec trois branches",
+          "Organigramme d’un switch avec cas par défaut"
+        ],
+        "en": [
+          "Flowchart of an if-else if with three branches",
+          "Flowchart of a switch with a default case"
+        ]
+      }
+    },
+    "ict207-04": {
+      "points": {
+        "fr": [
+          "Boucle while et condition évaluée avant chaque tour",
+          "Boucle do-while exécutée au moins une fois",
+          "Boucle for : initialisation, condition, mise à jour",
+          "Instructions break et continue, boucles imbriquées",
+          "Boucles infinies et erreurs d’un cran (off-by-one)",
+          "Tableaux à une dimension : déclaration, new, index à partir de 0, length",
+          "Parcours avec for classique et for-each",
+          "Tableaux à deux dimensions (matrices) et tableaux irréguliers",
+          "Utilitaires de la classe Arrays : sort, toString, copyOf, fill",
+          "ArrayIndexOutOfBoundsException et recherche ou tri simple d’un tableau"
+        ],
+        "en": [
+          "The while loop and the condition checked before each pass",
+          "The do-while loop that runs at least once",
+          "The for loop: initialization, condition, update",
+          "The break and continue statements, nested loops",
+          "Infinite loops and off-by-one errors",
+          "One-dimensional arrays: declaration, new, 0-based index, length",
+          "Traversal with a classic for and the for-each",
+          "Two-dimensional arrays (matrices) and jagged arrays",
+          "The Arrays utility class: sort, toString, copyOf, fill",
+          "ArrayIndexOutOfBoundsException and simple search or sort of an array"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme d’une boucle for",
+          "Tableau en mémoire : cases indexées de 0 à n-1",
+          "Matrice 3×3 et accès par ligne et colonne"
+        ],
+        "en": [
+          "Flowchart of a for loop",
+          "Array in memory: cells indexed 0 to n-1",
+          "3×3 matrix and row-column access"
+        ]
+      }
+    },
+    "ict207-05": {
+      "points": {
+        "fr": [
+          "Pourquoi des méthodes : réutilisation, lisibilité, décomposition",
+          "Signature : modificateur, type de retour, nom, paramètres",
+          "Appel, valeur de retour et void",
+          "Passage par valeur : primitifs contre références vers des objets",
+          "Portée des variables locales et paramètres",
+          "Surcharge (overloading) de méthodes",
+          "Méthodes statiques et méthode main",
+          "Récursivité : cas de base, factorielle, Fibonacci",
+          "Arguments variables (varargs) et javadoc d’une méthode"
+        ],
+        "en": [
+          "Why methods: reuse, readability, decomposition",
+          "Signature: modifier, return type, name, parameters",
+          "Calling, return value and void",
+          "Pass by value: primitives versus references to objects",
+          "Scope of local variables and parameters",
+          "Method overloading",
+          "Static methods and the main method",
+          "Recursion: base case, factorial, Fibonacci",
+          "Variable arguments (varargs) and Javadoc for a method"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pile d’appels lors d’un calcul récursif de factorielle",
+          "Passage d’un tableau à une méthode : copie de la référence"
+        ],
+        "en": [
+          "Call stack during a recursive factorial computation",
+          "Passing an array to a method: the reference is copied"
+        ]
+      }
+    },
+    "ict207-06": {
+      "points": {
+        "fr": [
+          "Classe comme plan, objet comme instance : attributs et méthodes",
+          "Création d’objet avec new et appel de méthodes avec le point",
+          "Constructeurs : par défaut, avec paramètres, surcharge, this(...)",
+          "Mot-clé this et variables d’instance",
+          "Encapsulation : attributs private, accesseurs et mutateurs (getters, setters)",
+          "Attributs et méthodes static, constantes de classe",
+          "Méthodes toString, equals et hashCode",
+          "Paquetages, modificateurs d’accès public, protected, private",
+          "Mémoire : tas, pile, référence null, ramasse-miettes",
+          "Modélisation UML d’une classe et association entre classes"
+        ],
+        "en": [
+          "Class as blueprint, object as instance: fields and methods",
+          "Creating an object with new and calling methods with the dot",
+          "Constructors: default, parameterized, overloading, this(...)",
+          "The this keyword and instance variables",
+          "Encapsulation: private fields, getters and setters",
+          "Static fields and methods, class constants",
+          "The toString, equals and hashCode methods",
+          "Packages, access modifiers public, protected, private",
+          "Memory: heap, stack, null reference, garbage collector",
+          "UML modeling of a class and association between classes"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de classes UML : nom, attributs, méthodes et visibilité",
+          "Objets sur le tas pointés par des références de la pile",
+          "Association entre deux classes, par exemple Étudiant et Cours"
+        ],
+        "en": [
+          "UML class diagram: name, attributes, methods and visibility",
+          "Heap objects pointed to by stack references",
+          "Association between two classes, for example Student and Course"
+        ]
+      }
+    },
+    "ict207-07": {
+      "points": {
+        "fr": [
+          "Héritage avec extends : réutiliser et spécialiser une classe",
+          "Appel du constructeur parent avec super(...)",
+          "Redéfinition de méthode (override) et annotation @Override",
+          "Polymorphisme : référence de type parent vers objet enfant, liaison dynamique",
+          "Transtypage ascendant et descendant, opérateur instanceof",
+          "Classes abstraites et méthodes abstraites",
+          "Interfaces : contrat, implements, méthodes par défaut, implémentation multiple",
+          "Choisir entre classe abstraite et interface",
+          "Classe Object, mot-clé final et classes scellées",
+          "Composition contre héritage : relations « est un » et « a un »"
+        ],
+        "en": [
+          "Inheritance with extends: reusing and specializing a class",
+          "Calling the parent constructor with super(...)",
+          "Method overriding and the @Override annotation",
+          "Polymorphism: parent-type reference to a child object, dynamic binding",
+          "Upcasting and downcasting, the instanceof operator",
+          "Abstract classes and abstract methods",
+          "Interfaces: contract, implements, default methods, multiple implementation",
+          "Choosing between an abstract class and an interface",
+          "The Object class, the final keyword and sealed classes",
+          "Composition versus inheritance: \"is-a\" and \"has-a\" relationships"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Hiérarchie UML : classe abstraite Forme et sous-classes Cercle et Rectangle",
+          "Classe implémentant deux interfaces",
+          "Appel polymorphe sur une liste de formes"
+        ],
+        "en": [
+          "UML hierarchy: abstract class Shape and subclasses Circle and Rectangle",
+          "Class implementing two interfaces",
+          "Polymorphic call on a list of shapes"
+        ]
+      }
+    },
+    "ict207-08": {
+      "points": {
+        "fr": [
+          "Exception : événement qui interrompt le déroulement normal du programme",
+          "Hiérarchie Throwable : Error, Exception, RuntimeException",
+          "Exceptions vérifiées (checked) et non vérifiées (unchecked)",
+          "Bloc try, catch et finally, plusieurs catch et ordre des types",
+          "Lancer avec throw et déclarer avec throws",
+          "Try-with-resources et interface AutoCloseable",
+          "Exceptions personnalisées : étendre Exception ou RuntimeException",
+          "Exceptions chaînées avec cause",
+          "Exceptions courantes : NullPointerException, NumberFormatException, ArithmeticException",
+          "Bonnes pratiques : ne pas avaler une exception, messages clairs, journalisation"
+        ],
+        "en": [
+          "Exception: an event that disrupts the normal flow of the program",
+          "Throwable hierarchy: Error, Exception, RuntimeException",
+          "Checked and unchecked exceptions",
+          "try, catch and finally blocks, multiple catch and type ordering",
+          "Throwing with throw and declaring with throws",
+          "Try-with-resources and the AutoCloseable interface",
+          "Custom exceptions: extending Exception or RuntimeException",
+          "Chained exceptions with a cause",
+          "Common exceptions: NullPointerException, NumberFormatException, ArithmeticException",
+          "Best practices: never swallow an exception, clear messages, logging"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Hiérarchie des exceptions à partir de Throwable",
+          "Organigramme de try, catch et finally"
+        ],
+        "en": [
+          "Exception hierarchy starting from Throwable",
+          "Flowchart of try, catch and finally"
+        ]
+      }
+    },
+    "ict207-09": {
+      "points": {
+        "fr": [
+          "Framework des collections : interfaces Collection, List, Set, Map, Queue",
+          "ArrayList et LinkedList : différences de coût",
+          "HashSet, LinkedHashSet, TreeSet : unicité et ordre",
+          "HashMap et TreeMap : paires clé-valeur, itération sur entrySet",
+          "Génériques : List<String>, sécurité de type et paramètres de type",
+          "Méthodes et classes génériques, jokers (?) et bornes",
+          "Parcours avec Iterator et for-each, tri avec Comparable et Comparator",
+          "Expressions lambda et interfaces fonctionnelles",
+          "API Stream : filter, map, collect, sorted, reduce",
+          "Choisir la bonne collection selon l’usage"
+        ],
+        "en": [
+          "Collections framework: Collection, List, Set, Map, Queue interfaces",
+          "ArrayList and LinkedList: cost differences",
+          "HashSet, LinkedHashSet, TreeSet: uniqueness and ordering",
+          "HashMap and TreeMap: key-value pairs, iterating over entrySet",
+          "Generics: List<String>, type safety and type parameters",
+          "Generic methods and classes, wildcards (?) and bounds",
+          "Traversal with Iterator and for-each, sorting with Comparable and Comparator",
+          "Lambda expressions and functional interfaces",
+          "Stream API: filter, map, collect, sorted, reduce",
+          "Choosing the right collection for the use case"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Hiérarchie des interfaces Collection et Map",
+          "Table de hachage d’un HashMap avec compartiments",
+          "Pipeline de flux : source, opérations intermédiaires, opération terminale"
+        ],
+        "en": [
+          "Collection and Map interface hierarchy",
+          "HashMap hash table with buckets",
+          "Stream pipeline: source, intermediate operations, terminal operation"
+        ]
+      }
+    },
+    "ict207-10": {
+      "points": {
+        "fr": [
+          "Pourquoi persister : sauvegarder des données au-delà de l’exécution",
+          "Fichiers texte : File, Path, Files, BufferedReader et BufferedWriter",
+          "Flux d’octets et de caractères : InputStream, Reader",
+          "Sérialisation d’objets avec Serializable",
+          "Format JSON ou CSV pour échanger des données",
+          "JDBC : pilote, URL de connexion, DriverManager et Connection",
+          "Statement, ResultSet et parcours des lignes avec next()",
+          "PreparedStatement : paramètres et protection contre l’injection SQL",
+          "Transactions : commit, rollback, setAutoCommit(false)",
+          "Gérer SQLException et fermer les ressources avec try-with-resources"
+        ],
+        "en": [
+          "Why persist: saving data beyond program execution",
+          "Text files: File, Path, Files, BufferedReader and BufferedWriter",
+          "Byte and character streams: InputStream, Reader",
+          "Object serialization with Serializable",
+          "JSON or CSV format to exchange data",
+          "JDBC: driver, connection URL, DriverManager and Connection",
+          "Statement, ResultSet and row traversal with next()",
+          "PreparedStatement: parameters and protection against SQL injection",
+          "Transactions: commit, rollback, setAutoCommit(false)",
+          "Handling SQLException and closing resources with try-with-resources"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Architecture JDBC : application, API JDBC, pilote, base de données",
+          "Diagramme de séquence : connexion, requête préparée, lecture du ResultSet",
+          "Correspondance entre une classe Java et une table SQL"
+        ],
+        "en": [
+          "JDBC architecture: application, JDBC API, driver, database",
+          "Sequence diagram: connect, prepared query, read the ResultSet",
+          "Mapping between a Java class and an SQL table"
+        ]
+      }
+    },
+    "ict207-11": {
+      "points": {
+        "fr": [
+          "Classes internes, classes anonymes et énumérations (enum)",
+          "Records et types immuables",
+          "Programmation concurrente : Thread, Runnable, synchronisation",
+          "ExecutorService et notion de pool de threads",
+          "Modules et gestion de paquetages",
+          "Réseau : sockets et client HTTP en Java",
+          "Interfaces graphiques : JavaFX ou Swing, notion d’événement",
+          "Frameworks : Spring Boot pour le web, Android pour le mobile",
+          "Principes SOLID et patrons de conception (singleton, fabrique, observateur)"
+        ],
+        "en": [
+          "Inner classes, anonymous classes and enumerations (enum)",
+          "Records and immutable types",
+          "Concurrent programming: Thread, Runnable, synchronization",
+          "ExecutorService and the thread pool idea",
+          "Modules and package management",
+          "Networking: sockets and the HTTP client in Java",
+          "Graphical interfaces: JavaFX or Swing, the event concept",
+          "Frameworks: Spring Boot for the web, Android for mobile",
+          "SOLID principles and design patterns (singleton, factory, observer)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle de vie d’un thread : nouveau, exécutable, bloqué, terminé",
+          "Patron observateur en diagramme de classes UML",
+          "Architecture en couches d’une application Spring Boot"
+        ],
+        "en": [
+          "Thread lifecycle: new, runnable, blocked, terminated",
+          "Observer pattern as a UML class diagram",
+          "Layered architecture of a Spring Boot application"
+        ]
+      }
+    },
+    "ict207-12": {
+      "points": {
+        "fr": [
+          "Structure d’un projet Maven : pom.xml, src/main, src/test",
+          "Dépendances et cycle de vie Maven : compile, test, package",
+          "Gradle comme alternative de construction",
+          "Tests unitaires avec JUnit 5 : @Test et assertions (assertEquals, assertThrows)",
+          "Fixtures : @BeforeEach, @AfterEach et tests paramétrés",
+          "Écrire des tests utiles : cas nominaux, limites, erreurs",
+          "Couverture de code et notion de développement piloté par les tests (TDD)",
+          "Débogueur de l’IDE : points d’arrêt, pas à pas, inspection des variables",
+          "Qualité du code : conventions, revue de code, refactoring",
+          "Git pour versionner et partager un projet Java"
+        ],
+        "en": [
+          "Maven project structure: pom.xml, src/main, src/test",
+          "Dependencies and the Maven lifecycle: compile, test, package",
+          "Gradle as an alternative build tool",
+          "Unit tests with JUnit 5: @Test and assertions (assertEquals, assertThrows)",
+          "Fixtures: @BeforeEach, @AfterEach and parameterized tests",
+          "Writing useful tests: normal cases, edge cases, error cases",
+          "Code coverage and the idea of test-driven development (TDD)",
+          "IDE debugger: breakpoints, stepping, inspecting variables",
+          "Code quality: conventions, code review, refactoring",
+          "Git to version and share a Java project"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arborescence d’un projet Maven avec sources et tests",
+          "Cycle rouge, vert, refactorisation du TDD",
+          "Pipeline de construction : compile, test, package"
+        ],
+        "en": [
+          "Directory tree of a Maven project with sources and tests",
+          "TDD red, green, refactor cycle",
+          "Build pipeline: compile, test, package"
+        ]
+      }
+    }
+  }
+}

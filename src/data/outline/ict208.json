@@ -1,0 +1,507 @@
+{
+  "ue": "ict208",
+  "refs": [
+    {
+      "title": "MIT OpenCourseWare 6.004 Computation Structures (Spring 2017) : syllabus",
+      "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/syllabus",
+      "fr": "Plan en 21 unités qui va de l’information binaire et du CMOS jusqu’au processeur, au cache, à la mémoire virtuelle et au parallélisme.",
+      "en": "A 21-unit plan running from binary information and CMOS to the processor, cache, virtual memory and parallelism."
+    },
+    {
+      "title": "MIT OpenCourseWare 6.823 Computer System Architecture (Fall 2005) : syllabus",
+      "url": "https://ocw.mit.edu/courses/6-823-computer-system-architecture-fall-2005/pages/syllabus",
+      "fr": "Liste des thèmes d’un cours avancé (micro-architecture, pipeline, cache, mémoire virtuelle, superscalaire, multiprocesseurs) et manuels de référence.",
+      "en": "Topic list of an advanced course (microarchitecture, pipelining, cache, virtual memory, superscalar, multiprocessors) with reference textbooks."
+    },
+    {
+      "title": "ENSEEIHT : programme du cours Architectures des ordinateurs",
+      "url": "https://odf-siteprod.inp-toulouse.fr/enseeiht/plugins/odf-web/odf-n7/_content/course-program-architectures-des-ordinateurs-fr/ARCHITECTURES%20DES%20ORDINATEURS.pdf",
+      "fr": "Programme francophone : codage de l’information, algèbre de Boole, logique combinatoire et séquentielle, mémoires, processeur, assembleur et interruptions.",
+      "en": "French-language syllabus: information coding, Boolean algebra, combinational and sequential logic, memories, processor, assembly and interrupts."
+    },
+    {
+      "title": "CentraleSupélec : cours d’architecture des ordinateurs (G. Quercini)",
+      "url": "https://wdi.centralesupelec.fr/architecture/downloads/Slides/premiere.pdf",
+      "fr": "Cours en français, du circuit logique à l’entrée-sortie : von Neumann, complément à deux, IEEE 754, processeur didactique, pile, hiérarchie mémoire, cache et bus.",
+      "en": "French-language course from logic circuits to I/O: von Neumann, two’s complement, IEEE 754, a teaching processor, the stack, memory hierarchy, cache and buses."
+    },
+    {
+      "title": "Wikipédia (anglais) : Hazard (computer architecture)",
+      "url": "https://en.wikipedia.org/wiki/Hazard_(computer_architecture)",
+      "fr": "Définition des aléas de données, structurels et de contrôle dans un pipeline, et des remèdes : bulles, propagation, prédiction de branchement.",
+      "en": "Defines data, structural and control hazards in a pipeline and the fixes: bubbles, forwarding, branch prediction."
+    },
+    {
+      "title": "Documentation du noyau Linux : Page Tables",
+      "url": "https://docs.kernel.org/6.19/mm/page_tables.html",
+      "fr": "Explique adresses virtuelles et physiques, tables de pages à plusieurs niveaux, bits d’une entrée, défauts de page et TLB, sur un système réel.",
+      "en": "Explains virtual and physical addresses, multi-level page tables, entry bits, page faults and the TLB in a real system."
+    }
+  ],
+  "chapters": {
+    "ict208-01": {
+      "points": {
+        "fr": [
+          "Un ordinateur exécute des programmes : des suites d’instructions binaires rangées en mémoire",
+          "Niveaux d’abstraction : transistors, portes, micro-architecture, jeu d’instructions, système d’exploitation, applications",
+          "Architecture (ce que voit le programmeur) et organisation (comment le matériel la réalise)",
+          "Modèle de von Neumann : mémoire commune aux instructions et aux données, unité de commande, UAL, registres, entrées-sorties, bus",
+          "Variante de Harvard : mémoires séparées pour instructions et données, présente dans les caches L1 modernes",
+          "Cycle d’exécution : chercher (fetch), décoder (decode), exécuter (execute), piloté par le compteur ordinal PC et le registre IR",
+          "Composants d’un PC : processeur, mémoire centrale, stockage, carte mère, périphériques ; différence avec un système embarqué",
+          "Repères historiques : tubes, transistors, circuits intégrés, microprocesseurs ; loi de Moore et ses limites",
+          "Mesures de base : temps de réponse, débit, fréquence d’horloge, unités (Hz, octet, Kio, Mio)"
+        ],
+        "en": [
+          "A computer runs programs: sequences of binary instructions stored in memory",
+          "Levels of abstraction: transistors, gates, microarchitecture, instruction set, operating system, applications",
+          "Architecture (what the programmer sees) versus organization (how the hardware implements it)",
+          "Von Neumann model: one memory for instructions and data, control unit, ALU, registers, I/O, buses",
+          "Harvard variant: separate memories for instructions and data, found in modern L1 caches",
+          "Execution cycle: fetch, decode, execute, driven by the program counter PC and the instruction register IR",
+          "Parts of a PC: processor, main memory, storage, motherboard, peripherals; how it differs from an embedded system",
+          "Historical landmarks: vacuum tubes, transistors, integrated circuits, microprocessors; Moore’s law and its limits",
+          "Basic measures: response time, throughput, clock frequency, units (Hz, byte, KiB, MiB)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma de l’architecture de von Neumann : unité de commande, UAL, mémoire, entrées-sorties, bus",
+          "Pile des niveaux d’abstraction, de l’application au transistor",
+          "Organigramme du cycle chercher-décoder-exécuter avec PC et IR"
+        ],
+        "en": [
+          "Von Neumann architecture diagram: control unit, ALU, memory, I/O, buses",
+          "Stack of abstraction levels, from application down to transistor",
+          "Flowchart of the fetch-decode-execute cycle with PC and IR"
+        ]
+      }
+    },
+    "ict208-02": {
+      "points": {
+        "fr": [
+          "Bit, octet, mot ; puissances de 2 ; Ko et Kio (1000 contre 1024)",
+          "Conversions entre bases 2, 8, 10 et 16 : divisions successives, poids des chiffres, regroupement par 3 ou 4 bits",
+          "Entiers non signés sur n bits : plage de 0 à 2^n − 1",
+          "Entiers signés : signe-valeur, complément à un, complément à deux ; plage de −2^(n−1) à 2^(n−1) − 1",
+          "Addition binaire, retenue, dépassement de capacité (overflow) et règle pour le détecter",
+          "Virgule fixe, puis virgule flottante IEEE 754 : signe, exposant biaisé, mantisse ; simple (32 bits) et double (64 bits) précision",
+          "Erreurs d’arrondi : 0,1 n’a pas d’écriture binaire exacte ; valeurs spéciales (zéro, infini, NaN)",
+          "Codage des caractères : ASCII, Unicode, UTF-8 ; texte et octets",
+          "Détection d’erreurs : bit de parité, somme de contrôle, idée du code de Hamming"
+        ],
+        "en": [
+          "Bit, byte, word; powers of 2; KB and KiB (1000 versus 1024)",
+          "Conversions between bases 2, 8, 10 and 16: repeated division, digit weights, grouping by 3 or 4 bits",
+          "Unsigned integers on n bits: range from 0 to 2^n − 1",
+          "Signed integers: sign-magnitude, one’s complement, two’s complement; range −2^(n−1) to 2^(n−1) − 1",
+          "Binary addition, carry, overflow and the rule to detect it",
+          "Fixed point, then IEEE 754 floating point: sign, biased exponent, mantissa; single (32-bit) and double (64-bit) precision",
+          "Rounding errors: 0.1 has no exact binary form; special values (zero, infinity, NaN)",
+          "Character encoding: ASCII, Unicode, UTF-8; text versus bytes",
+          "Error detection: parity bit, checksum, the idea of the Hamming code"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cercle des entiers en complément à deux sur 4 bits, avec le passage de +7 à −8",
+          "Format IEEE 754 simple précision : 1 bit de signe, 8 bits d’exposant, 23 bits de mantisse",
+          "Tableau de correspondance binaire, octal, décimal, hexadécimal de 0 à 15"
+        ],
+        "en": [
+          "Two’s complement number circle on 4 bits, showing the wrap from +7 to −8",
+          "IEEE 754 single-precision format: 1 sign bit, 8 exponent bits, 23 mantissa bits",
+          "Correspondence table of binary, octal, decimal, hexadecimal from 0 to 15"
+        ]
+      }
+    },
+    "ict208-03": {
+      "points": {
+        "fr": [
+          "Variables et fonctions booléennes à valeurs 0 et 1 ; table de vérité",
+          "Opérateurs ET, OU, NON et portes NAND, NOR, XOR, XNOR avec leurs symboles",
+          "Axiomes et lois : commutativité, associativité, distributivité, idempotence, complément, absorption",
+          "Théorèmes de De Morgan : le complément d’un ET est le OU des compléments, et inversement",
+          "Formes canoniques : somme de mintermes et produit de maxtermes, lues dans la table de vérité",
+          "Simplification algébrique, puis tableau de Karnaugh à 2, 3 et 4 variables : groupes de 1, 2, 4, 8 et cas indifférents",
+          "NAND et NOR sont universelles : tout circuit peut s’écrire avec une seule sorte de porte",
+          "Passer du schéma logique à l’expression, et de l’expression au schéma",
+          "Réalisation physique : portes CMOS à transistors, retard de propagation"
+        ],
+        "en": [
+          "Boolean variables and functions with values 0 and 1; truth table",
+          "AND, OR, NOT operators and NAND, NOR, XOR, XNOR gates with their symbols",
+          "Axioms and laws: commutativity, associativity, distributivity, idempotence, complement, absorption",
+          "De Morgan’s theorems: the complement of an AND is the OR of the complements, and vice versa",
+          "Canonical forms: sum of minterms and product of maxterms, read from the truth table",
+          "Algebraic simplification, then Karnaugh maps for 2, 3 and 4 variables: groups of 1, 2, 4, 8 and don’t-care cases",
+          "NAND and NOR are universal: any circuit can be built from a single kind of gate",
+          "Going from a logic diagram to an expression, and from an expression to a diagram",
+          "Physical realization: CMOS gates built from transistors, propagation delay"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Symboles des portes ET, OU, NON, NAND, NOR, XOR avec leur table de vérité",
+          "Tableau de Karnaugh à 4 variables avec groupements de 1",
+          "Circuit logique d’une fonction à trois variables dessiné à partir de son expression"
+        ],
+        "en": [
+          "Symbols of AND, OR, NOT, NAND, NOR, XOR gates with their truth tables",
+          "4-variable Karnaugh map with groups of 1s",
+          "Logic circuit of a three-variable function drawn from its expression"
+        ]
+      }
+    },
+    "ict208-04": {
+      "points": {
+        "fr": [
+          "Circuit combinatoire : les sorties ne dépendent que des entrées du moment, sans mémoire",
+          "Méthode de conception : cahier des charges, table de vérité, expression simplifiée, schéma",
+          "Demi-additionneur et additionneur complet : somme = A xor B xor retenue entrante, et la retenue sortante",
+          "Additionneur n bits à propagation de retenue ; idée de l’anticipation de retenue pour aller plus vite",
+          "Soustraction par complément à deux ; indicateur de débordement",
+          "Multiplexeur et démultiplexeur : choisir une entrée parmi 2^n avec n bits de sélection",
+          "Décodeur et encodeur (avec priorité) ; comparateur ; décaleur",
+          "UAL : opérations arithmétiques et logiques choisies par un code, avec indicateurs zéro, négatif, retenue, débordement",
+          "Mémoire morte (ROM) et réseau logique programmable vus comme des circuits combinatoires"
+        ],
+        "en": [
+          "Combinational circuit: outputs depend only on the current inputs, with no memory",
+          "Design method: specification, truth table, simplified expression, schematic",
+          "Half adder and full adder: sum = A xor B xor carry-in, and the carry-out",
+          "n-bit ripple-carry adder; the idea of carry lookahead to go faster",
+          "Subtraction using two’s complement; overflow flag",
+          "Multiplexer and demultiplexer: pick one input out of 2^n with n select bits",
+          "Decoder and encoder (with priority); comparator; shifter",
+          "ALU: arithmetic and logic operations chosen by a code, with zero, negative, carry, overflow flags",
+          "Read-only memory (ROM) and programmable logic arrays seen as combinational circuits"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Additionneur complet construit avec deux demi-additionneurs et une porte OU",
+          "Additionneur 4 bits à propagation de retenue, quatre additionneurs complets en chaîne",
+          "Multiplexeur 4 vers 1 avec ses entrées de sélection",
+          "Schéma bloc d’une UAL : opérandes A et B, code d’opération, résultat, indicateurs"
+        ],
+        "en": [
+          "Full adder built from two half adders and an OR gate",
+          "4-bit ripple-carry adder, four full adders chained together",
+          "4-to-1 multiplexer with its select inputs",
+          "ALU block diagram: operands A and B, operation code, result, flags"
+        ]
+      }
+    },
+    "ict208-05": {
+      "points": {
+        "fr": [
+          "Circuit séquentiel : les sorties dépendent des entrées et de l’état mémorisé ; rôle de l’horloge",
+          "Verrou SR à deux portes NOR : mise à 1, mise à 0, mémorisation, combinaison interdite",
+          "Verrou D, bascule D sur front d’horloge, bascules JK et T",
+          "Chronogrammes : front montant, période, temps d’établissement et de maintien, métastabilité",
+          "Registre de n bits et registre à décalage (conversion série-parallèle)",
+          "Compteurs asynchrones et synchrones, compteur modulo n, diviseur de fréquence",
+          "Machine à états finis : états, transitions, modèles de Moore et de Mealy",
+          "Synthèse : graphe d’états, table de transition, codage des états, équations des bascules, schéma",
+          "Cellule mémoire à bascules : de la mémoire statique SRAM à une file de registres"
+        ],
+        "en": [
+          "Sequential circuit: outputs depend on inputs and on stored state; the role of the clock",
+          "SR latch from two NOR gates: set, reset, hold, forbidden combination",
+          "D latch, edge-triggered D flip-flop, JK and T flip-flops",
+          "Timing diagrams: rising edge, period, setup and hold times, metastability",
+          "n-bit register and shift register (serial-to-parallel conversion)",
+          "Asynchronous and synchronous counters, modulo-n counter, frequency divider",
+          "Finite state machine: states, transitions, Moore and Mealy models",
+          "Synthesis: state graph, transition table, state encoding, flip-flop equations, schematic",
+          "Flip-flop-based memory cell: from static SRAM to a register file"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Verrou SR réalisé avec deux portes NOR rebouclées",
+          "Bascule D : symbole et chronogramme de D, de l’horloge et de Q",
+          "Graphe d’états d’une machine de Moore, par exemple un feu tricolore ou un détecteur de séquence",
+          "Compteur synchrone 2 bits avec deux bascules et leur logique d’entrée"
+        ],
+        "en": [
+          "SR latch built from two cross-coupled NOR gates",
+          "D flip-flop: symbol and timing diagram of D, clock and Q",
+          "State graph of a Moore machine, for example a traffic light or a sequence detector",
+          "2-bit synchronous counter with two flip-flops and their input logic"
+        ]
+      }
+    },
+    "ict208-06": {
+      "points": {
+        "fr": [
+          "Rôle du processeur : exécuter les instructions ; deux blocs, chemin de données et unité de commande (séquenceur)",
+          "Registres : compteur ordinal PC, registre d’instruction IR, pointeur de pile SP, registres généraux, registre d’état",
+          "Chemin de données : UAL, banc de registres, multiplexeurs, bus internes, accès mémoire",
+          "Cycle d’une instruction en détail : IR reçoit la mémoire à l’adresse PC, PC avance, décodage, opérandes, calcul, écriture",
+          "Chemin de données monocycle d’un processeur RISC simple (MIPS, RISC-V ou processeur didactique)",
+          "Unité de commande câblée ou microprogrammée : signaux de contrôle produits à partir de l’opcode",
+          "Interruptions et exceptions vues du processeur : test en fin d’instruction, sauvegarde du PC, saut à la routine",
+          "Équation de performance : temps CPU = nombre d’instructions × CPI × période d’horloge",
+          "Limites du monocycle : l’instruction la plus lente fixe l’horloge, d’où l’intérêt du pipeline"
+        ],
+        "en": [
+          "Role of the processor: execute instructions; two blocks, datapath and control unit (sequencer)",
+          "Registers: program counter PC, instruction register IR, stack pointer SP, general registers, status register",
+          "Datapath: ALU, register file, multiplexers, internal buses, memory access",
+          "One instruction cycle in detail: IR gets memory at address PC, PC advances, decode, operands, compute, write back",
+          "Single-cycle datapath of a simple RISC processor (MIPS, RISC-V or a teaching processor)",
+          "Hardwired or microprogrammed control unit: control signals produced from the opcode",
+          "Interrupts and exceptions seen from the processor: checked after each instruction, PC saved, jump to the handler",
+          "Performance equation: CPU time = instruction count × CPI × clock period",
+          "Limit of single-cycle design: the slowest instruction sets the clock, hence the interest of pipelining"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chemin de données monocycle simplifié : PC, mémoire d’instructions, banc de registres, UAL, mémoire de données",
+          "Schéma bloc unité de commande et chemin de données avec les signaux de contrôle",
+          "Organigramme détaillé du cycle d’instruction, de la lecture à l’écriture du résultat"
+        ],
+        "en": [
+          "Simplified single-cycle datapath: PC, instruction memory, register file, ALU, data memory",
+          "Block diagram of control unit and datapath with the control signals",
+          "Detailed flowchart of the instruction cycle, from fetch to result write-back"
+        ]
+      }
+    },
+    "ict208-07": {
+      "points": {
+        "fr": [
+          "Jeu d’instructions (ISA) : interface entre logiciel et matériel ; opérations, opérandes, registres, formats",
+          "CISC et RISC : instructions de longueur variable contre fixe, architecture chargement-rangement (load/store) ; x86, ARM, RISC-V",
+          "Formats d’instruction (types R, I, J) : champs opcode, registres, valeur immédiate ; codage en binaire",
+          "Modes d’adressage : immédiat, registre, direct, indirect, indexé, relatif au PC",
+          "Familles d’instructions : transfert, arithmétiques et logiques, décalages, comparaisons, branchements",
+          "Assembleur : mnémoniques, étiquettes, directives ; de l’assembleur au code machine, puis éditeur de liens et chargeur",
+          "Traduire if/else, while et for avec comparaisons et sauts conditionnels",
+          "Pile et appels de procédures : push, pop, SP, adresse de retour, paramètres, variables locales, récursion",
+          "Exercice type : suivre les registres pendant un petit programme, par exemple la somme d’un tableau"
+        ],
+        "en": [
+          "Instruction set (ISA): interface between software and hardware; operations, operands, registers, formats",
+          "CISC and RISC: variable versus fixed instruction length, load/store architecture; x86, ARM, RISC-V",
+          "Instruction formats (R, I, J types): opcode, register and immediate fields; binary encoding",
+          "Addressing modes: immediate, register, direct, indirect, indexed, PC-relative",
+          "Instruction families: transfer, arithmetic and logic, shifts, comparisons, branches",
+          "Assembly: mnemonics, labels, directives; from assembly to machine code, then linker and loader",
+          "Translating if/else, while and for with comparisons and conditional jumps",
+          "Stack and procedure calls: push, pop, SP, return address, parameters, local variables, recursion",
+          "Typical exercise: trace the registers through a small program, for example summing an array"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Formats d’instruction R, I et J avec le découpage des 32 bits en champs",
+          "Cadre de pile lors d’un appel de fonction : paramètres, adresse de retour, variables locales",
+          "Traduction d’un if/else en assembleur : organigramme et code côte à côte",
+          "Chaîne source, compilateur, assembleur, éditeur de liens, exécutable"
+        ],
+        "en": [
+          "R, I and J instruction formats with the 32 bits split into fields",
+          "Stack frame during a function call: parameters, return address, local variables",
+          "Translating an if/else into assembly: flowchart and code side by side",
+          "Toolchain: source, compiler, assembler, linker, executable"
+        ]
+      }
+    },
+    "ict208-08": {
+      "points": {
+        "fr": [
+          "Principe du pipeline : chaîne de montage, plusieurs instructions en cours à des étapes différentes",
+          "Pipeline classique à 5 étages : IF, ID, EX, MEM, WB",
+          "Gain : débit proche d’une instruction par cycle ; la latence d’une instruction ne baisse pas",
+          "Aléas structurels : deux instructions veulent la même ressource ; solutions par duplication",
+          "Aléas de données (lecture après écriture) : bulles, propagation (forwarding), cas du chargement suivi d’un usage",
+          "Aléas de contrôle : branchements, vidage du pipeline, prédiction statique et dynamique",
+          "Parallélisme d’instructions : superscalaire, exécution dans le désordre, renommage de registres",
+          "Taxonomie de Flynn (SISD, SIMD, MISD, MIMD), multicœur, multithreading, GPU",
+          "Loi d’Amdahl : accélération = 1 / ((1 − p) + p / s), limite de la partie séquentielle"
+        ],
+        "en": [
+          "Pipelining principle: an assembly line, several instructions in flight at different stages",
+          "Classic 5-stage pipeline: IF, ID, EX, MEM, WB",
+          "Gain: throughput near one instruction per cycle; the latency of one instruction does not drop",
+          "Structural hazards: two instructions want the same resource; fixed by duplication",
+          "Data hazards (read after write): bubbles, forwarding, the load-use case",
+          "Control hazards: branches, pipeline flush, static and dynamic prediction",
+          "Instruction-level parallelism: superscalar, out-of-order execution, register renaming",
+          "Flynn’s taxonomy (SISD, SIMD, MISD, MIMD), multicore, multithreading, GPU",
+          "Amdahl’s law: speedup = 1 / ((1 − p) + p / s), limit set by the sequential part"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme espace-temps d’un pipeline à 5 étages avec cinq instructions",
+          "Aléa de données et propagation : chemin de contournement entre EX et l’instruction suivante",
+          "Taxonomie de Flynn en quatre cases (une ou plusieurs instructions, une ou plusieurs données)"
+        ],
+        "en": [
+          "Space-time diagram of a 5-stage pipeline with five instructions",
+          "Data hazard and forwarding: bypass path from EX to the next instruction",
+          "Flynn’s taxonomy as four boxes (one or many instruction streams, one or many data streams)"
+        ]
+      }
+    },
+    "ict208-09": {
+      "points": {
+        "fr": [
+          "Pyramide de la hiérarchie : registres, caches L1, L2, L3, mémoire centrale, SSD et disque ; plus bas, plus lent, plus grand, moins cher",
+          "Technologies : SRAM à bascules contre DRAM à condensateur avec rafraîchissement ; évolution SDRAM, DDR ; flash",
+          "Principe de localité temporelle et spatiale : pourquoi un petit cache suffit souvent",
+          "Cache : lignes, succès (hit) et échec (miss), taux de succès, temps d’accès moyen = succès + taux d’échec × pénalité",
+          "Placement : correspondance directe, associatif par ensembles, totalement associatif ; adresse = étiquette, index, déplacement",
+          "Politiques de remplacement : aléatoire, FIFO, LRU",
+          "Politiques d’écriture : écriture immédiate (write-through) ou différée (write-back), allocation à l’écriture",
+          "Types d’échecs : obligatoires, de capacité, de conflit",
+          "Effet sur les programmes : parcourir un tableau ligne par ligne ou colonne par colonne"
+        ],
+        "en": [
+          "Hierarchy pyramid: registers, L1, L2, L3 caches, main memory, SSD and disk; lower means slower, bigger, cheaper",
+          "Technologies: flip-flop SRAM versus capacitor DRAM with refresh; SDRAM and DDR evolution; flash",
+          "Principle of temporal and spatial locality: why a small cache often suffices",
+          "Cache: lines, hits and misses, hit rate, average access time = hit time + miss rate × penalty",
+          "Placement: direct-mapped, set-associative, fully associative; address = tag, index, offset",
+          "Replacement policies: random, FIFO, LRU",
+          "Write policies: write-through or write-back, write-allocate",
+          "Types of misses: compulsory, capacity, conflict",
+          "Effect on programs: scanning an array row by row or column by column"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pyramide de la hiérarchie mémoire avec ordres de grandeur de taille et de temps d’accès",
+          "Découpage d’une adresse en étiquette, index et déplacement dans un cache à correspondance directe",
+          "Cache associatif par ensembles à 2 voies avec comparateurs d’étiquettes"
+        ],
+        "en": [
+          "Memory hierarchy pyramid with orders of magnitude for size and access time",
+          "Splitting an address into tag, index and offset in a direct-mapped cache",
+          "2-way set-associative cache with tag comparators"
+        ]
+      }
+    },
+    "ict208-10": {
+      "points": {
+        "fr": [
+          "Motivation : espace d’adressage plus grand que la RAM, isolation entre processus, protection, partage",
+          "Adresse virtuelle et adresse physique ; rôle de l’unité de gestion mémoire (MMU)",
+          "Pagination : pages et cadres de taille fixe (4 Kio), adresse = numéro de page + déplacement",
+          "Table des pages : cadre, bit de validité, bit modifié (dirty), bits de protection",
+          "Tables à plusieurs niveaux pour les espaces d’adressage creux",
+          "TLB : petit cache des traductions récentes ; succès, échec, parcours de la table",
+          "Défaut de page : chargement depuis le disque (swap), mise à jour de la table, reprise de l’instruction",
+          "Remplacement de pages : FIFO, LRU, horloge ; anomalie de Belady ; écroulement (thrashing)",
+          "Segmentation en bref, et signal SIGSEGV en cas d’accès interdit"
+        ],
+        "en": [
+          "Motivation: address space larger than RAM, isolation between processes, protection, sharing",
+          "Virtual versus physical address; role of the memory management unit (MMU)",
+          "Paging: fixed-size pages and frames (4 KiB), address = page number + offset",
+          "Page table: frame, valid bit, dirty bit, protection bits",
+          "Multi-level tables for sparse address spaces",
+          "TLB: a small cache of recent translations; hit, miss, table walk",
+          "Page fault: load from disk (swap), update the table, restart the instruction",
+          "Page replacement: FIFO, LRU, clock; Belady’s anomaly; thrashing",
+          "Segmentation in brief, and the SIGSEGV signal on a forbidden access"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Traduction d’une adresse virtuelle en adresse physique par la table des pages",
+          "Table des pages à deux niveaux : répertoire, table, cadre",
+          "Parcours d’un accès mémoire : TLB, table des pages, défaut de page, disque"
+        ],
+        "en": [
+          "Translating a virtual address into a physical address through the page table",
+          "Two-level page table: directory, table, frame",
+          "Path of a memory access: TLB, page table, page fault, disk"
+        ]
+      }
+    },
+    "ict208-11": {
+      "points": {
+        "fr": [
+          "Rôle des E/S : relier le processeur au clavier, à l’écran, au disque, au réseau ; débits très différents",
+          "Bus : lignes de données, d’adresses et de commande ; largeur, fréquence, débit = largeur × fréquence",
+          "Bus synchrone ou asynchrone, partagé ou point à point ; maître, esclave, arbitrage",
+          "Standards : PCI Express, USB, SATA, I2C, SPI ; passage des bus parallèles partagés aux liaisons série",
+          "Contrôleur de périphérique : registres d’état, de commande et de données",
+          "Adressage des E/S : mappées en mémoire ou espace de ports séparé",
+          "Scrutation (polling) : attente active qui occupe le processeur",
+          "Interruptions : IRQ, vecteur, routine de service, priorité, masquage",
+          "Accès direct à la mémoire (DMA) : le contrôleur transfère les blocs, puis signale la fin par une interruption",
+          "Stockage : disque magnétique (temps de positionnement, rotation) et SSD flash"
+        ],
+        "en": [
+          "Role of I/O: connect the processor to keyboard, screen, disk, network; very different data rates",
+          "Bus: data, address and control lines; width, frequency, bandwidth = width × frequency",
+          "Synchronous or asynchronous, shared or point-to-point bus; master, slave, arbitration",
+          "Standards: PCI Express, USB, SATA, I2C, SPI; the move from shared parallel buses to serial links",
+          "Device controller: status, command and data registers",
+          "I/O addressing: memory-mapped or a separate port space",
+          "Polling: busy-waiting that keeps the processor occupied",
+          "Interrupts: IRQ, vector, interrupt service routine, priority, masking",
+          "Direct memory access (DMA): the controller moves blocks, then signals completion by an interrupt",
+          "Storage: magnetic disk (seek time, rotation) and flash SSD"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Système avec bus de données, d’adresses et de commande reliant processeur, mémoire et contrôleurs d’E/S",
+          "Diagramme de séquence d’une interruption : périphérique, contrôleur, processeur, routine, reprise",
+          "Transfert DMA entre un périphérique et la mémoire sans passer par le processeur"
+        ],
+        "en": [
+          "System with data, address and control buses linking processor, memory and I/O controllers",
+          "Sequence diagram of an interrupt: device, controller, processor, handler, resume",
+          "DMA transfer between a device and memory bypassing the processor"
+        ]
+      }
+    },
+    "ict208-12": {
+      "points": {
+        "fr": [
+          "Panorama matériel : PC, serveurs, smartphones, systèmes embarqués et microcontrôleurs, systèmes sur puce (SoC)",
+          "Familles de processeurs : x86-64 (Intel, AMD), ARM, RISC-V ouvert ; compatibilité binaire",
+          "Multicœur, mémoire partagée ou distribuée, grappes de machines ; GPU et accélérateurs",
+          "Du code source au code machine : compilation, interprétation, bytecode et machine virtuelle (JVM)",
+          "Couches logicielles : matériel, noyau, bibliothèques, applications ; rôle du système d’exploitation",
+          "Modes utilisateur et noyau, appels système ; lien avec les interruptions et la mémoire virtuelle",
+          "Virtualisation : hyperviseur et machines virtuelles, conteneurs comme Docker, différences",
+          "Architectures logicielles courantes : client-serveur, trois niveaux, infonuagique (cloud)",
+          "Puissance dissipée, fin de la montée en fréquence, performance par watt ; critères de choix d’une architecture"
+        ],
+        "en": [
+          "Hardware overview: PCs, servers, smartphones, embedded systems and microcontrollers, systems on chip (SoC)",
+          "Processor families: x86-64 (Intel, AMD), ARM, open RISC-V; binary compatibility",
+          "Multicore, shared or distributed memory, clusters of machines; GPUs and accelerators",
+          "From source code to machine code: compilation, interpretation, bytecode and virtual machine (JVM)",
+          "Software layers: hardware, kernel, libraries, applications; role of the operating system",
+          "User and kernel modes, system calls; link with interrupts and virtual memory",
+          "Virtualization: hypervisor and virtual machines, containers such as Docker, differences",
+          "Common software architectures: client-server, three-tier, cloud",
+          "Power dissipation, end of frequency scaling, performance per watt; criteria for choosing an architecture"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Empilement matériel, noyau, bibliothèques, applications avec la frontière utilisateur et noyau",
+          "Processeur multicœur : cœurs, caches L1 et L2 privés, cache L3 partagé, contrôleur mémoire",
+          "Machine virtuelle contre conteneur : hyperviseur ou moteur de conteneurs sur le système hôte"
+        ],
+        "en": [
+          "Stack of hardware, kernel, libraries, applications with the user and kernel boundary",
+          "Multicore processor: cores, private L1 and L2 caches, shared L3 cache, memory controller",
+          "Virtual machine versus container: hypervisor or container engine on the host system"
+        ]
+      }
+    }
+  }
+}

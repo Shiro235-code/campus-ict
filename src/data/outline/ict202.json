@@ -1,0 +1,451 @@
+{
+  "ue": "ict202",
+  "refs": [
+    {
+      "title": "Core Components and Native Components (React Native)",
+      "url": "https://reactnative.dev/docs/intro-react-native-components",
+      "fr": "Documentation officielle : vues natives, composants de base (View, Text, Image, ScrollView, TextInput).",
+      "en": "Official docs: native views and the core components (View, Text, Image, ScrollView, TextInput)."
+    },
+    {
+      "title": "Built-in React Hooks (react.dev)",
+      "url": "https://react.dev/reference/react/hooks.md",
+      "fr": "Référence officielle de tous les hooks React classés par catégorie (état, contexte, ref, effets, performance).",
+      "en": "Official reference of every React hook grouped by category (state, context, ref, effects, performance)."
+    },
+    {
+      "title": "Store data (Expo)",
+      "url": "https://docs.expo.dev/develop/user-interface/store-data",
+      "fr": "Panorama des options de stockage local sous Expo : AsyncStorage, SecureStore, SQLite, système de fichiers.",
+      "en": "Overview of local storage options in Expo: AsyncStorage, SecureStore, SQLite and the file system."
+    },
+    {
+      "title": "SecureStore (Expo SDK)",
+      "url": "https://docs.expo.dev/versions/latest/sdk/securestore.md",
+      "fr": "API de stockage chiffré de secrets (Keychain iOS, Keystore Android), avec ses limites et précautions.",
+      "en": "Encrypted secret storage API (iOS Keychain, Android Keystore) with its limits and caveats."
+    },
+    {
+      "title": "Modern JavaScript Cheatsheet",
+      "url": "https://github.com/yyy-team/modern-js-cheatsheet",
+      "fr": "Aide-mémoire des notions de JavaScript moderne : let/const, flèches, déstructuration, promesses, async/await, modules.",
+      "en": "Cheatsheet of modern JavaScript: let/const, arrow functions, destructuring, promises, async/await, modules."
+    }
+  ],
+  "chapters": {
+    "ict202-01": {
+      "points": {
+        "fr": [
+          "Déclarations let et const, portée de bloc, et pourquoi éviter var",
+          "Fonctions fléchées et valeurs par défaut des paramètres",
+          "Déstructuration d'objets et de tableaux, opérateurs spread et rest",
+          "Gabarits de chaînes (template literals) et raccourcis de propriétés d'objet",
+          "Méthodes de tableau map, filter et reduce pour transformer des données",
+          "Modules ES : import et export nommés ou par défaut",
+          "Promesses, puis async/await et gestion d'erreurs avec try/catch",
+          "Chaînage optionnel (?.) et coalescence nulle (??) pour les données incertaines"
+        ],
+        "en": [
+          "let and const declarations, block scope, and why to avoid var",
+          "Arrow functions and default parameter values",
+          "Object and array destructuring, spread and rest operators",
+          "Template literals and object property shorthand",
+          "Array methods map, filter and reduce to transform data",
+          "ES modules: named and default import and export",
+          "Promises, then async/await and error handling with try/catch",
+          "Optional chaining (?.) and nullish coalescing (??) for uncertain data"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Portée de bloc : emboîtement des portées avec let, const et var",
+          "Chaîne de promesses : états pending, fulfilled, rejected"
+        ],
+        "en": [
+          "Block scope: nested scopes with let, const and var",
+          "Promise chain: pending, fulfilled and rejected states"
+        ]
+      }
+    },
+    "ict202-02": {
+      "points": {
+        "fr": [
+          "Idée de React : décrire l'interface comme une fonction de l'état",
+          "JSX : syntaxe, expressions entre accolades, un seul élément racine",
+          "Composants fonctionnels, nommage en majuscule et composition",
+          "Props : données passées du parent à l'enfant, en lecture seule",
+          "Prop children et composants réutilisables",
+          "Rendu conditionnel avec && et l'opérateur ternaire",
+          "Afficher des listes avec map et la prop key",
+          "Flux de données unidirectionnel et remontée de l'état (lifting state up)"
+        ],
+        "en": [
+          "The React idea: describe the UI as a function of state",
+          "JSX: syntax, expressions in curly braces, a single root element",
+          "Function components, capitalized names and composition",
+          "Props: data passed from parent to child, read-only",
+          "The children prop and reusable components",
+          "Conditional rendering with && and the ternary operator",
+          "Rendering lists with map and the key prop",
+          "One-way data flow and lifting state up"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arbre de composants avec flux des props du parent vers les enfants",
+          "Du JSX au rendu : JSX, éléments React, vues natives"
+        ],
+        "en": [
+          "Component tree with props flowing from parent to children",
+          "From JSX to screen: JSX, React elements, native views"
+        ]
+      }
+    },
+    "ict202-03": {
+      "points": {
+        "fr": [
+          "Vues natives Android/iOS créées à partir de composants JavaScript",
+          "Composants de base : View, Text, Image, ScrollView, TextInput",
+          "Pas de HTML : le texte doit toujours être dans un composant Text",
+          "StyleSheet.create et objets de style en camelCase, sans CSS",
+          "Flexbox : flexDirection (colonne par défaut), justifyContent, alignItems, flex",
+          "Dimensions, marges, rembourrage et unités indépendantes de la densité",
+          "Pressable et TouchableOpacity pour réagir au toucher",
+          "SafeAreaView, Platform et styles adaptés à Android et iOS"
+        ],
+        "en": [
+          "Native Android/iOS views created from JavaScript components",
+          "Core components: View, Text, Image, ScrollView, TextInput",
+          "No HTML: text must always sit inside a Text component",
+          "StyleSheet.create and camelCase style objects, no CSS files",
+          "Flexbox: flexDirection (column by default), justifyContent, alignItems, flex",
+          "Sizes, margins, padding and density-independent units",
+          "Pressable and TouchableOpacity to react to touch",
+          "SafeAreaView, Platform and styles adapted to Android and iOS"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Correspondance View/Text/Image avec div/p/img et vues Android/iOS",
+          "Axes flexbox : axe principal et axe secondaire selon flexDirection",
+          "Modèle de boîte : marge, bordure, rembourrage, contenu"
+        ],
+        "en": [
+          "Mapping View/Text/Image to div/p/img and Android/iOS views",
+          "Flexbox axes: main and cross axis depending on flexDirection",
+          "Box model: margin, border, padding, content"
+        ]
+      }
+    },
+    "ict202-04": {
+      "points": {
+        "fr": [
+          "État local d'un composant : useState et fonction de mise à jour",
+          "Pourquoi l'état est immuable : copier plutôt que modifier un objet ou tableau",
+          "Mises à jour par fonction (setX(prev => ...)) et traitement par lots",
+          "useEffect : synchroniser avec l'extérieur, tableau de dépendances, nettoyage",
+          "Erreur classique : dépendances oubliées ou boucle de rendus infinie",
+          "useRef pour garder une valeur sans re-rendu ou accéder à un composant",
+          "useReducer pour un état complexe avec actions",
+          "Hooks personnalisés (useXxx) et règles des hooks",
+          "useMemo et useCallback : quand la mémoïsation est utile"
+        ],
+        "en": [
+          "Local component state: useState and its setter function",
+          "Why state is immutable: copy instead of mutating an object or array",
+          "Functional updates (setX(prev => ...)) and batching",
+          "useEffect: synchronizing with the outside, dependency array, cleanup",
+          "Classic mistake: missing dependencies or an infinite render loop",
+          "useRef to keep a value without re-rendering or to reach a component",
+          "useReducer for complex state driven by actions",
+          "Custom hooks (useXxx) and the rules of hooks",
+          "useMemo and useCallback: when memoization helps"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle de rendu : état, rendu, effets, mise à jour de l'état",
+          "Chronologie d'un useEffect : montage, mise à jour, nettoyage, démontage"
+        ],
+        "en": [
+          "Render cycle: state, render, effects, state update",
+          "useEffect timeline: mount, update, cleanup, unmount"
+        ]
+      }
+    },
+    "ict202-05": {
+      "points": {
+        "fr": [
+          "Notion d'écran et de pile de navigation sur mobile",
+          "React Navigation ou Expo Router : installation et conteneur de navigation",
+          "Navigation en pile (stack) : push, pop, goBack",
+          "Passer des paramètres à un écran et les lire (route.params)",
+          "Onglets du bas (bottom tabs) et tiroir latéral (drawer)",
+          "Imbriquer des navigateurs, par exemple des onglets contenant des piles",
+          "Options d'en-tête, titres et boutons de la barre de navigation",
+          "Liens profonds et flux d'authentification (écrans connectés ou non)"
+        ],
+        "en": [
+          "The notion of screens and a navigation stack on mobile",
+          "React Navigation or Expo Router: installation and navigation container",
+          "Stack navigation: push, pop, goBack",
+          "Passing parameters to a screen and reading them (route.params)",
+          "Bottom tabs and the side drawer",
+          "Nesting navigators, for example tabs containing stacks",
+          "Header options, titles and navigation bar buttons",
+          "Deep links and authentication flows (signed-in versus signed-out screens)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pile de navigation : empilement et dépilement d'écrans",
+          "Navigateurs imbriqués : onglets, piles et écrans",
+          "Flux d'authentification : connexion, accueil, déconnexion"
+        ],
+        "en": [
+          "Navigation stack: pushing and popping screens",
+          "Nested navigators: tabs, stacks and screens",
+          "Authentication flow: sign-in, home, sign-out"
+        ]
+      }
+    },
+    "ict202-06": {
+      "points": {
+        "fr": [
+          "FlatList : données, renderItem et keyExtractor",
+          "Virtualisation : seuls les éléments visibles sont rendus, contrairement à ScrollView",
+          "SectionList, séparateurs, en-têtes et pied de liste",
+          "Tirer pour rafraîchir et chargement progressif (onEndReached)",
+          "TextInput contrôlé : value, onChangeText et état associé",
+          "Types de clavier, secureTextEntry, autoCapitalize et KeyboardAvoidingView",
+          "Validation de formulaire : champs requis, formats, messages d'erreur",
+          "Soumission, désactivation du bouton et retour utilisateur (chargement, succès)"
+        ],
+        "en": [
+          "FlatList: data, renderItem and keyExtractor",
+          "Virtualization: only visible items are rendered, unlike ScrollView",
+          "SectionList, separators, headers and footers",
+          "Pull to refresh and incremental loading (onEndReached)",
+          "Controlled TextInput: value, onChangeText and the matching state",
+          "Keyboard types, secureTextEntry, autoCapitalize and KeyboardAvoidingView",
+          "Form validation: required fields, formats, error messages",
+          "Submission, disabled button and user feedback (loading, success)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Fenêtre de virtualisation d'une FlatList : éléments visibles, tampon, hors écran",
+          "Champ contrôlé : saisie, état, rendu, nouvelle saisie"
+        ],
+        "en": [
+          "FlatList virtualization window: visible items, buffer, off-screen",
+          "Controlled input: typing, state, render, next keystroke"
+        ]
+      }
+    },
+    "ict202-07": {
+      "points": {
+        "fr": [
+          "Modèle client-serveur, HTTP et API REST (GET, POST, PUT, DELETE)",
+          "fetch : requête, réponse, response.json() et en-têtes",
+          "Codes de statut : 200, 201, 400, 401, 404, 500, et response.ok",
+          "async/await avec try/catch pour traiter les erreurs réseau",
+          "États d'une requête : chargement, succès, erreur",
+          "Envoyer du JSON en POST avec Content-Type et jeton d'authentification",
+          "Appeler dans useEffect, annuler avec AbortController, éviter les doublons",
+          "Variables d'environnement, HTTPS et ne jamais mettre de secret dans l'application"
+        ],
+        "en": [
+          "Client-server model, HTTP and REST APIs (GET, POST, PUT, DELETE)",
+          "fetch: request, response, response.json() and headers",
+          "Status codes: 200, 201, 400, 401, 404, 500, and response.ok",
+          "async/await with try/catch to handle network errors",
+          "Request states: loading, success, error",
+          "Sending JSON via POST with Content-Type and an auth token",
+          "Calling inside useEffect, cancelling with AbortController, avoiding duplicates",
+          "Environment variables, HTTPS and never embedding secrets in the app"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de séquence : application, API REST, base de données",
+          "Machine à états d'une requête : idle, loading, success, error"
+        ],
+        "en": [
+          "Sequence diagram: app, REST API, database",
+          "Request state machine: idle, loading, success, error"
+        ]
+      }
+    },
+    "ict202-08": {
+      "points": {
+        "fr": [
+          "Quelles données garder localement : préférences, session, cache, brouillons",
+          "AsyncStorage : paires clé-valeur asynchrones, non chiffrées, texte seulement",
+          "Sérialiser avec JSON.stringify et JSON.parse pour stocker des objets",
+          "SecureStore : stockage chiffré (Keychain iOS, Keystore Android) pour jetons et secrets",
+          "SQLite avec expo-sqlite pour des données structurées et des requêtes SQL",
+          "Système de fichiers (expo-file-system) pour images et documents",
+          "Stratégie hors ligne : lire le cache d'abord, puis synchroniser au retour du réseau",
+          "Détecter la connexion (NetInfo) et file d'attente d'actions à rejouer"
+        ],
+        "en": [
+          "What to keep locally: preferences, session, cache, drafts",
+          "AsyncStorage: asynchronous key-value pairs, unencrypted, strings only",
+          "Serializing with JSON.stringify and JSON.parse to store objects",
+          "SecureStore: encrypted storage (iOS Keychain, Android Keystore) for tokens and secrets",
+          "SQLite with expo-sqlite for structured data and SQL queries",
+          "File system (expo-file-system) for images and documents",
+          "Offline strategy: read the cache first, then sync when the network returns",
+          "Detecting connectivity (NetInfo) and queueing actions to replay"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Choix du stockage : arbre de décision AsyncStorage, SecureStore, SQLite, fichiers",
+          "Synchronisation hors ligne : cache local, file d'attente, serveur"
+        ],
+        "en": [
+          "Storage choice: decision tree AsyncStorage, SecureStore, SQLite, files",
+          "Offline sync: local cache, action queue, server"
+        ]
+      }
+    },
+    "ict202-09": {
+      "points": {
+        "fr": [
+          "Le problème du prop drilling quand plusieurs écrans partagent des données",
+          "Context API : createContext, Provider et useContext",
+          "Combiner Context et useReducer pour un état global prévisible",
+          "Redux Toolkit : store, slices, actions et reducers",
+          "Alternatives légères : Zustand, Jotai, et TanStack Query pour l'état serveur",
+          "Distinguer état local, état global et état serveur (cache de requêtes)",
+          "Persister l'état global dans AsyncStorage au redémarrage",
+          "Éviter les rendus inutiles : découper les contextes, sélecteurs"
+        ],
+        "en": [
+          "The prop drilling problem when several screens share data",
+          "Context API: createContext, Provider and useContext",
+          "Combining Context and useReducer for predictable global state",
+          "Redux Toolkit: store, slices, actions and reducers",
+          "Lightweight alternatives: Zustand, Jotai, and TanStack Query for server state",
+          "Telling local state, global state and server state (query cache) apart",
+          "Persisting global state in AsyncStorage across restarts",
+          "Avoiding needless renders: split contexts, use selectors"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Prop drilling comparé à un Provider accessible depuis tout l'arbre",
+          "Flux Redux : vue, action, reducer, store, vue"
+        ],
+        "en": [
+          "Prop drilling compared to a Provider reachable from anywhere in the tree",
+          "Redux flow: view, action, reducer, store, view"
+        ]
+      }
+    },
+    "ict202-10": {
+      "points": {
+        "fr": [
+          "Expo : outils, SDK, Expo Go et builds de développement",
+          "Demander et gérer les permissions (refus, accord, ouverture des réglages)",
+          "Caméra et sélecteur d'images (expo-camera, expo-image-picker)",
+          "Localisation GPS (expo-location) : précision, premier plan et arrière-plan",
+          "Notifications locales et push (expo-notifications)",
+          "Capteurs, vibrations et retour haptique, partage de fichiers",
+          "Authentification biométrique avec expo-local-authentication",
+          "Fichier app.json : nom, icône, permissions déclarées, plugins de configuration"
+        ],
+        "en": [
+          "Expo: tooling, SDK, Expo Go and development builds",
+          "Requesting and handling permissions (denied, granted, opening settings)",
+          "Camera and image picker (expo-camera, expo-image-picker)",
+          "GPS location (expo-location): accuracy, foreground and background",
+          "Local and push notifications (expo-notifications)",
+          "Sensors, vibration and haptic feedback, file sharing",
+          "Biometric authentication with expo-local-authentication",
+          "The app.json file: name, icon, declared permissions, config plugins"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle d'une demande de permission : demande, accord ou refus, repli",
+          "Architecture Expo : code JavaScript, modules Expo, API natives"
+        ],
+        "en": [
+          "Permission request cycle: ask, grant or deny, fallback",
+          "Expo architecture: JavaScript code, Expo modules, native APIs"
+        ]
+      }
+    },
+    "ict202-11": {
+      "points": {
+        "fr": [
+          "Architecture : thread JavaScript, thread d'interface et communication entre eux",
+          "Objectif de 60 images par seconde et repérer les saccades",
+          "Animated API : Animated.Value, timing, spring et useNativeDriver",
+          "Reanimated et Gesture Handler pour des animations et gestes fluides",
+          "LayoutAnimation et transitions simples entre états",
+          "Réduire les rendus : React.memo, useMemo, useCallback, clés stables",
+          "Optimiser les listes : getItemLayout, initialNumToRender, images redimensionnées",
+          "Mesurer avec le moniteur de performance, React DevTools Profiler et Hermes"
+        ],
+        "en": [
+          "Architecture: JavaScript thread, UI thread and how they communicate",
+          "The 60 frames-per-second goal and spotting jank",
+          "Animated API: Animated.Value, timing, spring and useNativeDriver",
+          "Reanimated and Gesture Handler for smooth animations and gestures",
+          "LayoutAnimation and simple transitions between states",
+          "Reducing renders: React.memo, useMemo, useCallback, stable keys",
+          "Optimizing lists: getItemLayout, initialNumToRender, resized images",
+          "Measuring with the performance monitor, React DevTools Profiler and Hermes"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Fil JavaScript et fil d'interface : où s'exécute l'animation",
+          "Courbes d'interpolation : linéaire, ease, spring"
+        ],
+        "en": [
+          "JavaScript thread and UI thread: where the animation runs",
+          "Easing curves: linear, ease, spring"
+        ]
+      }
+    },
+    "ict202-12": {
+      "points": {
+        "fr": [
+          "Tests unitaires avec Jest et React Native Testing Library",
+          "Tester un composant : rendu, événements, assertions sur l'écran",
+          "Simuler (mock) le réseau et les modules natifs",
+          "Débogage : console.log, outils de développement, React DevTools, Flipper ou équivalent",
+          "Lire les erreurs rouges (LogBox) et les traces d'appels",
+          "Erreurs fréquentes : clé manquante, état muté, Text absent, permissions",
+          "EAS Build : générer l'APK/AAB Android et l'IPA iOS",
+          "Publication : comptes développeur, Google Play, App Store, versions et mises à jour OTA"
+        ],
+        "en": [
+          "Unit tests with Jest and React Native Testing Library",
+          "Testing a component: render, events, assertions on the screen",
+          "Mocking the network and native modules",
+          "Debugging: console.log, dev tools, React DevTools, Flipper or equivalent",
+          "Reading red-screen errors (LogBox) and stack traces",
+          "Frequent errors: missing key, mutated state, missing Text, permissions",
+          "EAS Build: producing the Android APK/AAB and iOS IPA",
+          "Publishing: developer accounts, Google Play, App Store, versions and OTA updates"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pyramide des tests : unitaires, intégration, bout en bout",
+          "Chaîne de publication : code, build EAS, tests, boutique d'applications"
+        ],
+        "en": [
+          "Testing pyramid: unit, integration, end-to-end",
+          "Release pipeline: code, EAS build, testing, app store"
+        ]
+      }
+    }
+  }
+}

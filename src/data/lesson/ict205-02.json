@@ -1,0 +1,734 @@
+{
+ "objectives": [
+  {
+   "fr": "Créer une variable par affectation avec `=`, choisir un nom valide en `snake_case` et expliquer qu’une variable est un nom lié à un objet",
+   "en": "Create a variable with `=`, choose a valid `snake_case` name, and explain that a variable is a name bound to an object"
+  },
+  {
+   "fr": "Identifier les types de base `int`, `float`, `str`, `bool` et `None` avec `type()`",
+   "en": "Identify the basic types `int`, `float`, `str`, `bool` and `None` with `type()`"
+  },
+  {
+   "fr": "Convertir explicitement avec `int()`, `float()`, `str()`, `bool()` et prévoir une `ValueError` sur une saisie invalide",
+   "en": "Convert explicitly with `int()`, `float()`, `str()`, `bool()` and predict a `ValueError` on invalid input"
+  },
+  {
+   "fr": "Calculer avec `+ - * / // % **` en distinguant `/` (flottant) de `//` (division entière), et appliquer la priorité des opérateurs",
+   "en": "Compute with `+ - * / // % **`, telling `/` (float) from `//` (floor division), and apply operator precedence"
+  },
+  {
+   "fr": "Construire des expressions de comparaison et des expressions logiques (`and`, `or`, `not`) qui produisent un booléen",
+   "en": "Build comparison and logical expressions (`and`, `or`, `not`) that produce a boolean"
+  },
+  {
+   "fr": "Expliquer l’imprécision des flottants, utiliser `round()` et le module `decimal`, et maîtriser l’échange `a, b = b, a` et le typage dynamique",
+   "en": "Explain floating-point imprecision, use `round()` and the `decimal` module, and master the swap `a, b = b, a` and dynamic typing"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Une variable est un nom lié à un objet",
+    "en": "A variable is a name bound to an object"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans un programme, on a sans cesse besoin de garder une valeur pour la réutiliser : un prix, un nom, un nombre de places. On la range sous un **nom** avec l’opérateur d’**affectation** `=`. Attention à la lecture : `x = 3` ne signifie pas « x est égal à 3 » au sens des mathématiques, mais « donne le nom `x` à l’objet `3` ».",
+    "en": "A program constantly needs to keep a value so it can reuse it: a price, a name, a number of seats. You store it under a **name** with the **assignment** operator `=`. Be careful how you read it: `x = 3` does not mean “x equals 3” as in mathematics, but “give the name `x` to the object `3`”."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Variable",
+    "en": "Variable"
+   },
+   "text": {
+    "fr": "Nom lié à un objet en mémoire par une affectation. En Python, la variable n’est pas une boîte qui contient la valeur : c’est une étiquette collée sur un objet. Plusieurs étiquettes peuvent désigner le même objet.",
+    "en": "A name bound to an object in memory by an assignment. In Python the variable is not a box holding the value: it is a label stuck onto an object. Several labels can point to the same object."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Affectation",
+    "en": "Assignment"
+   },
+   "text": {
+    "fr": "Instruction `nom = expression`. Python évalue d’abord l’expression à droite, puis lie le nom de gauche à l’objet obtenu. Si le nom existait déjà, l’ancienne liaison disparaît.",
+    "en": "The statement `name = expression`. Python first evaluates the expression on the right, then binds the name on the left to the resulting object. If the name already existed, the old binding disappears."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Ce modèle « étiquette » explique des comportements qui surprennent les débutants. Après `y = x`, on ne copie rien : on colle une seconde étiquette sur le même objet. Quand on écrit ensuite `x = 5`, on déplace seulement l’étiquette `x` vers un autre objet ; `y` n’a pas bougé.",
+    "en": "This “label” model explains behaviours that surprise beginners. After `y = x`, nothing is copied: a second label is stuck onto the same object. When you then write `x = 5`, you only move the `x` label to another object; `y` has not moved."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  subgraph S1[\"Après x = 3 puis y = x\"]\n    x1[\"x\"] --> o3[\"objet 3\"]\n    y1[\"y\"] --> o3\n  end\n  subgraph S2[\"Après x = 5\"]\n    x2[\"x\"] --> o5[\"objet 5\"]\n    y2[\"y\"] --> o3b[\"objet 3\"]\n  end\n  S1 --> S2",
+    "en": "flowchart TB\n  subgraph S1[\"After x = 3 then y = x\"]\n    x1[\"x\"] --> o3[\"object 3\"]\n    y1[\"y\"] --> o3\n  end\n  subgraph S2[\"After x = 5\"]\n    x2[\"x\"] --> o5[\"object 5\"]\n    y2[\"y\"] --> o3b[\"object 3\"]\n  end\n  S1 --> S2"
+   },
+   "caption": {
+    "fr": "Les variables sont des étiquettes : x = 3, puis y = x, puis x = 5",
+    "en": "Variables are labels: x = 3, then y = x, then x = 5"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "x = 3\ny = x\nprint(x, y, x is y)   # 3 3 True\nx = 5\nprint(x, y)           # 5 3",
+   "caption": {
+    "fr": "Deux étiquettes sur le même objet",
+    "en": "Two labels on the same object"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Avec des entiers, des chaînes ou des nombres, ce modèle ne pose jamais de problème, car ces objets ne changent pas. Il prendra toute son importance avec les listes (chapitre sur les structures de données), qui, elles, se modifient sur place.",
+    "en": "With integers, strings or numbers, this model never causes trouble, because those objects never change. It will matter a great deal with lists (data structures chapter), which, unlike them, are modified in place."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Choisir un nom valide",
+    "en": "Choosing a valid name"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un nom de variable contient des lettres, des chiffres et le caractère `_`, et **ne commence pas par un chiffre**. Il ne peut pas être un mot réservé du langage (`if`, `for`, `class`, `None`, `True`…). Python distingue les majuscules des minuscules : `prix` et `Prix` sont deux variables différentes. Les lettres accentuées sont tolérées par le langage mais déconseillées : elles compliquent les échanges entre outils et équipes.",
+    "en": "A variable name contains letters, digits and the `_` character, and **does not start with a digit**. It cannot be a reserved word of the language (`if`, `for`, `class`, `None`, `True`…). Python tells upper case from lower case: `price` and `Price` are two different variables. Accented letters are tolerated by the language but discouraged: they complicate exchanges between tools and teams."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La convention du guide de style PEP 8 est le **snake_case** : minuscules, mots séparés par `_` (`prix_unitaire`, `nombre_etudiants`). Les constantes s’écrivent en majuscules (`TAUX_TVA`). Un bon nom dit ce que contient la variable : `n` convient dans une formule mathématique, `montant_total` dans un programme de gestion.",
+    "en": "The PEP 8 style guide convention is **snake_case**: lower case, words separated by `_` (`unit_price`, `student_count`). Constants are written in capitals (`VAT_RATE`). A good name says what the variable holds: `n` is fine in a mathematical formula, `total_amount` in a management program."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "prix_unitaire = 250     # valide\nPrix = 1                # valide, différent de prix\nnombre_2 = 7            # valide\n# 2nombre = 7           # SyntaxError : commence par un chiffre\n# prix unitaire = 250   # SyntaxError : espace interdit\n# class = \"L2\"          # SyntaxError : mot réservé",
+   "code_en": "unit_price = 250        # valid\nPrice = 1               # valid, different from price\nnumber_2 = 7            # valid\n# 2number = 7           # SyntaxError: starts with a digit\n# unit price = 250      # SyntaxError: no spaces allowed\n# class = \"L2\"          # SyntaxError: reserved word",
+   "caption": {
+    "fr": "Noms valides et invalides",
+    "en": "Valid and invalid names"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les types de base",
+    "en": "The basic types"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Chaque objet a un **type** qui détermine ce qu’on peut faire avec lui. La fonction `type()` l’indique. Cinq types suffisent pour commencer.",
+    "en": "Every object has a **type** that determines what you can do with it. The `type()` function reports it. Five types are enough to start with."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Type",
+    "en": "Type"
+   },
+   "text": {
+    "fr": "Catégorie d’un objet : elle fixe les valeurs possibles et les opérations permises. On ne multiplie pas deux textes, on n’ouvre pas un entier avec une majuscule.",
+    "en": "The category of an object: it fixes the possible values and the allowed operations. You do not multiply two texts, and you do not capitalise an integer."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "`int` : entier de taille illimitée (`42`, `-7`, `1_000_000`).",
+     "en": "`int`: an integer of unlimited size (`42`, `-7`, `1_000_000`)."
+    },
+    {
+     "fr": "`float` : nombre à virgule, noté avec un point (`3.14`, `2.5e3`).",
+     "en": "`float`: a number with a decimal point, written with a dot (`3.14`, `2.5e3`)."
+    },
+    {
+     "fr": "`str` : chaîne de caractères, entre guillemets (`\"Awa\"`, `'Yaoundé'`).",
+     "en": "`str`: a string of characters, between quotes (`\"Awa\"`, `'Yaoundé'`)."
+    },
+    {
+     "fr": "`bool` : booléen, seulement `True` ou `False` (majuscule obligatoire). C’est un sous-type de `int` : `True` vaut 1 et `False` vaut 0.",
+     "en": "`bool`: a boolean, only `True` or `False` (capital letter required). It is a subtype of `int`: `True` is 1 and `False` is 0."
+    },
+    {
+     "fr": "`NoneType` : un seul objet, `None`, qui signifie « aucune valeur ».",
+     "en": "`NoneType`: a single object, `None`, meaning “no value”."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  V[\"Valeurs Python\"] --> N[\"Nombres\"]\n  V --> T[\"Texte\"]\n  V --> B[\"Logique\"]\n  V --> R[\"Absence\"]\n  N --> I[\"int : 42\"]\n  N --> F[\"float : 3.14\"]\n  T --> S[\"str : 'Awa'\"]\n  B --> BO[\"bool : True, False\"]\n  R --> NO[\"NoneType : None\"]\n  BO -.->|\"sous-type de\"| I",
+    "en": "flowchart TB\n  V[\"Python values\"] --> N[\"Numbers\"]\n  V --> T[\"Text\"]\n  V --> B[\"Logic\"]\n  V --> R[\"Absence\"]\n  N --> I[\"int: 42\"]\n  N --> F[\"float: 3.14\"]\n  T --> S[\"str: 'Awa'\"]\n  B --> BO[\"bool: True, False\"]\n  R --> NO[\"NoneType: None\"]\n  BO -.->|\"subtype of\"| I"
+   },
+   "caption": {
+    "fr": "Hiérarchie des types de base",
+    "en": "Hierarchy of the basic types"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(type(42), type(3.14), type(\"Awa\"), type(True), type(None))\n# <class 'int'> <class 'float'> <class 'str'> <class 'bool'> <class 'NoneType'>\nprint(isinstance(True, int), True + True)   # True 2\nprint(type(7 / 2), type(7 // 2))            # <class 'float'> <class 'int'>",
+   "caption": {
+    "fr": "Inspecter les types",
+    "en": "Inspecting types"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Conversions explicites",
+    "en": "Explicit conversions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python ne devine pas ce que vous voulez : pour passer d’un type à un autre, on utilise les fonctions du même nom, `int()`, `float()`, `str()` et `bool()`. C’est indispensable, car une saisie au clavier (`input`) est toujours du texte.",
+    "en": "Python does not guess what you want: to move from one type to another, you use the functions of the same name, `int()`, `float()`, `str()` and `bool()`. This is essential, because keyboard input (`input`) is always text."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(int(\"42\") + 1)          # 43\nprint(int(3.9), int(-3.9))    # 3 -3  (troncature vers zéro, pas d'arrondi)\nprint(float(\"2.5\"))           # 2.5\nprint(str(250) + \" FCFA\")     # 250 FCFA\nprint(bool(0), bool(\"\"), bool(None))   # False False False\nprint(bool(\"0\"), bool(-1))             # True True",
+   "code_en": "print(int(\"42\") + 1)          # 43\nprint(int(3.9), int(-3.9))    # 3 -3  (truncation toward zero, not rounding)\nprint(float(\"2.5\"))           # 2.5\nprint(str(250) + \" FCFA\")     # 250 FCFA\nprint(bool(0), bool(\"\"), bool(None))   # False False False\nprint(bool(\"0\"), bool(-1))             # True True",
+   "caption": {
+    "fr": "Les quatre conversions",
+    "en": "The four conversions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Si le texte ne représente pas un nombre du type demandé, Python lève une **`ValueError`** et le programme s’arrête. `int(\"3.5\")` échoue aussi : il faut passer par `float` puis `int`. Les messages d’erreur varient légèrement selon la version de Python.",
+    "en": "If the text does not represent a number of the requested type, Python raises a **`ValueError`** and the program stops. `int(\"3.5\")` fails too: you must go through `float` then `int`. Error messages vary slightly between Python versions."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "try:\n    int(\"12 FCFA\")\nexcept ValueError as e:\n    print(e)   # invalid literal for int() with base 10: '12 FCFA'\n\nprint(int(float(\"3.5\")))   # 3",
+   "caption": {
+    "fr": "ValueError sur une saisie invalide",
+    "en": "ValueError on invalid input"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "`bool(\"0\")` vaut `True` : une chaîne non vide est « vraie », quel que soit son contenu. Seuls `0`, `0.0`, `\"\"`, `None` et les conteneurs vides donnent `False`.",
+    "en": "`bool(\"0\")` is `True`: a non-empty string is “truthy”, whatever its content. Only `0`, `0.0`, `\"\"`, `None` and empty containers give `False`."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Opérateurs arithmétiques",
+    "en": "Arithmetic operators"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python connaît sept opérateurs arithmétiques : `+` addition, `-` soustraction, `*` multiplication, `/` division, `//` division entière, `%` reste (modulo) et `**` puissance. Le point délicat est la division : `/` renvoie **toujours** un `float`, même si le résultat est entier (`6 / 3` donne `2.0`), tandis que `//` renvoie le quotient entier arrondi vers le bas.",
+    "en": "Python has seven arithmetic operators: `+` addition, `-` subtraction, `*` multiplication, `/` division, `//` floor division, `%` remainder (modulo) and `**` power. The tricky point is division: `/` **always** returns a `float`, even when the result is whole (`6 / 3` gives `2.0`), while `//` returns the whole quotient rounded down."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)   # 3.5 3 1 1024\nprint(6 / 3, 7.0 // 2)                 # 2.0 3.0\nprint(-7 // 2, -7 % 2)                 # -4 1   (arrondi vers le bas)\nprint(135 // 60, 135 % 60)             # 2 15",
+   "code_en": "print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)   # 3.5 3 1 1024\nprint(6 / 3, 7.0 // 2)                 # 2.0 3.0\nprint(-7 // 2, -7 % 2)                 # -4 1   (rounded down)\nprint(135 // 60, 135 % 60)             # 2 15",
+   "caption": {
+    "fr": "Les opérateurs arithmétiques",
+    "en": "The arithmetic operators"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "`//` et `%` vont ensemble : pour tout entier `a` et tout `b` non nul, `a == (a // b) * b + a % b`. Pour convertir 135 minutes en heures et minutes, `135 // 60` donne les 2 heures entières et `135 % 60` donne les 15 minutes restantes. Le reste sert aussi à tester la parité (`n % 2 == 0`) ou un cycle (jour de la semaine, indice qui revient à zéro).",
+    "en": "`//` and `%` go together: for any integer `a` and any non-zero `b`, `a == (a // b) * b + a % b`. To convert 135 minutes into hours and minutes, `135 // 60` gives the 2 whole hours and `135 % 60` gives the 15 remaining minutes. The remainder is also used to test parity (`n % 2 == 0`) or a cycle (day of the week, an index that wraps back to zero)."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Priorité des opérateurs et affectations augmentées",
+    "en": "Operator precedence and augmented assignments"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Quand une expression mélange plusieurs opérateurs, Python respecte une **priorité** : `**` d’abord, puis les opérations de multiplication (`* / // %`), puis `+ -`, puis les comparaisons, puis `not`, `and`, `or`. À priorité égale, on évalue de gauche à droite, sauf pour `**` qui s’évalue de droite à gauche. Les **parenthèses** passent avant tout et rendent l’intention explicite.",
+    "en": "When an expression mixes several operators, Python follows a **precedence**: `**` first, then multiplication-type operations (`* / // %`), then `+ -`, then comparisons, then `not`, `and`, `or`. At equal precedence, evaluation goes left to right, except for `**` which goes right to left. **Parentheses** come before everything and make your intent explicit."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  P1[\"1. ( ) parenthèses\"] --> P2[\"2. ** puissance\"]\n  P2 --> P3[\"3. signe unaire : +x, -x\"]\n  P3 --> P4[\"4. * / // %\"]\n  P4 --> P5[\"5. + -\"]\n  P5 --> P6[\"6. == != < <= > >= in is\"]\n  P6 --> P7[\"7. not\"]\n  P7 --> P8[\"8. and\"]\n  P8 --> P9[\"9. or\"]",
+    "en": "flowchart TB\n  P1[\"1. ( ) parentheses\"] --> P2[\"2. ** power\"]\n  P2 --> P3[\"3. unary sign: +x, -x\"]\n  P3 --> P4[\"4. * / // %\"]\n  P4 --> P5[\"5. + -\"]\n  P5 --> P6[\"6. == != < <= > >= in is\"]\n  P6 --> P7[\"7. not\"]\n  P7 --> P8[\"8. and\"]\n  P8 --> P9[\"9. or\"]"
+   },
+   "caption": {
+    "fr": "Priorité des opérateurs, du plus fort au plus faible",
+    "en": "Operator precedence, from strongest to weakest"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(2 + 3 * 4 ** 2, (2 + 3) * 4)   # 50 20\nprint(-2 ** 2, (-2) ** 2)            # -4 4   (** passe avant le signe moins)\nprint(2 ** 3 ** 2, 10 - 4 - 3)       # 512 3  (2 ** 9 ; (10 - 4) - 3)",
+   "code_en": "print(2 + 3 * 4 ** 2, (2 + 3) * 4)   # 50 20\nprint(-2 ** 2, (-2) ** 2)            # -4 4   (** comes before the minus sign)\nprint(2 ** 3 ** 2, 10 - 4 - 3)       # 512 3  (2 ** 9 ; (10 - 4) - 3)",
+   "caption": {
+    "fr": "Priorité en pratique",
+    "en": "Precedence in practice"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les **affectations augmentées** raccourcissent le schéma « modifier une variable à partir de sa valeur actuelle » : `n += 5` équivaut à `n = n + 5`. Elles existent pour tous les opérateurs arithmétiques (`-=`, `*=`, `/=`, `//=`, `%=`, `**=`). On les retrouvera dans toutes les boucles de compteur ou d’accumulation.",
+    "en": "**Augmented assignments** shorten the pattern “change a variable from its current value”: `n += 5` is the same as `n = n + 5`. They exist for every arithmetic operator (`-=`, `*=`, `/=`, `//=`, `%=`, `**=`). You will meet them in every counter or accumulator loop."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "total = 1000\ntotal += 250    # 1250\ntotal -= 100    # 1150\ntotal *= 2      # 2300\ntotal //= 3     # 766\nprint(total)    # 766",
+   "caption": {
+    "fr": "Affectations augmentées",
+    "en": "Augmented assignments"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer une facture de papeterie",
+    "en": "Computing a stationery bill"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un étudiant achète 3 cahiers à 750 FCFA et 2 stylos à 150 FCFA, avec une remise de 10 % sur le total. On écrit le calcul étape par étape, une idée par ligne.",
+      "en": "A student buys 3 notebooks at 750 FCFA and 2 pens at 150 FCFA, with a 10% discount on the total. We write the calculation step by step, one idea per line."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "cahiers = 3 * 750                   # 2250\nstylos = 2 * 150                    # 300\nsous_total = cahiers + stylos       # 2550\nremise = sous_total * 10 / 100      # 255.0 (le / produit un float)\nnet = sous_total - remise           # 2295.0\nprint(net, type(net))               # 2295.0 <class 'float'>\nprint(int(net), round(net))         # 2295 2295",
+     "code_en": "cahiers = 3 * 750                   # 2250\nstylos = 2 * 150                    # 300\nsous_total = cahiers + stylos       # 2550\nremise = sous_total * 10 / 100      # 255.0 (the / produces a float)\nnet = sous_total - remise           # 2295.0\nprint(net, type(net))               # 2295.0 <class 'float'>\nprint(int(net), round(net))         # 2295 2295"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Remarquez que `net` est un `float` à cause de la division par 100, même si sa valeur est entière. Pour afficher une somme en FCFA sans virgule, on convertit avec `int()` ou on arrondit avec `round()` ; ici les deux donnent 2295, mais ils ne se comportent pas de la même façon sur 2295.9 (`int` donne 2295, `round` donne 2296).",
+      "en": "Notice that `net` is a `float` because of the division by 100, even though its value is whole. To display an amount in FCFA without a decimal point, convert with `int()` or round with `round()`; here both give 2295, but they behave differently on 2295.9 (`int` gives 2295, `round` gives 2296)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Évaluer une expression à la main",
+    "en": "Evaluating an expression by hand"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Évaluons `2 + 3 * 4 ** 2 / 8 - 1` comme le fait Python, en suivant le tableau de priorité.",
+      "en": "Let us evaluate `2 + 3 * 4 ** 2 / 8 - 1` the way Python does, following the precedence table."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "`4 ** 2` vaut `16` (la puissance passe en premier).",
+       "en": "`4 ** 2` is `16` (the power comes first)."
+      },
+      {
+       "fr": "`3 * 16` vaut `48`, puis `48 / 8` vaut `6.0` (`*` et `/` ont la même priorité : de gauche à droite ; le résultat est un `float`).",
+       "en": "`3 * 16` is `48`, then `48 / 8` is `6.0` (`*` and `/` have the same precedence: left to right; the result is a `float`)."
+      },
+      {
+       "fr": "`2 + 6.0` vaut `8.0`, puis `8.0 - 1` vaut `7.0`.",
+       "en": "`2 + 6.0` is `8.0`, then `8.0 - 1` is `7.0`."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "print(2 + 3 * 4 ** 2 / 8 - 1)   # 7.0"
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comparaisons et opérateurs logiques",
+    "en": "Comparisons and logical operators"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les opérateurs de **comparaison** `==`, `!=`, `<`, `<=`, `>`, `>=` produisent un booléen. On ne confond jamais `=` (affecter) et `==` (comparer). On compare aussi des nombres de types différents (`5 == 5.0` est vrai) et des chaînes dans l’ordre alphabétique des codes de caractères (`\"Z\" < \"a\"` est vrai, car les majuscules précèdent les minuscules).",
+    "en": "The **comparison** operators `==`, `!=`, `<`, `<=`, `>`, `>=` produce a boolean. Never confuse `=` (assign) with `==` (compare). You can also compare numbers of different types (`5 == 5.0` is true) and strings in the alphabetical order of their character codes (`\"Z\" < \"a\"` is true, because capitals come before lower-case letters)."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les opérateurs **logiques** combinent des booléens : `and` est vrai si les deux côtés le sont, `or` si l’un des deux l’est, `not` inverse. Par priorité, `not` passe avant `and`, qui passe avant `or` ; ajoutez des parenthèses dès que le doute est possible. Python accepte aussi les comparaisons chaînées : `1 < 2 < 3` signifie `1 < 2 and 2 < 3`.",
+    "en": "The **logical** operators combine booleans: `and` is true if both sides are, `or` if either is, `not` inverts. By precedence, `not` comes before `and`, which comes before `or`; add parentheses whenever there is doubt. Python also accepts chained comparisons: `1 < 2 < 3` means `1 < 2 and 2 < 3`."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(5 == 5.0, 5 != 6, 3 >= 3, \"Z\" < \"a\")   # True True True True\nage, inscrit = 19, True\nprint(age >= 18 and inscrit)       # True\nprint(age < 18 or not inscrit)     # False\nprint(not age == 19)               # False\nprint(True or False and False)     # True   (and avant or)\nprint((True or False) and False)   # False\nprint(1 < 2 < 3, 3 > 2 > 2)        # True False",
+   "code_en": "print(5 == 5.0, 5 != 6, 3 >= 3, \"Z\" < \"a\")   # True True True True\nage, inscrit = 19, True\nprint(age >= 18 and inscrit)       # True\nprint(age < 18 or not inscrit)     # False\nprint(not age == 19)               # False\nprint(True or False and False)     # True   (and before or)\nprint((True or False) and False)   # False\nprint(1 < 2 < 3, 3 > 2 > 2)        # True False",
+   "caption": {
+    "fr": "Comparaisons et logique",
+    "en": "Comparisons and logic"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les flottants ne sont pas exacts",
+    "en": "Floats are not exact"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un `float` est stocké en binaire, sur 64 bits. Comme 1/10 s’écrit avec une infinité de chiffres en base 2 (comme 1/3 en base 10), `0.1` est une approximation. Le résultat est visible dès qu’on additionne : `0.1 + 0.2` ne vaut pas exactement `0.3`. Ce n’est pas un bug de Python : tous les langages qui suivent la norme IEEE 754 se comportent ainsi.",
+    "en": "A `float` is stored in binary, on 64 bits. Since 1/10 needs infinitely many digits in base 2 (like 1/3 in base 10), `0.1` is an approximation. The result shows as soon as you add: `0.1 + 0.2` is not exactly `0.3`. This is not a Python bug: every language that follows the IEEE 754 standard behaves this way."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Imprécision des flottants",
+    "en": "Floating-point imprecision"
+   },
+   "text": {
+    "fr": "Écart minuscule entre un nombre décimal et sa représentation binaire à 64 bits. Il se propage dans les calculs et rend dangereuse la comparaison de deux flottants avec `==`.",
+    "en": "A tiny gap between a decimal number and its 64-bit binary representation. It spreads through calculations and makes comparing two floats with `==` dangerous."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import math\nfrom decimal import Decimal\n\nprint(0.1 + 0.2)                          # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)                   # False\nprint(round(0.1 + 0.2, 2) == 0.3)         # True\nprint(math.isclose(0.1 + 0.2, 0.3))       # True  (tolérance relative)\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))    # 0.3\nprint(Decimal(\"0.1\") + Decimal(\"0.2\") == Decimal(\"0.3\"))   # True",
+   "code_en": "import math\nfrom decimal import Decimal\n\nprint(0.1 + 0.2)                          # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)                   # False\nprint(round(0.1 + 0.2, 2) == 0.3)         # True\nprint(math.isclose(0.1 + 0.2, 0.3))       # True  (relative tolerance)\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))    # 0.3\nprint(Decimal(\"0.1\") + Decimal(\"0.2\") == Decimal(\"0.3\"))   # True",
+   "caption": {
+    "fr": "0.1 + 0.2 et les remèdes",
+    "en": "0.1 + 0.2 and the remedies"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Trois remèdes, selon le besoin. **Arrondir** avec `round(x, n)` pour afficher ou comparer avec une précision connue ; `math.isclose` pour tester « presque égal » ; le module **`decimal`** pour les calculs financiers exacts (on construit les `Decimal` à partir de **chaînes**, pas de flottants). Pour des montants en FCFA, on peut aussi calculer en entiers et ne jamais manipuler de fractions.",
+    "en": "Three remedies, depending on need. **Round** with `round(x, n)` to display or compare with a known precision; `math.isclose` to test “almost equal”; the **`decimal`** module for exact financial calculations (build `Decimal` objects from **strings**, not from floats). For amounts in FCFA you can also compute in whole numbers and never handle fractions."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "`round` utilise l’arrondi « au pair le plus proche » : `round(2.5)` vaut 2 et `round(3.5)` vaut 4. Et `round(2.675, 2)` donne `2.67`, car `2.675` est en réalité un peu plus petit que 2,675 en binaire. Avec `round(1234.5678, -2)`, on arrondit même aux centaines : `1200.0`.",
+    "en": "`round` uses “round half to even”: `round(2.5)` is 2 and `round(3.5)` is 4. And `round(2.675, 2)` gives `2.67`, because `2.675` is actually slightly smaller than 2.675 in binary. With `round(1234.5678, -2)` you even round to hundreds: `1200.0`."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Affectation multiple, échange et typage dynamique",
+    "en": "Multiple assignment, swapping and dynamic typing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python permet de lier plusieurs noms en une instruction. `a, b, c = 1, 2, 3` affecte chaque valeur à son nom (on dit que les valeurs sont « dépaquetées »), et `p = q = 0` donne la même valeur à deux noms. Cette écriture rend l’**échange** de deux valeurs triviale : `a, b = b, a`. Python évalue tout le côté droit avant d’affecter, donc aucune variable temporaire n’est nécessaire.",
+    "en": "Python can bind several names in one statement. `a, b, c = 1, 2, 3` assigns each value to its name (the values are “unpacked”), and `p = q = 0` gives the same value to two names. This makes **swapping** two values trivial: `a, b = b, a`. Python evaluates the whole right-hand side before assigning, so no temporary variable is needed."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "a, b = 10, 20\na, b = b, a\nprint(a, b)     # 20 10\n\na, b = 0, 1\nfor _ in range(5):\n    a, b = b, a + b      # suite de Fibonacci\nprint(a, b)     # 5 8",
+   "code_en": "a, b = 10, 20\na, b = b, a\nprint(a, b)     # 20 10\n\na, b = 0, 1\nfor _ in range(5):\n    a, b = b, a + b      # Fibonacci sequence\nprint(a, b)     # 5 8",
+   "caption": {
+    "fr": "Affectation multiple et échange",
+    "en": "Multiple assignment and swapping"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python est à **typage dynamique** : le type appartient à l’objet, pas au nom. Une même variable peut donc désigner successivement un entier puis un texte. En contrepartie, les erreurs de type n’apparaissent qu’à l’exécution : additionner un `str` et un `int` lève une **`TypeError`**. Le remède est une conversion explicite dans le bon sens.",
+    "en": "Python uses **dynamic typing**: the type belongs to the object, not to the name. The same variable can therefore refer to an integer, then to a text. The price to pay is that type errors only show up at run time: adding a `str` and an `int` raises a **`TypeError`**. The fix is an explicit conversion in the right direction."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "v = 10\nprint(type(v))     # <class 'int'>\nv = \"dix\"\nprint(type(v))     # <class 'str'>\n\ntry:\n    print(\"5\" + 3)\nexcept TypeError as e:\n    print(e)       # can only concatenate str (not \"int\") to str\n\nprint(\"5\" + str(3), int(\"5\") + 3)   # 53 8\nprint(\"ab\" * 3)                     # ababab (répétition de texte)",
+   "code_en": "v = 10\nprint(type(v))     # <class 'int'>\nv = \"dix\"\nprint(type(v))     # <class 'str'>\n\ntry:\n    print(\"5\" + 3)\nexcept TypeError as e:\n    print(e)       # can only concatenate str (not \"int\") to str\n\nprint(\"5\" + str(3), int(\"5\") + 3)   # 53 8\nprint(\"ab\" * 3)                     # ababab (text repetition)",
+   "caption": {
+    "fr": "Typage dynamique et TypeError",
+    "en": "Dynamic typing and TypeError"
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un cours dure 200 minutes. Écrivez le code qui affiche la durée sous la forme « 3 h 20 min » en utilisant `//` et `%`.",
+    "en": "A class lasts 200 minutes. Write the code that prints the duration in the form “3 h 20 min” using `//` and `%`."
+   },
+   "hints": [
+    {
+     "fr": "Les heures entières sont le quotient de la division entière par 60 ; les minutes sont le reste.",
+     "en": "The whole hours are the quotient of the floor division by 60; the minutes are the remainder."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "minutes = 200\nheures = minutes // 60      # 3\nreste = minutes % 60        # 20\nprint(heures, \"h\", reste, \"min\")   # 3 h 20 min"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "`//` donne le nombre de paquets de 60 minutes, `%` donne ce qui reste. Vérification : `3 * 60 + 20 == 200`.",
+      "en": "`//` gives the number of 60-minute packets, `%` gives what is left. Check: `3 * 60 + 20 == 200`."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un produit coûte 12 500 FCFA hors taxe. Avec une TVA de 19,25 %, calculez la TVA, le prix toutes taxes comprises, puis ce prix arrondi à l’entier le plus proche. Quel est le type de chaque résultat ?",
+    "en": "A product costs 12,500 FCFA before tax. With a 19.25% VAT, compute the VAT, the price including tax, then that price rounded to the nearest integer. What is the type of each result?"
+   },
+   "hints": [
+    {
+     "fr": "La TVA vaut `ht * 19.25 / 100`.",
+     "en": "The VAT is `ht * 19.25 / 100`."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "ht = 12500\ntva = ht * 19.25 / 100     # 2406.25  (float)\nttc = ht + tva             # 14906.25 (float)\nprint(tva, ttc, round(ttc))   # 2406.25 14906.25 14906"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "`tva` et `ttc` sont des `float` (présence d’un nombre à virgule et d’une division). `round(ttc)` sans second argument renvoie un `int` : 14906. Le taux de 19,25 % est celui du Cameroun ; vérifiez toujours le taux en vigueur avant de l’utiliser dans une vraie application.",
+      "en": "`tva` and `ttc` are `float`s (a decimal number and a division are involved). `round(ttc)` with no second argument returns an `int`: 14906. The 19.25% rate is the one used in Cameroon; always check the rate in force before using it in a real application."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Sans exécuter le code, donnez la valeur et le type de chacune de ces expressions, puis vérifiez avec Python : `7 // 2 * 2.0`, `2 ** 3 ** 2`, `not 3 > 2 or 1 + 1 == 2`, `10 % 4 ** 2`, `-3 ** 2 + 1`.",
+    "en": "Without running the code, give the value and type of each of these expressions, then check with Python: `7 // 2 * 2.0`, `2 ** 3 ** 2`, `not 3 > 2 or 1 + 1 == 2`, `10 % 4 ** 2`, `-3 ** 2 + 1`."
+   },
+   "hints": [
+    {
+     "fr": "Appliquez le tableau de priorité : `**` d’abord ; `not` après les comparaisons.",
+     "en": "Apply the precedence table: `**` first; `not` after comparisons."
+    }
+   ],
+   "solution": [
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "`7 // 2 * 2.0` : `//` et `*` ont la même priorité, de gauche à droite. `7 // 2` = 3, puis `3 * 2.0` = `6.0` (`float`).",
+       "en": "`7 // 2 * 2.0`: `//` and `*` have the same precedence, left to right. `7 // 2` = 3, then `3 * 2.0` = `6.0` (`float`)."
+      },
+      {
+       "fr": "`2 ** 3 ** 2` : `**` s’évalue de droite à gauche, donc `2 ** 9` = `512` (`int`).",
+       "en": "`2 ** 3 ** 2`: `**` goes right to left, so `2 ** 9` = `512` (`int`)."
+      },
+      {
+       "fr": "`not 3 > 2 or 1 + 1 == 2` : les comparaisons d’abord (`True` et `True`), puis `not True` = `False`, puis `False or True` = `True` (`bool`).",
+       "en": "`not 3 > 2 or 1 + 1 == 2`: comparisons first (`True` and `True`), then `not True` = `False`, then `False or True` = `True` (`bool`)."
+      },
+      {
+       "fr": "`10 % 4 ** 2` : `4 ** 2` = 16, puis `10 % 16` = `10` (`int`).",
+       "en": "`10 % 4 ** 2`: `4 ** 2` = 16, then `10 % 16` = `10` (`int`)."
+      },
+      {
+       "fr": "`-3 ** 2 + 1` : `**` avant le signe moins, donc `-(9) + 1` = `-8` (`int`).",
+       "en": "`-3 ** 2 + 1`: `**` before the minus sign, so `-(9) + 1` = `-8` (`int`)."
+      }
+     ],
+     "ordered": false
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "print(7 // 2 * 2.0, 2 ** 3 ** 2, not 3 > 2 or 1 + 1 == 2, 10 % 4 ** 2, -3 ** 2 + 1)\n# 6.0 512 True 10 -8"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Partez de `a, b = 0, 1` et répétez cinq fois `a, b = b, a + b`. Dressez le tableau des valeurs de `a` et `b` après chaque répétition. Pourquoi les deux lignes `a = b` puis `b = a + b` donnent-elles un autre résultat ?",
+    "en": "Start from `a, b = 0, 1` and repeat `a, b = b, a + b` five times. Draw the table of the values of `a` and `b` after each repetition. Why do the two lines `a = b` then `b = a + b` give a different result?"
+   },
+   "hints": [
+    {
+     "fr": "À chaque tour, les deux nouvelles valeurs se calculent à partir des **anciennes** valeurs.",
+     "en": "At each turn, both new values are computed from the **old** values."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "tour   a   b\n0      0   1\n1      1   1     (a = 1, b = 0 + 1)\n2      1   2     (a = 1, b = 1 + 1)\n3      2   3\n4      3   5\n5      5   8",
+     "code_en": "turn   a   b\n0      0   1\n1      1   1     (a = 1, b = 0 + 1)\n2      1   2     (a = 1, b = 1 + 1)\n3      2   3\n4      3   5\n5      5   8"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Avec deux instructions séparées, `a = b` écrase `a` avant que `a + b` soit calculé : au premier tour on obtient `a = 1` puis `b = 1 + 1 = 2`, soit `(1, 2)` au lieu de `(1, 1)`. L’affectation multiple évalue d’abord tout le côté droit avec les anciennes valeurs, puis affecte.",
+      "en": "With two separate statements, `a = b` overwrites `a` before `a + b` is computed: on the first turn you get `a = 1` then `b = 1 + 1 = 2`, that is `(1, 2)` instead of `(1, 1)`. Multiple assignment first evaluates the whole right-hand side with the old values, then assigns."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Une collègue écrit ce programme et s’étonne de ne rien voir à l’écran. Expliquez pourquoi, puis proposez deux corrections.",
+    "en": "A colleague writes this program and is surprised to see nothing on screen. Explain why, then propose two fixes."
+   },
+   "hints": [
+    {
+     "fr": "Affichez `s` avant le test et regardez ses derniers chiffres.",
+     "en": "Print `s` before the test and look at its last digits."
+    },
+    {
+     "fr": "Remplacez le `==` par une comparaison avec tolérance, ou changez la manière de calculer.",
+     "en": "Replace `==` with a comparison with tolerance, or change the way you compute."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "s = 0.0\nfor i in range(10):\n    s += 0.1\nif s == 1.0:\n    print(\"Compte exact\")"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Après dix additions de `0.1`, `s` vaut `0.9999999999999999` : chaque `0.1` est une approximation et les erreurs s’accumulent. Le test `s == 1.0` est faux, donc rien ne s’affiche. Deux corrections :",
+      "en": "After ten additions of `0.1`, `s` is `0.9999999999999999`: each `0.1` is an approximation and the errors accumulate. The test `s == 1.0` is false, so nothing is printed. Two fixes:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import math\nfrom decimal import Decimal\n\ns = 0.0\nfor i in range(10):\n    s += 0.1\nprint(s)                                  # 0.9999999999999999\nprint(math.isclose(s, 1.0))               # True  (correction 1 : tolérance)\n\nd = Decimal(\"0\")\nfor i in range(10):\n    d += Decimal(\"0.1\")\nprint(d, d == 1)                          # 1.0 True  (correction 2 : décimal exact)",
+     "code_en": "import math\nfrom decimal import Decimal\n\ns = 0.0\nfor i in range(10):\n    s += 0.1\nprint(s)                                  # 0.9999999999999999\nprint(math.isclose(s, 1.0))               # True  (fix 1: tolerance)\n\nd = Decimal(\"0\")\nfor i in range(10):\n    d += Decimal(\"0.1\")\nprint(d, d == 1)                          # 1.0 True  (fix 2: exact decimal)"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une troisième voie consiste à compter en unités entières (par exemple des dixièmes : `s = 10`) et à ne diviser qu’à l’affichage.",
+      "en": "A third way is to count in whole units (for example tenths: `s = 10`) and divide only for display."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une variable est un nom lié à un objet par `=` ; `y = x` ajoute une étiquette, elle ne copie pas.",
+     "en": "A variable is a name bound to an object by `=`; `y = x` adds a label, it does not copy."
+    },
+    {
+     "fr": "Les noms sont sensibles à la casse, ne commencent pas par un chiffre et suivent le `snake_case`.",
+     "en": "Names are case sensitive, do not start with a digit and follow `snake_case`."
+    },
+    {
+     "fr": "Les types de base sont `int`, `float`, `str`, `bool` et `None` ; `type()` donne le type d’un objet.",
+     "en": "The basic types are `int`, `float`, `str`, `bool` and `None`; `type()` gives the type of an object."
+    },
+    {
+     "fr": "Les conversions sont explicites : `int(\"12 FCFA\")` lève une `ValueError`, et `\"5\" + 3` lève une `TypeError`.",
+     "en": "Conversions are explicit: `int(\"12 FCFA\")` raises a `ValueError`, and `\"5\" + 3` raises a `TypeError`."
+    },
+    {
+     "fr": "`/` renvoie toujours un flottant ; `//` donne le quotient entier (arrondi vers le bas) et `%` le reste.",
+     "en": "`/` always returns a float; `//` gives the whole quotient (rounded down) and `%` the remainder."
+    },
+    {
+     "fr": "La priorité est `**`, puis `* / // %`, puis `+ -`, puis les comparaisons, `not`, `and`, `or` ; les parenthèses lèvent le doute.",
+     "en": "Precedence is `**`, then `* / // %`, then `+ -`, then comparisons, `not`, `and`, `or`; parentheses remove doubt."
+    },
+    {
+     "fr": "Les comparaisons et `and`, `or`, `not` produisent un booléen ; on ne compare pas des flottants avec `==` (utilisez `round`, `math.isclose` ou `decimal`).",
+     "en": "Comparisons and `and`, `or`, `not` produce a boolean; do not compare floats with `==` (use `round`, `math.isclose` or `decimal`)."
+    },
+    {
+     "fr": "`a, b = b, a` échange deux valeurs ; le type appartient à l’objet, pas au nom (typage dynamique).",
+     "en": "`a, b = b, a` swaps two values; the type belongs to the object, not the name (dynamic typing)."
+    }
+   ]
+  }
+ ]
+}

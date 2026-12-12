@@ -1,0 +1,652 @@
+@fr
+::objectives
+- Écrire une structure `if` / `elif` / `else` correcte (deux-points, bloc indenté, une seule branche exécutée)
+- Construire des expressions booléennes avec comparaisons, `and`, `or`, `not` et expliquer l’évaluation paresseuse (court-circuit)
+- Prévoir les valeurs « vraies » et « fausses » d’un objet (`0`, `''`, `[]`, `None`)
+- Choisir entre conditions imbriquées et chaîne d’`elif`, puis utiliser comparaisons chaînées, `in`, `not in`, `is`, `is not`
+- Écrire une expression conditionnelle et une instruction `match` / `case`
+- Repérer les erreurs classiques (`=` pour `==`, flottants, branches qui se chevauchent) et valider une condition par les cas limites et une table de vérité
+
+::h if / elif / else : faire un choix
+::p
+Un programme qui exécute toujours les mêmes lignes est peu utile. Une **condition** permet de choisir quoi faire selon la situation. Python l’exprime avec `if`, suivi d’une expression booléenne, d’un **deux-points** et d’un **bloc indenté** (4 espaces). Les branches `elif` (« sinon si ») ajoutent des cas, et `else` récupère tout le reste.
+::def Condition
+Expression dont la valeur, vraie ou fausse, décide si un bloc d’instructions s’exécute.
+::p
+La règle essentielle : Python teste les conditions **dans l’ordre**, exécute le bloc de la **première** qui est vraie, puis saute tout le reste. Une seule branche s’exécute au plus ; `else`, facultatif, s’exécute si aucune condition n’était vraie.
+::diagram Organigramme d’un if / elif / else
+flowchart TB
+  S(["Début"]) --> C1{"note >= 16 ?"}
+  C1 -->|"oui"| B1["mention = Très bien"]
+  C1 -->|"non"| C2{"note >= 10 ?"}
+  C2 -->|"oui"| B2["mention = Passable"]
+  C2 -->|"non"| B3["else : mention = Insuffisant"]
+  B1 --> F(["Suite du programme"])
+  B2 --> F
+  B3 --> F
+::code python | Une mention selon la note sur 20
+def mention(note):
+    if note >= 16:
+        return "Très bien"
+    elif note >= 14:
+        return "Bien"
+    elif note >= 10:
+        return "Passable"
+    else:
+        return "Insuffisant"
+
+print(mention(17), mention(12), mention(9.99))   # Très bien Passable Insuffisant
+::note
+Oublier le deux-points ou mal indenter le bloc donne une `SyntaxError` ou une `IndentationError`. Contrairement à d’autres langages, l’indentation fait partie de la syntaxe : c’est elle qui délimite le bloc.
+::h Expressions booléennes et court-circuit
+::p
+Une condition est une expression qui produit un booléen : comparaisons (`==`, `!=`, `<`, `<=`, `>`, `>=`) combinées avec `and`, `or` et `not`. Voici leurs tables de vérité, où `V` signifie vrai et `F` faux.
+::code text | Tables de vérité de and, or et not
+A  B  | A and B | A or B        A | not A
+V  V  |    V    |   V           V |   F
+V  F  |    F    |   V           F |   V
+F  V  |    F    |   V
+F  F  |    F    |   F
+::p
+Python évalue les opérandes de gauche à droite et **s’arrête dès que le résultat est connu**. C’est le **court-circuit**. Avec `A and B`, si `A` est faux, le résultat est faux quoi que vaille `B` : `B` n’est jamais évalué. Avec `A or B`, si `A` est vrai, `B` est ignoré. Ce n’est pas une subtilité : on s’en sert pour se protéger d’une erreur, comme dans `x != 0 and 10 / x > 2`, qui ne divise jamais par zéro.
+::def Évaluation paresseuse (court-circuit)
+Principe selon lequel un opérateur logique n’évalue son second opérande que si le premier ne suffit pas à déterminer le résultat. Le résultat de `and` ou de `or` est d’ailleurs l’un des deux **opérandes**, pas forcément un booléen.
+::diagram Court-circuit de and et de or
+flowchart LR
+  subgraph AND["A and B"]
+    a1{"A est faux ?"} -->|"oui"| ra["résultat : A<br/>B jamais évalué"]
+    a1 -->|"non"| eb["évaluer B"] --> rb["résultat : B"]
+  end
+  subgraph OR["A or B"]
+    o1{"A est vrai ?"} -->|"oui"| ro["résultat : A<br/>B jamais évalué"]
+    o1 -->|"non"| ob["évaluer B"] --> rob["résultat : B"]
+  end
+::code python | Le court-circuit en action
+x = 0
+print(x != 0 and 10 / x > 2)       # False  (aucune division par zéro)
+
+def f():
+    print("f appelée")
+    return True
+
+print(False and f())               # False  (f n'est pas appelée)
+print(True and f())                # f appelée, puis True
+print(True or f())                 # True   (f n'est pas appelée)
+print("" or "Anonyme", 0 and 5, 3 and 5)   # Anonyme 0 5
+::h Valeurs « vraies » et « fausses »
+::p
+Dans un `if`, Python n’exige pas un booléen : il convertit n’importe quel objet comme le ferait `bool()`. Sont **faux** : `0`, `0.0`, la chaîne vide `''`, les conteneurs vides (`[]`, `()`, `{}`) et `None`. **Tout le reste est vrai**, y compris `' '` (un espace), `'0'`, `'False'` et `[0]`.
+::def Truthy / falsy
+Un objet est dit « truthy » (vrai) ou « falsy » (faux) selon le résultat de `bool(objet)` lorsqu’il est utilisé comme condition.
+::code python | Tester qu’une liste ou un texte est vide
+liste = []
+if not liste:
+    print("liste vide")        # liste vide
+
+nom = ""
+print(nom or "Anonyme")        # Anonyme (valeur par défaut)
+print(bool(" "), bool("0"), bool([0]))   # True True True
+::note
+Ne confondez pas « faux » et « égal à `False` » : `0 == False` est vrai, mais `[] == False` ne l’est pas, alors que `bool([])` est `False`. Pour savoir si une variable vaut `None`, écrivez `is None`, jamais `== 0` ou `not x` : `0` et `''` sont aussi « faux ».
+::h Conditions imbriquées ou chaîne d’elif
+::p
+On peut placer un `if` dans un autre. C’est parfois naturel, mais l’imbrication creuse l’indentation et complique la lecture. Quand les cas sont **exclusifs**, une chaîne d’`elif` à plat est plus claire. Quand une seconde question n’a de sens que si la première est vraie, l’imbrication ou un `and` est justifié.
+::code python | Même règle, deux écritures (tarif de transport)
+def tarif_imbrique(age, etudiant):
+    if age < 12:
+        return 0
+    else:
+        if etudiant:
+            return 500
+        else:
+            return 1000
+
+def tarif_plat(age, etudiant):
+    if age < 12:
+        return 0
+    elif etudiant:
+        return 500
+    return 1000
+
+print(tarif_plat(10, False), tarif_plat(20, True), tarif_plat(30, False))   # 0 500 1000
+::p
+Les deux versions donnent les mêmes résultats ; la seconde utilise un « retour anticipé » : on traite les cas particuliers d’abord et on laisse le cas général pour la fin. Règle pratique : si vous dépassez deux niveaux d’indentation, cherchez à aplatir.
+::h Comparaisons chaînées, in et is
+::p
+Python permet d’écrire une condition d’intervalle comme en mathématiques : `0 <= x < 10` équivaut à `0 <= x and x < 10`, avec `x` évalué une seule fois. L’opérateur `in` teste l’appartenance à une chaîne, une liste, un dictionnaire (clés) ou un ensemble ; `not in` est son contraire.
+::p
+L’opérateur `is` ne compare pas des valeurs mais des **identités** : « est-ce le même objet ? ». On l’emploie pour `None` (`x is None`, `x is not None`). Pour comparer des valeurs, utilisez `==`.
+::code python | Intervalle, appartenance, identité
+x = 7
+print(0 <= x < 10, 10 <= x < 20)          # True False
+print("a" in "banane", 3 in [1, 2, 3])    # True True
+print("z" not in "banane")                # True
+
+a = [1, 2]; b = [1, 2]; c = a
+print(a == b, a is b, a is c)             # True False True
+v = None
+print(v is None, v is not None)           # True False
+::h Expression conditionnelle
+::p
+Quand on veut seulement **choisir une valeur** parmi deux, on évite quatre lignes avec l’expression conditionnelle : `valeur_si_vrai if condition else valeur_si_faux`. C’est une expression, donc elle peut figurer dans une affectation, un `print` ou un `return`. Réservez-la aux cas simples ; au-delà de deux issues, préférez `if` / `elif`.
+::code python | Choisir une valeur en une ligne
+age = 17
+statut = "majeur" if age >= 18 else "mineur"
+print(statut)                              # mineur
+n = 5
+print("pair" if n % 2 == 0 else "impair")  # impair
+::h match / case (Python 3.10 et plus)
+::p
+L’instruction **`match`** compare une valeur à des **motifs** (`case`) et exécute le premier qui convient. Elle ne se limite pas à l’égalité : un motif peut décrire la **forme** de la valeur (une liste de trois éléments, un couple dont le premier vaut 0) et en extraire des morceaux dans des variables. Elle exige Python 3.10 ou plus récent.
+::list
+- `case 200:` : motif littéral.
+- `case 404 | 410:` : plusieurs valeurs possibles (`|` signifie « ou »).
+- `case ["aller", direction]:` : liste de deux éléments dont le premier est `"aller"` ; le second est capturé dans `direction`.
+- `case int(c) if 500 <= c < 600:` : motif de type avec une **garde** (`if`).
+- `case _:` : joker, correspond à tout (équivalent d’un `else`).
+::example Interpréter les commandes d’un petit jeu
+::p
+Un jeu d’aventure reçoit des phrases tapées par le joueur. On découpe la phrase en mots avec `split()` puis on fait correspondre la liste obtenue.
+::code python
+def executer(commande):
+    match commande.split():
+        case ["quitter"]:
+            return "Au revoir"
+        case ["aller", direction]:
+            return "Direction : " + direction
+        case ["prendre", objet, quantite]:
+            return f"Prendre {quantite} x {objet}"
+        case []:
+            return "Commande vide"
+        case _:
+            return "Commande inconnue"
+
+print(executer("aller nord"))      # Direction : nord
+print(executer("prendre cle 2"))   # Prendre 2 x cle
+print(executer(""))                # Commande vide
+print(executer("danser vite"))     # Commande inconnue
+::p
+Chaque `case` décrit une forme précise. `"aller nord"` donne `["aller", "nord"]`, qui convient au deuxième motif avec `direction = "nord"`. `"danser vite"` donne deux mots mais aucun motif ne commence par `"danser"` : le joker `_` répond. Avec une chaîne de `elif` et des tests sur `len()`, le même code serait nettement plus long.
+::end
+::h Erreurs classiques
+::list
+- **`=` au lieu de `==`** : `if x = 5:` est une `SyntaxError` (Python signale « Maybe you meant '==' »). Un seul `=` affecte, deux `==` comparent.
+- **Flottants comparés avec `==`** : `0.1 + 0.2 == 0.3` est faux. Comparez avec une tolérance (`abs(a - b) < 1e-9`, `math.isclose`).
+- **Branches qui se chevauchent** : l’ordre des `elif` compte, car la première condition vraie gagne.
+- **Test sur `None` ou sur le vide mal choisi** : `if not x` traite `0` comme « absent ».
+::code python | Branches qui se chevauchent : un bug silencieux
+def mention_bug(note):
+    if note >= 10:
+        return "Passable"
+    elif note >= 14:
+        return "Bien"       # jamais atteint
+    elif note >= 16:
+        return "Très bien"  # jamais atteint
+    else:
+        return "Insuffisant"
+
+print(mention_bug(17))   # Passable (au lieu de Très bien)
+::p
+Le programme ne plante pas : il donne simplement une mauvaise réponse, ce qui est plus dangereux. Règle : testez d’abord le cas le plus **restrictif** (`>= 16`), puis les cas plus larges.
+::h Valider une condition : cas limites et table de vérité
+::p
+Une condition se valide en la **testant**, pas en la relisant. Pour chaque seuil, essayez la valeur juste en dessous, la valeur exacte et la valeur juste au-dessus ; ajoutez les valeurs absurdes (note négative, supérieure à 20). Ce sont les **cas limites**, source de la plupart des erreurs de décision.
+::diagram Arbre de décision de la mention, avec ses seuils
+flowchart TB
+  N{"0 <= note <= 20 ?"} -->|"non"| E["note invalide"]
+  N -->|"oui"| A{"note >= 14 ?"}
+  A -->|"oui"| B{"note >= 16 ?"}
+  B -->|"oui"| TB1["Très bien"]
+  B -->|"non"| BI["Bien : 14 à 15.99"]
+  A -->|"non"| C{"note >= 10 ?"}
+  C -->|"oui"| PA["Passable : 10 à 13.99"]
+  C -->|"non"| IN["Insuffisant : moins de 10"]
+::p
+Pour une condition composée, la **table de vérité** liste toutes les combinaisons d’entrées et le résultat attendu. Avec `n` conditions simples, il y a `2` puissance `n` lignes : 4 pour deux conditions, 8 pour trois. On peut même laisser Python l’énumérer.
+::code python | Énumérer une table de vérité
+from itertools import product
+
+for a, b in product([True, False], repeat=2):
+    print(a, b, "|", a and b, a or b)
+# True True | True True
+# True False | False True
+# False True | False True
+# False False | False False
+::example Un bonus de recharge, avec ses cas limites
+::p
+Un opérateur offre un bonus de 20 % pour une recharge d’au moins 5000 FCFA, 10 % à partir de 1000 FCFA, rien en dessous. On écrit la règle, puis on teste les valeurs autour de chaque seuil.
+::code python
+def bonus(recharge):
+    if recharge >= 5000:
+        taux = 20
+    elif recharge >= 1000:
+        taux = 10
+    else:
+        taux = 0
+    return recharge * taux / 100
+
+for r in (500, 999, 1000, 4999, 5000):
+    print(r, bonus(r))
+# 500 0.0
+# 999 0.0
+# 1000 100.0
+# 4999 499.9
+# 5000 1000.0
+::p
+Les seuils 1000 et 5000 sont testés avec la valeur juste en dessous (999, 4999) et la valeur exacte : le choix de `>=` plutôt que `>` est ainsi vérifié. Un client qui recharge exactement 5000 FCFA obtient bien 1000 FCFA de bonus.
+::end
+::exercise 1
+Écrivez un programme qui, pour un nombre `n`, affiche `positif`, `négatif` ou `nul`.
+::hint
+Trois cas exclusifs : `if`, `elif`, `else`.
+::solution
+::code python
+def signe(n):
+    if n > 0:
+        return "positif"
+    elif n < 0:
+        return "négatif"
+    else:
+        return "nul"
+
+print(signe(5), signe(-2), signe(0))   # positif négatif nul
+::p
+Le `else` traite le cas restant, donc `n == 0`. Inutile de le retester.
+::end
+::exercise 1
+Sans exécuter, donnez `bool(...)` de chaque valeur : `0`, `0.0`, `""`, `" "`, `"0"`, `[]`, `[0]`, `None`, `-1`.
+::hint
+Les valeurs fausses sont : zéro, texte vide, conteneur vide, `None`.
+::solution
+::code text
+0      -> False        " "   -> True  (un espace n'est pas vide)
+0.0    -> False        "0"   -> True  (texte non vide)
+""     -> False        [0]   -> True  (liste non vide)
+[]     -> False        -1    -> True  (non nul)
+None   -> False
+::p
+Seuls `0`, `0.0`, `""`, `[]` et `None` sont faux dans cette liste.
+::end
+::exercise 2
+Une année est bissextile si elle est divisible par 4, sauf si elle est divisible par 100, à moins qu’elle ne soit divisible par 400. Écrivez `bissextile(a)` puis testez 1900, 2000, 2024 et 2026.
+::hint
+Transformez la règle en `a % 4 == 0 and (… or …)`.
+::hint
+« Sauf si divisible par 100, à moins que divisible par 400 » : `a % 100 != 0 or a % 400 == 0`.
+::solution
+::code python
+def bissextile(a):
+    return a % 4 == 0 and (a % 100 != 0 or a % 400 == 0)
+
+print([(a, bissextile(a)) for a in (1900, 2000, 2024, 2026)])
+# [(1900, False), (2000, True), (2024, True), (2026, False)]
+::p
+1900 est divisible par 4 et par 100 mais pas par 400 : non bissextile. 2000 est divisible par 400 : bissextile. Les parenthèses sont indispensables, car `and` passe avant `or`.
+::end
+::exercise 2
+Montrez avec une table de vérité que `not (A and B)` est équivalent à `(not A) or (not B)` (loi de De Morgan). Écrivez ensuite un script qui le vérifie.
+::hint
+Quatre lignes : (V, V), (V, F), (F, V), (F, F). Calculez les deux colonnes.
+::solution
+::code text
+A  B | A and B | not (A and B) | not A | not B | (not A) or (not B)
+V  V |    V    |       F       |   F   |   F   |         F
+V  F |    F    |       V       |   F   |   V   |         V
+F  V |    F    |       V       |   V   |   F   |         V
+F  F |    F    |       V       |   V   |   V   |         V
+::p
+Les colonnes 3 et 6 sont identiques sur les quatre lignes : les deux expressions sont équivalentes. Vérification par programme :
+::code python
+from itertools import product
+
+print(all((not (a and b)) == ((not a) or (not b))
+          for a, b in product([True, False], repeat=2)))   # True
+::end
+::exercise 3
+Cette fonction doit renvoyer la mention. Pourquoi `mention_bug(17)` renvoie-t-il `Passable` ? Corrigez-la, puis proposez une liste de dix valeurs de test qui couvre tous les seuils et les valeurs invalides.
+::code python
+def mention_bug(note):
+    if note >= 10:
+        return "Passable"
+    elif note >= 14:
+        return "Bien"
+    elif note >= 16:
+        return "Très bien"
+    else:
+        return "Insuffisant"
+::hint
+Que se passe-t-il pour 17 dès la première condition ?
+::hint
+Il faut tester d’abord le seuil le plus élevé.
+::solution
+::p
+`17 >= 10` est vrai : la première branche s’exécute et Python ne regarde jamais les suivantes. Il faut inverser l’ordre et rejeter les notes hors de l’intervalle 0 à 20.
+::code python
+def mention(note):
+    if not 0 <= note <= 20:
+        return "invalide"
+    if note >= 16:
+        return "Très bien"
+    if note >= 14:
+        return "Bien"
+    if note >= 10:
+        return "Passable"
+    return "Insuffisant"
+
+tests = [(-1, "invalide"), (0, "Insuffisant"), (9.99, "Insuffisant"),
+         (10, "Passable"), (13.99, "Passable"), (14, "Bien"),
+         (15.99, "Bien"), (16, "Très bien"), (20, "Très bien"),
+         (21, "invalide")]
+print(all(mention(n) == attendu for n, attendu in tests))   # True
+::p
+Les tests contiennent les valeurs extrêmes (0 et 20), les seuils (10, 14, 16), les valeurs juste en dessous (9.99, 13.99, 15.99) et les valeurs hors intervalle (-1, 21).
+::end
+::recap
+- `if` / `elif` / `else` : deux-points, bloc indenté, et **une seule** branche exécutée (la première condition vraie).
+- `and`, `or` et `not` combinent des booléens ; `and` et `or` court-circuitent et peuvent protéger d’une erreur.
+- Sont faux : `0`, `0.0`, `''`, `[]`, `()`, `{}` et `None` ; tout le reste est vrai.
+- À plat avec `elif` quand les cas sont exclusifs ; imbriquer seulement si la seconde question dépend de la première.
+- `0 <= x < 10` est une comparaison chaînée ; `in` teste l’appartenance, `is None` teste l’identité.
+- `a if cond else b` choisit une valeur ; `match` / `case` (Python 3.10+) choisit selon la forme d’une valeur.
+- Erreurs classiques : `=` pour `==`, flottants comparés avec `==`, branches qui se chevauchent (le plus restrictif d’abord).
+- Validez par les cas limites (sous le seuil, au seuil, au-dessus) et par une table de vérité.
+
+@en
+::objectives
+- Write a correct `if` / `elif` / `else` structure (colon, indented block, a single branch executed)
+- Build boolean expressions with comparisons, `and`, `or`, `not` and explain lazy evaluation (short-circuit)
+- Predict the truthy and falsy values of an object (`0`, `''`, `[]`, `None`)
+- Choose between nested conditions and an `elif` chain, then use chained comparisons, `in`, `not in`, `is`, `is not`
+- Write a conditional expression and a `match` / `case` statement
+- Spot the classic mistakes (`=` for `==`, floats, overlapping branches) and validate a condition with edge cases and a truth table
+
+::h if / elif / else: making a choice
+::p
+A program that always runs the same lines is not very useful. A **condition** lets it choose what to do depending on the situation. Python expresses it with `if`, followed by a boolean expression, a **colon** and an **indented block** (4 spaces). `elif` branches (“else if”) add cases, and `else` catches everything left.
+::def Condition
+An expression whose value, true or false, decides whether a block of statements runs.
+::p
+The essential rule: Python tests the conditions **in order**, runs the block of the **first** one that is true, then skips all the rest. At most one branch runs; `else`, which is optional, runs if no condition was true.
+::diagram Flowchart of an if / elif / else
+flowchart TB
+  S(["Start"]) --> C1{"note >= 16 ?"}
+  C1 -->|"yes"| B1["mention = Excellent"]
+  C1 -->|"no"| C2{"note >= 10 ?"}
+  C2 -->|"yes"| B2["mention = Pass"]
+  C2 -->|"no"| B3["else: mention = Fail"]
+  B1 --> F(["Rest of the program"])
+  B2 --> F
+  B3 --> F
+::code python | A grade label from a mark out of 20
+def mention(note):
+    if note >= 16:
+        return "Excellent"
+    elif note >= 14:
+        return "Good"
+    elif note >= 10:
+        return "Pass"
+    else:
+        return "Fail"
+
+print(mention(17), mention(12), mention(9.99))   # Excellent Pass Fail
+::note
+Forgetting the colon or mis-indenting the block gives a `SyntaxError` or an `IndentationError`. Unlike some other languages, indentation is part of the syntax: it is what delimits the block.
+::h Boolean expressions and short-circuit
+::p
+A condition is an expression that produces a boolean: comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`) combined with `and`, `or` and `not`. Here are their truth tables, where `T` means true and `F` false.
+::code text | Truth tables for and, or and not
+A  B  | A and B | A or B        A | not A
+T  T  |    T    |   T           T |   F
+T  F  |    F    |   T           F |   T
+F  T  |    F    |   T
+F  F  |    F    |   F
+::p
+Python evaluates the operands from left to right and **stops as soon as the result is known**. This is **short-circuit** evaluation. With `A and B`, if `A` is false the result is false whatever `B` is: `B` is never evaluated. With `A or B`, if `A` is true, `B` is ignored. This is not a subtlety: it is used to guard against an error, as in `x != 0 and 10 / x > 2`, which never divides by zero.
+::def Lazy evaluation (short-circuit)
+The principle that a logical operator evaluates its second operand only if the first is not enough to determine the result. The result of `and` or `or` is in fact one of the two **operands**, not necessarily a boolean.
+::diagram Short-circuit of and and or
+flowchart LR
+  subgraph AND["A and B"]
+    a1{"A is false?"} -->|"yes"| ra["result: A<br/>B never evaluated"]
+    a1 -->|"no"| eb["evaluate B"] --> rb["result: B"]
+  end
+  subgraph OR["A or B"]
+    o1{"A is true?"} -->|"yes"| ro["result: A<br/>B never evaluated"]
+    o1 -->|"no"| ob["evaluate B"] --> rob["result: B"]
+  end
+::code python | Short-circuit in action
+x = 0
+print(x != 0 and 10 / x > 2)       # False  (no division by zero)
+
+def f():
+    print("f called")
+    return True
+
+print(False and f())               # False  (f is not called)
+print(True and f())                # f called, then True
+print(True or f())                 # True   (f is not called)
+print("" or "Anonymous", 0 and 5, 3 and 5)   # Anonymous 0 5
+::h Truthy and falsy values
+::p
+In an `if`, Python does not require a boolean: it converts any object as `bool()` would. The following are **false**: `0`, `0.0`, the empty string `''`, empty containers (`[]`, `()`, `{}`) and `None`. **Everything else is true**, including `' '` (a space), `'0'`, `'False'` and `[0]`.
+::def Truthy / falsy
+An object is called “truthy” or “falsy” according to the result of `bool(object)` when it is used as a condition.
+::code python | Testing that a list or a text is empty
+liste = []
+if not liste:
+    print("empty list")        # empty list
+
+nom = ""
+print(nom or "Anonymous")      # Anonymous (default value)
+print(bool(" "), bool("0"), bool([0]))   # True True True
+::note
+Do not confuse “falsy” with “equal to `False`”: `0 == False` is true, but `[] == False` is not, even though `bool([])` is `False`. To know whether a variable is `None`, write `is None`, never `== 0` or `not x`: `0` and `''` are also “falsy”.
+::h Nested conditions or an elif chain
+::p
+You can put an `if` inside another one. It is sometimes natural, but nesting deepens the indentation and makes reading harder. When the cases are **mutually exclusive**, a flat `elif` chain is clearer. When a second question only makes sense if the first is true, nesting or an `and` is justified.
+::code python | Same rule, two ways of writing it (transport fare)
+=
+::p
+Both versions give the same results; the second uses an “early return”: special cases are handled first and the general case is left for the end. Rule of thumb: if you go beyond two levels of indentation, try to flatten.
+::h Chained comparisons, in and is
+::p
+Python lets you write a range condition as in mathematics: `0 <= x < 10` is equivalent to `0 <= x and x < 10`, with `x` evaluated only once. The `in` operator tests membership of a string, a list, a dictionary (keys) or a set; `not in` is its opposite.
+::p
+The `is` operator does not compare values but **identities**: “is it the same object?”. Use it for `None` (`x is None`, `x is not None`). To compare values, use `==`.
+::code python | Range, membership, identity
+=
+::h Conditional expression
+::p
+When you only want to **pick a value** between two, avoid four lines with the conditional expression: `value_if_true if condition else value_if_false`. It is an expression, so it can appear in an assignment, a `print` or a `return`. Keep it for simple cases; beyond two outcomes, prefer `if` / `elif`.
+::code python | Picking a value in one line
+age = 17
+statut = "adult" if age >= 18 else "minor"
+print(statut)                              # minor
+n = 5
+print("even" if n % 2 == 0 else "odd")     # odd
+::h match / case (Python 3.10 and later)
+::p
+The **`match`** statement compares a value to **patterns** (`case`) and runs the first one that fits. It is not limited to equality: a pattern can describe the **shape** of the value (a list of three items, a pair whose first element is 0) and extract pieces into variables. It requires Python 3.10 or newer.
+::list
+- `case 200:` : a literal pattern.
+- `case 404 | 410:` : several possible values (`|` means “or”).
+- `case ["go", direction]:` : a list of two items whose first is `"go"`; the second is captured into `direction`.
+- `case int(c) if 500 <= c < 600:` : a type pattern with a **guard** (`if`).
+- `case _:` : wildcard, matches anything (the equivalent of an `else`).
+::example Interpreting the commands of a small game
+::p
+An adventure game receives sentences typed by the player. We cut the sentence into words with `split()` and then match the resulting list.
+::code python
+def executer(commande):
+    match commande.split():
+        case ["quit"]:
+            return "Goodbye"
+        case ["go", direction]:
+            return "Direction: " + direction
+        case ["take", objet, quantite]:
+            return f"Take {quantite} x {objet}"
+        case []:
+            return "Empty command"
+        case _:
+            return "Unknown command"
+
+print(executer("go north"))        # Direction: north
+print(executer("take key 2"))      # Take 2 x key
+print(executer(""))                # Empty command
+print(executer("dance fast"))      # Unknown command
+::p
+Each `case` describes a precise shape. `"go north"` gives `["go", "north"]`, which fits the second pattern with `direction = "north"`. `"dance fast"` gives two words but no pattern starts with `"dance"`: the wildcard `_` answers. With an `elif` chain and tests on `len()`, the same code would be much longer.
+::end
+::h Classic mistakes
+::list
+- **`=` instead of `==`**: `if x = 5:` is a `SyntaxError` (Python hints “Maybe you meant '=='”). One `=` assigns, two `==` compare.
+- **Floats compared with `==`**: `0.1 + 0.2 == 0.3` is false. Compare with a tolerance (`abs(a - b) < 1e-9`, `math.isclose`).
+- **Overlapping branches**: the order of the `elif`s matters, because the first true condition wins.
+- **A badly chosen test on `None` or on emptiness**: `if not x` treats `0` as “absent”.
+::code python | Overlapping branches: a silent bug
+def mention_bug(note):
+    if note >= 10:
+        return "Pass"
+    elif note >= 14:
+        return "Good"       # never reached
+    elif note >= 16:
+        return "Excellent"  # never reached
+    else:
+        return "Fail"
+
+print(mention_bug(17))   # Pass (instead of Excellent)
+::p
+The program does not crash: it simply gives a wrong answer, which is more dangerous. Rule: test the most **restrictive** case first (`>= 16`), then the wider ones.
+::h Validating a condition: edge cases and truth table
+::p
+A condition is validated by **testing** it, not by rereading it. For each threshold, try the value just below, the exact value and the value just above; add absurd values (negative mark, mark above 20). These are the **edge cases**, the source of most decision errors.
+::diagram Decision tree of the grade label, with its thresholds
+flowchart TB
+  N{"0 <= note <= 20 ?"} -->|"no"| E["invalid mark"]
+  N -->|"yes"| A{"note >= 14 ?"}
+  A -->|"yes"| B{"note >= 16 ?"}
+  B -->|"yes"| TB1["Excellent"]
+  B -->|"no"| BI["Good: 14 to 15.99"]
+  A -->|"no"| C{"note >= 10 ?"}
+  C -->|"yes"| PA["Pass: 10 to 13.99"]
+  C -->|"no"| IN["Fail: below 10"]
+::p
+For a compound condition, the **truth table** lists every combination of inputs and the expected result. With `n` simple conditions there are `2` to the power `n` rows: 4 for two conditions, 8 for three. You can even let Python enumerate it.
+::code python | Enumerating a truth table
+=
+::example A top-up bonus, with its edge cases
+::p
+An operator offers a 20% bonus for a top-up of at least 5000 FCFA, 10% from 1000 FCFA, nothing below. We write the rule, then test the values around each threshold.
+::code python
+=
+::p
+The thresholds 1000 and 5000 are tested with the value just below (999, 4999) and the exact value: the choice of `>=` rather than `>` is thus checked. A customer who tops up exactly 5000 FCFA does get a 1000 FCFA bonus.
+::end
+::exercise 1
+Write a program that, for a number `n`, prints `positive`, `negative` or `zero`.
+::hint
+Three mutually exclusive cases: `if`, `elif`, `else`.
+::solution
+::code python
+def signe(n):
+    if n > 0:
+        return "positive"
+    elif n < 0:
+        return "negative"
+    else:
+        return "zero"
+
+print(signe(5), signe(-2), signe(0))   # positive negative zero
+::p
+The `else` handles the remaining case, so `n == 0`. There is no need to test it again.
+::end
+::exercise 1
+Without running anything, give `bool(...)` of each value: `0`, `0.0`, `""`, `" "`, `"0"`, `[]`, `[0]`, `None`, `-1`.
+::hint
+The false values are: zero, empty text, empty container, `None`.
+::solution
+::code text
+0      -> False        " "   -> True  (a space is not empty)
+0.0    -> False        "0"   -> True  (non-empty text)
+""     -> False        [0]   -> True  (non-empty list)
+[]     -> False        -1    -> True  (non-zero)
+None   -> False
+::p
+Only `0`, `0.0`, `""`, `[]` and `None` are false in this list.
+::end
+::exercise 2
+A year is a leap year if it is divisible by 4, except if it is divisible by 100, unless it is divisible by 400. Write `bissextile(a)` then test 1900, 2000, 2024 and 2026.
+::hint
+Turn the rule into `a % 4 == 0 and (… or …)`.
+::hint
+“Except if divisible by 100, unless divisible by 400”: `a % 100 != 0 or a % 400 == 0`.
+::solution
+::code python
+=
+::p
+1900 is divisible by 4 and by 100 but not by 400: not a leap year. 2000 is divisible by 400: a leap year. The parentheses are essential, because `and` comes before `or`.
+::end
+::exercise 2
+Show with a truth table that `not (A and B)` is equivalent to `(not A) or (not B)` (De Morgan’s law). Then write a script that checks it.
+::hint
+Four rows: (T, T), (T, F), (F, T), (F, F). Compute the two columns.
+::solution
+::code text
+A  B | A and B | not (A and B) | not A | not B | (not A) or (not B)
+T  T |    T    |       F       |   F   |   F   |         F
+T  F |    F    |       T       |   F   |   T   |         T
+F  T |    F    |       T       |   T   |   F   |         T
+F  F |    F    |       T       |   T   |   T   |         T
+::p
+Columns 3 and 6 are identical on the four rows: the two expressions are equivalent. Check by program:
+::code python
+=
+::end
+::exercise 3
+This function is meant to return the grade label. Why does `mention_bug(17)` return `Pass`? Fix it, then propose a list of ten test values that covers every threshold and the invalid values.
+::code python
+def mention_bug(note):
+    if note >= 10:
+        return "Pass"
+    elif note >= 14:
+        return "Good"
+    elif note >= 16:
+        return "Excellent"
+    else:
+        return "Fail"
+::hint
+What happens for 17 at the very first condition?
+::hint
+The highest threshold has to be tested first.
+::solution
+::p
+`17 >= 10` is true: the first branch runs and Python never looks at the following ones. You must reverse the order and reject marks outside the 0 to 20 range.
+::code python
+def mention(note):
+    if not 0 <= note <= 20:
+        return "invalid"
+    if note >= 16:
+        return "Excellent"
+    if note >= 14:
+        return "Good"
+    if note >= 10:
+        return "Pass"
+    return "Fail"
+
+tests = [(-1, "invalid"), (0, "Fail"), (9.99, "Fail"),
+         (10, "Pass"), (13.99, "Pass"), (14, "Good"),
+         (15.99, "Good"), (16, "Excellent"), (20, "Excellent"),
+         (21, "invalid")]
+print(all(mention(n) == expected for n, expected in tests))   # True
+::p
+The tests contain the extreme values (0 and 20), the thresholds (10, 14, 16), the values just below (9.99, 13.99, 15.99) and the values out of range (-1, 21).
+::end
+::recap
+- `if` / `elif` / `else`: colon, indented block, and **a single** branch executed (the first true condition).
+- `and`, `or` and `not` combine booleans; `and` and `or` short-circuit and can guard against an error.
+- These are false: `0`, `0.0`, `''`, `[]`, `()`, `{}` and `None`; everything else is true.
+- Flat with `elif` when cases are exclusive; nest only if the second question depends on the first.
+- `0 <= x < 10` is a chained comparison; `in` tests membership, `is None` tests identity.
+- `a if cond else b` picks a value; `match` / `case` (Python 3.10+) chooses according to the shape of a value.
+- Classic mistakes: `=` for `==`, floats compared with `==`, overlapping branches (most restrictive first).
+- Validate with edge cases (below the threshold, at it, above it) and with a truth table.

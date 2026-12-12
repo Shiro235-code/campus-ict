@@ -1,0 +1,219 @@
+{
+ "objectives": [
+  {
+   "fr": "Identifier entités, propriétés et identifiants",
+   "en": "Identify entities, properties and identifiers"
+  },
+  {
+   "fr": "Représenter une association avec ses cardinalités",
+   "en": "Represent an association with its cardinalities"
+  },
+  {
+   "fr": "Construire un MCD à partir d’un énoncé",
+   "en": "Build a conceptual data model from a statement"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les trois briques du MCD",
+    "en": "The three building blocks of the ERD"
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Entité",
+    "en": "Entity"
+   },
+   "text": {
+    "fr": "un objet du domaine dont on garde des informations (CLIENT, COMMANDE). Elle est décrite par des **propriétés** ; l’une d’elles, soulignée, est son **identifiant**.",
+    "en": "a domain object about which we keep information (CLIENT, ORDER). It is described by **properties**; one of them, underlined, is its **identifier**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Association",
+    "en": "Association"
+   },
+   "text": {
+    "fr": "un lien entre entités, nommé par un verbe (passer, emprunter). Elle peut porter ses propres propriétés.",
+    "en": "a link between entities, named by a verb (place, borrow). It can carry its own properties."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Cardinalité",
+    "en": "Cardinality"
+   },
+   "text": {
+    "fr": "le couple (minimum, maximum) qui dit combien de fois une occurrence d’entité participe à l’association : `0,1`, `1,1`, `0,n` ou `1,n`.",
+    "en": "the (minimum, maximum) pair saying how many times an entity occurrence takes part in the association: `0,1`, `1,1`, `0,n` or `1,n`."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  C[\"<b>CLIENT</b><br/><u>num_client</u><br/>nom<br/>ville\"]\n  A((\"passer\"))\n  O[\"<b>COMMANDE</b><br/><u>num_cmd</u><br/>date\"]\n  C -- \"0,n\" --- A\n  A -- \"1,1\" --- O",
+    "en": "flowchart LR\n  C[\"<b>CUSTOMER</b><br/><u>cust_id</u><br/>name<br/>city\"]\n  A((\"place\"))\n  O[\"<b>ORDER</b><br/><u>order_id</u><br/>date\"]\n  C -- \"0,n\" --- A\n  A -- \"1,1\" --- O"
+   },
+   "caption": {
+    "fr": "Un MCD minimal : deux entités reliées par l’association « passer ».",
+    "en": "A minimal ERD: two entities linked by the “place” association."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "**Lecture** : on lit chaque cardinalité du côté de l’entité. « Un client passe de 0 à n commandes » ; « une commande est passée par exactement 1 client ».",
+    "en": "**Reading rule**: read each cardinality from the entity’s side. “A customer places 0 to n orders”; “an order is placed by exactly 1 customer”."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Une bibliothèque",
+    "en": "A library"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Énoncé : un adhérent emprunte des livres ; chaque emprunt est daté. Pour simplifier, un adhérent n’emprunte un livre donné qu’une seule fois.",
+      "en": "Statement: a member borrows books; each loan is dated. To keep it simple, a member borrows a given book only once."
+     }
+    },
+    {
+     "t": "diagram",
+     "src": {
+      "fr": "flowchart LR\n  AD[\"<b>ADHERENT</b><br/><u>num_adh</u><br/>nom<br/>email\"]\n  E((\"emprunter<br/>date_emprunt\"))\n  L[\"<b>LIVRE</b><br/><u>isbn</u><br/>titre<br/>auteur\"]\n  AD -- \"0,n\" --- E\n  E -- \"0,n\" --- L",
+      "en": "flowchart LR\n  AD[\"<b>MEMBER</b><br/><u>member_id</u><br/>name<br/>email\"]\n  E((\"borrow<br/>loan_date\"))\n  L[\"<b>BOOK</b><br/><u>isbn</u><br/>title<br/>author\"]\n  AD -- \"0,n\" --- E\n  E -- \"0,n\" --- L"
+     },
+     "caption": {
+      "fr": "La date appartient à l’association : elle dépend du couple adhérent–livre, pas de l’un des deux seuls.",
+      "en": "The date belongs to the association: it depends on the member–book pair, not on either alone."
+     }
+    }
+   ]
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une propriété qui dépend de deux entités à la fois (ici la date d’emprunt) se place sur l’association, jamais sur l’une des entités.",
+    "en": "A property that depends on two entities at once (here the loan date) goes on the association, never on one of the entities."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Pour l’entité ÉTUDIANT (nom, prénom, date de naissance, matricule), quel identifiant choisir, et pourquoi ?",
+    "en": "For the STUDENT entity (last name, first name, birth date, student ID), which identifier should you choose, and why?"
+   },
+   "hints": [
+    {
+     "fr": "Un identifiant doit être unique et stable.",
+     "en": "An identifier must be unique and stable."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le **matricule** : il est unique et ne change pas. Le nom ne convient pas (homonymes), pas plus que la date de naissance.",
+      "en": "The **student ID**: it is unique and never changes. The name does not work (namesakes), nor does the birth date."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un étudiant suit un seul parcours ; un parcours compte plusieurs étudiants. Dessine l’association et donne les cardinalités.",
+    "en": "A student follows a single track; a track has several students. Draw the association and give the cardinalities."
+   },
+   "hints": [
+    {
+     "fr": "Demande-toi : un étudiant a combien de parcours, au minimum et au maximum ?",
+     "en": "Ask yourself: how many tracks does a student have, at minimum and at maximum?"
+    }
+   ],
+   "solution": [
+    {
+     "t": "diagram",
+     "src": {
+      "fr": "flowchart LR\n  ET[\"<b>ETUDIANT</b><br/><u>matricule</u><br/>nom\"]\n  S((\"appartenir\"))\n  P[\"<b>PARCOURS</b><br/><u>code</u><br/>intitulé\"]\n  ET -- \"1,1\" --- S\n  S -- \"0,n\" --- P",
+      "en": "flowchart LR\n  ET[\"<b>STUDENT</b><br/><u>student_id</u><br/>name\"]\n  S((\"belong to\"))\n  P[\"<b>TRACK</b><br/><u>code</u><br/>title\"]\n  ET -- \"1,1\" --- S\n  S -- \"0,n\" --- P"
+     },
+     "caption": {
+      "fr": "Un étudiant a exactement un parcours (1,1) ; un parcours a de 0 à n étudiants (0,n).",
+      "en": "A student has exactly one track (1,1); a track has 0 to n students (0,n)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Dans la bibliothèque, un adhérent peut réemprunter le même livre à une autre date. Le modèle de l’exemple suffit-il ? Corrige-le.",
+    "en": "In the library, a member may borrow the same book again on another date. Is the example model enough? Fix it."
+   },
+   "hints": [
+    {
+     "fr": "Avec 0,n–0,n, un couple (adhérent, livre) n’existe qu’une fois.",
+     "en": "With 0,n–0,n, a (member, book) pair exists only once."
+    },
+    {
+     "fr": "Transforme l’association en entité.",
+     "en": "Turn the association into an entity."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Non : le couple (adhérent, livre) n’existe qu’une fois dans l’association. On transforme « emprunter » en entité EMPRUNT, avec son propre identifiant.",
+      "en": "No: the (member, book) pair exists only once in the association. We turn “borrow” into a LOAN entity with its own identifier."
+     }
+    },
+    {
+     "t": "diagram",
+     "src": {
+      "fr": "flowchart LR\n  AD[\"<b>ADHERENT</b><br/><u>num_adh</u>\"]\n  F1((\"effectuer\"))\n  EM[\"<b>EMPRUNT</b><br/><u>num_emprunt</u><br/>date_emprunt\"]\n  F2((\"concerner\"))\n  L[\"<b>LIVRE</b><br/><u>isbn</u>\"]\n  AD -- \"0,n\" --- F1\n  F1 -- \"1,1\" --- EM\n  EM -- \"1,1\" --- F2\n  F2 -- \"0,n\" --- L",
+      "en": "flowchart LR\n  AD[\"<b>MEMBER</b><br/><u>member_id</u>\"]\n  F1((\"make\"))\n  EM[\"<b>LOAN</b><br/><u>loan_id</u><br/>loan_date\"]\n  F2((\"concern\"))\n  L[\"<b>BOOK</b><br/><u>isbn</u>\"]\n  AD -- \"0,n\" --- F1\n  F1 -- \"1,1\" --- EM\n  EM -- \"1,1\" --- F2\n  F2 -- \"0,n\" --- L"
+     },
+     "caption": {
+      "fr": "Chaque emprunt devient une occurrence à part entière : le même livre peut être emprunté plusieurs fois par le même adhérent.",
+      "en": "Each loan becomes an occurrence in its own right: the same book can be borrowed several times by the same member."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Entité = objet décrit par des propriétés, avec un identifiant.",
+     "en": "Entity = object described by properties, with an identifier."
+    },
+    {
+     "fr": "Association = verbe qui relie des entités ; elle peut porter des propriétés.",
+     "en": "Association = verb linking entities; it can carry properties."
+    },
+    {
+     "fr": "Cardinalité (min,max) : on la lit du côté de l’entité.",
+     "en": "Cardinality (min,max): read it from the entity’s side."
+    },
+    {
+     "fr": "Si le même couple peut se répéter dans le temps, l’association devient une entité.",
+     "en": "If the same pair can repeat over time, the association becomes an entity."
+    }
+   ]
+  }
+ ]
+}

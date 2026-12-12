@@ -1,0 +1,194 @@
+{
+ "objectives": [
+  {
+   "fr": "Distinguer une classe d’un objet",
+   "en": "Tell a class from an object"
+  },
+  {
+   "fr": "Écrire une classe avec attributs, constructeur et méthodes",
+   "en": "Write a class with attributes, a constructor and methods"
+  },
+  {
+   "fr": "Lire un diagramme de classes UML",
+   "en": "Read a UML class diagram"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Une classe est un plan, un objet est une réalisation",
+    "en": "A class is a blueprint, an object is a realization"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **classe** décrit les attributs et les méthodes communs à une famille d’objets. Chaque **objet** (ou instance) est créé avec `new` et possède ses propres valeurs.",
+    "en": "A **class** describes the attributes and methods shared by a family of objects. Each **object** (or instance) is created with `new` and has its own values."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "classDiagram\n  class Compte {\n    -String titulaire\n    -double solde\n    +Compte(String titulaire)\n    +deposer(double montant) void\n    +retirer(double montant) boolean\n    +getSolde() double\n  }",
+    "en": "classDiagram\n  class Compte {\n    -String titulaire\n    -double solde\n    +Compte(String titulaire)\n    +deposer(double montant) void\n    +retirer(double montant) boolean\n    +getSolde() double\n  }"
+   },
+   "caption": {
+    "fr": "Diagramme de classes UML : nom, attributs (− privé) et méthodes (+ public).",
+    "en": "UML class diagram: name, attributes (− private) and methods (+ public)."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  K[\"Classe Compte<br/>(le plan)\"] --> A[\"a : Compte<br/>titulaire = Awa<br/>solde = 5000\"]\n  K --> B[\"b : Compte<br/>titulaire = Paul<br/>solde = 0\"]",
+    "en": "flowchart LR\n  K[\"Class Compte<br/>(the blueprint)\"] --> A[\"a : Compte<br/>titulaire = Awa<br/>solde = 5000\"]\n  K --> B[\"b : Compte<br/>titulaire = Paul<br/>solde = 0\"]"
+   },
+   "caption": {
+    "fr": "Deux objets issus de la même classe, chacun avec son propre état.",
+    "en": "Two objects built from the same class, each with its own state."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "public class Compte {\n    private String titulaire;\n    private double solde;\n\n    public Compte(String titulaire) {\n        this.titulaire = titulaire;\n        this.solde = 0;\n    }\n\n    public void deposer(double montant) {\n        if (montant > 0) solde += montant;\n    }\n\n    public boolean retirer(double montant) {\n        if (montant > 0 && montant <= solde) {\n            solde -= montant;\n            return true;\n        }\n        return false;\n    }\n\n    public double getSolde() { return solde; }\n}",
+   "caption": {
+    "fr": "Compte.java",
+    "en": "Compte.java"
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Constructeur",
+    "en": "Constructor"
+   },
+   "text": {
+    "fr": "méthode spéciale, du même nom que la classe et sans type de retour, appelée par `new` pour initialiser l’objet.",
+    "en": "special method, named like the class and with no return type, called by `new` to initialize the object."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Encapsulation",
+    "en": "Encapsulation"
+   },
+   "text": {
+    "fr": "les attributs sont `private` ; on n’y accède que par des méthodes (`deposer`, `retirer`, `getSolde`) qui protègent les règles de l’objet.",
+    "en": "attributes are `private`; they are reached only through methods (`deposer`, `retirer`, `getSolde`) that protect the object’s rules."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Utiliser la classe Compte",
+    "en": "Using the Compte class"
+   },
+   "body": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "Compte a = new Compte(\"Awa\");\na.deposer(5000);\na.retirer(2000);\nSystem.out.println(a.getSolde());   // 3000.0"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La variable `a` ne contient pas l’objet lui-même mais une **référence** vers lui.",
+      "en": "The variable `a` does not hold the object itself but a **reference** to it."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Que vaut `b.getSolde()` après `Compte b = new Compte(\"Paul\"); b.retirer(100);` ?",
+    "en": "What is `b.getSolde()` after `Compte b = new Compte(\"Paul\"); b.retirer(100);`?"
+   },
+   "hints": [
+    {
+     "fr": "Le solde de départ est 0. Le retrait est-il autorisé ?",
+     "en": "The starting balance is 0. Is the withdrawal allowed?"
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "**0.0** : le retrait est refusé (100 > 0), `retirer` renvoie `false` et le solde ne change pas.",
+      "en": "**0.0**: the withdrawal is refused (100 > 0), `retirer` returns `false` and the balance does not change."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Ajoute à `Compte` une méthode `virer(Compte autre, double montant)` qui transfère l’argent vers `autre` si le solde le permet.",
+    "en": "Add to `Compte` a method `virer(Compte autre, double montant)` that transfers money to `autre` if the balance allows it."
+   },
+   "hints": [
+    {
+     "fr": "Réutilise `retirer` et `deposer`.",
+     "en": "Reuse `retirer` and `deposer`."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "public boolean virer(Compte autre, double montant) {\n    if (retirer(montant)) {\n        autre.deposer(montant);\n        return true;\n    }\n    return false;\n}"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Pourquoi `solde` est-il `private` ? Que pourrait-on faire de dangereux s’il était `public` ?",
+    "en": "Why is `solde` `private`? What dangerous thing could be done if it were `public`?"
+   },
+   "hints": [
+    {
+     "fr": "Pense aux règles que `retirer` vérifie.",
+     "en": "Think of the rules that `retirer` checks."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Si `solde` était public, n’importe quel code pourrait écrire `a.solde = -1000000` et contourner les règles de `deposer` et `retirer`. L’encapsulation garantit que l’état de l’objet reste cohérent.",
+      "en": "If `solde` were public, any code could write `a.solde = -1000000` and bypass the rules of `deposer` and `retirer`. Encapsulation guarantees that the object’s state stays consistent."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Classe = plan ; objet = instance créée avec `new`.",
+     "en": "Class = blueprint; object = instance created with `new`."
+    },
+    {
+     "fr": "Le constructeur initialise l’objet.",
+     "en": "The constructor initializes the object."
+    },
+    {
+     "fr": "Attributs privés, méthodes publiques : c’est l’encapsulation.",
+     "en": "Private attributes, public methods: that is encapsulation."
+    },
+    {
+     "fr": "Une variable d’objet contient une référence.",
+     "en": "An object variable holds a reference."
+    }
+   ]
+  }
+ ]
+}

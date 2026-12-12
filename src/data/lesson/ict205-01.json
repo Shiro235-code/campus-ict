@@ -1,0 +1,954 @@
+{
+ "objectives": [
+  {
+   "fr": "Décrire Python comme langage interprété, de haut niveau et à typage dynamique, et situer son origine (Guido van Rossum, 1991)",
+   "en": "Describe Python as an interpreted, high-level, dynamically typed language and place its origin (Guido van Rossum, 1991)"
+  },
+  {
+   "fr": "Installer Python 3 et vérifier la version avec `python --version`",
+   "en": "Install Python 3 and check the version with `python --version`"
+  },
+  {
+   "fr": "Distinguer l’interpréteur interactif (REPL, invite `>>>`) de l’exécution d’un script avec `python fichier.py`",
+   "en": "Tell the interactive interpreter (REPL, `>>>` prompt) apart from running a script with `python file.py`"
+  },
+  {
+   "fr": "Écrire un premier programme avec `print` (paramètres `sep` et `end`) et lire une saisie avec `input()`",
+   "en": "Write a first program with `print` (the `sep` and `end` parameters) and read input with `input()`"
+  },
+  {
+   "fr": "Lire un message d’erreur (`SyntaxError`, traceback) et corriger un programme grâce au cycle écrire, exécuter, corriger",
+   "en": "Read an error message (`SyntaxError`, traceback) and fix a program with the write, run, fix cycle"
+  },
+  {
+   "fr": "Faire la trace d’exécution d’un programme en notant l’état de chaque variable ligne par ligne",
+   "en": "Trace the execution of a program by noting the state of each variable line by line"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Qu’est-ce que Python ?",
+    "en": "What is Python?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "**Python** est un langage de programmation créé par Guido van Rossum, un informaticien néerlandais, et publié pour la première fois en 1991. Son nom vient de la troupe comique des Monty Python, pas du serpent. Il a été conçu pour que le code se lise presque comme une phrase : peu de symboles, une structure visible grâce à l’indentation. Aujourd’hui on l’emploie pour l’analyse de données, l’intelligence artificielle, le web, l’automatisation de tâches et l’enseignement de la programmation.",
+    "en": "**Python** is a programming language created by Guido van Rossum, a Dutch computer scientist, and first released in 1991. Its name comes from the Monty Python comedy troupe, not from the snake. It was designed so that code reads almost like a sentence: few symbols, and a structure made visible by indentation. Today it is used for data analysis, artificial intelligence, the web, task automation and teaching programming."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Trois mots résument sa nature. Python est **interprété** : un programme, le *CPython* que vous installez, lit votre code et l’exécute directement, sans que vous lanciez une étape de compilation à la main. Il est de **haut niveau** : vous manipulez des notions proches de votre problème (un texte, une liste, un dictionnaire) sans gérer la mémoire de la machine. Il est à **typage dynamique** : le type (entier, texte…) est attaché à la valeur et se vérifie pendant l’exécution, pas à la déclaration.",
+    "en": "Three words sum up its nature. Python is **interpreted**: a program, the *CPython* you install, reads your code and runs it directly, without you launching a compilation step by hand. It is **high-level**: you handle notions close to your problem (a text, a list, a dictionary) without managing the machine’s memory. It is **dynamically typed**: the type (integer, text…) belongs to the value and is checked while the program runs, not at declaration time."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Langage interprété",
+    "en": "Interpreted language"
+   },
+   "text": {
+    "fr": "Langage dont les programmes sont exécutés par un autre programme, l’interpréteur, au moment où on les lance. En réalité, CPython traduit d’abord votre fichier en un code intermédiaire appelé **bytecode**, puis une machine virtuelle l’exécute instruction par instruction.",
+    "en": "A language whose programs are run by another program, the interpreter, at the moment you launch them. In practice, CPython first translates your file into an intermediate code called **bytecode**, then a virtual machine runs it instruction by instruction."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Typage dynamique",
+    "en": "Dynamic typing"
+   },
+   "text": {
+    "fr": "Le type d’une valeur est connu à l’exécution et non déclaré à l’avance : une même variable peut désigner d’abord un entier, puis un texte.",
+    "en": "The type of a value is known at run time rather than declared in advance: the same variable may first refer to an integer, then to a text."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  S[\"Fichier source<br/>bonjour.py\"] -->|\"python bonjour.py\"| C[\"Compilation automatique<br/>en bytecode\"]\n  C --> B[\"Bytecode<br/>en mémoire\"]\n  B --> V[\"Machine virtuelle Python<br/>(PVM) exécute le bytecode\"]\n  V --> R[\"Résultat<br/>affichage, fichier, réseau…\"]\n  B -.->|\"modules importés\"| P[\"Dossier __pycache__<br/>fichiers .pyc en cache\"]",
+    "en": "flowchart LR\n  S[\"Source file<br/>hello.py\"] -->|\"python hello.py\"| C[\"Automatic compilation<br/>to bytecode\"]\n  C --> B[\"Bytecode<br/>in memory\"]\n  B --> V[\"Python virtual machine<br/>(PVM) runs the bytecode\"]\n  V --> R[\"Result<br/>screen, file, network…\"]\n  B -.->|\"imported modules\"| P[\"__pycache__ folder<br/>cached .pyc files\"]"
+   },
+   "caption": {
+    "fr": "Du code source à l’exécution",
+    "en": "From source code to execution"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le schéma se lit de gauche à droite. Vous écrivez un fichier texte `.py`. Au lancement, Python le compile en bytecode en mémoire (cette étape est invisible), puis la machine virtuelle Python, la **PVM**, exécute ce bytecode. Pour les modules que vous importez (chapitre 11), le bytecode est conservé dans un dossier `__pycache__` afin d’accélérer le prochain démarrage ; le script principal n’est pas mis en cache.",
+    "en": "Read the diagram from left to right. You write a `.py` text file. When you launch it, Python compiles it to bytecode in memory (an invisible step), then the Python virtual machine, the **PVM**, runs that bytecode. For modules you import (chapter 11), the bytecode is kept in a `__pycache__` folder to speed up the next start; the main script is not cached."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "x = 42                    # x désigne un entier\nprint(type(x))            # <class 'int'>\nx = \"quarante-deux\"       # même nom, maintenant un texte : aucune erreur\nprint(type(x))            # <class 'str'>",
+   "code_en": "x = 42                    # x refers to an integer\nprint(type(x))            # <class 'int'>\nx = \"forty-two\"           # same name, now a text: no error\nprint(type(x))            # <class 'str'>",
+   "caption": {
+    "fr": "Le type suit la valeur, pas la variable",
+    "en": "The type follows the value, not the variable"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Python 2 a pris fin le 1er janvier 2020 et n’est plus maintenu. Tout ce cours utilise **Python 3** (Python 3.0 date de 2008). Si un tutoriel écrit `print \"texte\"` sans parenthèses, il est écrit pour Python 2 et provoque un `SyntaxError` chez vous.",
+    "en": "Python 2 reached its end of life on 1 January 2020 and is no longer maintained. This whole course uses **Python 3** (Python 3.0 dates from 2008). If a tutorial writes `print \"text\"` without parentheses, it was written for Python 2 and raises a `SyntaxError` on your machine."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Installer Python 3 et vérifier la version",
+    "en": "Installing Python 3 and checking the version"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Il existe plusieurs façons d’obtenir Python. Dans tous les cas, l’objectif est le même : pouvoir taper une commande dans un terminal et voir la version s’afficher.",
+    "en": "There are several ways to get Python. In every case the goal is the same: to type a command in a terminal and see the version appear."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Windows** : téléchargez l’installateur sur python.org. Sur le premier écran, cochez **Add python.exe to PATH** avant de cliquer sur Install, sinon le terminal ne trouvera pas la commande. Le lanceur `py` est aussi installé.",
+     "en": "**Windows**: download the installer from python.org. On the first screen, tick **Add python.exe to PATH** before clicking Install, otherwise the terminal will not find the command. The `py` launcher is installed too."
+    },
+    {
+     "fr": "**Linux (Ubuntu, Debian, Kali)** : Python 3 est souvent déjà présent. Sinon : `sudo apt update` puis `sudo apt install python3 python3-pip python3-venv idle3`.",
+     "en": "**Linux (Ubuntu, Debian, Kali)**: Python 3 is often already there. Otherwise: `sudo apt update` then `sudo apt install python3 python3-pip python3-venv idle3`."
+    },
+    {
+     "fr": "**macOS** : installateur de python.org, ou Homebrew (`brew install python`).",
+     "en": "**macOS**: the python.org installer, or Homebrew (`brew install python`)."
+    },
+    {
+     "fr": "**Android** : l’application Termux permet d’installer Python avec `pkg install python`, utile quand on n’a pas d’ordinateur sous la main.",
+     "en": "**Android**: the Termux app lets you install Python with `pkg install python`, useful when no computer is at hand."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Ouvrez ensuite un terminal (Invite de commandes ou PowerShell sous Windows) et demandez la version. Sous Windows la commande s’appelle en général `python` (ou `py`), sous Linux et macOS `python3`.",
+    "en": "Then open a terminal (Command Prompt or PowerShell on Windows) and ask for the version. On Windows the command is usually `python` (or `py`), on Linux and macOS it is `python3`."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "python --version      # Windows ; essayez aussi : py --version\npython3 --version     # Linux, macOS, Termux",
+   "code_en": "python --version      # Windows; also try: py --version\npython3 --version     # Linux, macOS, Termux",
+   "caption": {
+    "fr": "Vérifier la version installée",
+    "en": "Checking the installed version"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Python 3.12.3",
+   "caption": {
+    "fr": "Résultat attendu (le numéro dépend de votre installation)",
+    "en": "Expected result (the number depends on your installation)"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Si Windows répond « Python was not found » ou ouvre le Microsoft Store, Python n’est pas installé ou n’est pas dans le PATH : relancez l’installateur et cochez la case **Add python.exe to PATH**. Fermez puis rouvrez le terminal après l’installation. Tout numéro commençant par `3.` convient pour ce cours ; la partie sur `match` (chapitre 3) demande Python 3.10 ou plus.",
+    "en": "If Windows answers “Python was not found” or opens the Microsoft Store, Python is not installed or is not in the PATH: run the installer again and tick **Add python.exe to PATH**. Close and reopen the terminal after installing. Any number starting with `3.` works for this course; the part on `match` (chapter 3) needs Python 3.10 or later."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "L’interpréteur interactif (REPL) et les scripts",
+    "en": "The interactive interpreter (REPL) and scripts"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python s’utilise de deux façons. Tapez `python` (ou `python3`) sans rien d’autre : vous entrez dans l’**interpréteur interactif**, appelé **REPL** pour *Read, Eval, Print, Loop* (lire, évaluer, afficher, recommencer). L’invite `>>>` signifie que Python attend une instruction.",
+    "en": "Python can be used in two ways. Type `python` (or `python3`) alone: you enter the **interactive interpreter**, called the **REPL** for *Read, Eval, Print, Loop*. The `>>>` prompt means Python is waiting for a statement."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "REPL",
+    "en": "REPL"
+   },
+   "text": {
+    "fr": "Boucle interactive de Python : elle **lit** la ligne tapée, l’**évalue**, **affiche** le résultat de l’expression, puis **recommence** en réaffichant l’invite `>>>`.",
+    "en": "Python’s interactive loop: it **reads** the line you typed, **evaluates** it, **prints** the result of the expression, then **loops** by showing the `>>>` prompt again."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  R[\"Read<br/>vous tapez une ligne après >>>\"] --> E[\"Eval<br/>Python évalue l’expression\"]\n  E --> P[\"Print<br/>la valeur est affichée\"]\n  P --> L[\"Loop<br/>nouvelle invite >>>\"]\n  L --> R\n  L -.->|\"exit() ou Ctrl+D\"| Q[\"Sortie du REPL\"]",
+    "en": "flowchart LR\n  R[\"Read<br/>you type a line after >>>\"] --> E[\"Eval<br/>Python evaluates the expression\"]\n  E --> P[\"Print<br/>the value is displayed\"]\n  P --> L[\"Loop<br/>new >>> prompt\"]\n  L --> R\n  L -.->|\"exit() or Ctrl+D\"| Q[\"Leave the REPL\"]"
+   },
+   "caption": {
+    "fr": "La boucle du REPL",
+    "en": "The REPL loop"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le REPL est idéal pour essayer une idée en quelques secondes. Remarquez que la valeur d’une expression est affichée **automatiquement** ; la variable spéciale `_` retient le dernier résultat affiché. Une ligne qui ouvre un bloc (comme `for`) fait apparaître l’invite de continuation `...` ; une ligne vide termine le bloc.",
+    "en": "The REPL is ideal for trying an idea in a few seconds. Notice that the value of an expression is displayed **automatically**; the special variable `_` remembers the last displayed result. A line that opens a block (such as `for`) brings up the continuation prompt `...`; an empty line ends the block."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": ">>> 7 * 6\n42\n>>> _ + 8\n50\n>>> nom = \"Awa\"\n>>> nom\n'Awa'\n>>> print(nom)\nAwa\n>>> for i in range(2):\n...     print(i)\n...\n0\n1\n>>> exit()",
+   "code_en": ">>> 7 * 6\n42\n>>> _ + 8\n50\n>>> name = \"Awa\"\n>>> name\n'Awa'\n>>> print(name)\nAwa\n>>> for i in range(2):\n...     print(i)\n...\n0\n1\n>>> exit()",
+   "caption": {
+    "fr": "Une session dans le REPL",
+    "en": "A REPL session"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour quitter : `exit()`, ou **Ctrl+D** sous Linux et macOS, ou **Ctrl+Z** puis Entrée sous Windows. Quand le programme dépasse quelques lignes, on l’écrit dans un fichier, un **script**, que l’on exécute en entier avec `python fichier.py`. Le script se garde, se modifie et se relance autant de fois que nécessaire.",
+    "en": "To quit: `exit()`, or **Ctrl+D** on Linux and macOS, or **Ctrl+Z** then Enter on Windows. When a program grows beyond a few lines, you write it in a file, a **script**, which you run as a whole with `python file.py`. The script can be saved, edited and rerun as often as needed."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(\"Bonjour depuis un script\")\nprint(7 * 6)",
+   "code_en": "print(\"Hello from a script\")\nprint(7 * 6)",
+   "caption": {
+    "fr": "Contenu du fichier bonjour.py",
+    "en": "Contents of the file hello.py"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "python bonjour.py",
+   "code_en": "python hello.py",
+   "caption": {
+    "fr": "Exécution du script depuis le terminal (dans le dossier du fichier)",
+    "en": "Running the script from the terminal (in the file’s folder)"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Bonjour depuis un script\n42",
+   "code_en": "Hello from a script\n42",
+   "caption": {
+    "fr": "Résultat",
+    "en": "Result"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Différence importante : dans le REPL, `7 * 6` seul affiche `42`. Dans un script, la ligne `7 * 6` seule calcule 42 puis le jette sans rien montrer. Dans un fichier, il faut `print(7 * 6)` pour voir le résultat.",
+    "en": "An important difference: in the REPL, `7 * 6` alone displays `42`. In a script, the line `7 * 6` alone computes 42 and throws it away without showing anything. In a file you need `print(7 * 6)` to see the result."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Premier programme : print, sep et end",
+    "en": "A first program: print, sep and end"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La fonction `print()` affiche ses arguments à l’écran. Les textes (chaînes de caractères) s’écrivent entre guillemets simples ou doubles. Plusieurs valeurs séparées par des virgules sont affichées sur la même ligne, séparées par une espace, puis `print` passe à la ligne.",
+    "en": "The `print()` function displays its arguments on screen. Texts (strings) are written between single or double quotes. Several values separated by commas are displayed on the same line, separated by a space, then `print` moves to the next line."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(\"Bonjour\")\nprint(\"Bonjour\", \"Yaoundé\")\nprint(\"Total :\", 2500, \"FCFA\")",
+   "code_en": "print(\"Hello\")\nprint(\"Hello\", \"Yaoundé\")\nprint(\"Total:\", 2500, \"FCFA\")",
+   "caption": {
+    "fr": "Afficher du texte et des nombres",
+    "en": "Displaying text and numbers"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Bonjour\nBonjour Yaoundé\nTotal : 2500 FCFA",
+   "code_en": "Hello\nHello Yaoundé\nTotal: 2500 FCFA",
+   "caption": {
+    "fr": "Résultat",
+    "en": "Result"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Deux paramètres nommés modifient ce comportement. **`sep`** est le séparateur placé entre les valeurs (une espace par défaut). **`end`** est ce qui est ajouté à la fin de l’affichage (un retour à la ligne `\\n` par défaut). Les séquences d’échappement `\\n` (nouvelle ligne) et `\\t` (tabulation) peuvent se glisser dans un texte.",
+    "en": "Two named parameters change this behaviour. **`sep`** is the separator placed between the values (a space by default). **`end`** is what is added at the end of the output (a newline `\\n` by default). The escape sequences `\\n` (new line) and `\\t` (tab) can be slipped into a text."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(\"10\", \"12\", \"2026\", sep=\"/\")   # 10/12/2026\nprint(\"Chargement\", end=\"...\")       # pas de retour à la ligne\nprint(\"terminé\")                     # Chargement...terminé\nprint(\"a\", \"b\", \"c\", sep=\"\")         # abc\nprint(\"Ligne 1\\nLigne 2\")            # deux lignes\nprint(\"Col1\\tCol2\")                  # Col1\tCol2 (une tabulation)\nprint()                              # une ligne vide\nprint(\"fin\")",
+   "code_en": "print(\"10\", \"12\", \"2026\", sep=\"/\")   # 10/12/2026\nprint(\"Loading\", end=\"...\")          # no newline\nprint(\"done\")                        # Loading...done\nprint(\"a\", \"b\", \"c\", sep=\"\")         # abc\nprint(\"Line 1\\nLine 2\")              # two lines\nprint(\"Col1\\tCol2\")                  # Col1\tCol2 (one tab)\nprint()                              # an empty line\nprint(\"end\")",
+   "caption": {
+    "fr": "sep, end et échappements",
+    "en": "sep, end and escapes"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Lire une saisie avec input()",
+    "en": "Reading input with input()"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "`input(\"message\")` affiche le message, attend que l’utilisateur tape une ligne puis appuie sur Entrée, et **renvoie ce qu’il a tapé sous forme de chaîne de caractères**, même s’il a tapé des chiffres. C’est la source d’erreur la plus fréquente des débutants : `\"17\"` n’est pas le nombre 17. Pour calculer, il faut convertir avec `int()` (entier) ou `float()` (nombre décimal).",
+    "en": "`input(\"message\")` displays the message, waits for the user to type a line and press Enter, then **returns what was typed as a string**, even if digits were typed. This is the most frequent beginner mistake: `\"17\"` is not the number 17. To calculate, you must convert with `int()` (integer) or `float()` (decimal number)."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "nom = input(\"Votre nom : \")\nage = input(\"Votre âge : \")\nprint(\"Bonjour\", nom)\nprint(type(age))        # <class 'str'>\nprint(age + age)        # 1717 : deux chaînes se collent, rien n'est additionné\nprint(int(age) + 1)     # 18  : après conversion, c'est un vrai calcul",
+   "code_en": "name = input(\"Your name: \")\nage = input(\"Your age: \")\nprint(\"Hello\", name)\nprint(type(age))        # <class 'str'>\nprint(age + age)        # 1717: two strings stick together, nothing is added\nprint(int(age) + 1)     # 18: after conversion, a real calculation",
+   "caption": {
+    "fr": "Une saisie est toujours une chaîne",
+    "en": "Input is always a string"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Votre nom : Awa\nVotre âge : 17\nBonjour Awa\n<class 'str'>\n1717\n18",
+   "code_en": "Your name: Awa\nYour age: 17\nHello Awa\n<class 'str'>\n1717\n18",
+   "caption": {
+    "fr": "Exécution (ce que l’utilisateur tape est après chaque invite)",
+    "en": "Run (what the user types follows each prompt)"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Quel sera l’âge l’an prochain ?",
+    "en": "What will the age be next year?"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Cahier des charges : demander l’âge d’une personne et afficher son âge dans un an. Raisonnement : `input` renvoie `\"17\"` (texte), il faut donc convertir avant d’ajouter 1. On peut empiler les appels : `int(input(...))` lit puis convertit en une ligne.",
+      "en": "Specification: ask a person’s age and display their age in one year. Reasoning: `input` returns `\"17\"` (text), so we must convert before adding 1. Calls can be nested: `int(input(...))` reads then converts in one line."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "age = int(input(\"Votre âge : \"))\nprint(\"Dans un an, vous aurez\", age + 1, \"ans\")",
+     "code_en": "age = int(input(\"Your age: \"))\nprint(\"In a year you will be\", age + 1)"
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Votre âge : 17\nDans un an, vous aurez 18 ans",
+     "code_en": "Your age: 17\nIn a year you will be 18",
+     "caption": {
+      "fr": "Exécution avec 17",
+      "en": "Run with 17"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Si l’utilisateur tape `dix-sept`, `int(\"dix-sept\")` déclenche une erreur `ValueError` : nous apprendrons à la gérer aux chapitres 2 et 9.",
+      "en": "If the user types `seventeen`, `int(\"seventeen\")` raises a `ValueError`: we will learn to handle it in chapters 2 and 9."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Commentaires, indentation et messages d’erreur",
+    "en": "Comments, indentation and error messages"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **commentaire** commence par `#` et s’étend jusqu’à la fin de la ligne : Python l’ignore, il est écrit pour les humains. Un bon commentaire explique le **pourquoi**, pas ce que le code dit déjà.",
+    "en": "A **comment** starts with `#` and runs to the end of the line: Python ignores it, it is written for humans. A good comment explains the **why**, not what the code already says."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "# Calcul du prix TTC (TVA de 19,25 % au Cameroun)\nprix_ht = 10000\nprix_ttc = prix_ht * 1.1925    # on multiplie par 1 + 0,1925\nprint(prix_ttc)                # 11925.0",
+   "code_en": "# Price including VAT (19.25 % in Cameroon)\nprice_excl = 10000\nprice_incl = price_excl * 1.1925    # multiply by 1 + 0.1925\nprint(price_incl)                   # 11925.0",
+   "caption": {
+    "fr": "Commentaires",
+    "en": "Comments"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "En Python, l’**indentation** n’est pas décorative : c’est la syntaxe. Les lignes décalées de la même quantité forment un **bloc**. La convention (PEP 8) est de **4 espaces** par niveau, jamais un mélange d’espaces et de tabulations. Ici le bloc suivant `if` (une condition, étudiée au chapitre 3) contient deux lignes ; la dernière ligne, non décalée, est hors du bloc.",
+    "en": "In Python, **indentation** is not decoration: it is the syntax. Lines shifted by the same amount form a **block**. The convention (PEP 8) is **4 spaces** per level, never a mix of spaces and tabs. Here the block after `if` (a condition, studied in chapter 3) holds two lines; the last line, not shifted, is outside the block."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "age = 17\nif age >= 18:\n    print(\"Majeur\")\n    print(\"Vous pouvez voter\")\nprint(\"Fin\")    # ligne hors du bloc : toujours exécutée (affiche Fin)",
+   "code_en": "age = 17\nif age >= 18:\n    print(\"Adult\")\n    print(\"You can vote\")\nprint(\"End\")    # outside the block: always run (prints End)",
+   "caption": {
+    "fr": "L’indentation délimite le bloc",
+    "en": "Indentation delimits the block"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Quand Python ne comprend pas votre programme, il s’arrête et affiche une erreur. Il y a deux familles. Une erreur de **syntaxe** (`SyntaxError`, `IndentationError`) est détectée **avant** toute exécution : rien ne s’affiche, le fichier est refusé. Une erreur d’**exécution** (`NameError`, `TypeError`, `ZeroDivisionError`, `ValueError`…) survient en cours de route, après les lignes qui ont déjà fonctionné ; Python affiche alors un **traceback**.",
+    "en": "When Python does not understand your program, it stops and shows an error. There are two families. A **syntax** error (`SyntaxError`, `IndentationError`) is detected **before** anything runs: nothing is displayed, the file is rejected. A **run-time** error (`NameError`, `TypeError`, `ZeroDivisionError`, `ValueError`…) occurs along the way, after the lines that already worked; Python then displays a **traceback**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Traceback",
+    "en": "Traceback"
+   },
+   "text": {
+    "fr": "Compte rendu d’une erreur d’exécution : la liste des appels en cours (fichier, numéro de ligne, ligne de code), du premier appel jusqu’à celui qui a échoué, terminée par le **type de l’erreur** et son **message**.",
+    "en": "The report of a run-time error: the list of calls in progress (file, line number, line of code), from the first call down to the one that failed, ending with the **error type** and its **message**."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def diviser(a, b):\n    return a / b\n\ndef calculer():\n    return diviser(10, 0)\n\ncalculer()",
+   "caption": {
+    "fr": "demo.py : une erreur trois appels plus bas",
+    "en": "demo.py: an error three calls down"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "text",
+   "code": "Traceback (most recent call last):\n  File \"demo.py\", line 7, in <module>\n    calculer()\n    ~~~~~~~~^^\n  File \"demo.py\", line 5, in calculer\n    return diviser(10, 0)\n  File \"demo.py\", line 2, in diviser\n    return a / b\n           ~~^~~\nZeroDivisionError: division by zero",
+   "caption": {
+    "fr": "Résultat : le traceback",
+    "en": "Result: the traceback"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  T[\"Traceback (most recent call last)<br/>en-tête fixe\"] --> F1[\"File demo.py, ligne 7, dans le module<br/>premier appel : le point de départ\"]\n  F1 --> F2[\"File demo.py, ligne 5, dans calculer<br/>appel suivant\"]\n  F2 --> F3[\"File demo.py, ligne 2, dans diviser<br/>dernier appel : là où ça casse\"]\n  F3 --> E[\"ZeroDivisionError : division by zero<br/>type de l’erreur, puis message\"]\n  E -.->|\"on lit de bas en haut\"| F3",
+    "en": "flowchart TB\n  T[\"Traceback (most recent call last)<br/>fixed header\"] --> F1[\"File demo.py, line 7, in the module<br/>first call: the starting point\"]\n  F1 --> F2[\"File demo.py, line 5, in calculer<br/>next call\"]\n  F2 --> F3[\"File demo.py, line 2, in diviser<br/>last call: where it breaks\"]\n  F3 --> E[\"ZeroDivisionError: division by zero<br/>error type, then message\"]\n  E -.->|\"read from the bottom up\"| F3"
+   },
+   "caption": {
+    "fr": "Anatomie d’un traceback",
+    "en": "Anatomy of a traceback"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Lisez toujours de **bas en haut**. La dernière ligne donne le type et le message : ici une division par zéro. Juste au-dessus, la ligne de code fautive (`return a / b`, ligne 2 de `demo.py`). Les lignes plus haut racontent comment on est arrivé là. Les signes `~~^~~` sous la ligne de code sont des repères que Python 3.11 et plus ajoutent pour montrer la partie de l’expression en cause ; ils n’existent pas dans les versions plus anciennes.",
+    "en": "Always read from the **bottom up**. The last line gives the type and the message: here a division by zero. Just above, the faulty line of code (`return a / b`, line 2 of `demo.py`). The lines further up tell how we got there. The `~~^~~` signs under the code line are markers that Python 3.11 and later add to show the part of the expression at fault; older versions do not have them."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Lire un traceback pas à pas",
+    "en": "Reading a traceback step by step"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Voici un programme court et l’erreur qu’il produit.",
+      "en": "Here is a short program and the error it produces."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "prix = 750\nprint(prx)",
+     "code_en": "price = 750\nprint(prce)"
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Traceback (most recent call last):\n  File \"prix.py\", line 2, in <module>\n    print(prx)\n          ^^^\nNameError: name 'prx' is not defined. Did you mean: 'prix'?",
+     "code_en": "Traceback (most recent call last):\n  File \"price.py\", line 2, in <module>\n    print(prce)\n          ^^^^\nNameError: name 'prce' is not defined. Did you mean: 'price'?",
+     "caption": {
+      "fr": "Résultat",
+      "en": "Result"
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Dernière ligne : type `NameError`, message « le nom `prx` n’est pas défini ». Un nom est utilisé sans avoir reçu de valeur.",
+       "en": "Last line: type `NameError`, message “the name `prce` is not defined”. A name is used without having been given a value."
+      },
+      {
+       "fr": "Ligne au-dessus : `print(prx)` à la **ligne 2** du fichier `prix.py`. Les `^^^` désignent `prx`.",
+       "en": "Line above: `print(prce)` at **line 2** of the file `price.py`. The `^^^^` mark `prce`."
+      },
+      {
+       "fr": "Diagnostic : faute de frappe, `prx` au lieu de `prix`. Python propose même la correction (« Did you mean »).",
+       "en": "Diagnosis: a typing slip, `prce` instead of `price`. Python even suggests the fix (“Did you mean”)."
+      },
+      {
+       "fr": "Correction : écrire `print(prix)`.",
+       "en": "Fix: write `print(price)`."
+      }
+     ],
+     "ordered": false
+    }
+   ]
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une erreur de syntaxe n’affiche pas de « Traceback » : le fichier est refusé avant l’exécution. Python montre la ligne, un repère `^` et un message, par exemple `SyntaxError: unterminated string literal (detected at line 1)` pour un texte dont on a oublié le guillemet fermant. Si le repère pointe une ligne apparemment correcte, regardez la ligne **précédente** : parenthèse, guillemet ou deux-points oublié.",
+    "en": "A syntax error does not display a “Traceback”: the file is rejected before running. Python shows the line, a `^` marker and a message, for example `SyntaxError: unterminated string literal (detected at line 1)` for a text whose closing quote was forgotten. If the marker points at an apparently correct line, look at the **previous** line: a forgotten parenthesis, quote or colon."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Éditeurs, IDE et le cycle écrire, exécuter, corriger",
+    "en": "Editors, IDEs and the write, run, fix cycle"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un script s’écrit dans un **éditeur de texte**. Un **IDE** (environnement de développement intégré) ajoute l’exécution en un clic, la coloration du code, l’aide à la saisie et un outil de débogage. Trois choix courants pour débuter :",
+    "en": "A script is written in a **text editor**. An **IDE** (integrated development environment) adds one-click execution, syntax colouring, typing assistance and a debugging tool. Three common choices to start with:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Thonny** : très simple, fourni avec son propre Python, avec un panneau qui montre les variables et un mode pas à pas. Idéal pour apprendre à tracer un programme.",
+     "en": "**Thonny**: very simple, ships with its own Python, with a panel that shows the variables and a step-by-step mode. Ideal for learning to trace a program."
+    },
+    {
+     "fr": "**IDLE** : livré avec Python sur Windows et macOS (paquet `idle3` sous Linux). Un REPL et un éditeur, sans rien à configurer.",
+     "en": "**IDLE**: bundled with Python on Windows and macOS (the `idle3` package on Linux). A REPL and an editor, nothing to configure."
+    },
+    {
+     "fr": "**Visual Studio Code** : éditeur gratuit et populaire ; installez l’extension *Python* de Microsoft. C’est le plus puissant des trois et il sert aussi pour les autres langages.",
+     "en": "**Visual Studio Code**: a free, popular editor; install Microsoft’s *Python* extension. It is the most powerful of the three and also serves for other languages."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Quel que soit l’outil, on travaille en boucle : on **écrit** quelques lignes, on **enregistre**, on **exécute**, on **lit** le résultat ou le message d’erreur, puis on **corrige**. Exécutez souvent, après chaque petite modification : une erreur est facile à trouver quand on vient d’écrire trois lignes, difficile quand on en a écrit quarante.",
+    "en": "Whatever the tool, you work in a loop: you **write** a few lines, **save**, **run**, **read** the result or the error message, then **fix**. Run often, after each small change: an error is easy to find when you have just written three lines, hard when you have written forty."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  W[\"1. Écrire<br/>quelques lignes\"] --> S[\"2. Enregistrer<br/>Ctrl+S\"]\n  S --> X[\"3. Exécuter<br/>python fichier.py\"]\n  X --> L[\"4. Lire<br/>résultat ou erreur\"]\n  L -->|\"résultat faux ou erreur\"| F[\"5. Corriger<br/>une cause à la fois\"]\n  F --> S\n  L -->|\"résultat attendu\"| N[\"Ajouter la suite\"]\n  N --> W",
+    "en": "flowchart LR\n  W[\"1. Write<br/>a few lines\"] --> S[\"2. Save<br/>Ctrl+S\"]\n  S --> X[\"3. Run<br/>python file.py\"]\n  X --> L[\"4. Read<br/>result or error\"]\n  L -->|\"wrong result or error\"| F[\"5. Fix<br/>one cause at a time\"]\n  F --> S\n  L -->|\"expected result\"| N[\"Add the next part\"]\n  N --> W"
+   },
+   "caption": {
+    "fr": "Le cycle écrire, exécuter, corriger",
+    "en": "The write, run, fix cycle"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "La trace d’exécution",
+    "en": "Execution tracing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Lire un programme, c’est jouer le rôle de l’ordinateur : on suit les lignes **dans l’ordre**, et après chaque ligne on note la **valeur de chaque variable**. Cette **trace d’exécution** est la meilleure façon de comprendre un programme, et de trouver pourquoi il ne fait pas ce qu’on attendait. On la présente sous forme de tableau : une ligne par instruction exécutée, une colonne par variable.",
+    "en": "Reading a program means playing the computer’s part: you follow the lines **in order**, and after each line you note the **value of each variable**. This **execution trace** is the best way to understand a program, and to find out why it does not do what you expected. It is presented as a table: one row per executed statement, one column per variable."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Trace d’exécution",
+    "en": "Execution trace"
+   },
+   "text": {
+    "fr": "Suivi à la main (ou par un outil) d’un programme instruction par instruction, avec l’état des variables et les affichages après chaque ligne.",
+    "en": "Following a program by hand (or with a tool) statement by statement, with the state of the variables and the outputs after each line."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Tracer un total avec remise",
+    "en": "Tracing a total with a discount"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un commerçant vend 4 articles à 750 FCFA et accorde une remise de 10 % (calculée avec `//`, la division entière, étudiée au chapitre 2).",
+      "en": "A shopkeeper sells 4 items at 750 FCFA and grants a 10% discount (computed with `//`, floor division, studied in chapter 2)."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "prix = 750\nquantite = 4\ntotal = prix * quantite\nremise = total // 10\ntotal = total - remise\nprint(total)",
+     "code_en": "price = 750\nquantity = 4\ntotal = price * quantity\ndiscount = total // 10\ntotal = total - discount\nprint(total)"
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Ligne | Instruction             | prix | quantite | total | remise | Affichage\n  1   | prix = 750              | 750  |    -     |   -   |   -    |\n  2   | quantite = 4            | 750  |    4     |   -   |   -    |\n  3   | total = prix * quantite | 750  |    4     | 3000  |   -    |\n  4   | remise = total // 10    | 750  |    4     | 3000  |  300   |\n  5   | total = total - remise  | 750  |    4     | 2700  |  300   |\n  6   | print(total)            | 750  |    4     | 2700  |  300   | 2700",
+     "code_en": "Line | Statement                | price | quantity | total | discount | Output\n  1  | price = 750              | 750   |    -     |   -   |    -     |\n  2  | quantity = 4             | 750   |    4     |   -   |    -     |\n  3  | total = price * quantity | 750   |    4     | 3000  |    -     |\n  4  | discount = total // 10   | 750   |    4     | 3000  |   300    |\n  5  | total = total - discount | 750   |    4     | 2700  |   300    |\n  6  | print(total)             | 750   |    4     | 2700  |   300    | 2700",
+     "caption": {
+      "fr": "Tableau de trace (un tiret signifie : variable pas encore créée)",
+      "en": "Trace table (a dash means: variable not created yet)"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Observez la ligne 5 : `total` change de valeur (3000 devient 2700). Le signe `=` n’est pas une égalité mathématique, c’est une **affectation** : on calcule le côté droit avec les valeurs actuelles, puis on range le résultat dans la variable de gauche. Le programme affiche **2700**.",
+      "en": "Look at line 5: `total` changes value (3000 becomes 2700). The `=` sign is not a mathematical equality, it is an **assignment**: the right-hand side is computed with the current values, then the result is stored in the variable on the left. The program prints **2700**."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Prévoyez exactement ce qu’affiche ce programme (attention aux espaces et aux retours à la ligne), puis vérifiez dans le REPL ou un script.",
+    "en": "Predict exactly what this program prints (mind the spaces and the line breaks), then check in the REPL or a script."
+   },
+   "hints": [
+    {
+     "fr": "`end=\"!\"` remplace le retour à la ligne de la première instruction : le `c` s’affichera donc juste après le `!`.",
+     "en": "`end=\"!\"` replaces the newline of the first statement: the `c` will therefore appear right after the `!`."
+    },
+    {
+     "fr": "`print()` sans argument n’affiche rien, mais ajoute son retour à la ligne : cela produit une ligne vide.",
+     "en": "`print()` with no argument prints nothing, but adds its newline: this produces an empty line."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "print(\"a\", \"b\", sep=\"-\", end=\"!\")\nprint(\"c\")\nprint()\nprint(\"d\", \"e\")"
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "a-b!c\n\nd e",
+     "caption": {
+      "fr": "Affichage",
+      "en": "Output"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Première instruction : `a` et `b` sont séparés par `-`, puis le texte se termine par `!` sans retour à la ligne. La deuxième instruction écrit `c` à la suite, puis passe à la ligne. `print()` produit la ligne vide. La dernière écrit `d e` (séparateur par défaut : une espace).",
+      "en": "First statement: `a` and `b` are separated by `-`, then the text ends with `!` and no newline. The second statement writes `c` right after, then moves to the next line. `print()` produces the empty line. The last one writes `d e` (default separator: one space)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Quel est le résultat de chaque ligne (a) dans le REPL, (b) dans un script exécuté avec `python fichier.py` ? Lignes : `2 + 3`, `print(2 + 3)`, `x = 5`, `x`.",
+    "en": "What is the result of each line (a) in the REPL, (b) in a script run with `python file.py`? Lines: `2 + 3`, `print(2 + 3)`, `x = 5`, `x`."
+   },
+   "hints": [
+    {
+     "fr": "Le REPL affiche automatiquement la valeur d’une expression, mais pas celle d’une affectation. Un script n’affiche que ce que `print` affiche.",
+     "en": "The REPL automatically displays the value of an expression, but not that of an assignment. A script only shows what `print` displays."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Ligne          REPL        Script\n2 + 3          5           (rien)\nprint(2 + 3)   5           5\nx = 5          (rien)      (rien)\nx              5           (rien)",
+     "code_en": "Line           REPL        Script\n2 + 3          5           (nothing)\nprint(2 + 3)   5           5\nx = 5          (nothing)   (nothing)\nx              5           (nothing)"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Dans le REPL, une expression (`2 + 3`, `x`) voit sa valeur affichée ; une affectation (`x = 5`) ne produit aucune valeur à afficher. Dans un script, seul `print` écrit à l’écran : le script n’affiche donc que le `5` de la deuxième ligne.",
+      "en": "In the REPL, an expression (`2 + 3`, `x`) has its value displayed; an assignment (`x = 5`) produces no value to display. In a script only `print` writes to the screen: the script therefore shows just the `5` of the second line."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Faites la trace d’exécution du programme suivant sous forme de tableau (une ligne par instruction, une colonne par variable), puis donnez l’affichage.",
+    "en": "Trace the execution of the following program as a table (one row per statement, one column per variable), then give the output."
+   },
+   "hints": [
+    {
+     "fr": "Après chaque ligne, recopiez la valeur actuelle de `a` et de `b`. Une variable garde sa valeur tant qu’on ne la réaffecte pas.",
+     "en": "After each line, copy the current value of `a` and `b`. A variable keeps its value until it is assigned again."
+    },
+    {
+     "fr": "À la ligne 4, le côté droit `a + b` est calculé avec les valeurs de `a` et `b` **avant** l’affectation.",
+     "en": "On line 4, the right-hand side `a + b` is computed with the values of `a` and `b` **before** the assignment."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "a = 5\nb = a * 2\na = b - 3\nb = a + b\nprint(a, b)"
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Ligne | Instruction | a | b  | Affichage\n  1   | a = 5       | 5 | -  |\n  2   | b = a * 2   | 5 | 10 |\n  3   | a = b - 3   | 7 | 10 |\n  4   | b = a + b   | 7 | 17 |\n  5   | print(a, b) | 7 | 17 | 7 17",
+     "code_en": "Line | Statement   | a | b  | Output\n  1  | a = 5       | 5 | -  |\n  2  | b = a * 2   | 5 | 10 |\n  3  | a = b - 3   | 7 | 10 |\n  4  | b = a + b   | 7 | 17 |\n  5  | print(a, b) | 7 | 17 | 7 17"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Ligne 3 : `b - 3` vaut `10 - 3 = 7`, que l’on range dans `a` (l’ancienne valeur 5 est perdue). Ligne 4 : `a + b` vaut `7 + 10 = 17`, rangé dans `b`. Affichage : `7 17`.",
+      "en": "Line 3: `b - 3` is `10 - 3 = 7`, stored in `a` (the old value 5 is lost). Line 4: `a + b` is `7 + 10 = 17`, stored in `b`. Output: `7 17`."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un étudiant exécute le fichier `notes.py` et obtient le message ci-dessous. Indiquez : le fichier et la ligne en cause, le type d’erreur, sa cause, puis proposez la correction.",
+    "en": "A student runs the file `notes.py` and gets the message below. State: the file and line at fault, the error type, its cause, then propose the fix."
+   },
+   "hints": [
+    {
+     "fr": "Lisez la dernière ligne en premier. « concatenate str » : on essaie d’additionner un texte et un nombre.",
+     "en": "Read the last line first. “concatenate str”: we are trying to add a text and a number."
+    },
+    {
+     "fr": "Dans `notes = \"14\"`, que contiennent les guillemets ? Pensez à ce que renvoie `input()`.",
+     "en": "In `notes = \"14\"`, what do the quotes contain? Think about what `input()` returns."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Traceback (most recent call last):\n  File \"/home/etudiant/notes.py\", line 2, in <module>\n    moyenne = notes + 2\n              ~~~~~~^~~\nTypeError: can only concatenate str (not \"int\") to str"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Fichier `/home/etudiant/notes.py`, **ligne 2** (`moyenne = notes + 2`). Type : `TypeError`, une opération appliquée à des types incompatibles. Cause : `notes` est une **chaîne** (`\"14\"`, par exemple lue avec `input()`) et `2` est un entier ; Python ne sait pas additionner un texte et un nombre. Correction : convertir avant de calculer.",
+      "en": "File `/home/etudiant/notes.py`, **line 2** (`moyenne = notes + 2`). Type: `TypeError`, an operation applied to incompatible types. Cause: `notes` is a **string** (`\"14\"`, for instance read with `input()`) and `2` is an integer; Python cannot add a text and a number. Fix: convert before calculating."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "notes = \"14\"\nmoyenne = int(notes) + 2\nprint(moyenne)   # 16"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Ce programme contient plusieurs erreurs. Python les révèle **l’une après l’autre**. Indiquez dans l’ordre chaque message obtenu et sa correction, puis donnez le programme final. L’utilisateur saisira `Awa` puis `2008`.",
+    "en": "This program contains several errors. Python reveals them **one after the other**. Give, in order, each message you get and its fix, then give the final program. The user will type `Awa` then `2008`."
+   },
+   "hints": [
+    {
+     "fr": "Les erreurs de syntaxe (ligne 1, puis l’indentation) bloquent le fichier avant toute exécution : elles apparaissent en premier.",
+     "en": "Syntax errors (line 1, then the indentation) block the file before anything runs: they appear first."
+    },
+    {
+     "fr": "Une fois le fichier accepté, souvenez-vous de ce que renvoie `input()` : le calcul `2026 - annee` posera problème.",
+     "en": "Once the file is accepted, remember what `input()` returns: the calculation `2026 - year` will be a problem."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "nom = input(\"Votre nom : )\nannee = input(\"Année de naissance : \")\nage = 2026 - annee\nif age >= 18:\nprint(nom, \"est majeur\")",
+     "code_en": "name = input(\"Your name: )\nyear = input(\"Year of birth: \")\nage = 2026 - year\nif age >= 18:\nprint(name, \"is an adult\")"
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "**Erreur 1** : `SyntaxError: unterminated string literal (detected at line 1)`. Le guillemet fermant manque dans `input(\"Votre nom : )`. Correction : `input(\"Votre nom : \")`.",
+       "en": "**Error 1**: `SyntaxError: unterminated string literal (detected at line 1)`. The closing quote is missing in `input(\"Your name: )`. Fix: `input(\"Your name: \")`."
+      },
+      {
+       "fr": "**Erreur 2** : `IndentationError: expected an indented block after 'if' statement on line 4`. Le `print` doit être décalé de 4 espaces sous le `if`.",
+       "en": "**Error 2**: `IndentationError: expected an indented block after 'if' statement on line 4`. The `print` must be shifted by 4 spaces under the `if`."
+      },
+      {
+       "fr": "**Erreur 3** (à l’exécution, avec `2008` saisi) : `TypeError: unsupported operand type(s) for -: 'int' and 'str'`. `annee` est une chaîne. Correction : `int(input(...))`.",
+       "en": "**Error 3** (at run time, with `2008` typed): `TypeError: unsupported operand type(s) for -: 'int' and 'str'`. `year` is a string. Fix: `int(input(...))`."
+      }
+     ],
+     "ordered": false
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "nom = input(\"Votre nom : \")\nannee = int(input(\"Année de naissance : \"))\nage = 2026 - annee\nif age >= 18:\n    print(nom, \"est majeur\")",
+     "code_en": "name = input(\"Your name: \")\nyear = int(input(\"Year of birth: \"))\nage = 2026 - year\nif age >= 18:\n    print(name, \"is an adult\")",
+     "caption": {
+      "fr": "Programme corrigé",
+      "en": "Corrected program"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Avec `Awa` et `2008` : `age` vaut `2026 - 2008 = 18`, la condition `18 >= 18` est vraie, le programme affiche `Awa est majeur`. Remarque : ce calcul ne tient compte que de l’année, il est donc approximatif (l’anniversaire n’est pas forcément passé).",
+      "en": "With `Awa` and `2008`: `age` is `2026 - 2008 = 18`, the condition `18 >= 18` is true, the program prints `Awa is an adult`. Note: this calculation only uses the year, so it is approximate (the birthday may not have happened yet)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Écrivez un programme de « ticket de caisse » : il demande le nom d’un article, son prix unitaire en FCFA et la quantité, puis affiche deux lignes : `Article : savon` puis `4 x 750 FCFA = 3000 FCFA` (pour les saisies `savon`, `750`, `4`). Utilisez `end` pour construire la deuxième ligne avec deux appels à `print`. Faites ensuite la trace de l’exécution pour ces saisies.",
+    "en": "Write a “till receipt” program: it asks for an item name, its unit price in FCFA and the quantity, then prints two lines: `Item: soap` then `4 x 750 FCFA = 3000 FCFA` (for the inputs `soap`, `750`, `4`). Use `end` to build the second line with two `print` calls. Then trace the execution for these inputs."
+   },
+   "hints": [
+    {
+     "fr": "Le prix et la quantité doivent être convertis avec `int(input(...))` avant de les multiplier.",
+     "en": "The price and the quantity must be converted with `int(input(...))` before multiplying them."
+    },
+    {
+     "fr": "Premier `print` de la ligne : `print(quantite, \"x\", prix, \"FCFA\", end=\" = \")`. Le second affiche le produit et se termine normalement.",
+     "en": "First `print` of the line: `print(quantity, \"x\", price, \"FCFA\", end=\" = \")`. The second prints the product and ends normally."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "article = input(\"Article : \")\nprix = int(input(\"Prix unitaire (FCFA) : \"))\nquantite = int(input(\"Quantité : \"))\nprint(\"Article :\", article)\nprint(quantite, \"x\", prix, \"FCFA\", end=\" = \")\nprint(quantite * prix, \"FCFA\")",
+     "code_en": "item = input(\"Item: \")\nprice = int(input(\"Unit price (FCFA): \"))\nquantity = int(input(\"Quantity: \"))\nprint(\"Item:\", item)\nprint(quantity, \"x\", price, \"FCFA\", end=\" = \")\nprint(quantity * price, \"FCFA\")"
+    },
+    {
+     "t": "code",
+     "lang": "text",
+     "code": "Article : savon\nPrix unitaire (FCFA) : 750\nQuantité : 4\nArticle : savon\n4 x 750 FCFA = 3000 FCFA\n\nLigne | article | prix | quantite | Affichage\n  1   | savon   |  -   |    -     |\n  2   | savon   | 750  |    -     |\n  3   | savon   | 750  |    4     |\n  4   | savon   | 750  |    4     | Article : savon\n  5   | savon   | 750  |    4     | 4 x 750 FCFA =   (sans retour à la ligne)\n  6   | savon   | 750  |    4     | 3000 FCFA        (suite de la même ligne)",
+     "code_en": "Item: soap\nUnit price (FCFA): 750\nQuantity: 4\nItem: soap\n4 x 750 FCFA = 3000 FCFA\n\nLine | item | price | quantity | Output\n  1  | soap |   -   |    -     |\n  2  | soap |  750  |    -     |\n  3  | soap |  750  |    4     |\n  4  | soap |  750  |    4     | Item: soap\n  5  | soap |  750  |    4     | 4 x 750 FCFA =   (no newline)\n  6  | soap |  750  |    4     | 3000 FCFA        (same line continues)",
+     "caption": {
+      "fr": "Exécution et trace",
+      "en": "Run and trace"
+     }
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les deux saisies numériques sont converties en `int` : sans cela, `quantite * prix` produirait un texte répété 750 fois ou une erreur. La ligne 5 se termine par `\" = \"` au lieu d’un retour à la ligne, donc le résultat de la ligne 6 vient s’ajouter à la même ligne d’écran.",
+      "en": "The two numeric inputs are converted to `int`: without that, `quantity * price` would produce a text repeated 750 times or an error. Line 5 ends with `\" = \"` instead of a newline, so the result of line 6 is added to the same screen line."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Python est interprété (bytecode exécuté par la machine virtuelle), de haut niveau et à typage dynamique ; il a été créé par Guido van Rossum en 1991. Ce cours utilise Python 3.",
+     "en": "Python is interpreted (bytecode run by the virtual machine), high-level and dynamically typed; it was created by Guido van Rossum in 1991. This course uses Python 3."
+    },
+    {
+     "fr": "`python --version` (ou `python3 --version`) vérifie l’installation ; sous Windows, cochez Add python.exe to PATH.",
+     "en": "`python --version` (or `python3 --version`) checks the installation; on Windows, tick Add python.exe to PATH."
+    },
+    {
+     "fr": "Le REPL (invite `>>>`) évalue et affiche chaque ligne ; un script s’exécute avec `python fichier.py` et n’affiche que ce que `print` écrit.",
+     "en": "The REPL (`>>>` prompt) evaluates and displays each line; a script is run with `python file.py` and only shows what `print` writes."
+    },
+    {
+     "fr": "`print` accepte plusieurs valeurs, avec `sep` (séparateur) et `end` (fin de ligne) ; `input()` renvoie toujours une chaîne : convertissez avec `int()` ou `float()`.",
+     "en": "`print` accepts several values, with `sep` (separator) and `end` (line ending); `input()` always returns a string: convert with `int()` or `float()`."
+    },
+    {
+     "fr": "Les commentaires commencent par `#` ; l’indentation de 4 espaces est la syntaxe qui délimite les blocs.",
+     "en": "Comments start with `#`; 4-space indentation is the syntax that delimits blocks."
+    },
+    {
+     "fr": "Un message d’erreur se lit de bas en haut : type et message d’abord, puis fichier et ligne ; une erreur de syntaxe est détectée avant l’exécution.",
+     "en": "An error message is read from the bottom up: type and message first, then file and line; a syntax error is detected before execution."
+    },
+    {
+     "fr": "On progresse en boucle : écrire un peu, enregistrer, exécuter, lire, corriger.",
+     "en": "Progress comes from a loop: write a little, save, run, read, fix."
+    },
+    {
+     "fr": "La trace d’exécution (tableau ligne par ligne des variables) permet de comprendre ou de déboguer un programme.",
+     "en": "The execution trace (a line-by-line table of the variables) lets you understand or debug a program."
+    }
+   ]
+  }
+ ]
+}

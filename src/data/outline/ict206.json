@@ -1,0 +1,423 @@
+{
+  "ue": "ict206",
+  "refs": [
+    {
+      "title": "CCNAv7 outline (Cisco Networking Academy, Introduction to Networks)",
+      "url": "https://ace.ucv.ro/pdf/stiri/2022/CCNAv7-outline.pdf",
+      "fr": "Plan en 17 modules du cours Introduction to Networks de Cisco : un bon fil conducteur du câble à l’application.",
+      "en": "The 17-module outline of Cisco's Introduction to Networks course: a good thread from cable to application."
+    },
+    {
+      "title": "Computer Networking (University of Cambridge, Computer Science Tripos)",
+      "url": "https://www.cl.cam.ac.uk/teaching/1718/CompNet/",
+      "fr": "Programme universitaire : modèles en couches, liaison, IP, routage, transport et application.",
+      "en": "University syllabus: layered models, link layer, IP, routing, transport and application."
+    },
+    {
+      "title": "Understanding IP Addresses, Subnets, and CIDR Notation (DigitalOcean)",
+      "url": "https://www.digitalocean.com/community/tutorials/understanding-ip-addresses-subnets-and-cidr-notation-for-networking",
+      "fr": "Tutoriel sur les adresses IP, masques, notation CIDR, VLSM et IPv6 (seule la description de la page a pu être lue).",
+      "en": "Tutorial on IP addresses, masks, CIDR notation, VLSM and IPv6 (only the page description could be read)."
+    },
+    {
+      "title": "Network Troubleshooting: An Overview (Wireshark Wiki)",
+      "url": "https://wiki.wireshark.org/NetworkTroubleshooting/Overview",
+      "fr": "Méthode de dépannage par symptôme et limites de Wireshark face aux outils de supervision.",
+      "en": "Symptom-based troubleshooting approach and the limits of Wireshark compared with monitoring tools."
+    }
+  ],
+  "chapters": {
+    "ict206-01": {
+      "points": {
+        "fr": [
+          "Définition d’un réseau : équipements reliés pour partager données et ressources",
+          "Rôles des hôtes : clients et serveurs, pair-à-pair",
+          "Équipements : commutateur, routeur, point d’accès, pare-feu, terminaux",
+          "Types de réseaux : PAN, LAN, MAN, WAN, Internet, intranet, extranet",
+          "Topologies physiques et logiques : bus, étoile, anneau, maillée",
+          "Commutation de circuits contre commutation de paquets",
+          "Qualités d’un réseau : tolérance aux pannes, évolutivité, QoS, sécurité",
+          "Débit, bande passante, latence et gigue : définitions et unités",
+          "Réseaux et développement : accès à Internet en Afrique, fracture numérique"
+        ],
+        "en": [
+          "What a network is: connected devices sharing data and resources",
+          "Host roles: clients and servers, peer-to-peer",
+          "Devices: switch, router, access point, firewall, end devices",
+          "Network types: PAN, LAN, MAN, WAN, Internet, intranet, extranet",
+          "Physical and logical topologies: bus, star, ring, mesh",
+          "Circuit switching versus packet switching",
+          "Network qualities: fault tolerance, scalability, QoS, security",
+          "Throughput, bandwidth, latency and jitter: definitions and units",
+          "Networks and development: Internet access in Africa, the digital divide"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Comparaison des topologies bus, étoile, anneau et maillée", "Réseau local relié à Internet par un routeur"],
+        "en": ["Comparison of bus, star, ring and mesh topologies", "A local network connected to the Internet through a router"]
+      }
+    },
+    "ict206-02": {
+      "points": {
+        "fr": [
+          "Pourquoi des couches : modularité, interopérabilité, normalisation",
+          "Notion de protocole : format des messages, ordre, règles d’erreur",
+          "Modèle OSI en sept couches et rôle de chacune",
+          "Modèle TCP/IP en quatre couches et correspondance avec OSI",
+          "Encapsulation et désencapsulation : en-tête, données, PDU",
+          "Noms des PDU : message, segment, paquet, trame, bits",
+          "Dialogue entre couches homologues et services de la couche inférieure",
+          "Organismes de normalisation : ISO, IEEE, IETF et RFC"
+        ],
+        "en": [
+          "Why layers: modularity, interoperability, standardization",
+          "What a protocol is: message format, ordering, error rules",
+          "The seven-layer OSI model and the role of each layer",
+          "The four-layer TCP/IP model and its mapping to OSI",
+          "Encapsulation and decapsulation: header, payload, PDU",
+          "PDU names: message, segment, packet, frame, bits",
+          "Peer-layer conversation and services from the layer below",
+          "Standards bodies: ISO, IEEE, IETF and RFCs"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Modèles OSI et TCP/IP côte à côte", "Encapsulation d’un message de l’application jusqu’aux bits", "Communication entre deux hôtes à travers un routeur, couche par couche"],
+        "en": ["OSI and TCP/IP models side by side", "Encapsulation of a message from application down to bits", "Two hosts communicating through a router, layer by layer"]
+      }
+    },
+    "ict206-03": {
+      "points": {
+        "fr": [
+          "Rôle de la couche physique : transformer les bits en signaux",
+          "Supports en cuivre : paire torsadée UTP/STP, câble coaxial",
+          "Catégories de câbles (Cat5e, Cat6) et longueur maximale de 100 m",
+          "Câbles droit et croisé, brochages T568A et T568B",
+          "Fibre optique : monomode, multimode, avantages et coût",
+          "Supports sans fil : Wi-Fi, Bluetooth, radio, satellite",
+          "Bande passante, débit utile, atténuation et diaphonie",
+          "Équipements de couche 1 : répéteur, concentrateur (hub), prises RJ-45",
+          "Choisir un support selon distance, coût et interférences"
+        ],
+        "en": [
+          "Role of the physical layer: turning bits into signals",
+          "Copper media: UTP/STP twisted pair, coaxial cable",
+          "Cable categories (Cat5e, Cat6) and the 100 m maximum length",
+          "Straight-through and crossover cables, T568A and T568B pinouts",
+          "Optical fiber: single-mode, multimode, advantages and cost",
+          "Wireless media: Wi-Fi, Bluetooth, radio, satellite",
+          "Bandwidth, goodput, attenuation and crosstalk",
+          "Layer 1 devices: repeater, hub, RJ-45 connectors",
+          "Choosing a medium by distance, cost and interference"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Brochage T568A et T568B d’un connecteur RJ-45", "Coupe d’un câble à fibre optique monomode et multimode", "Câble droit et câble croisé entre équipements"],
+        "en": ["T568A and T568B pinout of an RJ-45 connector", "Cross-section of single-mode and multimode fiber", "Straight-through and crossover cables between devices"]
+      }
+    },
+    "ict206-04": {
+      "points": {
+        "fr": [
+          "Sous-couches LLC et MAC et rôle de la couche liaison",
+          "Méthodes d’accès au support : CSMA/CD, CSMA/CA, jeton",
+          "Structure d’une trame Ethernet : préambule, adresses, type, données, FCS",
+          "Adresse MAC de 48 bits : OUI, unicast, multicast, diffusion",
+          "Détection d’erreurs par somme de contrôle CRC",
+          "Fonctionnement d’un commutateur : apprentissage, filtrage, inondation",
+          "Table d’adresses MAC et domaines de collision ou de diffusion",
+          "Résolution d’adresse avec ARP et commande arp -a",
+          "Duplex intégral et semi-duplex, négociation de vitesse"
+        ],
+        "en": [
+          "LLC and MAC sublayers and the role of the data link layer",
+          "Media access methods: CSMA/CD, CSMA/CA, token passing",
+          "Ethernet frame structure: preamble, addresses, type, data, FCS",
+          "48-bit MAC address: OUI, unicast, multicast, broadcast",
+          "Error detection with the CRC checksum",
+          "How a switch works: learning, filtering, flooding",
+          "MAC address table, collision and broadcast domains",
+          "Address resolution with ARP and the arp -a command",
+          "Full duplex and half duplex, speed autonegotiation"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Champs d’une trame Ethernet II", "Apprentissage de la table MAC par un commutateur à quatre ports", "Échange ARP : requête en diffusion, réponse en unicast"],
+        "en": ["Fields of an Ethernet II frame", "A four-port switch building its MAC table", "ARP exchange: broadcast request, unicast reply"]
+      }
+    },
+    "ict206-05": {
+      "points": {
+        "fr": [
+          "Adresse IPv4 de 32 bits en notation décimale pointée",
+          "Conversion binaire et décimal d’un octet",
+          "Partie réseau et partie hôte, rôle du masque de sous-réseau",
+          "Notation CIDR (/24) et calcul de l’adresse réseau par ET logique",
+          "Adresse de diffusion et plage d’hôtes utilisables",
+          "Anciennes classes A, B, C, D, E et leurs limites",
+          "Adresses privées RFC 1918 et adresses publiques",
+          "Adresses spéciales : boucle locale 127.0.0.1, APIPA 169.254.0.0/16",
+          "Passerelle par défaut, NAT et configuration statique ou DHCP"
+        ],
+        "en": [
+          "32-bit IPv4 address in dotted-decimal notation",
+          "Binary to decimal conversion of an octet",
+          "Network part and host part, role of the subnet mask",
+          "CIDR notation (/24) and network address computed with a logical AND",
+          "Broadcast address and usable host range",
+          "Legacy classes A, B, C, D, E and their limits",
+          "RFC 1918 private addresses versus public addresses",
+          "Special addresses: loopback 127.0.0.1, APIPA 169.254.0.0/16",
+          "Default gateway, NAT and static versus DHCP configuration"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Décomposition d’une adresse IPv4 en quatre octets binaires", "ET logique entre une adresse et son masque", "Plan d’adressage d’un LAN avec passerelle"],
+        "en": ["Breakdown of an IPv4 address into four binary octets", "Logical AND between an address and its mask", "Addressing plan of a LAN with a gateway"]
+      }
+    },
+    "ict206-06": {
+      "points": {
+        "fr": [
+          "Pourquoi découper un réseau : diffusion, sécurité, organisation",
+          "Emprunter des bits à la partie hôte : 2^n sous-réseaux",
+          "Nombre d’hôtes par sous-réseau : 2^h − 2",
+          "Procédure : taille de bloc, adresse réseau, plage, diffusion",
+          "Exemple complet de découpage d’un /24 en quatre /26",
+          "VLSM : des masques différents selon le besoin de chaque segment",
+          "Méthode VLSM : trier les besoins du plus grand au plus petit",
+          "Liaisons point à point en /30 et économie d’adresses",
+          "Résumé de routes (agrégation) et erreurs classiques de chevauchement"
+        ],
+        "en": [
+          "Why split a network: broadcast control, security, organization",
+          "Borrowing bits from the host part: 2^n subnets",
+          "Hosts per subnet: 2^h − 2",
+          "Procedure: block size, network address, range, broadcast",
+          "Full example of splitting a /24 into four /26",
+          "VLSM: different masks according to each segment's need",
+          "VLSM method: sort needs from largest to smallest",
+          "Point-to-point links in /30 and address savings",
+          "Route summarization (aggregation) and classic overlap mistakes"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Bits empruntés dans le dernier octet d’un /24", "Arbre de découpage VLSM d’un bloc /24", "Topologie avec trois LAN et deux liaisons /30"],
+        "en": ["Borrowed bits in the last octet of a /24", "VLSM split tree of a /24 block", "Topology with three LANs and two /30 links"]
+      }
+    },
+    "ict206-07": {
+      "points": {
+        "fr": [
+          "Raisons de IPv6 : épuisement d’IPv4, NAT, simplification",
+          "Adresse de 128 bits en huit groupes hexadécimaux",
+          "Règles d’abréviation : zéros de tête et double deux-points (::) une seule fois",
+          "Types d’adresses : global unicast, lien-local (fe80::/10), unique locale, multicast",
+          "Absence de diffusion : multicast ff02::1 et ff02::2",
+          "Structure du préfixe /64, identifiant d’interface et EUI-64",
+          "Configuration : statique, SLAAC et DHCPv6",
+          "Découverte de voisins (NDP) à la place d’ARP",
+          "En-tête IPv6 simplifié et coexistence : double pile, tunnels, traduction"
+        ],
+        "en": [
+          "Reasons for IPv6: IPv4 exhaustion, NAT, simplification",
+          "128-bit address as eight hexadecimal groups",
+          "Shortening rules: leading zeros and a single double colon (::)",
+          "Address types: global unicast, link-local (fe80::/10), unique local, multicast",
+          "No broadcast: multicast ff02::1 and ff02::2",
+          "The /64 prefix structure, interface ID and EUI-64",
+          "Configuration: static, SLAAC and DHCPv6",
+          "Neighbor Discovery (NDP) replacing ARP",
+          "Simplified IPv6 header and coexistence: dual stack, tunnels, translation"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Structure d’une adresse global unicast : préfixe, sous-réseau, identifiant d’interface", "Comparaison des en-têtes IPv4 et IPv6", "Double pile entre un hôte IPv4 et un hôte IPv6"],
+        "en": ["Structure of a global unicast address: prefix, subnet, interface ID", "IPv4 and IPv6 header comparison", "Dual stack between an IPv4 host and an IPv6 host"]
+      }
+    },
+    "ict206-08": {
+      "points": {
+        "fr": [
+          "Rôle de la couche réseau : adressage, acheminement, fragmentation",
+          "En-tête IPv4 : version, TTL, protocole, adresses source et destination",
+          "Routeur et table de routage : réseau, masque, prochain saut, métrique",
+          "Règle du préfixe le plus long et route par défaut",
+          "Modéliser un réseau comme un graphe : nœuds, arêtes, poids",
+          "Routage statique contre routage dynamique",
+          "Vecteur de distances (RIP) et algorithme de Bellman-Ford",
+          "État de liens (OSPF) et algorithme de plus court chemin de Dijkstra",
+          "Systèmes autonomes, BGP et IGP contre EGP",
+          "ICMP : messages d’erreur, ping et traceroute"
+        ],
+        "en": [
+          "Role of the network layer: addressing, forwarding, fragmentation",
+          "IPv4 header: version, TTL, protocol, source and destination addresses",
+          "Router and routing table: network, mask, next hop, metric",
+          "Longest-prefix match rule and the default route",
+          "Modeling a network as a graph: nodes, edges, weights",
+          "Static routing versus dynamic routing",
+          "Distance vector (RIP) and the Bellman-Ford algorithm",
+          "Link state (OSPF) and Dijkstra's shortest-path algorithm",
+          "Autonomous systems, BGP and IGP versus EGP",
+          "ICMP: error messages, ping and traceroute"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Réseau de routeurs représenté comme un graphe pondéré", "Exécution pas à pas de l’algorithme de Dijkstra", "Table de routage d’un routeur à trois interfaces"],
+        "en": ["A router network drawn as a weighted graph", "Step-by-step run of Dijkstra's algorithm", "Routing table of a router with three interfaces"]
+      }
+    },
+    "ict206-09": {
+      "points": {
+        "fr": [
+          "Rôle de la couche transport : communication de processus à processus",
+          "Ports : bien connus, enregistrés, dynamiques, et notion de socket",
+          "Multiplexage et démultiplexage des flux",
+          "UDP : sans connexion, en-tête léger, usages (DNS, voix, vidéo)",
+          "TCP : orienté connexion, fiable, ordonné",
+          "Établissement de connexion en trois temps (SYN, SYN-ACK, ACK) et fermeture FIN",
+          "Numéros de séquence, acquittements et retransmission",
+          "Contrôle de flux par fenêtre glissante",
+          "Contrôle de congestion : démarrage lent et évitement de congestion"
+        ],
+        "en": [
+          "Role of the transport layer: process-to-process communication",
+          "Ports: well-known, registered, dynamic, and the socket concept",
+          "Multiplexing and demultiplexing of flows",
+          "UDP: connectionless, light header, uses (DNS, voice, video)",
+          "TCP: connection-oriented, reliable, ordered",
+          "Three-way handshake (SYN, SYN-ACK, ACK) and FIN teardown",
+          "Sequence numbers, acknowledgments and retransmission",
+          "Flow control with the sliding window",
+          "Congestion control: slow start and congestion avoidance"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Diagramme de séquence de la poignée de main TCP en trois temps", "Comparaison des en-têtes TCP et UDP", "Fenêtre glissante avec acquittements"],
+        "en": ["Sequence diagram of the TCP three-way handshake", "TCP and UDP header comparison", "Sliding window with acknowledgments"]
+      }
+    },
+    "ict206-10": {
+      "points": {
+        "fr": [
+          "Modèle client-serveur contre modèle pair-à-pair",
+          "Web : URL, requêtes et réponses HTTP, méthodes GET et POST, codes d’état",
+          "HTTPS : HTTP au-dessus de TLS et certificats",
+          "DNS : hiérarchie, résolution récursive, enregistrements A, AAAA, MX, CNAME",
+          "DHCP : échange DORA (Discover, Offer, Request, Acknowledge) et bail",
+          "Messagerie : SMTP pour l’envoi, IMAP et POP3 pour la réception",
+          "Transfert de fichiers : FTP, SFTP, SSH",
+          "Ports usuels : 80, 443, 53, 25, 22, 67 et 68",
+          "Sockets : interface de programmation entre application et transport"
+        ],
+        "en": [
+          "Client-server model versus peer-to-peer model",
+          "Web: URL, HTTP requests and responses, GET and POST methods, status codes",
+          "HTTPS: HTTP over TLS and certificates",
+          "DNS: hierarchy, recursive resolution, A, AAAA, MX, CNAME records",
+          "DHCP: DORA exchange (Discover, Offer, Request, Acknowledge) and lease",
+          "Email: SMTP for sending, IMAP and POP3 for receiving",
+          "File transfer: FTP, SFTP, SSH",
+          "Common ports: 80, 443, 53, 25, 22, 67 and 68",
+          "Sockets: programming interface between application and transport"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Résolution DNS récursive : poste, résolveur, racine, TLD, serveur faisant autorité", "Échange DORA entre client et serveur DHCP", "Requête et réponse HTTP entre navigateur et serveur"],
+        "en": ["Recursive DNS resolution: host, resolver, root, TLD, authoritative server", "DORA exchange between DHCP client and server", "HTTP request and response between browser and server"]
+      }
+    },
+    "ict206-11": {
+      "points": {
+        "fr": [
+          "Recueillir les besoins : utilisateurs, services, débit, budget",
+          "Choisir les équipements : commutateurs, routeur, point d’accès, serveurs",
+          "Plan d’adressage IP et découpage en sous-réseaux par service",
+          "Segmentation par VLAN et rôle de la passerelle",
+          "Services de base : DHCP, DNS, passerelle d’accès à Internet avec NAT",
+          "Redondance, évolutivité et câblage structuré",
+          "Documenter : schéma physique, schéma logique, tableau d’adresses",
+          "Configuration de base d’un routeur ou commutateur (interface, mot de passe, sauvegarde)",
+          "Simuler avant de déployer : Cisco Packet Tracer"
+        ],
+        "en": [
+          "Gathering requirements: users, services, throughput, budget",
+          "Choosing devices: switches, router, access point, servers",
+          "IP addressing plan and subnetting per department",
+          "VLAN segmentation and the role of the gateway",
+          "Basic services: DHCP, DNS, Internet access gateway with NAT",
+          "Redundancy, scalability and structured cabling",
+          "Documenting: physical diagram, logical diagram, address table",
+          "Basic router or switch configuration (interface, password, saving)",
+          "Simulating before deploying: Cisco Packet Tracer"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Schéma physique d’un réseau de PME : routeur, commutateur, points d’accès, serveur", "Schéma logique avec trois VLAN et leurs sous-réseaux", "Tableau d’adressage associé au schéma"],
+        "en": ["Physical diagram of a small business network: router, switch, access points, server", "Logical diagram with three VLANs and their subnets", "Addressing table matching the diagram"]
+      }
+    },
+    "ict206-12": {
+      "points": {
+        "fr": [
+          "Méthode de dépannage : identifier, isoler, corriger, vérifier, documenter",
+          "Approche ascendante, descendante ou par division selon les couches",
+          "ping : test de connectivité et lecture du TTL, du délai et des pertes",
+          "traceroute ou tracert : chemin et délai saut par saut",
+          "ipconfig ou ip addr, nslookup ou dig, netstat ou ss, arp",
+          "Pannes classiques : mauvais masque, passerelle absente, DNS, câble débranché",
+          "Wireshark : capture, interfaces, filtres de capture et filtres d’affichage",
+          "Lire un paquet : en-têtes par couche, suivi d’un flux TCP",
+          "Repérer retransmissions, délais d’attente et inondations de paquets",
+          "Respect de la vie privée : n’écouter que son propre réseau"
+        ],
+        "en": [
+          "Troubleshooting method: identify, isolate, fix, verify, document",
+          "Bottom-up, top-down or divide-and-conquer approach across layers",
+          "ping: connectivity test and reading TTL, delay and loss",
+          "traceroute or tracert: path and per-hop delay",
+          "ipconfig or ip addr, nslookup or dig, netstat or ss, arp",
+          "Classic faults: wrong mask, missing gateway, DNS, unplugged cable",
+          "Wireshark: capture, interfaces, capture filters and display filters",
+          "Reading a packet: headers by layer, following a TCP stream",
+          "Spotting retransmissions, timeouts and packet floods",
+          "Respecting privacy: only sniff your own network"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Organigramme de dépannage couche par couche", "Fenêtre Wireshark annotée : liste, détails, octets", "Sortie de traceroute annotée saut par saut"],
+        "en": ["Layer-by-layer troubleshooting flowchart", "Annotated Wireshark window: packet list, details, bytes", "Annotated traceroute output hop by hop"]
+      }
+    },
+    "ict206-13": {
+      "points": {
+        "fr": [
+          "Objectifs : confidentialité, intégrité, disponibilité (triade CIA)",
+          "Menaces courantes : logiciels malveillants, hameçonnage, déni de service, interception",
+          "Attaques réseau : usurpation ARP, balayage de ports, attaque de l’homme du milieu",
+          "Pare-feu : filtrage de paquets, listes de contrôle d’accès, zone démilitarisée (DMZ)",
+          "Durcissement des équipements : mots de passe, SSH au lieu de Telnet, mises à jour",
+          "Chiffrement : symétrique, asymétrique, TLS, VPN",
+          "Sécuriser le Wi-Fi : WPA2 ou WPA3, SSID, filtrage",
+          "Sécurité de la couche 2 : sécurité de port et VLAN",
+          "Défense en profondeur et bonnes pratiques de sauvegarde"
+        ],
+        "en": [
+          "Goals: confidentiality, integrity, availability (CIA triad)",
+          "Common threats: malware, phishing, denial of service, eavesdropping",
+          "Network attacks: ARP spoofing, port scanning, man-in-the-middle",
+          "Firewalls: packet filtering, access control lists, demilitarized zone (DMZ)",
+          "Device hardening: passwords, SSH instead of Telnet, updates",
+          "Encryption: symmetric, asymmetric, TLS, VPN",
+          "Securing Wi-Fi: WPA2 or WPA3, SSID, filtering",
+          "Layer 2 security: port security and VLANs",
+          "Defense in depth and backup best practices"
+        ]
+      },
+      "diagrams": {
+        "fr": ["Réseau avec pare-feu et zone démilitarisée", "Attaque de l’homme du milieu entre un client et un serveur", "Tunnel VPN entre deux sites"],
+        "en": ["Network with a firewall and demilitarized zone", "Man-in-the-middle attack between a client and a server", "VPN tunnel between two sites"]
+      }
+    }
+  }
+}

@@ -1,0 +1,608 @@
+@fr
+::objectives
+- Créer une variable par affectation avec `=`, choisir un nom valide en `snake_case` et expliquer qu’une variable est un nom lié à un objet
+- Identifier les types de base `int`, `float`, `str`, `bool` et `None` avec `type()`
+- Convertir explicitement avec `int()`, `float()`, `str()`, `bool()` et prévoir une `ValueError` sur une saisie invalide
+- Calculer avec `+ - * / // % **` en distinguant `/` (flottant) de `//` (division entière), et appliquer la priorité des opérateurs
+- Construire des expressions de comparaison et des expressions logiques (`and`, `or`, `not`) qui produisent un booléen
+- Expliquer l’imprécision des flottants, utiliser `round()` et le module `decimal`, et maîtriser l’échange `a, b = b, a` et le typage dynamique
+
+::h Une variable est un nom lié à un objet
+::p
+Dans un programme, on a sans cesse besoin de garder une valeur pour la réutiliser : un prix, un nom, un nombre de places. On la range sous un **nom** avec l’opérateur d’**affectation** `=`. Attention à la lecture : `x = 3` ne signifie pas « x est égal à 3 » au sens des mathématiques, mais « donne le nom `x` à l’objet `3` ».
+::def Variable
+Nom lié à un objet en mémoire par une affectation. En Python, la variable n’est pas une boîte qui contient la valeur : c’est une étiquette collée sur un objet. Plusieurs étiquettes peuvent désigner le même objet.
+::def Affectation
+Instruction `nom = expression`. Python évalue d’abord l’expression à droite, puis lie le nom de gauche à l’objet obtenu. Si le nom existait déjà, l’ancienne liaison disparaît.
+::p
+Ce modèle « étiquette » explique des comportements qui surprennent les débutants. Après `y = x`, on ne copie rien : on colle une seconde étiquette sur le même objet. Quand on écrit ensuite `x = 5`, on déplace seulement l’étiquette `x` vers un autre objet ; `y` n’a pas bougé.
+::diagram Les variables sont des étiquettes : x = 3, puis y = x, puis x = 5
+flowchart TB
+  subgraph S1["Après x = 3 puis y = x"]
+    x1["x"] --> o3["objet 3"]
+    y1["y"] --> o3
+  end
+  subgraph S2["Après x = 5"]
+    x2["x"] --> o5["objet 5"]
+    y2["y"] --> o3b["objet 3"]
+  end
+  S1 --> S2
+::code python | Deux étiquettes sur le même objet
+x = 3
+y = x
+print(x, y, x is y)   # 3 3 True
+x = 5
+print(x, y)           # 5 3
+::note
+Avec des entiers, des chaînes ou des nombres, ce modèle ne pose jamais de problème, car ces objets ne changent pas. Il prendra toute son importance avec les listes (chapitre sur les structures de données), qui, elles, se modifient sur place.
+::h Choisir un nom valide
+::p
+Un nom de variable contient des lettres, des chiffres et le caractère `_`, et **ne commence pas par un chiffre**. Il ne peut pas être un mot réservé du langage (`if`, `for`, `class`, `None`, `True`…). Python distingue les majuscules des minuscules : `prix` et `Prix` sont deux variables différentes. Les lettres accentuées sont tolérées par le langage mais déconseillées : elles compliquent les échanges entre outils et équipes.
+::p
+La convention du guide de style PEP 8 est le **snake_case** : minuscules, mots séparés par `_` (`prix_unitaire`, `nombre_etudiants`). Les constantes s’écrivent en majuscules (`TAUX_TVA`). Un bon nom dit ce que contient la variable : `n` convient dans une formule mathématique, `montant_total` dans un programme de gestion.
+::code python | Noms valides et invalides
+prix_unitaire = 250     # valide
+Prix = 1                # valide, différent de prix
+nombre_2 = 7            # valide
+# 2nombre = 7           # SyntaxError : commence par un chiffre
+# prix unitaire = 250   # SyntaxError : espace interdit
+# class = "L2"          # SyntaxError : mot réservé
+::h Les types de base
+::p
+Chaque objet a un **type** qui détermine ce qu’on peut faire avec lui. La fonction `type()` l’indique. Cinq types suffisent pour commencer.
+::def Type
+Catégorie d’un objet : elle fixe les valeurs possibles et les opérations permises. On ne multiplie pas deux textes, on n’ouvre pas un entier avec une majuscule.
+::list
+- `int` : entier de taille illimitée (`42`, `-7`, `1_000_000`).
+- `float` : nombre à virgule, noté avec un point (`3.14`, `2.5e3`).
+- `str` : chaîne de caractères, entre guillemets (`"Awa"`, `'Yaoundé'`).
+- `bool` : booléen, seulement `True` ou `False` (majuscule obligatoire). C’est un sous-type de `int` : `True` vaut 1 et `False` vaut 0.
+- `NoneType` : un seul objet, `None`, qui signifie « aucune valeur ».
+::diagram Hiérarchie des types de base
+flowchart TB
+  V["Valeurs Python"] --> N["Nombres"]
+  V --> T["Texte"]
+  V --> B["Logique"]
+  V --> R["Absence"]
+  N --> I["int : 42"]
+  N --> F["float : 3.14"]
+  T --> S["str : 'Awa'"]
+  B --> BO["bool : True, False"]
+  R --> NO["NoneType : None"]
+  BO -.->|"sous-type de"| I
+::code python | Inspecter les types
+print(type(42), type(3.14), type("Awa"), type(True), type(None))
+# <class 'int'> <class 'float'> <class 'str'> <class 'bool'> <class 'NoneType'>
+print(isinstance(True, int), True + True)   # True 2
+print(type(7 / 2), type(7 // 2))            # <class 'float'> <class 'int'>
+::h Conversions explicites
+::p
+Python ne devine pas ce que vous voulez : pour passer d’un type à un autre, on utilise les fonctions du même nom, `int()`, `float()`, `str()` et `bool()`. C’est indispensable, car une saisie au clavier (`input`) est toujours du texte.
+::code python | Les quatre conversions
+print(int("42") + 1)          # 43
+print(int(3.9), int(-3.9))    # 3 -3  (troncature vers zéro, pas d'arrondi)
+print(float("2.5"))           # 2.5
+print(str(250) + " FCFA")     # 250 FCFA
+print(bool(0), bool(""), bool(None))   # False False False
+print(bool("0"), bool(-1))             # True True
+::p
+Si le texte ne représente pas un nombre du type demandé, Python lève une **`ValueError`** et le programme s’arrête. `int("3.5")` échoue aussi : il faut passer par `float` puis `int`. Les messages d’erreur varient légèrement selon la version de Python.
+::code python | ValueError sur une saisie invalide
+try:
+    int("12 FCFA")
+except ValueError as e:
+    print(e)   # invalid literal for int() with base 10: '12 FCFA'
+
+print(int(float("3.5")))   # 3
+::note
+`bool("0")` vaut `True` : une chaîne non vide est « vraie », quel que soit son contenu. Seuls `0`, `0.0`, `""`, `None` et les conteneurs vides donnent `False`.
+::h Opérateurs arithmétiques
+::p
+Python connaît sept opérateurs arithmétiques : `+` addition, `-` soustraction, `*` multiplication, `/` division, `//` division entière, `%` reste (modulo) et `**` puissance. Le point délicat est la division : `/` renvoie **toujours** un `float`, même si le résultat est entier (`6 / 3` donne `2.0`), tandis que `//` renvoie le quotient entier arrondi vers le bas.
+::code python | Les opérateurs arithmétiques
+print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)   # 3.5 3 1 1024
+print(6 / 3, 7.0 // 2)                 # 2.0 3.0
+print(-7 // 2, -7 % 2)                 # -4 1   (arrondi vers le bas)
+print(135 // 60, 135 % 60)             # 2 15
+::p
+`//` et `%` vont ensemble : pour tout entier `a` et tout `b` non nul, `a == (a // b) * b + a % b`. Pour convertir 135 minutes en heures et minutes, `135 // 60` donne les 2 heures entières et `135 % 60` donne les 15 minutes restantes. Le reste sert aussi à tester la parité (`n % 2 == 0`) ou un cycle (jour de la semaine, indice qui revient à zéro).
+::h Priorité des opérateurs et affectations augmentées
+::p
+Quand une expression mélange plusieurs opérateurs, Python respecte une **priorité** : `**` d’abord, puis les opérations de multiplication (`* / // %`), puis `+ -`, puis les comparaisons, puis `not`, `and`, `or`. À priorité égale, on évalue de gauche à droite, sauf pour `**` qui s’évalue de droite à gauche. Les **parenthèses** passent avant tout et rendent l’intention explicite.
+::diagram Priorité des opérateurs, du plus fort au plus faible
+flowchart TB
+  P1["1. ( ) parenthèses"] --> P2["2. ** puissance"]
+  P2 --> P3["3. signe unaire : +x, -x"]
+  P3 --> P4["4. * / // %"]
+  P4 --> P5["5. + -"]
+  P5 --> P6["6. == != < <= > >= in is"]
+  P6 --> P7["7. not"]
+  P7 --> P8["8. and"]
+  P8 --> P9["9. or"]
+::code python | Priorité en pratique
+print(2 + 3 * 4 ** 2, (2 + 3) * 4)   # 50 20
+print(-2 ** 2, (-2) ** 2)            # -4 4   (** passe avant le signe moins)
+print(2 ** 3 ** 2, 10 - 4 - 3)       # 512 3  (2 ** 9 ; (10 - 4) - 3)
+::p
+Les **affectations augmentées** raccourcissent le schéma « modifier une variable à partir de sa valeur actuelle » : `n += 5` équivaut à `n = n + 5`. Elles existent pour tous les opérateurs arithmétiques (`-=`, `*=`, `/=`, `//=`, `%=`, `**=`). On les retrouvera dans toutes les boucles de compteur ou d’accumulation.
+::code python | Affectations augmentées
+total = 1000
+total += 250    # 1250
+total -= 100    # 1150
+total *= 2      # 2300
+total //= 3     # 766
+print(total)    # 766
+::example Calculer une facture de papeterie
+::p
+Un étudiant achète 3 cahiers à 750 FCFA et 2 stylos à 150 FCFA, avec une remise de 10 % sur le total. On écrit le calcul étape par étape, une idée par ligne.
+::code python
+cahiers = 3 * 750                   # 2250
+stylos = 2 * 150                    # 300
+sous_total = cahiers + stylos       # 2550
+remise = sous_total * 10 / 100      # 255.0 (le / produit un float)
+net = sous_total - remise           # 2295.0
+print(net, type(net))               # 2295.0 <class 'float'>
+print(int(net), round(net))         # 2295 2295
+::p
+Remarquez que `net` est un `float` à cause de la division par 100, même si sa valeur est entière. Pour afficher une somme en FCFA sans virgule, on convertit avec `int()` ou on arrondit avec `round()` ; ici les deux donnent 2295, mais ils ne se comportent pas de la même façon sur 2295.9 (`int` donne 2295, `round` donne 2296).
+::end
+::example Évaluer une expression à la main
+::p
+Évaluons `2 + 3 * 4 ** 2 / 8 - 1` comme le fait Python, en suivant le tableau de priorité.
+::olist
+- `4 ** 2` vaut `16` (la puissance passe en premier).
+- `3 * 16` vaut `48`, puis `48 / 8` vaut `6.0` (`*` et `/` ont la même priorité : de gauche à droite ; le résultat est un `float`).
+- `2 + 6.0` vaut `8.0`, puis `8.0 - 1` vaut `7.0`.
+::code python
+print(2 + 3 * 4 ** 2 / 8 - 1)   # 7.0
+::end
+::h Comparaisons et opérateurs logiques
+::p
+Les opérateurs de **comparaison** `==`, `!=`, `<`, `<=`, `>`, `>=` produisent un booléen. On ne confond jamais `=` (affecter) et `==` (comparer). On compare aussi des nombres de types différents (`5 == 5.0` est vrai) et des chaînes dans l’ordre alphabétique des codes de caractères (`"Z" < "a"` est vrai, car les majuscules précèdent les minuscules).
+::p
+Les opérateurs **logiques** combinent des booléens : `and` est vrai si les deux côtés le sont, `or` si l’un des deux l’est, `not` inverse. Par priorité, `not` passe avant `and`, qui passe avant `or` ; ajoutez des parenthèses dès que le doute est possible. Python accepte aussi les comparaisons chaînées : `1 < 2 < 3` signifie `1 < 2 and 2 < 3`.
+::code python | Comparaisons et logique
+print(5 == 5.0, 5 != 6, 3 >= 3, "Z" < "a")   # True True True True
+age, inscrit = 19, True
+print(age >= 18 and inscrit)       # True
+print(age < 18 or not inscrit)     # False
+print(not age == 19)               # False
+print(True or False and False)     # True   (and avant or)
+print((True or False) and False)   # False
+print(1 < 2 < 3, 3 > 2 > 2)        # True False
+::h Les flottants ne sont pas exacts
+::p
+Un `float` est stocké en binaire, sur 64 bits. Comme 1/10 s’écrit avec une infinité de chiffres en base 2 (comme 1/3 en base 10), `0.1` est une approximation. Le résultat est visible dès qu’on additionne : `0.1 + 0.2` ne vaut pas exactement `0.3`. Ce n’est pas un bug de Python : tous les langages qui suivent la norme IEEE 754 se comportent ainsi.
+::def Imprécision des flottants
+Écart minuscule entre un nombre décimal et sa représentation binaire à 64 bits. Il se propage dans les calculs et rend dangereuse la comparaison de deux flottants avec `==`.
+::code python | 0.1 + 0.2 et les remèdes
+import math
+from decimal import Decimal
+
+print(0.1 + 0.2)                          # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)                   # False
+print(round(0.1 + 0.2, 2) == 0.3)         # True
+print(math.isclose(0.1 + 0.2, 0.3))       # True  (tolérance relative)
+print(Decimal("0.1") + Decimal("0.2"))    # 0.3
+print(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))   # True
+::p
+Trois remèdes, selon le besoin. **Arrondir** avec `round(x, n)` pour afficher ou comparer avec une précision connue ; `math.isclose` pour tester « presque égal » ; le module **`decimal`** pour les calculs financiers exacts (on construit les `Decimal` à partir de **chaînes**, pas de flottants). Pour des montants en FCFA, on peut aussi calculer en entiers et ne jamais manipuler de fractions.
+::note
+`round` utilise l’arrondi « au pair le plus proche » : `round(2.5)` vaut 2 et `round(3.5)` vaut 4. Et `round(2.675, 2)` donne `2.67`, car `2.675` est en réalité un peu plus petit que 2,675 en binaire. Avec `round(1234.5678, -2)`, on arrondit même aux centaines : `1200.0`.
+::h Affectation multiple, échange et typage dynamique
+::p
+Python permet de lier plusieurs noms en une instruction. `a, b, c = 1, 2, 3` affecte chaque valeur à son nom (on dit que les valeurs sont « dépaquetées »), et `p = q = 0` donne la même valeur à deux noms. Cette écriture rend l’**échange** de deux valeurs triviale : `a, b = b, a`. Python évalue tout le côté droit avant d’affecter, donc aucune variable temporaire n’est nécessaire.
+::code python | Affectation multiple et échange
+a, b = 10, 20
+a, b = b, a
+print(a, b)     # 20 10
+
+a, b = 0, 1
+for _ in range(5):
+    a, b = b, a + b      # suite de Fibonacci
+print(a, b)     # 5 8
+::p
+Python est à **typage dynamique** : le type appartient à l’objet, pas au nom. Une même variable peut donc désigner successivement un entier puis un texte. En contrepartie, les erreurs de type n’apparaissent qu’à l’exécution : additionner un `str` et un `int` lève une **`TypeError`**. Le remède est une conversion explicite dans le bon sens.
+::code python | Typage dynamique et TypeError
+v = 10
+print(type(v))     # <class 'int'>
+v = "dix"
+print(type(v))     # <class 'str'>
+
+try:
+    print("5" + 3)
+except TypeError as e:
+    print(e)       # can only concatenate str (not "int") to str
+
+print("5" + str(3), int("5") + 3)   # 53 8
+print("ab" * 3)                     # ababab (répétition de texte)
+::exercise 1
+Un cours dure 200 minutes. Écrivez le code qui affiche la durée sous la forme « 3 h 20 min » en utilisant `//` et `%`.
+::hint
+Les heures entières sont le quotient de la division entière par 60 ; les minutes sont le reste.
+::solution
+::code python
+minutes = 200
+heures = minutes // 60      # 3
+reste = minutes % 60        # 20
+print(heures, "h", reste, "min")   # 3 h 20 min
+::p
+`//` donne le nombre de paquets de 60 minutes, `%` donne ce qui reste. Vérification : `3 * 60 + 20 == 200`.
+::end
+::exercise 1
+Un produit coûte 12 500 FCFA hors taxe. Avec une TVA de 19,25 %, calculez la TVA, le prix toutes taxes comprises, puis ce prix arrondi à l’entier le plus proche. Quel est le type de chaque résultat ?
+::hint
+La TVA vaut `ht * 19.25 / 100`.
+::solution
+::code python
+ht = 12500
+tva = ht * 19.25 / 100     # 2406.25  (float)
+ttc = ht + tva             # 14906.25 (float)
+print(tva, ttc, round(ttc))   # 2406.25 14906.25 14906
+::p
+`tva` et `ttc` sont des `float` (présence d’un nombre à virgule et d’une division). `round(ttc)` sans second argument renvoie un `int` : 14906. Le taux de 19,25 % est celui du Cameroun ; vérifiez toujours le taux en vigueur avant de l’utiliser dans une vraie application.
+::end
+::exercise 2
+Sans exécuter le code, donnez la valeur et le type de chacune de ces expressions, puis vérifiez avec Python : `7 // 2 * 2.0`, `2 ** 3 ** 2`, `not 3 > 2 or 1 + 1 == 2`, `10 % 4 ** 2`, `-3 ** 2 + 1`.
+::hint
+Appliquez le tableau de priorité : `**` d’abord ; `not` après les comparaisons.
+::solution
+::list
+- `7 // 2 * 2.0` : `//` et `*` ont la même priorité, de gauche à droite. `7 // 2` = 3, puis `3 * 2.0` = `6.0` (`float`).
+- `2 ** 3 ** 2` : `**` s’évalue de droite à gauche, donc `2 ** 9` = `512` (`int`).
+- `not 3 > 2 or 1 + 1 == 2` : les comparaisons d’abord (`True` et `True`), puis `not True` = `False`, puis `False or True` = `True` (`bool`).
+- `10 % 4 ** 2` : `4 ** 2` = 16, puis `10 % 16` = `10` (`int`).
+- `-3 ** 2 + 1` : `**` avant le signe moins, donc `-(9) + 1` = `-8` (`int`).
+::code python
+print(7 // 2 * 2.0, 2 ** 3 ** 2, not 3 > 2 or 1 + 1 == 2, 10 % 4 ** 2, -3 ** 2 + 1)
+# 6.0 512 True 10 -8
+::end
+::exercise 2
+Partez de `a, b = 0, 1` et répétez cinq fois `a, b = b, a + b`. Dressez le tableau des valeurs de `a` et `b` après chaque répétition. Pourquoi les deux lignes `a = b` puis `b = a + b` donnent-elles un autre résultat ?
+::hint
+À chaque tour, les deux nouvelles valeurs se calculent à partir des **anciennes** valeurs.
+::solution
+::code text
+tour   a   b
+0      0   1
+1      1   1     (a = 1, b = 0 + 1)
+2      1   2     (a = 1, b = 1 + 1)
+3      2   3
+4      3   5
+5      5   8
+::p
+Avec deux instructions séparées, `a = b` écrase `a` avant que `a + b` soit calculé : au premier tour on obtient `a = 1` puis `b = 1 + 1 = 2`, soit `(1, 2)` au lieu de `(1, 1)`. L’affectation multiple évalue d’abord tout le côté droit avec les anciennes valeurs, puis affecte.
+::end
+::exercise 3
+Une collègue écrit ce programme et s’étonne de ne rien voir à l’écran. Expliquez pourquoi, puis proposez deux corrections.
+::code python
+s = 0.0
+for i in range(10):
+    s += 0.1
+if s == 1.0:
+    print("Compte exact")
+::hint
+Affichez `s` avant le test et regardez ses derniers chiffres.
+::hint
+Remplacez le `==` par une comparaison avec tolérance, ou changez la manière de calculer.
+::solution
+::p
+Après dix additions de `0.1`, `s` vaut `0.9999999999999999` : chaque `0.1` est une approximation et les erreurs s’accumulent. Le test `s == 1.0` est faux, donc rien ne s’affiche. Deux corrections :
+::code python
+import math
+from decimal import Decimal
+
+s = 0.0
+for i in range(10):
+    s += 0.1
+print(s)                                  # 0.9999999999999999
+print(math.isclose(s, 1.0))               # True  (correction 1 : tolérance)
+
+d = Decimal("0")
+for i in range(10):
+    d += Decimal("0.1")
+print(d, d == 1)                          # 1.0 True  (correction 2 : décimal exact)
+::p
+Une troisième voie consiste à compter en unités entières (par exemple des dixièmes : `s = 10`) et à ne diviser qu’à l’affichage.
+::end
+::recap
+- Une variable est un nom lié à un objet par `=` ; `y = x` ajoute une étiquette, elle ne copie pas.
+- Les noms sont sensibles à la casse, ne commencent pas par un chiffre et suivent le `snake_case`.
+- Les types de base sont `int`, `float`, `str`, `bool` et `None` ; `type()` donne le type d’un objet.
+- Les conversions sont explicites : `int("12 FCFA")` lève une `ValueError`, et `"5" + 3` lève une `TypeError`.
+- `/` renvoie toujours un flottant ; `//` donne le quotient entier (arrondi vers le bas) et `%` le reste.
+- La priorité est `**`, puis `* / // %`, puis `+ -`, puis les comparaisons, `not`, `and`, `or` ; les parenthèses lèvent le doute.
+- Les comparaisons et `and`, `or`, `not` produisent un booléen ; on ne compare pas des flottants avec `==` (utilisez `round`, `math.isclose` ou `decimal`).
+- `a, b = b, a` échange deux valeurs ; le type appartient à l’objet, pas au nom (typage dynamique).
+
+@en
+::objectives
+- Create a variable with `=`, choose a valid `snake_case` name, and explain that a variable is a name bound to an object
+- Identify the basic types `int`, `float`, `str`, `bool` and `None` with `type()`
+- Convert explicitly with `int()`, `float()`, `str()`, `bool()` and predict a `ValueError` on invalid input
+- Compute with `+ - * / // % **`, telling `/` (float) from `//` (floor division), and apply operator precedence
+- Build comparison and logical expressions (`and`, `or`, `not`) that produce a boolean
+- Explain floating-point imprecision, use `round()` and the `decimal` module, and master the swap `a, b = b, a` and dynamic typing
+
+::h A variable is a name bound to an object
+::p
+A program constantly needs to keep a value so it can reuse it: a price, a name, a number of seats. You store it under a **name** with the **assignment** operator `=`. Be careful how you read it: `x = 3` does not mean “x equals 3” as in mathematics, but “give the name `x` to the object `3`”.
+::def Variable
+A name bound to an object in memory by an assignment. In Python the variable is not a box holding the value: it is a label stuck onto an object. Several labels can point to the same object.
+::def Assignment
+The statement `name = expression`. Python first evaluates the expression on the right, then binds the name on the left to the resulting object. If the name already existed, the old binding disappears.
+::p
+This “label” model explains behaviours that surprise beginners. After `y = x`, nothing is copied: a second label is stuck onto the same object. When you then write `x = 5`, you only move the `x` label to another object; `y` has not moved.
+::diagram Variables are labels: x = 3, then y = x, then x = 5
+flowchart TB
+  subgraph S1["After x = 3 then y = x"]
+    x1["x"] --> o3["object 3"]
+    y1["y"] --> o3
+  end
+  subgraph S2["After x = 5"]
+    x2["x"] --> o5["object 5"]
+    y2["y"] --> o3b["object 3"]
+  end
+  S1 --> S2
+::code python | Two labels on the same object
+=
+::note
+With integers, strings or numbers, this model never causes trouble, because those objects never change. It will matter a great deal with lists (data structures chapter), which, unlike them, are modified in place.
+::h Choosing a valid name
+::p
+A variable name contains letters, digits and the `_` character, and **does not start with a digit**. It cannot be a reserved word of the language (`if`, `for`, `class`, `None`, `True`…). Python tells upper case from lower case: `price` and `Price` are two different variables. Accented letters are tolerated by the language but discouraged: they complicate exchanges between tools and teams.
+::p
+The PEP 8 style guide convention is **snake_case**: lower case, words separated by `_` (`unit_price`, `student_count`). Constants are written in capitals (`VAT_RATE`). A good name says what the variable holds: `n` is fine in a mathematical formula, `total_amount` in a management program.
+::code python | Valid and invalid names
+unit_price = 250        # valid
+Price = 1               # valid, different from price
+number_2 = 7            # valid
+# 2number = 7           # SyntaxError: starts with a digit
+# unit price = 250      # SyntaxError: no spaces allowed
+# class = "L2"          # SyntaxError: reserved word
+::h The basic types
+::p
+Every object has a **type** that determines what you can do with it. The `type()` function reports it. Five types are enough to start with.
+::def Type
+The category of an object: it fixes the possible values and the allowed operations. You do not multiply two texts, and you do not capitalise an integer.
+::list
+- `int`: an integer of unlimited size (`42`, `-7`, `1_000_000`).
+- `float`: a number with a decimal point, written with a dot (`3.14`, `2.5e3`).
+- `str`: a string of characters, between quotes (`"Awa"`, `'Yaoundé'`).
+- `bool`: a boolean, only `True` or `False` (capital letter required). It is a subtype of `int`: `True` is 1 and `False` is 0.
+- `NoneType`: a single object, `None`, meaning “no value”.
+::diagram Hierarchy of the basic types
+flowchart TB
+  V["Python values"] --> N["Numbers"]
+  V --> T["Text"]
+  V --> B["Logic"]
+  V --> R["Absence"]
+  N --> I["int: 42"]
+  N --> F["float: 3.14"]
+  T --> S["str: 'Awa'"]
+  B --> BO["bool: True, False"]
+  R --> NO["NoneType: None"]
+  BO -.->|"subtype of"| I
+::code python | Inspecting types
+=
+::h Explicit conversions
+::p
+Python does not guess what you want: to move from one type to another, you use the functions of the same name, `int()`, `float()`, `str()` and `bool()`. This is essential, because keyboard input (`input`) is always text.
+::code python | The four conversions
+print(int("42") + 1)          # 43
+print(int(3.9), int(-3.9))    # 3 -3  (truncation toward zero, not rounding)
+print(float("2.5"))           # 2.5
+print(str(250) + " FCFA")     # 250 FCFA
+print(bool(0), bool(""), bool(None))   # False False False
+print(bool("0"), bool(-1))             # True True
+::p
+If the text does not represent a number of the requested type, Python raises a **`ValueError`** and the program stops. `int("3.5")` fails too: you must go through `float` then `int`. Error messages vary slightly between Python versions.
+::code python | ValueError on invalid input
+=
+::note
+`bool("0")` is `True`: a non-empty string is “truthy”, whatever its content. Only `0`, `0.0`, `""`, `None` and empty containers give `False`.
+::h Arithmetic operators
+::p
+Python has seven arithmetic operators: `+` addition, `-` subtraction, `*` multiplication, `/` division, `//` floor division, `%` remainder (modulo) and `**` power. The tricky point is division: `/` **always** returns a `float`, even when the result is whole (`6 / 3` gives `2.0`), while `//` returns the whole quotient rounded down.
+::code python | The arithmetic operators
+print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)   # 3.5 3 1 1024
+print(6 / 3, 7.0 // 2)                 # 2.0 3.0
+print(-7 // 2, -7 % 2)                 # -4 1   (rounded down)
+print(135 // 60, 135 % 60)             # 2 15
+::p
+`//` and `%` go together: for any integer `a` and any non-zero `b`, `a == (a // b) * b + a % b`. To convert 135 minutes into hours and minutes, `135 // 60` gives the 2 whole hours and `135 % 60` gives the 15 remaining minutes. The remainder is also used to test parity (`n % 2 == 0`) or a cycle (day of the week, an index that wraps back to zero).
+::h Operator precedence and augmented assignments
+::p
+When an expression mixes several operators, Python follows a **precedence**: `**` first, then multiplication-type operations (`* / // %`), then `+ -`, then comparisons, then `not`, `and`, `or`. At equal precedence, evaluation goes left to right, except for `**` which goes right to left. **Parentheses** come before everything and make your intent explicit.
+::diagram Operator precedence, from strongest to weakest
+flowchart TB
+  P1["1. ( ) parentheses"] --> P2["2. ** power"]
+  P2 --> P3["3. unary sign: +x, -x"]
+  P3 --> P4["4. * / // %"]
+  P4 --> P5["5. + -"]
+  P5 --> P6["6. == != < <= > >= in is"]
+  P6 --> P7["7. not"]
+  P7 --> P8["8. and"]
+  P8 --> P9["9. or"]
+::code python | Precedence in practice
+print(2 + 3 * 4 ** 2, (2 + 3) * 4)   # 50 20
+print(-2 ** 2, (-2) ** 2)            # -4 4   (** comes before the minus sign)
+print(2 ** 3 ** 2, 10 - 4 - 3)       # 512 3  (2 ** 9 ; (10 - 4) - 3)
+::p
+**Augmented assignments** shorten the pattern “change a variable from its current value”: `n += 5` is the same as `n = n + 5`. They exist for every arithmetic operator (`-=`, `*=`, `/=`, `//=`, `%=`, `**=`). You will meet them in every counter or accumulator loop.
+::code python | Augmented assignments
+=
+::example Computing a stationery bill
+::p
+A student buys 3 notebooks at 750 FCFA and 2 pens at 150 FCFA, with a 10% discount on the total. We write the calculation step by step, one idea per line.
+::code python
+cahiers = 3 * 750                   # 2250
+stylos = 2 * 150                    # 300
+sous_total = cahiers + stylos       # 2550
+remise = sous_total * 10 / 100      # 255.0 (the / produces a float)
+net = sous_total - remise           # 2295.0
+print(net, type(net))               # 2295.0 <class 'float'>
+print(int(net), round(net))         # 2295 2295
+::p
+Notice that `net` is a `float` because of the division by 100, even though its value is whole. To display an amount in FCFA without a decimal point, convert with `int()` or round with `round()`; here both give 2295, but they behave differently on 2295.9 (`int` gives 2295, `round` gives 2296).
+::end
+::example Evaluating an expression by hand
+::p
+Let us evaluate `2 + 3 * 4 ** 2 / 8 - 1` the way Python does, following the precedence table.
+::olist
+- `4 ** 2` is `16` (the power comes first).
+- `3 * 16` is `48`, then `48 / 8` is `6.0` (`*` and `/` have the same precedence: left to right; the result is a `float`).
+- `2 + 6.0` is `8.0`, then `8.0 - 1` is `7.0`.
+::code python
+=
+::end
+::h Comparisons and logical operators
+::p
+The **comparison** operators `==`, `!=`, `<`, `<=`, `>`, `>=` produce a boolean. Never confuse `=` (assign) with `==` (compare). You can also compare numbers of different types (`5 == 5.0` is true) and strings in the alphabetical order of their character codes (`"Z" < "a"` is true, because capitals come before lower-case letters).
+::p
+The **logical** operators combine booleans: `and` is true if both sides are, `or` if either is, `not` inverts. By precedence, `not` comes before `and`, which comes before `or`; add parentheses whenever there is doubt. Python also accepts chained comparisons: `1 < 2 < 3` means `1 < 2 and 2 < 3`.
+::code python | Comparisons and logic
+print(5 == 5.0, 5 != 6, 3 >= 3, "Z" < "a")   # True True True True
+age, inscrit = 19, True
+print(age >= 18 and inscrit)       # True
+print(age < 18 or not inscrit)     # False
+print(not age == 19)               # False
+print(True or False and False)     # True   (and before or)
+print((True or False) and False)   # False
+print(1 < 2 < 3, 3 > 2 > 2)        # True False
+::h Floats are not exact
+::p
+A `float` is stored in binary, on 64 bits. Since 1/10 needs infinitely many digits in base 2 (like 1/3 in base 10), `0.1` is an approximation. The result shows as soon as you add: `0.1 + 0.2` is not exactly `0.3`. This is not a Python bug: every language that follows the IEEE 754 standard behaves this way.
+::def Floating-point imprecision
+A tiny gap between a decimal number and its 64-bit binary representation. It spreads through calculations and makes comparing two floats with `==` dangerous.
+::code python | 0.1 + 0.2 and the remedies
+import math
+from decimal import Decimal
+
+print(0.1 + 0.2)                          # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)                   # False
+print(round(0.1 + 0.2, 2) == 0.3)         # True
+print(math.isclose(0.1 + 0.2, 0.3))       # True  (relative tolerance)
+print(Decimal("0.1") + Decimal("0.2"))    # 0.3
+print(Decimal("0.1") + Decimal("0.2") == Decimal("0.3"))   # True
+::p
+Three remedies, depending on need. **Round** with `round(x, n)` to display or compare with a known precision; `math.isclose` to test “almost equal”; the **`decimal`** module for exact financial calculations (build `Decimal` objects from **strings**, not from floats). For amounts in FCFA you can also compute in whole numbers and never handle fractions.
+::note
+`round` uses “round half to even”: `round(2.5)` is 2 and `round(3.5)` is 4. And `round(2.675, 2)` gives `2.67`, because `2.675` is actually slightly smaller than 2.675 in binary. With `round(1234.5678, -2)` you even round to hundreds: `1200.0`.
+::h Multiple assignment, swapping and dynamic typing
+::p
+Python can bind several names in one statement. `a, b, c = 1, 2, 3` assigns each value to its name (the values are “unpacked”), and `p = q = 0` gives the same value to two names. This makes **swapping** two values trivial: `a, b = b, a`. Python evaluates the whole right-hand side before assigning, so no temporary variable is needed.
+::code python | Multiple assignment and swapping
+a, b = 10, 20
+a, b = b, a
+print(a, b)     # 20 10
+
+a, b = 0, 1
+for _ in range(5):
+    a, b = b, a + b      # Fibonacci sequence
+print(a, b)     # 5 8
+::p
+Python uses **dynamic typing**: the type belongs to the object, not to the name. The same variable can therefore refer to an integer, then to a text. The price to pay is that type errors only show up at run time: adding a `str` and an `int` raises a **`TypeError`**. The fix is an explicit conversion in the right direction.
+::code python | Dynamic typing and TypeError
+v = 10
+print(type(v))     # <class 'int'>
+v = "dix"
+print(type(v))     # <class 'str'>
+
+try:
+    print("5" + 3)
+except TypeError as e:
+    print(e)       # can only concatenate str (not "int") to str
+
+print("5" + str(3), int("5") + 3)   # 53 8
+print("ab" * 3)                     # ababab (text repetition)
+::exercise 1
+A class lasts 200 minutes. Write the code that prints the duration in the form “3 h 20 min” using `//` and `%`.
+::hint
+The whole hours are the quotient of the floor division by 60; the minutes are the remainder.
+::solution
+::code python
+minutes = 200
+heures = minutes // 60      # 3
+reste = minutes % 60        # 20
+print(heures, "h", reste, "min")   # 3 h 20 min
+::p
+`//` gives the number of 60-minute packets, `%` gives what is left. Check: `3 * 60 + 20 == 200`.
+::end
+::exercise 1
+A product costs 12,500 FCFA before tax. With a 19.25% VAT, compute the VAT, the price including tax, then that price rounded to the nearest integer. What is the type of each result?
+::hint
+The VAT is `ht * 19.25 / 100`.
+::solution
+::code python
+=
+::p
+`tva` and `ttc` are `float`s (a decimal number and a division are involved). `round(ttc)` with no second argument returns an `int`: 14906. The 19.25% rate is the one used in Cameroon; always check the rate in force before using it in a real application.
+::end
+::exercise 2
+Without running the code, give the value and type of each of these expressions, then check with Python: `7 // 2 * 2.0`, `2 ** 3 ** 2`, `not 3 > 2 or 1 + 1 == 2`, `10 % 4 ** 2`, `-3 ** 2 + 1`.
+::hint
+Apply the precedence table: `**` first; `not` after comparisons.
+::solution
+::list
+- `7 // 2 * 2.0`: `//` and `*` have the same precedence, left to right. `7 // 2` = 3, then `3 * 2.0` = `6.0` (`float`).
+- `2 ** 3 ** 2`: `**` goes right to left, so `2 ** 9` = `512` (`int`).
+- `not 3 > 2 or 1 + 1 == 2`: comparisons first (`True` and `True`), then `not True` = `False`, then `False or True` = `True` (`bool`).
+- `10 % 4 ** 2`: `4 ** 2` = 16, then `10 % 16` = `10` (`int`).
+- `-3 ** 2 + 1`: `**` before the minus sign, so `-(9) + 1` = `-8` (`int`).
+::code python
+=
+::end
+::exercise 2
+Start from `a, b = 0, 1` and repeat `a, b = b, a + b` five times. Draw the table of the values of `a` and `b` after each repetition. Why do the two lines `a = b` then `b = a + b` give a different result?
+::hint
+At each turn, both new values are computed from the **old** values.
+::solution
+::code text
+turn   a   b
+0      0   1
+1      1   1     (a = 1, b = 0 + 1)
+2      1   2     (a = 1, b = 1 + 1)
+3      2   3
+4      3   5
+5      5   8
+::p
+With two separate statements, `a = b` overwrites `a` before `a + b` is computed: on the first turn you get `a = 1` then `b = 1 + 1 = 2`, that is `(1, 2)` instead of `(1, 1)`. Multiple assignment first evaluates the whole right-hand side with the old values, then assigns.
+::end
+::exercise 3
+A colleague writes this program and is surprised to see nothing on screen. Explain why, then propose two fixes.
+::code python
+=
+::hint
+Print `s` before the test and look at its last digits.
+::hint
+Replace `==` with a comparison with tolerance, or change the way you compute.
+::solution
+::p
+After ten additions of `0.1`, `s` is `0.9999999999999999`: each `0.1` is an approximation and the errors accumulate. The test `s == 1.0` is false, so nothing is printed. Two fixes:
+::code python
+import math
+from decimal import Decimal
+
+s = 0.0
+for i in range(10):
+    s += 0.1
+print(s)                                  # 0.9999999999999999
+print(math.isclose(s, 1.0))               # True  (fix 1: tolerance)
+
+d = Decimal("0")
+for i in range(10):
+    d += Decimal("0.1")
+print(d, d == 1)                          # 1.0 True  (fix 2: exact decimal)
+::p
+A third way is to count in whole units (for example tenths: `s = 10`) and divide only for display.
+::end
+::recap
+- A variable is a name bound to an object by `=`; `y = x` adds a label, it does not copy.
+- Names are case sensitive, do not start with a digit and follow `snake_case`.
+- The basic types are `int`, `float`, `str`, `bool` and `None`; `type()` gives the type of an object.
+- Conversions are explicit: `int("12 FCFA")` raises a `ValueError`, and `"5" + 3` raises a `TypeError`.
+- `/` always returns a float; `//` gives the whole quotient (rounded down) and `%` the remainder.
+- Precedence is `**`, then `* / // %`, then `+ -`, then comparisons, `not`, `and`, `or`; parentheses remove doubt.
+- Comparisons and `and`, `or`, `not` produce a boolean; do not compare floats with `==` (use `round`, `math.isclose` or `decimal`).
+- `a, b = b, a` swaps two values; the type belongs to the object, not the name (dynamic typing).

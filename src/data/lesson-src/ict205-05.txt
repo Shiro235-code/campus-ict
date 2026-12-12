@@ -1,0 +1,510 @@
+@fr
+::objectives
+- Créer des chaînes (guillemets simples, doubles ou triples, échappements `\n` et `\t`) et en donner la longueur avec `len()`
+- Utiliser l’indexation positive et négative et le découpage `s[début:fin:pas]`, dont l’inversion `s[::-1]`
+- Expliquer l’immuabilité d’une chaîne et construire de nouvelles chaînes par concaténation `+` et répétition `*`
+- Appliquer les méthodes `upper`, `lower`, `strip`, `replace`, `find`, `count`, `startswith`, `endswith`, puis `split()` et `join()`
+- Formater un texte avec les f-strings (`{x:.2f}`, `{n:>5}`) et `format()`, et comparer des chaînes avec `ord()`, `chr()` et UTF-8
+- Extraire et remplacer des motifs avec `re.search`, `re.findall`, `re.sub`, et écrire un palindrome, un compteur de voyelles et un test d’anagrammes
+
+::h Qu’est-ce qu’une chaîne ?
+::p
+Les noms, les messages SMS, les adresses e-mail sont du texte. Python le représente par le type `str`.
+::def Chaîne de caractères
+Séquence **immuable** de caractères Unicode, écrite entre guillemets. Ses éléments sont ordonnés et numérotés à partir de 0.
+::p
+On l’écrit avec des guillemets simples ou doubles, au choix : les doubles permettent d’inclure une apostrophe. Les guillemets **triples** (`"""`) autorisent un texte sur plusieurs lignes. Un **échappement** commence par une barre oblique inverse : `\n` insère un saut de ligne, `\t` une tabulation. `len()` renvoie le nombre de caractères, et chaque échappement compte pour un seul caractère.
+::code python | Guillemets, triples guillemets et échappements
+a = 'Salut'
+b = "l'étudiant"
+c = """Ligne 1
+Ligne 2"""
+print(b)                  # l'étudiant
+print(c)                  # deux lignes
+print("a\tb\nc")          # a, une tabulation, b, puis c à la ligne
+print(len("a\tb\nc"))     # 5
+::h Indices et tranches
+::p
+Chaque caractère a un **indice** : `0` pour le premier, `1` pour le suivant, etc. Les indices **négatifs** comptent depuis la fin : `-1` est le dernier caractère. Un indice hors limites lève `IndexError`.
+::def Tranche (slice)
+Sous-chaîne obtenue avec `s[début:fin:pas]`. Le début est inclus, la fin est exclue ; chaque paramètre peut être omis, et un pas négatif parcourt la chaîne à l’envers.
+::diagram Indices positifs et négatifs d’une chaîne avec les tranches s[1:4] et s[-3:]
+flowchart LR
+  subgraph S["s = Yaoundé (len = 7)"]
+    c0["Y<br/>0 · -7"] --> c1["a<br/>1 · -6"] --> c2["o<br/>2 · -5"] --> c3["u<br/>3 · -4"] --> c4["n<br/>4 · -3"] --> c5["d<br/>5 · -2"] --> c6["é<br/>6 · -1"]
+  end
+  T1["s[1:4] = aou<br/>indices 1, 2, 3"] -.-> c1
+  T2["s[-3:] = ndé<br/>indices -3, -2, -1"] -.-> c4
+::code python | Indexation et découpage
+s = "Yaoundé"
+print(len(s), s[0], s[-1])      # 7 Y é
+print(s[1:4], s[-3:], s[:3])    # aou ndé Yao
+print(s[::-1], s[::2])          # édnuoaY Yoné
+print(s[2:100])                 # oundé
+# print(s[10])                  # IndexError: string index out of range
+::p
+Remarquez la dernière ligne active : une **tranche** ne déclenche jamais d’erreur, elle s’arrête simplement à la fin de la chaîne, alors qu’un **indice** unique hors limites lève `IndexError`. Le motif `s[::-1]` (pas de −1) renvoie la chaîne inversée.
+::h Immuabilité, concaténation et répétition
+::p
+Une chaîne ne se modifie pas : `s[0] = "y"` provoque `TypeError`. Pour « changer » un texte, on en **crée un nouveau** et on le range dans une variable. L’opérateur `+` **concatène** deux chaînes (il ne les mélange pas avec des nombres : `"a" + 1` est une erreur, il faut `str(1)`). L’opérateur `*` **répète** une chaîne.
+::code python | Fabriquer de nouvelles chaînes
+s = "Yaoundé"
+# s[0] = "y"     -> TypeError: 'str' object does not support item assignment
+s2 = "y" + s[1:]
+print(s2, s)               # yaoundé Yaoundé  (s n'a pas changé)
+print("Ya" + "ou")         # Yaou
+print("ha" * 3)            # hahaha
+::note
+Construire un long texte avec `+` dans une grande boucle recopie la chaîne à chaque tour. Pour de gros volumes, accumulez les morceaux dans une liste puis assemblez-les avec `join`.
+::h Méthodes courantes
+::p
+Une **méthode** est une fonction attachée à un objet et appelée avec un point : `texte.upper()`. Comme les chaînes sont immuables, **aucune méthode ne modifie la chaîne d’origine** : elle renvoie un résultat que l’on doit récupérer.
+::list
+- `upper()` et `lower()` : majuscules et minuscules.
+- `strip()` : supprime les espaces (et sauts de ligne) au début et à la fin.
+- `replace(ancien, nouveau)` : remplace toutes les occurrences.
+- `find(sous)` : indice de la première occurrence, ou `-1` si absente (`index` lève `ValueError` à la place).
+- `count(sous)` : nombre d’occurrences sans chevauchement.
+- `startswith(p)` et `endswith(p)` : testent le début ou la fin.
+::code python | Nettoyer et chercher
+t = "  Bonjour Yaoundé  "
+print(t.upper())                              # (espaces) BONJOUR YAOUNDÉ
+print(t.strip())                              # Bonjour Yaoundé
+print(t.strip().replace("Yaoundé", "Douala")) # Bonjour Douala
+u = "banane"
+print(u.find("an"), u.find("z"))              # 1 -1
+print(u.count("an"))                          # 2
+print(u.startswith("ba"), u.endswith("ne"))   # True True
+::h split() et join()
+::p
+`split()` coupe une chaîne en une **liste de mots** ; sans argument il coupe sur toute suite d’espaces, avec un argument (`split(",")`) il coupe sur ce séparateur et conserve les champs vides. `join()` fait l’inverse : `séparateur.join(liste)` colle les éléments d’une liste de chaînes en insérant le séparateur entre eux. Le séparateur est la chaîne **sur laquelle** on appelle `join`.
+::diagram Schéma de split puis join : phrase, liste de mots, phrase reconstruite
+flowchart LR
+  P["Phrase<br/>le campus de Ngoa-Ekelle"] -->|"split()"| L["Liste de 4 mots<br/>le · campus · de · Ngoa-Ekelle"]
+  L -->|"join avec un tiret"| Q["Nouvelle phrase<br/>le-campus-de-Ngoa-Ekelle"]
+  L -->|"len()"| N["4 mots"]
+::code python | split et join
+sentence = "le campus de Ngoa-Ekelle"
+words = sentence.split()
+print(words)                         # ['le', 'campus', 'de', 'Ngoa-Ekelle']
+print("-".join(words))               # le-campus-de-Ngoa-Ekelle
+print(" ".join(words) == sentence)   # True
+print("a,b,,c".split(","))           # ['a', 'b', '', 'c']
+::h Formater du texte
+::p
+Une **f-string** est une chaîne préfixée par `f` dont les accolades contiennent des expressions évaluées. Après le deux-points se place un **spécificateur** : `.2f` (deux décimales), `>5` (aligné à droite sur 5 caractères), `<5` (à gauche), `^5` (centré), `05d` (zéros à gauche), `,` (séparateur de milliers), `.1%` (pourcentage). La méthode `format()` fait la même chose avec des `{}` : c’est l’ancienne syntaxe, que vous rencontrerez dans le code existant.
+::code python | f-strings et format()
+item, price, qty = "Cahier", 1250, 3
+print(f"{item} : {price * qty} FCFA")          # Cahier : 3750 FCFA
+x, n = 3.14159, 42
+print(f"{x:.2f}")                               # 3.14
+print(f"[{n:>5}] [{n:<5}] [{n:^5}]")            # [   42] [42   ] [ 42  ]
+print(f"{n:05d}", f"{1234567:,}", f"{0.256:.1%}")   # 00042 1,234,567 25.6%
+print("{} : {} FCFA".format(item, price))       # Cahier : 1250 FCFA
+print("{1} {0}".format("a", "b"))               # b a
+::h Comparaison, ord() et UTF-8
+::p
+Python compare deux chaînes **lexicographiquement** : caractère par caractère, selon leur **point de code** Unicode. Les majuscules (A = 65) précèdent donc toutes les minuscules (a = 97), et les lettres accentuées viennent après `z`. `ord(c)` donne le point de code d’un caractère, `chr(n)` fait l’inverse.
+::def Point de code et encodage
+Le **point de code** est le numéro Unicode d’un caractère (`é` = U+00E9 = 233). L’**encodage** (ici UTF-8) transforme ce numéro en octets pour le stocker ou l’envoyer. Un caractère UTF-8 occupe de 1 à 4 octets.
+::diagram Du caractère au code Unicode puis aux octets UTF-8
+flowchart LR
+  C["Caractère<br/>é"] -->|"ord()"| U["Point de code<br/>U+00E9 (233)"]
+  U -->|"encode UTF-8"| B["Bits<br/>110 00011 · 10 101001"]
+  B --> H["Octets en hexadécimal<br/>C3 A9 (2 octets)"]
+  H -->|"decode UTF-8"| C
+::code python | Comparaison, ord, chr et encodage
+print("abc" < "abd", "Zebre" < "apple", "é" > "z")   # True True True
+print(ord("A"), ord("a"), ord("é"), chr(66), chr(233))   # 65 97 233 B é
+print("é".encode("utf-8"))                            # b'\xc3\xa9'
+print(len("Yaoundé"), len("Yaoundé".encode("utf-8"))) # 7 8
+print(b"\xc3\xa9".decode("utf-8"))                    # é
+print(b"\xc3\xa9".decode("latin-1"))                  # Ã©  (mauvais décodage)
+print(sorted(["été", "zèbre", "arbre"]))              # ['arbre', 'zèbre', 'été']
+::p
+Une chaîne Python compte des **caractères** (7 pour « Yaoundé »), alors que son encodage compte des **octets** (8, car `é` en prend 2 ; `€` en prend 3). Un fichier lu avec le mauvais encodage affiche des symboles comme `Ã©` au lieu de `é`. Le dernier résultat montre aussi que le tri lexicographique ne respecte pas l’ordre alphabétique français : `é` se retrouve après `z`.
+::h Expressions régulières avec re
+::p
+Quand `find` et `replace` ne suffisent plus (« trouver tous les numéros de téléphone »), on décrit un **motif**.
+::def Expression régulière
+Chaîne qui décrit un ensemble de textes possibles. `\d` est un chiffre, `\w` une lettre, un chiffre ou `_`, `[...]` un ensemble de caractères, `+` « un ou plusieurs », `{8}` « exactement huit ».
+::p
+Le module `re` offre trois outils de base : `re.search` renvoie la première correspondance (objet avec `.group()` et `.start()`) ou `None` ; `re.findall` renvoie la liste de toutes les correspondances ; `re.sub` les remplace. Écrivez le motif en chaîne **brute** `r"..."` pour que `\d` ne soit pas interprété comme un échappement.
+::code python | search, findall et sub
+import re
+text = "Contact: awa@uy1.cm, paul@mail.com, tel 677123456 / 699000111"
+m = re.search(r"6\d{8}", text)
+print(m.group(), m.start())                  # 677123456 40
+print(re.findall(r"6\d{8}", text))           # ['677123456', '699000111']
+print(re.findall(r"[\w.]+@[\w.]+", text))    # ['awa@uy1.cm', 'paul@mail.com']
+print(re.sub(r"6\d{8}", "XXXXXXXXX", text))
+# Contact: awa@uy1.cm, paul@mail.com, tel XXXXXXXXX / XXXXXXXXX
+print(re.search(r"zzz", text))               # None
+::note
+Le motif `6\d{8}` (un 6 suivi de huit chiffres) convient à des numéros mobiles à neuf chiffres comme ceux utilisés au Cameroun, mais il ne valide rien : il repère seulement une forme. Testez toujours `search` contre `None` avant d’appeler `.group()`.
+::h Algorithmes sur chaînes
+::p
+Trois classiques combinent boucles, tranches et méthodes. Un **palindrome** se lit pareil dans les deux sens : on garde les lettres et chiffres en minuscules, puis on compare à l’inverse. Pour compter les **voyelles** sans se soucier des accents, on retire d’abord les accents avec `unicodedata`. Deux mots sont **anagrammes** s’ils ont les mêmes lettres : on compare leurs lettres triées.
+::code python | Palindrome, voyelles, anagrammes
+import unicodedata
+
+def strip_accents(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s)
+                   if unicodedata.category(c) != "Mn")
+
+def is_palindrome(word):
+    w = "".join(c.lower() for c in word if c.isalnum())
+    return w == w[::-1]
+
+def count_vowels(s):
+    return sum(1 for c in strip_accents(s).lower() if c in "aeiou")
+
+def are_anagrams(a, b):
+    return sorted(strip_accents(a).lower()) == sorted(strip_accents(b).lower())
+
+print(is_palindrome("kayak"), is_palindrome("Esope reste ici et se repose"))  # True True
+print(is_palindrome("Yaoundé"))                    # False
+print(count_vowels("Yaoundé"))                     # 4
+print(are_anagrams("niche", "chien"))              # True
+::example Normaliser un nom saisi et fabriquer un identifiant
+::p
+Un formulaire d’inscription reçoit `"  aWa   nGono  "`. On veut un nom propre et un identifiant de connexion.
+::code python
+raw = "  aWa   nGono  "
+words = raw.split()                       # ['aWa', 'nGono']  (espaces superflus éliminés)
+name = " ".join(w.capitalize() for w in words)
+login = ".".join(raw.lower().split())
+print(name)                               # Awa Ngono
+print(login)                              # awa.ngono
+::p
+`split()` sans argument supprime d’un coup les espaces en trop ; `capitalize()` met la première lettre en majuscule et le reste en minuscules ; `join` reconstitue le texte.
+::end
+::example Lire un SMS de transfert d’argent
+::p
+Un SMS contient : `Recu 15000 FCFA de 677123456. Frais 150 FCFA.` On veut l’expéditeur et le total des montants.
+::code python
+import re
+sms = "Recu 15000 FCFA de 677123456. Frais 150 FCFA."
+sender = re.search(r"6\d{8}", sms).group()
+amounts = re.findall(r"(\d+) FCFA", sms)
+print(sender)                              # 677123456
+print(amounts)                             # ['15000', '150']
+print(sum(int(a) for a in amounts))        # 15150
+::p
+Quand le motif contient des parenthèses, `findall` ne renvoie que ce qu’elles capturent : ici les chiffres seuls. Les montants sont des **chaînes** : il faut les convertir avec `int` avant de les additionner.
+::end
+::exercise 1
+Avec `s = "Université"`, donnez les trois premières lettres, les quatre dernières, la chaîne inversée et la longueur. Donnez aussi `s[3:6]`.
+::hint
+Pensez à `s[:3]`, `s[-4:]` et `s[::-1]`. Numérotez les lettres à partir de 0.
+::solution
+::code python
+s = "Université"
+print(s[:3])     # Uni
+print(s[-4:])    # sité
+print(s[::-1])   # étisrevinU
+print(len(s))    # 10
+print(s[3:6])    # ver  (indices 3, 4 et 5)
+::end
+::exercise 1
+Affichez ce tableau avec des f-strings : le nom aligné à gauche sur 12 caractères, le prix aligné à droite sur 7, suivi de « FCFA ». Articles : Cahier 1250, Stylo 300, Calculatrice 8500.
+::hint
+Utilisez `{nom:<12}` et `{prix:>7}` dans une boucle sur une liste de couples.
+::solution
+::code python
+for item, price in [("Cahier", 1250), ("Stylo", 300), ("Calculatrice", 8500)]:
+    print(f"{item:<12}{price:>7} FCFA")
+# Cahier         1250 FCFA
+# Stylo           300 FCFA
+# Calculatrice   8500 FCFA
+::p
+Les largeurs fixes alignent les colonnes quelle que soit la longueur des valeurs.
+::end
+::exercise 2
+Transformez `"  yaoundé   douala bafoussam "` en `"Yaoundé-Douala-Bafoussam"` en une seule expression.
+::hint
+`split()` sans argument nettoie les espaces ; `capitalize()` s’applique à chaque mot ; `join` assemble avec un tiret.
+::solution
+::code python
+s = "  yaoundé   douala bafoussam "
+print("-".join(w.capitalize() for w in s.split()))   # Yaoundé-Douala-Bafoussam
+::p
+`s.split()` donne `['yaoundé', 'douala', 'bafoussam']`, puis chaque mot reçoit sa majuscule et `"-".join(...)` les colle.
+::end
+::exercise 2
+Écrivez `caesar(texte, k)` qui décale chaque lettre minuscule de `k` rangs dans l’alphabet (avec retour à `a` après `z`) et laisse les autres caractères intacts. Que donne `caesar("bonjour", 3)` ? Comment déchiffrer ?
+::hint
+`ord(c) - ord("a")` donne le rang de 0 à 25 ; l’opérateur `% 26` assure le retour au début.
+::solution
+::code python
+def caesar(text, k):
+    out = ""
+    for ch in text:
+        if "a" <= ch <= "z":
+            out += chr((ord(ch) - ord("a") + k) % 26 + ord("a"))
+        else:
+            out += ch
+    return out
+
+print(caesar("bonjour", 3))    # erqmrxu
+print(caesar("erqmrxu", -3))   # bonjour  (décalage opposé)
+print(caesar("xyz", 3))        # abc  (retour au début de l'alphabet)
+::p
+Pour déchiffrer, on applique le décalage opposé `-k`. Le test `"a" <= ch <= "z"` exclut les accents et la ponctuation, qui passent tels quels.
+::end
+::exercise 3
+Écrivez `are_anagrams(a, b)` qui ignore la casse, les espaces et les accents : `"École"` et `"cloée"` sont anagrammes, `"abc"` et `"abd"` ne le sont pas. Expliquez pourquoi comparer `a.lower()` et `b.lower()` triés ne suffit pas.
+::hint
+Retirez les accents avec `unicodedata.normalize("NFD", ...)`, ne gardez que les lettres avec `isalpha()`, puis comparez les listes triées.
+::solution
+::code python
+import unicodedata
+
+def strip_accents(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s)
+                   if unicodedata.category(c) != "Mn")
+
+def are_anagrams(a, b):
+    def letters(x):
+        return sorted(c for c in strip_accents(x).lower() if c.isalpha())
+    return letters(a) == letters(b)
+
+print(are_anagrams("École", "cloée"))   # True
+print(are_anagrams("abc", "abd"))       # False
+::p
+Sans normalisation, `é` (233) et `e` (101) sont deux caractères différents : « École » et « cloee » ne seraient pas reconnus. Sans filtre `isalpha()`, les espaces seraient comptés comme des lettres. Le tri donne une **forme canonique** : deux mots sont anagrammes si et seulement si leurs lettres triées sont identiques.
+::end
+::recap
+- Une chaîne est une séquence immuable de caractères Unicode ; `len()` en donne la longueur, les échappements `\n` et `\t` comptent pour un caractère.
+- Les indices vont de 0 à len−1 (ou de −1 à −len depuis la fin) ; `s[début:fin:pas]` exclut la fin et `s[::-1]` inverse.
+- Une chaîne ne se modifie pas : les méthodes renvoient une nouvelle chaîne à récupérer.
+- `strip`, `upper`, `lower`, `replace`, `find`, `count`, `startswith`, `endswith` couvrent l’essentiel du nettoyage de texte.
+- `split()` donne une liste de mots, `séparateur.join(liste)` la recolle.
+- Les f-strings (`{x:.2f}`, `{n:>5}`) formatent proprement ; `format()` est l’ancienne forme équivalente.
+- La comparaison suit les points de code (`ord`, `chr`) ; UTF-8 code un caractère sur 1 à 4 octets, d’où `len(s)` différent de la taille en octets.
+- `re.search`, `re.findall` et `re.sub` cherchent et remplacent des motifs ; utilisez des chaînes brutes `r"..."`.
+
+@en
+::objectives
+- Create strings (single, double or triple quotes, `\n` and `\t` escapes) and get their length with `len()`
+- Use positive and negative indexing and slicing `s[start:stop:step]`, including reversal `s[::-1]`
+- Explain string immutability and build new strings with concatenation `+` and repetition `*`
+- Apply the methods `upper`, `lower`, `strip`, `replace`, `find`, `count`, `startswith`, `endswith`, then `split()` and `join()`
+- Format text with f-strings (`{x:.2f}`, `{n:>5}`) and `format()`, and compare strings with `ord()`, `chr()` and UTF-8
+- Extract and replace patterns with `re.search`, `re.findall`, `re.sub`, and write a palindrome check, a vowel counter and an anagram test
+
+::h What is a string?
+::p
+Names, SMS messages and e-mail addresses are text. Python represents text with the `str` type.
+::def String
+An **immutable** sequence of Unicode characters, written between quotes. Its items are ordered and numbered from 0.
+::p
+You write it with single or double quotes, as you like: double quotes let you include an apostrophe. **Triple** quotes (`"""`) allow text over several lines. An **escape** starts with a backslash: `\n` inserts a line break, `\t` a tab. `len()` returns the number of characters, and each escape counts as a single character.
+::code python | Quotes, triple quotes and escapes
+a = 'Salut'
+b = "l'étudiant"
+c = """Ligne 1
+Ligne 2"""
+print(b)                  # l'étudiant
+print(c)                  # two lines
+print("a\tb\nc")          # a, a tab, b, then c on a new line
+print(len("a\tb\nc"))     # 5
+::h Indices and slices
+::p
+Each character has an **index**: `0` for the first, `1` for the next, and so on. **Negative** indices count from the end: `-1` is the last character. An out-of-range index raises `IndexError`.
+::def Slice
+A substring obtained with `s[start:stop:step]`. The start is included, the stop is excluded; each part may be omitted, and a negative step walks the string backwards.
+::diagram Positive and negative indices of a string with the slices s[1:4] and s[-3:]
+flowchart LR
+  subgraph S["s = Yaoundé (len = 7)"]
+    c0["Y<br/>0 · -7"] --> c1["a<br/>1 · -6"] --> c2["o<br/>2 · -5"] --> c3["u<br/>3 · -4"] --> c4["n<br/>4 · -3"] --> c5["d<br/>5 · -2"] --> c6["é<br/>6 · -1"]
+  end
+  T1["s[1:4] = aou<br/>indices 1, 2, 3"] -.-> c1
+  T2["s[-3:] = ndé<br/>indices -3, -2, -1"] -.-> c4
+::code python | Indexing and slicing
+=
+::p
+Note the last (active) line: a **slice** never raises an error, it simply stops at the end of the string, whereas a single out-of-range **index** raises `IndexError`. The pattern `s[::-1]` (step of −1) returns the reversed string.
+::h Immutability, concatenation and repetition
+::p
+A string cannot be modified: `s[0] = "y"` raises `TypeError`. To “change” a text you **create a new one** and store it in a variable. The `+` operator **concatenates** two strings (it does not mix them with numbers: `"a" + 1` is an error, you need `str(1)`). The `*` operator **repeats** a string.
+::code python | Making new strings
+s = "Yaoundé"
+# s[0] = "y"     -> TypeError: 'str' object does not support item assignment
+s2 = "y" + s[1:]
+print(s2, s)               # yaoundé Yaoundé  (s has not changed)
+print("Ya" + "ou")         # Yaou
+print("ha" * 3)            # hahaha
+::note
+Building a long text with `+` in a big loop copies the string at every turn. For large volumes, collect the pieces in a list, then assemble them with `join`.
+::h Common methods
+::p
+A **method** is a function attached to an object and called with a dot: `text.upper()`. Because strings are immutable, **no method changes the original string**: it returns a result that you must catch.
+::list
+- `upper()` and `lower()`: upper-case and lower-case.
+- `strip()`: removes spaces (and line breaks) at the start and the end.
+- `replace(old, new)`: replaces every occurrence.
+- `find(sub)`: index of the first occurrence, or `-1` if absent (`index` raises `ValueError` instead).
+- `count(sub)`: number of non-overlapping occurrences.
+- `startswith(p)` and `endswith(p)`: test the beginning or the end.
+::code python | Cleaning and searching
+t = "  Bonjour Yaoundé  "
+print(t.upper())                              # (spaces) BONJOUR YAOUNDÉ
+print(t.strip())                              # Bonjour Yaoundé
+print(t.strip().replace("Yaoundé", "Douala")) # Bonjour Douala
+u = "banane"
+print(u.find("an"), u.find("z"))              # 1 -1
+print(u.count("an"))                          # 2
+print(u.startswith("ba"), u.endswith("ne"))   # True True
+::h split() and join()
+::p
+`split()` cuts a string into a **list of words**; with no argument it cuts on any run of spaces, with an argument (`split(",")`) it cuts on that separator and keeps empty fields. `join()` does the opposite: `separator.join(list)` glues the items of a list of strings together, inserting the separator between them. The separator is the string **on which** you call `join`.
+::diagram Split then join: sentence, list of words, rebuilt sentence
+flowchart LR
+  P["Sentence<br/>le campus de Ngoa-Ekelle"] -->|"split()"| L["List of 4 words<br/>le · campus · de · Ngoa-Ekelle"]
+  L -->|"join with a hyphen"| Q["New sentence<br/>le-campus-de-Ngoa-Ekelle"]
+  L -->|"len()"| N["4 words"]
+::code python | split and join
+=
+::h Formatting text
+::p
+An **f-string** is a string prefixed with `f` whose braces contain expressions that are evaluated. After the colon comes a **format specifier**: `.2f` (two decimals), `>5` (right-aligned on 5 characters), `<5` (left), `^5` (centred), `05d` (leading zeros), `,` (thousands separator), `.1%` (percentage). The `format()` method does the same with `{}`: it is the older syntax, which you will meet in existing code.
+::code python | f-strings and format()
+=
+::h Comparison, ord() and UTF-8
+::p
+Python compares two strings **lexicographically**: character by character, by their Unicode **code point**. So upper-case letters (A = 65) come before all lower-case letters (a = 97), and accented letters come after `z`. `ord(c)` gives the code point of a character, `chr(n)` does the reverse.
+::def Code point and encoding
+The **code point** is the Unicode number of a character (`é` = U+00E9 = 233). The **encoding** (here UTF-8) turns that number into bytes to store or send it. A UTF-8 character takes 1 to 4 bytes.
+::diagram From character to Unicode code point to UTF-8 bytes
+flowchart LR
+  C["Character<br/>é"] -->|"ord()"| U["Code point<br/>U+00E9 (233)"]
+  U -->|"encode UTF-8"| B["Bits<br/>110 00011 · 10 101001"]
+  B --> H["Bytes in hexadecimal<br/>C3 A9 (2 bytes)"]
+  H -->|"decode UTF-8"| C
+::code python | Comparison, ord, chr and encoding
+print("abc" < "abd", "Zebre" < "apple", "é" > "z")   # True True True
+print(ord("A"), ord("a"), ord("é"), chr(66), chr(233))   # 65 97 233 B é
+print("é".encode("utf-8"))                            # b'\xc3\xa9'
+print(len("Yaoundé"), len("Yaoundé".encode("utf-8"))) # 7 8
+print(b"\xc3\xa9".decode("utf-8"))                    # é
+print(b"\xc3\xa9".decode("latin-1"))                  # Ã©  (wrong decoding)
+print(sorted(["été", "zèbre", "arbre"]))              # ['arbre', 'zèbre', 'été']
+::p
+A Python string counts **characters** (7 for “Yaoundé”), whereas its encoding counts **bytes** (8, because `é` takes 2; `€` takes 3). A file read with the wrong encoding shows symbols such as `Ã©` instead of `é`. The last result also shows that lexicographic sorting does not follow French alphabetical order: `é` ends up after `z`.
+::h Regular expressions with re
+::p
+When `find` and `replace` are no longer enough (“find all the phone numbers”), you describe a **pattern**.
+::def Regular expression
+A string that describes a set of possible texts. `\d` is a digit, `\w` a letter, a digit or `_`, `[...]` a set of characters, `+` “one or more”, `{8}` “exactly eight”.
+::p
+The `re` module offers three basic tools: `re.search` returns the first match (an object with `.group()` and `.start()`) or `None`; `re.findall` returns the list of all matches; `re.sub` replaces them. Write the pattern as a **raw** string `r"..."` so that `\d` is not read as an escape.
+::code python | search, findall and sub
+=
+::note
+The pattern `6\d{8}` (a 6 followed by eight digits) suits nine-digit mobile numbers like those used in Cameroon, but it validates nothing: it only spots a shape. Always test `search` against `None` before calling `.group()`.
+::h String algorithms
+::p
+Three classics combine loops, slices and methods. A **palindrome** reads the same both ways: keep the letters and digits in lower case, then compare with the reverse. To count **vowels** regardless of accents, first remove the accents with `unicodedata`. Two words are **anagrams** if they have the same letters: compare their sorted letters.
+::code python | Palindrome, vowels, anagrams
+=
+::example Normalising a typed name and building a login
+::p
+A registration form receives `"  aWa   nGono  "`. We want a proper name and a login identifier.
+::code python
+raw = "  aWa   nGono  "
+words = raw.split()                       # ['aWa', 'nGono']  (extra spaces removed)
+name = " ".join(w.capitalize() for w in words)
+login = ".".join(raw.lower().split())
+print(name)                               # Awa Ngono
+print(login)                              # awa.ngono
+::p
+`split()` with no argument removes the extra spaces in one go; `capitalize()` upper-cases the first letter and lower-cases the rest; `join` rebuilds the text.
+::end
+::example Reading a money-transfer SMS
+::p
+An SMS says: `Received 15000 FCFA from 677123456. Fee 150 FCFA.` We want the sender and the total of the amounts.
+::code python
+import re
+sms = "Received 15000 FCFA from 677123456. Fee 150 FCFA."
+sender = re.search(r"6\d{8}", sms).group()
+amounts = re.findall(r"(\d+) FCFA", sms)
+print(sender)                              # 677123456
+print(amounts)                             # ['15000', '150']
+print(sum(int(a) for a in amounts))        # 15150
+::p
+When the pattern contains parentheses, `findall` returns only what they capture: here the digits alone. The amounts are **strings**: convert them with `int` before adding them.
+::end
+::exercise 1
+With `s = "Université"`, give the first three letters, the last four, the reversed string and the length. Also give `s[3:6]`.
+::hint
+Think of `s[:3]`, `s[-4:]` and `s[::-1]`. Number the letters from 0.
+::solution
+::code python
+s = "Université"
+print(s[:3])     # Uni
+print(s[-4:])    # sité
+print(s[::-1])   # étisrevinU
+print(len(s))    # 10
+print(s[3:6])    # ver  (indices 3, 4 and 5)
+::end
+::exercise 1
+Print this table with f-strings: the name left-aligned on 12 characters, the price right-aligned on 7, followed by “FCFA”. Items: Cahier 1250, Stylo 300, Calculatrice 8500.
+::hint
+Use `{item:<12}` and `{price:>7}` in a loop over a list of pairs.
+::solution
+::code python
+=
+::p
+Fixed widths line up the columns whatever the length of the values.
+::end
+::exercise 2
+Turn `"  yaoundé   douala bafoussam "` into `"Yaoundé-Douala-Bafoussam"` in a single expression.
+::hint
+`split()` with no argument cleans the spaces; `capitalize()` applies to each word; `join` assembles with a hyphen.
+::solution
+::code python
+=
+::p
+`s.split()` gives `['yaoundé', 'douala', 'bafoussam']`, then each word gets its capital letter and `"-".join(...)` glues them together.
+::end
+::exercise 2
+Write `caesar(text, k)` that shifts each lower-case letter by `k` places in the alphabet (wrapping to `a` after `z`) and leaves other characters untouched. What does `caesar("bonjour", 3)` give? How do you decrypt?
+::hint
+`ord(c) - ord("a")` gives the rank from 0 to 25; the `% 26` operator wraps around to the start.
+::solution
+::code python
+def caesar(text, k):
+    out = ""
+    for ch in text:
+        if "a" <= ch <= "z":
+            out += chr((ord(ch) - ord("a") + k) % 26 + ord("a"))
+        else:
+            out += ch
+    return out
+
+print(caesar("bonjour", 3))    # erqmrxu
+print(caesar("erqmrxu", -3))   # bonjour  (opposite shift)
+print(caesar("xyz", 3))        # abc  (wraps around to the start of the alphabet)
+::p
+To decrypt, apply the opposite shift `-k`. The test `"a" <= ch <= "z"` excludes accents and punctuation, which pass through unchanged.
+::end
+::exercise 3
+Write `are_anagrams(a, b)` that ignores case, spaces and accents: `"École"` and `"cloée"` are anagrams, `"abc"` and `"abd"` are not. Explain why comparing the sorted `a.lower()` and `b.lower()` is not enough.
+::hint
+Remove accents with `unicodedata.normalize("NFD", ...)`, keep only letters with `isalpha()`, then compare the sorted lists.
+::solution
+::code python
+=
+::p
+Without normalisation, `é` (233) and `e` (101) are two different characters: “École” and “cloee” would not be recognised. Without the `isalpha()` filter, spaces would be counted as letters. Sorting gives a **canonical form**: two words are anagrams if and only if their sorted letters are identical.
+::end
+::recap
+- A string is an immutable sequence of Unicode characters; `len()` gives its length, and the escapes `\n` and `\t` count as one character.
+- Indices run from 0 to len−1 (or from −1 to −len from the end); `s[start:stop:step]` excludes the stop and `s[::-1]` reverses.
+- A string is never modified: methods return a new string that you must catch.
+- `strip`, `upper`, `lower`, `replace`, `find`, `count`, `startswith`, `endswith` cover most text cleaning.
+- `split()` gives a list of words, `separator.join(list)` glues it back.
+- f-strings (`{x:.2f}`, `{n:>5}`) format cleanly; `format()` is the equivalent older form.
+- Comparison follows code points (`ord`, `chr`); UTF-8 encodes a character on 1 to 4 bytes, hence `len(s)` can differ from the size in bytes.
+- `re.search`, `re.findall` and `re.sub` find and replace patterns; use raw strings `r"..."`.

@@ -1,0 +1,241 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer pourquoi la communication est découpée en couches",
+   "en": "Explain why communication is split into layers"
+  },
+  {
+   "fr": "Comparer les modèles OSI (7 couches) et TCP/IP (4 couches)",
+   "en": "Compare the OSI (7 layers) and TCP/IP (4 layers) models"
+  },
+  {
+   "fr": "Décrire l’encapsulation d’un message, couche par couche",
+   "en": "Describe how a message is encapsulated, layer by layer"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Pourquoi des couches ?",
+    "en": "Why layers?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Chaque couche remplit **un seul rôle** et s’appuie sur la couche du dessous. On peut changer le câble (couche 1) sans toucher au navigateur (couche 7) : c’est ce qui permet à des équipements de fabricants différents de communiquer.",
+    "en": "Each layer does **one job** and relies on the layer below. You can change the cable (layer 1) without touching the browser (layer 7): that is what lets equipment from different vendors communicate."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  subgraph OSI[\"Modèle OSI\"]\n    direction TB\n    o7[\"7 · Application\"] --> o6[\"6 · Présentation\"] --> o5[\"5 · Session\"] --> o4[\"4 · Transport\"] --> o3[\"3 · Réseau\"] --> o2[\"2 · Liaison\"] --> o1[\"1 · Physique\"]\n  end\n  subgraph TCP[\"Modèle TCP/IP\"]\n    direction TB\n    t4[\"Application<br/>(couches 5 à 7)\"] --> t3[\"Transport<br/>(couche 4)\"] --> t2[\"Internet<br/>(couche 3)\"] --> t1[\"Accès réseau<br/>(couches 1 et 2)\"]\n  end",
+    "en": "flowchart LR\n  subgraph OSI[\"OSI model\"]\n    direction TB\n    o7[\"7 · Application\"] --> o6[\"6 · Presentation\"] --> o5[\"5 · Session\"] --> o4[\"4 · Transport\"] --> o3[\"3 · Network\"] --> o2[\"2 · Data link\"] --> o1[\"1 · Physical\"]\n  end\n  subgraph TCP[\"TCP/IP model\"]\n    direction TB\n    t4[\"Application<br/>(layers 5 to 7)\"] --> t3[\"Transport<br/>(layer 4)\"] --> t2[\"Internet<br/>(layer 3)\"] --> t1[\"Network access<br/>(layers 1 and 2)\"]\n  end"
+   },
+   "caption": {
+    "fr": "Le modèle TCP/IP regroupe les sept couches OSI en quatre.",
+    "en": "The TCP/IP model groups the seven OSI layers into four."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "L’encapsulation",
+    "en": "Encapsulation"
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Encapsulation",
+    "en": "Encapsulation"
+   },
+   "text": {
+    "fr": "chaque couche ajoute son **en-tête** (parfois une fin) autour des données reçues de la couche du dessus. L’unité de données change de nom : message, segment, paquet, trame, bits.",
+    "en": "each layer adds its own **header** (sometimes a trailer) around the data received from the layer above. The data unit changes name: message, segment, packet, frame, bits."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "sequenceDiagram\n  participant A as Machine A\n  participant B as Machine B\n  Note over A: Application : le message\n  Note over A: Transport : + en-tête TCP (segment)\n  Note over A: Réseau : + en-tête IP (paquet)\n  Note over A: Liaison : + en-tête et fin Ethernet (trame)\n  A->>B: bits sur le câble\n  Note over B: Liaison : retire l’en-tête Ethernet\n  Note over B: Réseau : retire l’en-tête IP\n  Note over B: Transport : retire l’en-tête TCP\n  Note over B: Application : lit le message",
+    "en": "sequenceDiagram\n  participant A as Machine A\n  participant B as Machine B\n  Note over A: Application: the message\n  Note over A: Transport: + TCP header (segment)\n  Note over A: Network: + IP header (packet)\n  Note over A: Data link: + Ethernet header and trailer (frame)\n  A->>B: bits on the wire\n  Note over B: Data link: strips the Ethernet header\n  Note over B: Network: strips the IP header\n  Note over B: Transport: strips the TCP header\n  Note over B: Application: reads the message"
+   },
+   "caption": {
+    "fr": "À l’émission, on ajoute des en-têtes en descendant ; à la réception, on les retire en remontant.",
+    "en": "When sending, headers are added going down; when receiving, they are removed going up."
+   }
+  },
+  {
+   "t": "list",
+   "ordered": false,
+   "items": [
+    {
+     "fr": "**Application** : message (données)",
+     "en": "**Application**: message (data)"
+    },
+    {
+     "fr": "**Transport** : segment (TCP) ou datagramme (UDP)",
+     "en": "**Transport**: segment (TCP) or datagram (UDP)"
+    },
+    {
+     "fr": "**Réseau** : paquet",
+     "en": "**Network**: packet"
+    },
+    {
+     "fr": "**Liaison** : trame",
+     "en": "**Data link**: frame"
+    },
+    {
+     "fr": "**Physique** : bits",
+     "en": "**Physical**: bits"
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Un navigateur demande une page web",
+    "en": "A browser requests a web page"
+   },
+   "body": [
+    {
+     "t": "list",
+     "ordered": true,
+     "items": [
+      {
+       "fr": "Application : `GET /` (HTTP)",
+       "en": "Application: `GET /` (HTTP)"
+      },
+      {
+       "fr": "Transport : port source 49152, port destination 443",
+       "en": "Transport: source port 49152, destination port 443"
+      },
+      {
+       "fr": "Réseau : IP source 10.0.0.10, IP destination 203.0.113.10",
+       "en": "Network: source IP 10.0.0.10, destination IP 203.0.113.10"
+      },
+      {
+       "fr": "Liaison : MAC source de ta machine, MAC destination de ta **passerelle**",
+       "en": "Data link: your machine’s source MAC, your **gateway’s** destination MAC"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "L’adresse MAC de destination change à chaque saut (machine, routeur, routeur…), alors que l’adresse IP de destination reste la même de bout en bout.",
+    "en": "The destination MAC address changes at every hop (machine, router, router…), whereas the destination IP address stays the same end to end."
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Associe chaque unité à sa couche : trame, paquet, segment, bits.",
+    "en": "Match each data unit with its layer: frame, packet, segment, bits."
+   },
+   "hints": [
+    {
+     "fr": "Pense à l’ordre : transport, réseau, liaison, physique.",
+     "en": "Think of the order: transport, network, data link, physical."
+    }
+   ],
+   "solution": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "fr": "segment → transport",
+       "en": "segment → transport"
+      },
+      {
+       "fr": "paquet → réseau",
+       "en": "packet → network"
+      },
+      {
+       "fr": "trame → liaison",
+       "en": "frame → data link"
+      },
+      {
+       "fr": "bits → physique",
+       "en": "bits → physical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Sur quelle couche travaillent un câble, un switch et un routeur ?",
+    "en": "On which layer do a cable, a switch and a router work?"
+   },
+   "hints": [
+    {
+     "fr": "Le switch lit les adresses MAC ; le routeur lit les adresses IP.",
+     "en": "The switch reads MAC addresses; the router reads IP addresses."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Câble : couche 1 (physique). Switch : couche 2 (liaison, adresses MAC). Routeur : couche 3 (réseau, adresses IP).",
+      "en": "Cable: layer 1 (physical). Switch: layer 2 (data link, MAC addresses). Router: layer 3 (network, IP addresses)."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un message de 1 000 octets traverse TCP (en-tête de 20 octets), IP (20 octets) puis Ethernet (14 octets d’en-tête + 4 octets de fin). Quelle est la taille de la trame ?",
+    "en": "A 1,000-byte message goes through TCP (20-byte header), IP (20 bytes), then Ethernet (14-byte header + 4-byte trailer). What is the frame size?"
+   },
+   "hints": [
+    {
+     "fr": "Additionne le message et tous les en-têtes ajoutés.",
+     "en": "Add the message and every header added."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "1 000 + 20 + 20 + 14 + 4 = **1 058 octets**.",
+      "en": "1,000 + 20 + 20 + 14 + 4 = **1,058 bytes**."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une couche = un rôle ; elle s’appuie sur la couche inférieure.",
+     "en": "One layer = one job; it relies on the layer below."
+    },
+    {
+     "fr": "OSI a 7 couches, TCP/IP en a 4 : même idée, découpage différent.",
+     "en": "OSI has 7 layers, TCP/IP has 4: same idea, different split."
+    },
+    {
+     "fr": "Émission : on encapsule en descendant ; réception : on décapsule en montant.",
+     "en": "Sending: encapsulate going down; receiving: decapsulate going up."
+    },
+    {
+     "fr": "MAC : change à chaque saut ; IP de destination : de bout en bout.",
+     "en": "MAC: changes at each hop; destination IP: end to end."
+    }
+   ]
+  }
+ ]
+}

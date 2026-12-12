@@ -1,0 +1,382 @@
+{
+  "ue": "ue217",
+  "refs": [
+    { "title": "Software Engineering - course description and syllabus (NYU)", "url": "https://cs.nyu.edu/~jcf/classes/CSCI-GA.2440-001/handouts/SE-Course_Description_And_Syllabus-Spring_2020.pdf", "fr": "Plan d'un cours universitaire : cycles de vie, agile, exigences, UML, architecture, tests, gestion de versions, CI/CD.", "en": "University course outline: life cycles, agile, requirements, UML, architecture, testing, version control, CI/CD." },
+    { "title": "The Scrum Guide", "url": "https://scrumguides.org/scrum-guide", "fr": "Référence officielle de Scrum : rôles, événements, artefacts et engagements.", "en": "The official Scrum reference: roles, events, artifacts and commitments." },
+    { "title": "An Overview of UML - Ray Toal, LMU", "url": "https://cs.lmu.edu/~ray/notes/umloverview/", "fr": "Panorama des 13 types de diagrammes UML et de la notation de base.", "en": "Overview of the 13 UML diagram types and basic notation." },
+    { "title": "Git and continuous delivery - Atlassian", "url": "https://www.atlassian.com/continuous-delivery/principles/git-and-continuous-delivery", "fr": "Montre comment branches courtes, demandes de fusion et pipelines soutiennent l'intégration et la livraison continues.", "en": "Shows how short branches, pull requests and pipelines support continuous integration and delivery." },
+    { "title": "DevOps Branching Strategies Explained - BMC", "url": "https://www.bmc.com/resources/topics/devops-branching-strategies/", "fr": "Compare Gitflow, GitHub Flow et le développement sur tronc commun avec leurs avantages et limites.", "en": "Compares Gitflow, GitHub Flow and trunk-based development with their pros and cons." }
+  ],
+  "chapters": {
+    "ue217-01": {
+      "points": {
+        "fr": [
+          "Définition du génie logiciel : produire des logiciels de qualité dans les coûts et délais, au-delà de la simple programmation",
+          "Crise du logiciel et causes d'échec des projets : exigences floues, dérive du périmètre, mauvaises estimations",
+          "Activités du processus : spécification, conception, implémentation, validation, évolution",
+          "Modèle en cascade : phases séquentielles, documents livrables, limites face au changement",
+          "Modèle en V : lien entre chaque phase de conception et son niveau de test",
+          "Modèles itératif et incrémental, prototypage et modèle en spirale piloté par les risques",
+          "Processus unifié (RUP) : phases, itérations et disciplines",
+          "Critères de choix d'un cycle de vie selon la taille, le risque et la stabilité des besoins"
+        ],
+        "en": [
+          "Definition of software engineering: producing quality software within cost and time, beyond mere programming",
+          "The software crisis and causes of project failure: vague requirements, scope creep, poor estimates",
+          "Process activities: specification, design, implementation, validation, evolution",
+          "Waterfall model: sequential phases, deliverable documents, limits when facing change",
+          "V-model: link between each design phase and its test level",
+          "Iterative and incremental models, prototyping and the risk-driven spiral model",
+          "Unified Process (RUP): phases, iterations and disciplines",
+          "Choosing a life cycle by size, risk and stability of needs"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Modèle en cascade avec ses phases successives",
+          "Modèle en V avec les niveaux de test en regard des phases de conception",
+          "Modèle en spirale avec ses quatre quadrants",
+          "Cycle itératif et incrémental avec livraisons successives"
+        ],
+        "en": [
+          "Waterfall model with its successive phases",
+          "V-model with test levels facing the design phases",
+          "Spiral model with its four quadrants",
+          "Iterative and incremental cycle with successive releases"
+        ]
+      }
+    },
+    "ue217-02": {
+      "points": {
+        "fr": [
+          "Manifeste agile : quatre valeurs et douze principes (individus, logiciel opérationnel, collaboration, adaptation)",
+          "Scrum : trois rôles (Product Owner, Scrum Master, Développeurs) et équipe auto-organisée",
+          "Événements Scrum : Sprint, planification, mêlée quotidienne de 15 minutes, revue de Sprint, rétrospective",
+          "Artefacts et engagements : Product Backlog (objectif produit), Sprint Backlog (objectif de Sprint), Incrément (définition de terminé)",
+          "Récits utilisateur (As a... I want... so that...), critères d'acceptation et estimation en points",
+          "Kanban : tableau visuel, colonnes, limite du travail en cours et flux continu",
+          "Extreme Programming : programmation en binôme, développement piloté par les tests, refactorisation, intégration fréquente",
+          "Mesures et suivi : vélocité, burndown chart ; agile contre prédictif, limites et adaptation au contexte local"
+        ],
+        "en": [
+          "Agile Manifesto: four values and twelve principles (individuals, working software, collaboration, responding to change)",
+          "Scrum: three roles (Product Owner, Scrum Master, Developers) and a self-managing team",
+          "Scrum events: Sprint, planning, 15-minute daily scrum, Sprint review, retrospective",
+          "Artifacts and commitments: Product Backlog (product goal), Sprint Backlog (sprint goal), Increment (definition of done)",
+          "User stories (As a... I want... so that...), acceptance criteria and story point estimation",
+          "Kanban: visual board, columns, work-in-progress limit and continuous flow",
+          "Extreme Programming: pair programming, test-driven development, refactoring, frequent integration",
+          "Measuring and tracking: velocity, burndown chart; agile versus plan-driven, limits and fitting the local context"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle Scrum : Product Backlog, Sprint Backlog, Sprint de deux à quatre semaines, Incrément",
+          "Tableau Kanban avec colonnes À faire, En cours, Test, Terminé",
+          "Courbe d'avancement (burndown chart) d'un Sprint"
+        ],
+        "en": [
+          "Scrum cycle: Product Backlog, Sprint Backlog, two-to-four-week Sprint, Increment",
+          "Kanban board with columns To do, In progress, Testing, Done",
+          "Sprint burndown chart"
+        ]
+      }
+    },
+    "ue217-03": {
+      "points": {
+        "fr": [
+          "Notion d'exigence : besoin exprimé par les parties prenantes ; exigences fonctionnelles et non fonctionnelles",
+          "Recueil des besoins : entretiens, questionnaires, observation, ateliers, analyse de documents, prototypes",
+          "Analyse et négociation : conflits, priorisation (méthode MoSCoW), faisabilité",
+          "Spécification : cahier des charges, récits utilisateur, cas d'utilisation, document d'exigences",
+          "Qualités d'une bonne exigence : claire, testable, non ambiguë, cohérente, traçable",
+          "Validation : revues, prototypes, critères d'acceptation, vérification de la complétude",
+          "Gestion du changement et traçabilité : matrice de traçabilité, versionnement des exigences",
+          "Exigences non fonctionnelles : performance, sécurité, ergonomie, disponibilité, adaptation aux contextes à faible connectivité"
+        ],
+        "en": [
+          "Requirement notion: need expressed by stakeholders; functional and non-functional requirements",
+          "Elicitation: interviews, questionnaires, observation, workshops, document analysis, prototypes",
+          "Analysis and negotiation: conflicts, prioritization (MoSCoW method), feasibility",
+          "Specification: requirements document, user stories, use cases, specification document",
+          "Qualities of a good requirement: clear, testable, unambiguous, consistent, traceable",
+          "Validation: reviews, prototypes, acceptance criteria, checking completeness",
+          "Change management and traceability: traceability matrix, requirement versioning",
+          "Non-functional requirements: performance, security, usability, availability, adaptation to low-connectivity contexts"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Processus d'ingénierie des exigences : recueil, analyse, spécification, validation, gestion",
+          "Diagramme de cas d'utilisation d'un système de gestion de bibliothèque",
+          "Matrice de traçabilité reliant exigences, conception et tests"
+        ],
+        "en": [
+          "Requirements engineering process: elicitation, analysis, specification, validation, management",
+          "Use case diagram of a library management system",
+          "Traceability matrix linking requirements, design and tests"
+        ]
+      }
+    },
+    "ue217-04": {
+      "points": {
+        "fr": [
+          "Rôle d'UML : langage graphique standard pour décrire, concevoir et communiquer sur un logiciel",
+          "Panorama des 13 diagrammes : structurels (classes, objets, composants, déploiement) et comportementaux (cas d'utilisation, activité, états, séquence)",
+          "Diagramme de cas d'utilisation : acteurs, cas, relations include et extend, frontière du système",
+          "Diagramme de classes : attributs, opérations, visibilité, multiplicités",
+          "Relations entre classes : association, agrégation, composition, héritage, dépendance, réalisation d'interface",
+          "Diagramme de séquence : lignes de vie, messages synchrones et asynchrones, fragments alt et loop",
+          "Diagramme d'activité (flux, décisions, parallélisme) et diagramme d'états-transitions",
+          "Diagrammes de composants et de déploiement ; bonnes pratiques de lisibilité et outils (PlantUML, draw.io)"
+        ],
+        "en": [
+          "Role of UML: standard graphical language to describe, design and communicate about software",
+          "Overview of the 13 diagrams: structural (class, object, component, deployment) and behavioral (use case, activity, state, sequence)",
+          "Use case diagram: actors, use cases, include and extend relations, system boundary",
+          "Class diagram: attributes, operations, visibility, multiplicities",
+          "Relations between classes: association, aggregation, composition, inheritance, dependency, interface realization",
+          "Sequence diagram: lifelines, synchronous and asynchronous messages, alt and loop fragments",
+          "Activity diagram (flows, decisions, parallelism) and state machine diagram",
+          "Component and deployment diagrams; readability practices and tools (PlantUML, draw.io)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de classes avec héritage, association et composition",
+          "Diagramme de séquence d'une connexion utilisateur (interface, contrôleur, base de données)",
+          "Diagramme d'activité d'une commande en ligne avec décisions et flux parallèles",
+          "Diagramme d'états-transitions d'une commande (créée, payée, expédiée, livrée)"
+        ],
+        "en": [
+          "Class diagram with inheritance, association and composition",
+          "Sequence diagram of a user login (interface, controller, database)",
+          "Activity diagram of an online order with decisions and parallel flows",
+          "State machine diagram of an order (created, paid, shipped, delivered)"
+        ]
+      }
+    },
+    "ue217-05": {
+      "points": {
+        "fr": [
+          "Concepts objet : classe, objet, encapsulation, abstraction, héritage, polymorphisme",
+          "Découpage en classes : responsabilités, cohésion forte et couplage faible",
+          "Principes SOLID : responsabilité unique, ouvert/fermé, substitution de Liskov, ségrégation des interfaces, inversion des dépendances",
+          "Composition plutôt qu'héritage, interfaces et classes abstraites",
+          "Patrons de conception créateurs : Singleton, Fabrique (Factory), Monteur (Builder)",
+          "Patrons structurels : Adaptateur, Décorateur, Façade",
+          "Patrons comportementaux : Observateur, Stratégie, Commande",
+          "Refactorisation et signes de mauvaise conception (code smells) : classes trop grosses, duplication"
+        ],
+        "en": [
+          "Object concepts: class, object, encapsulation, abstraction, inheritance, polymorphism",
+          "Splitting into classes: responsibilities, high cohesion and low coupling",
+          "SOLID principles: single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion",
+          "Composition over inheritance, interfaces and abstract classes",
+          "Creational patterns: Singleton, Factory, Builder",
+          "Structural patterns: Adapter, Decorator, Facade",
+          "Behavioral patterns: Observer, Strategy, Command",
+          "Refactoring and code smells: oversized classes, duplication"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de classes du patron Observateur",
+          "Diagramme de classes du patron Stratégie avec interface et implémentations",
+          "Schéma de couplage fort contre couplage faible entre classes"
+        ],
+        "en": [
+          "Class diagram of the Observer pattern",
+          "Class diagram of the Strategy pattern with interface and implementations",
+          "Diagram of tight versus loose coupling between classes"
+        ]
+      }
+    },
+    "ue217-06": {
+      "points": {
+        "fr": [
+          "Rôle de l'architecture : décisions structurantes, qualités visées (performance, sécurité, maintenabilité, évolutivité)",
+          "Architecture en couches : présentation, métier, accès aux données",
+          "Modèle MVC et variantes (MVP, MVVM) : séparation de l'interface, de la logique et des données",
+          "Client-serveur, architecture à trois niveaux et API REST",
+          "Monolithe et microservices : avantages, coûts de communication et de déploiement",
+          "Architecture orientée événements et files de messages ; styles pipes et filtres",
+          "Choix d'une base de données, mise en cache, montée en charge et tolérance aux pannes",
+          "Documentation d'une architecture : vues, diagramme de composants, journal des décisions (ADR)"
+        ],
+        "en": [
+          "Role of architecture: structuring decisions, target qualities (performance, security, maintainability, scalability)",
+          "Layered architecture: presentation, business logic, data access",
+          "MVC pattern and variants (MVP, MVVM): separating interface, logic and data",
+          "Client-server, three-tier architecture and REST APIs",
+          "Monolith versus microservices: benefits, communication and deployment costs",
+          "Event-driven architecture and message queues; pipes and filters style",
+          "Choosing a database, caching, scaling and fault tolerance",
+          "Documenting an architecture: views, component diagram, architecture decision records (ADR)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Architecture en trois couches avec flux de requêtes",
+          "Schéma MVC : modèle, vue, contrôleur et sens des échanges",
+          "Monolithe comparé à une architecture en microservices avec passerelle d'API",
+          "Diagramme de déploiement : navigateur, serveur d'application, base de données"
+        ],
+        "en": [
+          "Three-layer architecture with request flow",
+          "MVC diagram: model, view, controller and direction of exchanges",
+          "Monolith compared with a microservices architecture with an API gateway",
+          "Deployment diagram: browser, application server, database"
+        ]
+      }
+    },
+    "ue217-07": {
+      "points": {
+        "fr": [
+          "Qualité logicielle : modèle ISO/IEC 25010 (fiabilité, maintenabilité, sécurité, efficacité, utilisabilité)",
+          "Vérification et validation : « construit-on le produit correctement » contre « construit-on le bon produit »",
+          "Niveaux de tests : unitaire, intégration, système, acceptation",
+          "Tests en boîte noire et en boîte blanche ; partitionnement par classes d'équivalence et valeurs limites",
+          "Tests unitaires automatisés (JUnit, pytest), doublures (mocks) et couverture de code",
+          "Développement piloté par les tests (TDD) : rouge, vert, refactorisation",
+          "Tests de non-régression, de performance et de sécurité ; pyramide des tests",
+          "Revues de code, analyse statique, gestion des anomalies et métriques (densité de défauts, couverture)"
+        ],
+        "en": [
+          "Software quality: ISO/IEC 25010 model (reliability, maintainability, security, efficiency, usability)",
+          "Verification and validation: 'are we building the product right' versus 'are we building the right product'",
+          "Test levels: unit, integration, system, acceptance",
+          "Black-box and white-box testing; equivalence partitioning and boundary values",
+          "Automated unit tests (JUnit, pytest), mocks and code coverage",
+          "Test-driven development (TDD): red, green, refactor",
+          "Regression, performance and security testing; the test pyramid",
+          "Code reviews, static analysis, defect management and metrics (defect density, coverage)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pyramide des tests : unitaires, intégration, bout en bout",
+          "Cycle TDD rouge, vert, refactorisation",
+          "Modèle en V reliant les phases de conception aux niveaux de test"
+        ],
+        "en": [
+          "Test pyramid: unit, integration, end-to-end",
+          "TDD cycle red, green, refactor",
+          "V-model linking design phases to test levels"
+        ]
+      }
+    },
+    "ue217-08": {
+      "points": {
+        "fr": [
+          "Gestion de configuration : suivre les versions du code, des documents et des livrables",
+          "Gestion de versions centralisée et distribuée ; Git comme système de référence",
+          "Commandes de base : init, clone, add, commit, status, log, diff",
+          "Dépôts distants : push, pull, fetch, origin ; hébergement sur GitHub ou GitLab",
+          "Branches : création, fusion (merge), rebase et résolution de conflits",
+          "Stratégies de branches : Gitflow, GitHub Flow et développement sur tronc commun",
+          "Collaboration : demandes de fusion (pull requests), revue de code, issues, fichier .gitignore, messages de commit clairs",
+          "Versionnement sémantique (MAJOR.MINOR.PATCH), étiquettes (tags) et publications"
+        ],
+        "en": [
+          "Configuration management: tracking versions of code, documents and deliverables",
+          "Centralized and distributed version control; Git as the reference system",
+          "Basic commands: init, clone, add, commit, status, log, diff",
+          "Remote repositories: push, pull, fetch, origin; hosting on GitHub or GitLab",
+          "Branches: creating, merging, rebasing and resolving conflicts",
+          "Branching strategies: Gitflow, GitHub Flow and trunk-based development",
+          "Collaboration: pull requests, code review, issues, .gitignore file, clear commit messages",
+          "Semantic versioning (MAJOR.MINOR.PATCH), tags and releases"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Les trois zones de Git : répertoire de travail, index, dépôt local, dépôt distant",
+          "Graphe de commits avec branches et fusion",
+          "Gitflow : branches main, develop, feature, release et hotfix"
+        ],
+        "en": [
+          "The Git areas: working directory, staging area, local repository, remote repository",
+          "Commit graph with branches and merge",
+          "Gitflow: main, develop, feature, release and hotfix branches"
+        ]
+      }
+    },
+    "ue217-09": {
+      "points": {
+        "fr": [
+          "Intégration continue (CI) : fusionner souvent, compiler et tester automatiquement à chaque modification",
+          "Livraison continue contre déploiement continu : validation manuelle ou automatique avant la production",
+          "Étapes d'un pipeline : compilation, tests, analyse statique, empaquetage, déploiement",
+          "Outils : GitHub Actions, GitLab CI, Jenkins ; fichier de pipeline en YAML",
+          "Conteneurs et Docker : environnement reproductible, image, conteneur, registre",
+          "Environnements de développement, de test, de préproduction et de production",
+          "Culture DevOps : collaboration entre développement et exploitation, infrastructure en tant que code, boucle de rétroaction",
+          "Supervision, journaux, alertes et retour arrière (rollback) ; déploiements bleu-vert et canari"
+        ],
+        "en": [
+          "Continuous integration (CI): merging often, building and testing automatically at each change",
+          "Continuous delivery versus continuous deployment: manual or automatic approval before production",
+          "Pipeline stages: build, test, static analysis, packaging, deploy",
+          "Tools: GitHub Actions, GitLab CI, Jenkins; pipeline file in YAML",
+          "Containers and Docker: reproducible environment, image, container, registry",
+          "Development, test, staging and production environments",
+          "DevOps culture: collaboration between development and operations, infrastructure as code, feedback loop",
+          "Monitoring, logs, alerts and rollback; blue-green and canary deployments"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pipeline CI/CD : commit, build, tests, artefact, déploiement",
+          "Boucle DevOps : planifier, coder, construire, tester, publier, déployer, exploiter, superviser",
+          "Image Docker, conteneur et registre d'images"
+        ],
+        "en": [
+          "CI/CD pipeline: commit, build, tests, artifact, deploy",
+          "DevOps loop: plan, code, build, test, release, deploy, operate, monitor",
+          "Docker image, container and image registry"
+        ]
+      }
+    },
+    "ue217-10": {
+      "points": {
+        "fr": [
+          "Documentation logicielle : exigences, conception, code commenté, API, guide utilisateur, README",
+          "Documentation as code : fichiers texte versionnés, génération automatique (Javadoc, Sphinx, Swagger)",
+          "Types de maintenance : corrective, adaptative, perfective, préventive",
+          "Dette technique, rétro-ingénierie et gestion des versions héritées",
+          "Gestion de projet : périmètre, délais, coûts, qualité et risques (triangle de gestion de projet)",
+          "Planification : découpage des tâches (WBS), diagramme de Gantt, chemin critique, jalons",
+          "Estimation des efforts : jours-hommes, points de fonction, COCOMO, poker de planification",
+          "Gestion des risques, suivi de l'avancement, communication et rôles de l'équipe projet",
+          "Clôture : retour d'expérience, livraison, formation des utilisateurs et transfert de maintenance"
+        ],
+        "en": [
+          "Software documentation: requirements, design, commented code, API, user guide, README",
+          "Documentation as code: versioned text files, automatic generation (Javadoc, Sphinx, Swagger)",
+          "Maintenance types: corrective, adaptive, perfective, preventive",
+          "Technical debt, reverse engineering and managing legacy versions",
+          "Project management: scope, time, cost, quality and risk (project management triangle)",
+          "Planning: work breakdown structure (WBS), Gantt chart, critical path, milestones",
+          "Effort estimation: person-days, function points, COCOMO, planning poker",
+          "Risk management, progress tracking, communication and project team roles",
+          "Closure: lessons learned, delivery, user training and maintenance handover"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Triangle de gestion de projet : périmètre, délai, coût, avec la qualité au centre",
+          "Diagramme de Gantt d'un projet logiciel avec jalons",
+          "Matrice des risques probabilité-impact",
+          "Découpage des tâches (WBS) d'un projet"
+        ],
+        "en": [
+          "Project management triangle: scope, time, cost, with quality at the center",
+          "Gantt chart of a software project with milestones",
+          "Risk matrix of probability versus impact",
+          "Work breakdown structure (WBS) of a project"
+        ]
+      }
+    }
+  }
+}

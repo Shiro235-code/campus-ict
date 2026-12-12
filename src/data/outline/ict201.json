@@ -1,0 +1,387 @@
+{
+  "ue": "ict201",
+  "refs": [
+    {
+      "title": "MCD Merise : formalisme entité-relation et démarche d’élaboration",
+      "url": "https://pageperso.lis-lab.fr/bernard.espinasse/wp-content/uploads/2021/12/5-MCD1-Merise-4p.pdf",
+      "fr": "Cours universitaire qui définit propriétés, entités, associations et cardinalités, puis donne une démarche en sept points pour bâtir un MCD.",
+      "en": "University course defining properties, entities, associations and cardinalities, then a seven-step method for building a conceptual data model."
+    },
+    {
+      "title": "Conception de bases de données : associations ternaires, entités faibles, réflexives",
+      "url": "https://perso.esiee.fr/~hilairex/BDR/02_BDD-design_revuGS3.pdf",
+      "fr": "Support de cours qui traite des cas délicats du modèle entité-association : association ternaire, entité faible, association réflexive.",
+      "en": "Course handout covering the tricky cases of entity-relationship modeling: ternary associations, weak entities and reflexive associations."
+    },
+    {
+      "title": "Processus unifié et cycles de vie du logiciel (LIRIS)",
+      "url": "https://perso.liris.cnrs.fr/christine.solnon/publications/coursUSDP.pdf",
+      "fr": "Cours qui situe cascade, cycle en V et modèle incrémental, puis détaille phases, itérations et activités d’un processus itératif guidé par les cas d’utilisation.",
+      "en": "Course placing waterfall, V-model and incremental development, then detailing the phases, iterations and activities of a use-case-driven iterative process."
+    },
+    {
+      "title": "Introduction à UML 2",
+      "url": "https://lab-sticc.univ-brest.fr/~ecariou/cours/igl/cours-UML.pdf",
+      "fr": "Cours de licence qui passe en revue les diagrammes UML (cas d’utilisation, classes, séquence, états, activités) et leurs notations.",
+      "en": "Undergraduate course surveying UML diagrams (use case, class, sequence, state, activity) and their notations."
+    },
+    {
+      "title": "Dépendances fonctionnelles et formes normales (UMONS)",
+      "url": "https://web.umons.ac.be/app/uploads/sites/84/2024/06/FD3NF.pdf",
+      "fr": "Diapositives sur les dépendances fonctionnelles, les axiomes d’Armstrong, les clés, la 3FN, la BCNF et la décomposition sans perte.",
+      "en": "Slides on functional dependencies, Armstrong’s axioms, keys, 3NF, BCNF and lossless decomposition."
+    },
+    {
+      "title": "Test levels and test types (ASTQB)",
+      "url": "https://astqb.org/2-2-test-levels-and-test-types/",
+      "fr": "Page de l’organisme ISTQB/ASTQB qui nomme les niveaux de test (composant, intégration, système, acceptation) et les types de test.",
+      "en": "ISTQB/ASTQB page naming the test levels (component, integration, system, acceptance) and the test types."
+    }
+  ],
+  "chapters": {
+    "ict201-01": {
+      "points": {
+        "fr": [
+          "Définition d’un système d’information : données, processus, acteurs et outils qui collectent, stockent et diffusent l’information",
+          "Place du SI dans l’organisation : système de pilotage, système d’information et système opérant",
+          "Composantes d’un SI : matériel, logiciels, bases de données, procédures et personnes",
+          "Niveaux de modélisation Merise : conceptuel, organisationnel ou logique, physique, pour les données comme pour les traitements",
+          "Cycle de vie du logiciel : besoins, analyse, conception, réalisation, tests, déploiement, maintenance",
+          "Modèle en cascade et cycle en V : phases enchaînées, chaque phase de conception reliée à son niveau de test",
+          "Modèles itératifs, incrémentaux et agiles (processus unifié, Scrum) : livraisons courtes et retours fréquents du client",
+          "Choisir un cycle de vie selon le projet : stabilité des besoins, taille de l’équipe, risques, délais et budget",
+          "Exemples de SI en contexte ICT4D : gestion scolaire, santé communautaire, paiement mobile"
+        ],
+        "en": [
+          "Definition of an information system: data, processes, people and tools that collect, store and distribute information",
+          "Place of the IS in the organization: steering system, information system and operating system",
+          "Components of an IS: hardware, software, databases, procedures and people",
+          "Merise modeling levels: conceptual, organizational or logical, physical, for both data and processes",
+          "Software life cycle: requirements, analysis, design, implementation, testing, deployment, maintenance",
+          "Waterfall and V-model: sequential phases, each design phase linked to its own test level",
+          "Iterative, incremental and agile models (unified process, Scrum): short deliveries and frequent customer feedback",
+          "Choosing a life cycle for a project: stability of requirements, team size, risks, deadlines and budget",
+          "Examples of ISs in an ICT4D context: school management, community health, mobile payment"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Triptyque pilotage – information – opérant d’une organisation",
+          "Cycle en cascade et cycle en V avec les niveaux de test correspondants",
+          "Processus itératif : phases et itérations du processus unifié"
+        ],
+        "en": [
+          "Steering – information – operating triad of an organization",
+          "Waterfall and V-model with the matching test levels",
+          "Iterative process: phases and iterations of the unified process"
+        ]
+      }
+    },
+    "ict201-02": {
+      "points": {
+        "fr": [
+          "Recueil des besoins : entretiens, questionnaires, observation sur le terrain, analyse des documents existants",
+          "Parties prenantes : utilisateurs, commanditaire, exploitants et équipe technique, avec leurs attentes parfois contradictoires",
+          "Besoins fonctionnels et non fonctionnels : performance, sécurité, disponibilité, ergonomie (classification FURPS+)",
+          "Rédiger une exigence : unique, vérifiable, sans ambiguïté, priorisée (méthode MoSCoW)",
+          "Cas d’utilisation : acteurs, scénario nominal, scénarios alternatifs et d’exception",
+          "Étude de l’existant, du périmètre et des contraintes : délais, budget, matériel, réglementation",
+          "Contenu d’un cahier des charges : contexte, objectifs, périmètre, exigences, contraintes, livrables, planning, critères de recette",
+          "Valider avec le client : relecture, maquettes, prototypes et traçabilité des exigences",
+          "Erreurs classiques : besoins flous, périmètre qui grossit sans contrôle, solution imposée avant d’avoir compris le problème"
+        ],
+        "en": [
+          "Gathering needs: interviews, questionnaires, field observation, analysis of existing documents",
+          "Stakeholders: users, sponsor, operators and technical team, with their sometimes conflicting expectations",
+          "Functional and non-functional requirements: performance, security, availability, usability (FURPS+ classification)",
+          "Writing a requirement: single, verifiable, unambiguous, prioritized (MoSCoW method)",
+          "Use cases: actors, main scenario, alternative and exception scenarios",
+          "Study of the existing system, scope and constraints: deadlines, budget, equipment, regulations",
+          "Contents of a specification document: context, goals, scope, requirements, constraints, deliverables, schedule, acceptance criteria",
+          "Validating with the client: review, mock-ups, prototypes and requirements traceability",
+          "Classic mistakes: vague needs, uncontrolled scope growth, a solution imposed before the problem is understood"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de cas d’utilisation avec acteurs, système et relations include et extend",
+          "Matrice de priorisation MoSCoW (Must, Should, Could, Won’t)",
+          "Plan type d’un cahier des charges"
+        ],
+        "en": [
+          "Use case diagram with actors, system boundary and include and extend relations",
+          "MoSCoW prioritization matrix (Must, Should, Could, Won’t)",
+          "Typical outline of a specification document"
+        ]
+      }
+    },
+    "ict201-03": {
+      "points": {
+        "fr": [
+          "Propriété : plus petite information élémentaire ; le modèle décrit des types de valeurs, pas des valeurs",
+          "Entité et identifiant : chaque occurrence se distingue des autres par au moins une propriété identifiante",
+          "Association : lien entre entités, sans existence propre, pouvant porter ses propres propriétés (date d’achat, note)",
+          "Cardinalités (min,max) : 0,1 ; 1,1 ; 0,N ; 1,N, et lecture dans les deux sens de l’association",
+          "Types d’associations : binaire, ternaire, n-aire et réflexive (employé – supérieur hiérarchique)",
+          "Dépendances fonctionnelles : une valeur en détermine une autre (matricule → nom) ; elles justifient les cardinalités 1,1",
+          "Démarche : lister les informations, épurer (synonymes, homonymes, redondances), regrouper en entités, tracer les associations",
+          "Identifiant relatif (entité faible) : l’identifiant dépend d’une autre entité, par exemple la chambre d’un hôtel",
+          "Erreurs classiques : propriété calculée ou répétée, cardinalités inversées, entité isolée, association mal choisie"
+        ],
+        "en": [
+          "Property: the smallest elementary piece of information; the model describes types of values, not values",
+          "Entity and identifier: each occurrence is told apart from the others by at least one identifying property",
+          "Association: a link between entities, with no existence of its own, that may carry properties (purchase date, grade)",
+          "Cardinalities (min,max): 0,1; 1,1; 0,N; 1,N, and how to read them in both directions of the association",
+          "Kinds of associations: binary, ternary, n-ary and reflexive (employee – manager)",
+          "Functional dependencies: one value determines another (student id → name); they justify the 1,1 cardinalities",
+          "Method: list the information, clean it (synonyms, homonyms, redundancy), group into entities, draw the associations",
+          "Relative identifier (weak entity): the identifier depends on another entity, for example a hotel room",
+          "Classic mistakes: calculated or repeated property, reversed cardinalities, isolated entity, wrong association"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "MCD d’une scolarité : ÉTUDIANT – s’inscrit – COURS avec cardinalités",
+          "Association ternaire portant une propriété (note) entre étudiant, cours et enseignant",
+          "Association réflexive : employé et son supérieur"
+        ],
+        "en": [
+          "ERD of a school: STUDENT – enrolls – COURSE with cardinalities",
+          "Ternary association carrying a property (grade) between student, course and teacher",
+          "Reflexive association: employee and manager"
+        ]
+      }
+    },
+    "ict201-04": {
+      "points": {
+        "fr": [
+          "Modèle relationnel : relation (table), attribut, tuple (ligne), domaine, degré et cardinalité",
+          "Clé primaire, clé candidate et clé étrangère ; intégrité d’entité et intégrité référentielle",
+          "Règle 1 : une entité devient une table, son identifiant la clé primaire, ses propriétés des colonnes",
+          "Association un-à-plusieurs : la clé du côté « un » devient clé étrangère dans la table du côté « plusieurs »",
+          "Association plusieurs-à-plusieurs : nouvelle table, clé primaire composée des deux clés étrangères, plus les propriétés portées",
+          "Associations un-à-un, ternaires et réflexives : choix de la clé étrangère, table dédiée si nécessaire",
+          "Traduction d’une généralisation : table unique, une table par sous-type, ou table mère et tables filles, avec leurs compromis",
+          "Écriture d’un schéma relationnel : TABLE(clé primaire soulignée, attributs, clé étrangère signalée)",
+          "Vérifier le schéma : valeurs atomiques, clés bien choisies, contraintes de référence cohérentes avec les cardinalités minimales"
+        ],
+        "en": [
+          "Relational model: relation (table), attribute, tuple (row), domain, degree and cardinality",
+          "Primary key, candidate key and foreign key; entity integrity and referential integrity",
+          "Rule 1: an entity becomes a table, its identifier the primary key, its properties columns",
+          "One-to-many association: the key on the “one” side becomes a foreign key in the table on the “many” side",
+          "Many-to-many association: a new table whose primary key combines both foreign keys, plus the carried properties",
+          "One-to-one, ternary and reflexive associations: choosing the foreign key, a dedicated table when needed",
+          "Translating a generalization: single table, one table per subtype, or parent table plus child tables, with their trade-offs",
+          "Writing a relational schema: TABLE(underlined primary key, attributes, flagged foreign key)",
+          "Checking the schema: atomic values, well-chosen keys, reference constraints consistent with minimum cardinalities"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Passage MCD vers modèle logique pour une association un-à-plusieurs",
+          "Table de jointure issue d’une association plusieurs-à-plusieurs",
+          "Trois représentations d’un héritage en tables"
+        ],
+        "en": [
+          "From ERD to logical model for a one-to-many association",
+          "Junction table derived from a many-to-many association",
+          "Three table layouts for an inheritance hierarchy"
+        ]
+      }
+    },
+    "ict201-05": {
+      "points": {
+        "fr": [
+          "Anomalies d’une table mal conçue : redondance, anomalies d’insertion, de modification et de suppression",
+          "Dépendance fonctionnelle X → Y : deux lignes égales sur X le sont sur Y ; dépendances triviales",
+          "Axiomes d’Armstrong (réflexivité, augmentation, transitivité) et fermeture d’un ensemble d’attributs",
+          "Clé candidate : ensemble minimal d’attributs qui détermine tous les autres ; notion d’attribut premier",
+          "Première forme normale : valeurs atomiques, aucun groupe répétitif ni colonne multivaluée",
+          "Deuxième forme normale : aucun attribut ne dépend d’une partie seulement de la clé composée",
+          "Troisième forme normale : aucun attribut non clé ne dépend d’un autre attribut non clé (dépendance transitive)",
+          "Forme de Boyce-Codd : tout déterminant est une super-clé ; cas où elle fait perdre une dépendance",
+          "Décomposition sans perte et préservation des dépendances ; dénormalisation volontaire pour la performance"
+        ],
+        "en": [
+          "Anomalies of a badly designed table: redundancy, insertion, update and deletion anomalies",
+          "Functional dependency X → Y: two rows equal on X are equal on Y; trivial dependencies",
+          "Armstrong’s axioms (reflexivity, augmentation, transitivity) and closure of an attribute set",
+          "Candidate key: a minimal set of attributes determining all the others; the notion of prime attribute",
+          "First normal form: atomic values, no repeating group and no multivalued column",
+          "Second normal form: no attribute depends on only part of a composite key",
+          "Third normal form: no non-key attribute depends on another non-key attribute (transitive dependency)",
+          "Boyce-Codd normal form: every determinant is a superkey; a case where it loses a dependency",
+          "Lossless decomposition and dependency preservation; deliberate denormalization for performance"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Table avant et après décomposition en 1FN, 2FN puis 3FN",
+          "Graphe des dépendances fonctionnelles d’une relation avec sa clé",
+          "Décomposition d’une relation en deux tables et reconstitution par jointure"
+        ],
+        "en": [
+          "Table before and after decomposition into 1NF, 2NF then 3NF",
+          "Functional dependency graph of a relation with its key",
+          "Decomposition of a relation into two tables and rebuilding by join"
+        ]
+      }
+    },
+    "ict201-06": {
+      "points": {
+        "fr": [
+          "Modèle physique : choix des types et des tailles, contraintes NOT NULL, UNIQUE, CHECK et DEFAULT",
+          "Script de création : CREATE TABLE, PRIMARY KEY, FOREIGN KEY, options ON DELETE et ON UPDATE, ordre de création",
+          "Index et choix physiques : accélérer les recherches fréquentes, au prix d’un coût en écriture et en espace",
+          "Contrôle du schéma avec des données d’essai : INSERT, UPDATE, DELETE puis SELECT",
+          "UML : langage graphique normalisé par l’OMG, ni méthode ni processus, avec 14 types de diagrammes",
+          "Diagramme de classes : attributs, opérations, visibilité (+ # –), associations, multiplicités, rôles",
+          "Généralisation, agrégation et composition ; les multiplicités UML se lisent à l’inverse des cardinalités Merise",
+          "Diagramme de séquence : lignes de vie, messages, retours, cadres alt, opt et loop",
+          "Diagrammes d’états-transitions et d’activités : cycle de vie d’une commande, enchaînement d’un traitement"
+        ],
+        "en": [
+          "Physical model: choosing types and sizes, NOT NULL, UNIQUE, CHECK and DEFAULT constraints",
+          "Creation script: CREATE TABLE, PRIMARY KEY, FOREIGN KEY, ON DELETE and ON UPDATE options, creation order",
+          "Indexes and physical choices: speeding up frequent searches at the cost of write time and storage",
+          "Checking the schema with sample data: INSERT, UPDATE, DELETE then SELECT",
+          "UML: a graphical language standardized by the OMG, neither a method nor a process, with 14 diagram types",
+          "Class diagram: attributes, operations, visibility (+ # –), associations, multiplicities, roles",
+          "Generalization, aggregation and composition; UML multiplicities are read the opposite way to Merise cardinalities",
+          "Sequence diagram: lifelines, messages, returns, alt, opt and loop frames",
+          "State machine and activity diagrams: life cycle of an order, flow of a process"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme de classes UML avec association, composition et héritage",
+          "Diagramme de séquence d’une commande entre client, application et base de données",
+          "Chaîne MCD, modèle logique, modèle physique et script SQL",
+          "Diagramme d’états-transitions d’une commande"
+        ],
+        "en": [
+          "UML class diagram with association, composition and inheritance",
+          "Sequence diagram of an order between customer, application and database",
+          "Chain from ERD to logical model, physical model and SQL script",
+          "State machine diagram of an order"
+        ]
+      }
+    },
+    "ict201-07": {
+      "points": {
+        "fr": [
+          "Transaction : suite d’opérations traitée comme un tout, par exemple un virement (débit puis crédit)",
+          "Propriétés ACID : atomicité, cohérence, isolation, durabilité",
+          "Commandes SQL : START TRANSACTION, COMMIT, ROLLBACK, SAVEPOINT et mode autocommit",
+          "Anomalies de concurrence : mise à jour perdue, lecture sale, lecture non répétable, lecture fantôme",
+          "Verrous partagés et exclusifs, verrouillage à deux phases, granularité (ligne, table)",
+          "Interblocage : exemple à deux transactions, détection et choix d’une victime à annuler",
+          "Niveaux d’isolation SQL : READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE",
+          "Verrouillage pessimiste (SELECT … FOR UPDATE) et optimiste (numéro de version, horodatage) côté application",
+          "Conséquences pour la conception : transactions courtes, ordre de verrouillage fixe, niveau d’isolation adapté"
+        ],
+        "en": [
+          "Transaction: a sequence of operations handled as a whole, for example a transfer (debit then credit)",
+          "ACID properties: atomicity, consistency, isolation, durability",
+          "SQL commands: START TRANSACTION, COMMIT, ROLLBACK, SAVEPOINT and autocommit mode",
+          "Concurrency anomalies: lost update, dirty read, non-repeatable read, phantom read",
+          "Shared and exclusive locks, two-phase locking, granularity (row, table)",
+          "Deadlock: a two-transaction example, detection and choosing a victim to abort",
+          "SQL isolation levels: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE",
+          "Pessimistic (SELECT … FOR UPDATE) and optimistic (version number, timestamp) locking in the application",
+          "Design consequences: short transactions, fixed locking order, a suitable isolation level"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chronogramme de deux transactions concurrentes provoquant une mise à jour perdue",
+          "Graphe d’attente montrant un interblocage entre deux transactions",
+          "Diagramme d’états d’une transaction : active, validée, annulée"
+        ],
+        "en": [
+          "Timeline of two concurrent transactions causing a lost update",
+          "Wait-for graph showing a deadlock between two transactions",
+          "State diagram of a transaction: active, committed, aborted"
+        ]
+      }
+    },
+    "ict201-08": {
+      "points": {
+        "fr": [
+          "Vérification et validation : « construit-on bien le produit » et « construit-on le bon produit »",
+          "Niveaux de test : composant (unitaire), intégration, système, acceptation (recette)",
+          "Boîte noire (partitions d’équivalence, valeurs limites) et boîte blanche (couverture des instructions et des branches)",
+          "Types de test : fonctionnel, non fonctionnel (performance, sécurité, utilisabilité), de confirmation et de régression",
+          "Cas de test : préconditions, données d’entrée, résultat attendu, lien avec l’exigence testée",
+          "Tests unitaires automatisés : framework (JUnit, pytest), assertions, jeux de données, développement piloté par les tests",
+          "Tester une base de données : contraintes d’intégrité, requêtes, procédures, jeux d’essai et droits d’accès",
+          "Gestion des anomalies : fiche de défaut, gravité, priorité, correction puis nouveau test",
+          "Recette utilisateur et critères d’acceptation ; limite du test : il ne prouve pas l’absence de défauts"
+        ],
+        "en": [
+          "Verification and validation: “are we building the product right” and “are we building the right product”",
+          "Test levels: component (unit), integration, system, acceptance",
+          "Black-box (equivalence partitions, boundary values) and white-box (statement and branch coverage) testing",
+          "Test types: functional, non-functional (performance, security, usability), confirmation and regression",
+          "Test case: preconditions, input data, expected result, link to the requirement being tested",
+          "Automated unit tests: framework (JUnit, pytest), assertions, datasets, test-driven development",
+          "Testing a database: integrity constraints, queries, procedures, sample data and access rights",
+          "Defect management: defect report, severity, priority, fix then retest",
+          "User acceptance and acceptance criteria; limit of testing: it cannot prove the absence of defects"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Pyramide des tests : unitaires, intégration, système, acceptation",
+          "Graphe de flot de contrôle pour la couverture des branches",
+          "Tableau de partitions d’équivalence et de valeurs limites",
+          "Cycle de vie d’une anomalie : ouverte, corrigée, retestée, fermée"
+        ],
+        "en": [
+          "Test pyramid: unit, integration, system, acceptance",
+          "Control flow graph for branch coverage",
+          "Table of equivalence partitions and boundary values",
+          "Defect life cycle: open, fixed, retested, closed"
+        ]
+      }
+    },
+    "ict201-09": {
+      "points": {
+        "fr": [
+          "Énoncé fil rouge : choisir un petit SI (bibliothèque, scolarité, pharmacie, transport) et délimiter son périmètre",
+          "Étape 1 : cahier des charges, acteurs, besoins fonctionnels et non fonctionnels, cas d’utilisation principaux",
+          "Étape 2 : MCD avec entités, associations et cardinalités justifiées par les règles de gestion",
+          "Étape 3 : passage au modèle relationnel, puis vérification des formes normales jusqu’à la 3FN",
+          "Étape 4 : script SQL de création, jeu de données d’essai et requêtes de contrôle",
+          "Étape 5 : diagrammes UML (classes, séquence d’un scénario clé) cohérents avec le modèle de données",
+          "Étape 6 : scénario de transactions concurrentes et choix argumenté du niveau d’isolation",
+          "Étape 7 : plan de test, principaux cas de test et rapport de recette",
+          "Livrables et revue croisée : cohérence entre documents, grille d’évaluation, présentation orale des choix de conception"
+        ],
+        "en": [
+          "Running case: choose a small IS (library, school records, pharmacy, transport) and define its scope",
+          "Step 1: specification document, actors, functional and non-functional needs, main use cases",
+          "Step 2: ERD with entities, associations and cardinalities justified by the business rules",
+          "Step 3: conversion to the relational model, then normal-form check up to 3NF",
+          "Step 4: SQL creation script, sample dataset and control queries",
+          "Step 5: UML diagrams (classes, sequence of a key scenario) consistent with the data model",
+          "Step 6: concurrent-transaction scenario and a reasoned choice of isolation level",
+          "Step 7: test plan, main test cases and acceptance report",
+          "Deliverables and peer review: consistency between documents, grading grid, oral presentation of design choices"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chaîne complète : besoin, MCD, modèle logique, SQL, tests",
+          "Planning de l’atelier par étapes (diagramme de Gantt simplifié)"
+        ],
+        "en": [
+          "Full chain: need, ERD, logical model, SQL, tests",
+          "Workshop schedule by step (simplified Gantt chart)"
+        ]
+      }
+    }
+  }
+}

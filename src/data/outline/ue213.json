@@ -1,0 +1,289 @@
+{
+  "ue": "ue213",
+  "refs": [
+    {
+      "title": "ISO/IEC 27005 (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/ISO/IEC_27005",
+      "fr": "Définitions et grandes étapes de la gestion des risques liés à la sécurité de l’information : appréciation, traitement, acceptation, suivi.",
+      "en": "Definitions and main stages of information security risk management: assessment, treatment, acceptance, monitoring."
+    },
+    {
+      "title": "ISO/IEC 27005:2022 : Guidance on managing information security risks",
+      "url": "https://www.iso.org/standard/80585.html",
+      "fr": "Fiche officielle de la norme : périmètre, lien avec ISO/IEC 27001 et ISO 31000, cycle complet de gestion des risques.",
+      "en": "Official standard page: scope, link with ISO/IEC 27001 and ISO 31000, full risk management cycle."
+    },
+    {
+      "title": "NIST SP 800-30 Rev. 1 : Guide for Conducting Risk Assessments",
+      "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+      "fr": "Notice du guide du NIST sur l’appréciation des risques, à trois niveaux (organisation, mission, système).",
+      "en": "NIST guide record on conducting risk assessments at three tiers (organization, mission, system)."
+    },
+    {
+      "title": "La méthode EBIOS Risk Manager (ANSSI)",
+      "url": "https://cyber.gouv.fr/securisation/analyse-des-risques/methode-ebios-rm/",
+      "fr": "Présentation officielle de la méthode française d’analyse de risques en cinq ateliers, avec sources de risque et scénarios.",
+      "en": "Official presentation of the French risk analysis method in five workshops, with risk sources and scenarios."
+    }
+  ],
+  "chapters": {
+    "ue213-01": {
+      "points": {
+        "fr": [
+          "Définition du risque : combinaison d’une vraisemblance et d’un impact",
+          "Vocabulaire : actif, menace, vulnérabilité, événement redouté, mesure de sécurité",
+          "Actifs primordiaux (processus, informations) et actifs support (matériels, logiciels, personnes, locaux)",
+          "Critères de sécurité : confidentialité, intégrité, disponibilité, preuve",
+          "Types de risques : opérationnels, juridiques, financiers, de réputation, humains, techniques",
+          "Risque brut, risque résiduel et risque accepté",
+          "Appétit pour le risque et seuils de tolérance fixés par la direction",
+          "Rôles : direction, propriétaire du risque, RSSI, équipes métier et informatique"
+        ],
+        "en": [
+          "Definition of risk: a combination of likelihood and impact",
+          "Vocabulary: asset, threat, vulnerability, feared event, security measure",
+          "Primary assets (processes, information) and supporting assets (hardware, software, people, premises)",
+          "Security criteria: confidentiality, integrity, availability, proof",
+          "Types of risk: operational, legal, financial, reputational, human, technical",
+          "Inherent risk, residual risk and accepted risk",
+          "Risk appetite and tolerance thresholds set by management",
+          "Roles: management, risk owner, CISO, business and IT teams"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Relation entre menace, vulnérabilité, actif, impact et risque",
+          "Pyramide des actifs : valeurs métier au sommet, biens supports à la base"
+        ],
+        "en": [
+          "Relation between threat, vulnerability, asset, impact and risk",
+          "Asset pyramid: business values on top, supporting assets at the base"
+        ]
+      }
+    },
+    "ue213-02": {
+      "points": {
+        "fr": [
+          "Cycle général d’une démarche de risque : contexte, appréciation, traitement, suivi",
+          "ISO 31000 : principes et cadre général de management du risque",
+          "ISO/IEC 27001 et 27005 : gestion des risques au cœur d’un système de management de la sécurité (SMSI)",
+          "EBIOS Risk Manager de l’ANSSI : cinq ateliers, sources de risque et objectifs visés",
+          "NIST SP 800-30 : appréciation des risques à trois niveaux, modèle menace-vulnérabilité-impact",
+          "MEHARI du CLUSIF et OCTAVE : aperçu et public visé",
+          "Approche par conformité contre approche par scénarios",
+          "Critères de choix d’une méthode : taille de l’organisation, secteur, obligations réglementaires"
+        ],
+        "en": [
+          "General cycle of a risk approach: context, assessment, treatment, monitoring",
+          "ISO 31000: principles and general framework for risk management",
+          "ISO/IEC 27001 and 27005: risk management at the heart of an information security management system (ISMS)",
+          "ANSSI EBIOS Risk Manager: five workshops, risk sources and target objectives",
+          "NIST SP 800-30: risk assessment at three tiers, threat-vulnerability-impact model",
+          "MEHARI from CLUSIF and OCTAVE: overview and intended audience",
+          "Compliance-based approach versus scenario-based approach",
+          "Criteria for choosing a method: organization size, sector, regulatory obligations"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Processus ISO/IEC 27005 sous forme de boucle avec communication et suivi",
+          "Les cinq ateliers d’EBIOS Risk Manager en séquence",
+          "Tableau comparatif des méthodes (EBIOS RM, NIST 800-30, MEHARI, OCTAVE)"
+        ],
+        "en": [
+          "ISO/IEC 27005 process as a loop with communication and monitoring",
+          "The five EBIOS Risk Manager workshops in sequence",
+          "Comparison table of methods (EBIOS RM, NIST 800-30, MEHARI, OCTAVE)"
+        ]
+      }
+    },
+    "ue213-03": {
+      "points": {
+        "fr": [
+          "Établissement du contexte : périmètre, critères de risque, échelles de gravité et de vraisemblance",
+          "Inventaire et valorisation des actifs et identification des événements redoutés",
+          "Identification des menaces et des sources de risque (internes, externes, accidentelles, malveillantes)",
+          "Identification des vulnérabilités techniques, organisationnelles et humaines",
+          "Estimation qualitative : échelles de 1 à 4 et matrice de criticité",
+          "Estimation quantitative : perte annuelle prévue, SLE × ARO",
+          "Évaluation : comparer le niveau de risque aux critères d’acceptation et prioriser",
+          "Documentation : registre des risques et fiches de risque"
+        ],
+        "en": [
+          "Context establishment: scope, risk criteria, severity and likelihood scales",
+          "Asset inventory and valuation, and identification of feared events",
+          "Identifying threats and risk sources (internal, external, accidental, malicious)",
+          "Identifying technical, organizational and human vulnerabilities",
+          "Qualitative estimation: 1 to 4 scales and a criticality matrix",
+          "Quantitative estimation: annualized loss expectancy, SLE × ARO",
+          "Evaluation: compare risk level to acceptance criteria and prioritize",
+          "Documentation: risk register and risk sheets"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Matrice de criticité vraisemblance × gravité avec zones verte, orange et rouge",
+          "Arbre d’attaque d’un événement redouté",
+          "Modèle d’une ligne de registre des risques"
+        ],
+        "en": [
+          "Criticality matrix likelihood × severity with green, orange and red zones",
+          "Attack tree for a feared event",
+          "Template of a risk register row"
+        ]
+      }
+    },
+    "ue213-04": {
+      "points": {
+        "fr": [
+          "Quatre options de traitement : réduire, éviter, transférer (partager), accepter",
+          "Mesures de réduction : préventives, détectives, correctives, dissuasives",
+          "Catalogues de mesures : annexe de la norme ISO/IEC 27001 et ISO/IEC 27002",
+          "Transfert du risque : assurance cyber, sous-traitance, clauses contractuelles",
+          "Analyse coût-bénéfice : coût de la mesure comparé à la réduction de perte attendue",
+          "Plan de traitement des risques : actions, responsables, échéances, budget",
+          "Risque résiduel et acceptation formelle par le propriétaire du risque",
+          "Déclaration d’applicabilité (SoA) du SMSI",
+          "Suivi : indicateurs, revues périodiques, réévaluation après changement"
+        ],
+        "en": [
+          "Four treatment options: reduce, avoid, transfer (share), accept",
+          "Reduction measures: preventive, detective, corrective, deterrent",
+          "Control catalogues: the annex of ISO/IEC 27001 and ISO/IEC 27002",
+          "Risk transfer: cyber insurance, outsourcing, contractual clauses",
+          "Cost-benefit analysis: cost of the measure versus expected loss reduction",
+          "Risk treatment plan: actions, owners, deadlines, budget",
+          "Residual risk and formal acceptance by the risk owner",
+          "Statement of applicability (SoA) of the ISMS",
+          "Monitoring: indicators, periodic reviews, reassessment after change"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arbre de décision des options de traitement du risque",
+          "Déplacement d’un risque sur la matrice avant et après traitement",
+          "Modèle de plan de traitement des risques"
+        ],
+        "en": [
+          "Decision tree of risk treatment options",
+          "A risk moving across the matrix before and after treatment",
+          "Template of a risk treatment plan"
+        ]
+      }
+    },
+    "ue213-05": {
+      "points": {
+        "fr": [
+          "Définition de la continuité d’activité et différence avec la reprise après sinistre (PRA)",
+          "Analyse d’impact sur l’activité (BIA) : processus critiques et dépendances",
+          "Indicateurs : RTO (durée maximale d’interruption) et RPO (perte de données admissible)",
+          "Stratégies de continuité : redondance, site de secours, sauvegardes, mode dégradé",
+          "Sites de secours : froid, tiède, chaud, cloud",
+          "Plan de continuité d’activité (PCA) et plan de reprise d’activité (PRA)",
+          "Gestion de crise : cellule de crise, communication, rôles et annuaire de crise",
+          "Tests et exercices : simulation sur table, bascule réelle, retour d’expérience",
+          "Norme ISO 22301 et amélioration continue"
+        ],
+        "en": [
+          "Definition of business continuity and how it differs from disaster recovery (DRP)",
+          "Business impact analysis (BIA): critical processes and dependencies",
+          "Indicators: RTO (maximum tolerable downtime) and RPO (acceptable data loss)",
+          "Continuity strategies: redundancy, backup site, backups, degraded mode",
+          "Backup sites: cold, warm, hot, cloud",
+          "Business continuity plan (BCP) and disaster recovery plan (DRP)",
+          "Crisis management: crisis team, communication, roles and contact tree",
+          "Tests and exercises: tabletop simulation, real failover, lessons learned",
+          "ISO 22301 standard and continual improvement"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chronologie d’un incident avec RPO, RTO et durée d’interruption maximale",
+          "Cycle de vie d’un plan de continuité (analyser, concevoir, tester, maintenir)",
+          "Comparaison des sites de secours froid, tiède et chaud"
+        ],
+        "en": [
+          "Incident timeline with RPO, RTO and maximum tolerable downtime",
+          "Life cycle of a continuity plan (analyze, design, test, maintain)",
+          "Comparison of cold, warm and hot backup sites"
+        ]
+      }
+    },
+    "ue213-06": {
+      "points": {
+        "fr": [
+          "Notion de risque de projet : événement incertain affectant coûts, délais, périmètre ou qualité",
+          "Menaces et opportunités : le risque peut aussi être positif",
+          "Planifier la gestion des risques : rôles, méthodes, seuils, budget",
+          "Identifier les risques : brainstorming, listes de contrôle, analyse SWOT, entretiens",
+          "Analyse qualitative : probabilité, impact et matrice probabilité-impact",
+          "Analyse quantitative : valeur monétaire attendue, arbre de décision, simulation de Monte-Carlo",
+          "Réponses aux menaces : éviter, transférer, atténuer, accepter, escalader",
+          "Réponses aux opportunités : exploiter, améliorer, partager, accepter",
+          "Mise en œuvre des réponses, suivi des risques, réserves pour imprévus"
+        ],
+        "en": [
+          "Project risk: an uncertain event affecting cost, schedule, scope or quality",
+          "Threats and opportunities: risk can also be positive",
+          "Plan risk management: roles, methods, thresholds, budget",
+          "Identify risks: brainstorming, checklists, SWOT analysis, interviews",
+          "Qualitative analysis: probability, impact and the probability-impact matrix",
+          "Quantitative analysis: expected monetary value, decision tree, Monte Carlo simulation",
+          "Responses to threats: avoid, transfer, mitigate, accept, escalate",
+          "Responses to opportunities: exploit, enhance, share, accept",
+          "Implementing responses, monitoring risks, contingency reserves"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Processus de gestion des risques d’un projet selon le PMBOK",
+          "Matrice probabilité-impact d’un projet",
+          "Arbre de décision avec calcul de valeur monétaire attendue"
+        ],
+        "en": [
+          "Project risk management process according to the PMBOK",
+          "Probability-impact matrix for a project",
+          "Decision tree with expected monetary value calculation"
+        ]
+      }
+    },
+    "ue213-07": {
+      "points": {
+        "fr": [
+          "Gouvernance de la sécurité : rôle du conseil d’administration, de la direction et du RSSI",
+          "Politique de sécurité de l’information et déclinaison en procédures",
+          "Référentiels : ISO/IEC 27001, COBIT, ITIL, NIST Cybersecurity Framework",
+          "Conformité réglementaire : protection des données personnelles, RGPD en Europe, loi camerounaise sur la cybersécurité",
+          "Certification ISO 27001 : étapes, audit interne, audit de certification",
+          "Audit et contrôle : trois lignes de défense, audit interne et externe",
+          "Indicateurs et tableaux de bord de sécurité",
+          "Sensibilisation, formation et culture du risque",
+          "Amélioration continue : cycle PDCA (planifier, faire, vérifier, agir)"
+        ],
+        "en": [
+          "Security governance: role of the board, management and the CISO",
+          "Information security policy and its breakdown into procedures",
+          "Frameworks: ISO/IEC 27001, COBIT, ITIL, NIST Cybersecurity Framework",
+          "Regulatory compliance: personal data protection, GDPR in Europe, Cameroon cybersecurity law",
+          "ISO 27001 certification: steps, internal audit, certification audit",
+          "Audit and control: three lines of defense, internal and external audit",
+          "Security indicators and dashboards",
+          "Awareness, training and a risk-aware culture",
+          "Continual improvement: the PDCA cycle (plan, do, check, act)"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Cycle PDCA appliqué au système de management de la sécurité de l’information",
+          "Modèle des trois lignes de défense",
+          "Hiérarchie documentaire : politique, normes, procédures, enregistrements"
+        ],
+        "en": [
+          "PDCA cycle applied to the information security management system",
+          "Three lines of defense model",
+          "Document hierarchy: policy, standards, procedures, records"
+        ]
+      }
+    }
+  }
+}

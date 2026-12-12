@@ -1,0 +1,173 @@
+{
+  "ue": "projet",
+  "refs": [
+    {
+      "title": "Conventional Commits Specification (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Conventional_Commits_Specification",
+      "fr": "Présente le format type(portée): description, les types feat/fix/docs/etc. et le pied de page BREAKING CHANGE.",
+      "en": "Describes the type(scope): description format, the feat/fix/docs types and the BREAKING CHANGE footer."
+    },
+    {
+      "title": "About READMEs (GitHub Docs)",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+      "fr": "Explique ce qu'un README doit contenir et où GitHub le cherche dans le dépôt.",
+      "en": "Explains what a README should contain and where GitHub looks for it in a repository."
+    },
+    {
+      "title": "Create consistent and descriptive commit messages (AWS DevOps Guidance)",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/devops-guidance/dl.cr.7-create-consistent-and-descriptive-commit-messages-using-a-specification.html",
+      "fr": "Montre pourquoi imposer une convention de messages de commit facilite la collaboration, le débogage et le journal des modifications.",
+      "en": "Shows why enforcing a commit message convention helps collaboration, debugging and changelog generation."
+    },
+    {
+      "title": "Get started with GitHub documentation",
+      "url": "https://docs.github.com/en/get-started",
+      "fr": "Point d'entrée officiel pour créer un dépôt, relire des changements et suivre le GitHub flow.",
+      "en": "Official entry point for creating a repository, reviewing changes and following the GitHub flow."
+    }
+  ],
+  "chapters": {
+    "projet-01": {
+      "points": {
+        "fr": [
+          "Titre du projet, noms des membres de l'équipe et rôle de chacun",
+          "Contexte et problème réel à résoudre, avec les utilisateurs concernés",
+          "Objectifs mesurables et périmètre : ce qui est inclus et ce qui est exclu",
+          "Lien explicite avec les trois UE que le projet relie, et notions mobilisées",
+          "Exigences fonctionnelles (ce que fait le système) et non fonctionnelles (sécurité, performance, accessibilité)",
+          "Planning avec jalons et répartition des tâches entre les membres",
+          "Risques identifiés, contraintes (temps, matériel, connexion) et solutions de repli",
+          "Critères d'évaluation : clarté du problème, faisabilité, cohérence des objectifs, qualité de la rédaction"
+        ],
+        "en": [
+          "Project title, team member names and the role of each person",
+          "Context and the real problem to solve, with the users concerned",
+          "Measurable objectives and scope: what is included and what is excluded",
+          "Explicit link to the three courses the project connects, and the concepts used",
+          "Functional requirements (what the system does) and non-functional ones (security, performance, accessibility)",
+          "Schedule with milestones and task allocation among members",
+          "Identified risks, constraints (time, equipment, connectivity) and fallback options",
+          "Evaluation criteria: problem clarity, feasibility, objective consistency, writing quality"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Organigramme du projet : équipe, rôles et responsabilités",
+          "Diagramme de Gantt avec les jalons des quatre livrables",
+          "Schéma du périmètre : acteurs, système et frontières du projet"
+        ],
+        "en": [
+          "Project organization chart: team, roles and responsibilities",
+          "Gantt chart with the milestones of the four deliverables",
+          "Scope diagram: actors, system and project boundaries"
+        ]
+      }
+    },
+    "projet-02": {
+      "points": {
+        "fr": [
+          "Dépôt Git hébergé (GitHub ou équivalent) créé dès le début, avec tous les membres comme contributeurs",
+          "Arborescence claire : src, docs, tests, README et fichier .gitignore adapté",
+          "README : objet du projet, installation, utilisation, auteurs et licence",
+          "Historique de commits fréquents et atomiques, avec messages au format Conventional Commits (feat, fix, docs…)",
+          "Branches par fonctionnalité, pull requests relues par un coéquipier, fusion vers la branche principale",
+          "Code lisible, commenté là où c'est utile, sans mot de passe ni clé secrète versionnés",
+          "Version fonctionnelle reproductible : un tiers peut cloner le dépôt et lancer le projet avec le README",
+          "Critères d'évaluation : régularité et répartition des commits, qualité du README, fonctionnement, propreté du dépôt"
+        ],
+        "en": [
+          "Hosted Git repository (GitHub or equivalent) created from the start, with every member as a contributor",
+          "Clear tree: src, docs, tests, README and a suitable .gitignore file",
+          "README: purpose of the project, installation, usage, authors and license",
+          "Frequent, atomic commit history with Conventional Commits messages (feat, fix, docs…)",
+          "Feature branches, pull requests reviewed by a teammate, merge into the main branch",
+          "Readable code, commented where useful, with no password or secret key under version control",
+          "Reproducible working version: a third party can clone the repository and run the project using the README",
+          "Evaluation criteria: commit regularity and distribution, README quality, working result, repository cleanliness"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Arborescence du dépôt Git (src, docs, tests, README, .gitignore)",
+          "Graphe des branches : main, branches de fonctionnalités et fusions",
+          "Flux de travail Git : working tree, index, dépôt local, dépôt distant"
+        ],
+        "en": [
+          "Git repository tree (src, docs, tests, README, .gitignore)",
+          "Branch graph: main, feature branches and merges",
+          "Git workflow: working tree, staging area, local repository, remote repository"
+        ]
+      }
+    },
+    "projet-03": {
+      "points": {
+        "fr": [
+          "Rappel du besoin et des exigences issues du dossier de cadrage",
+          "Architecture générale du système : composants, technologies choisies et justification des choix",
+          "Modèles de conception adaptés au sujet : UML, modèle entité-association ou schéma réseau",
+          "Description des données, des interfaces et des échanges entre composants",
+          "Mesures de sécurité et gestion des risques prises dans la conception",
+          "Plan de tests et résultats obtenus, avec les limites connues du projet",
+          "Bilan : difficultés rencontrées, écarts avec le plan initial et pistes d'amélioration",
+          "Critères d'évaluation : cohérence avec le code, justesse des schémas, argumentation, qualité du français ou de l'anglais, sources citées"
+        ],
+        "en": [
+          "Recap of the need and requirements taken from the project brief",
+          "Overall system architecture: components, chosen technologies and justification of the choices",
+          "Design models suited to the topic: UML, entity-relationship model or network diagram",
+          "Description of data, interfaces and exchanges between components",
+          "Security measures and risk handling built into the design",
+          "Test plan and results obtained, with the known limits of the project",
+          "Review: difficulties met, gaps from the initial plan and improvement ideas",
+          "Evaluation criteria: consistency with the code, accuracy of diagrams, argumentation, language quality, cited sources"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma d'architecture du système (composants et flux)",
+          "Diagramme de cas d'utilisation ou de classes UML",
+          "Plan type du rapport : de l'introduction à la conclusion"
+        ],
+        "en": [
+          "System architecture diagram (components and flows)",
+          "UML use case or class diagram",
+          "Report outline: from introduction to conclusion"
+        ]
+      }
+    },
+    "projet-04": {
+      "points": {
+        "fr": [
+          "Format de la soutenance : durée, ordre de passage, rôle de chaque membre de l'équipe",
+          "Support de présentation court : problème, solution, démonstration, bilan",
+          "Démonstration en direct d'un scénario complet, avec une version de secours enregistrée en cas de panne",
+          "Réponse argumentée aux questions du jury et des pairs",
+          "Grille d'évaluation par les pairs : critères précis, notes justifiées et commentaires constructifs",
+          "Retour bienveillant et factuel : points forts, points à améliorer, suggestions concrètes",
+          "Auto-évaluation et contribution individuelle de chaque membre, vérifiable dans l'historique Git",
+          "Critères d'évaluation : maîtrise du sujet, clarté de l'exposé, démonstration réussie, respect du temps, qualité des retours donnés"
+        ],
+        "en": [
+          "Defense format: duration, speaking order, role of each team member",
+          "Short presentation deck: problem, solution, demo, review",
+          "Live demo of a full scenario, with a recorded backup version in case of failure",
+          "Reasoned answers to questions from the jury and peers",
+          "Peer review grid: precise criteria, justified scores and constructive comments",
+          "Kind and factual feedback: strengths, areas to improve, concrete suggestions",
+          "Self-assessment and individual contribution of each member, verifiable in the Git history",
+          "Evaluation criteria: mastery of the subject, clarity of the talk, successful demo, time respected, quality of feedback given"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Déroulé de la soutenance : minutage des étapes",
+          "Grille d'évaluation par les pairs sous forme de tableau critères et notes"
+        ],
+        "en": [
+          "Defense timeline: timing of each step",
+          "Peer review grid as a table of criteria and scores"
+        ]
+      }
+    }
+  }
+}

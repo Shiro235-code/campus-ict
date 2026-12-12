@@ -1,0 +1,587 @@
+{
+ "objectives": [
+  {
+   "fr": "Définir et appeler une fonction avec `def` et `return`, et distinguer `print` de `return`",
+   "en": "Define and call a function with `def` and `return`, and tell `print` from `return`"
+  },
+  {
+   "fr": "Choisir entre arguments positionnels, nommés, valeurs par défaut, `*args` et `**kwargs`",
+   "en": "Choose between positional arguments, keyword arguments, default values, `*args` and `**kwargs`"
+  },
+  {
+   "fr": "Prévoir la portée d’une variable avec la règle LEGB et éviter `global`",
+   "en": "Predict the scope of a variable with the LEGB rule and avoid `global`"
+  },
+  {
+   "fr": "Reconnaître le piège de la valeur par défaut mutable et le corriger",
+   "en": "Recognise the mutable default value trap and fix it"
+  },
+  {
+   "fr": "Écrire une fonction récursive correcte (cas de base, cas récursif) et un générateur avec `yield`",
+   "en": "Write a correct recursive function (base case, recursive case) and a generator with `yield`"
+  },
+  {
+   "fr": "Découper un problème en petites fonctions documentées et testables",
+   "en": "Split a problem into small, documented, testable functions"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Pourquoi des fonctions ?",
+    "en": "Why functions?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **fonction** regroupe des instructions sous un nom pour les réutiliser sans les recopier. On la **définit** une fois avec `def`, puis on l’**appelle** autant de fois que nécessaire. Sans fonctions, un programme de 300 lignes répète les mêmes calculs ; avec des fonctions, chaque idée s’écrit, se teste et se corrige à un seul endroit.",
+    "en": "A **function** groups instructions under a name so you can reuse them without copying. You **define** it once with `def`, then **call** it as often as needed. Without functions, a 300-line program repeats the same calculations; with functions, each idea is written, tested and fixed in a single place."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Fonction",
+    "en": "Function"
+   },
+   "text": {
+    "fr": "Bloc de code nommé, qui reçoit éventuellement des valeurs en entrée (les paramètres) et qui peut en renvoyer une en sortie (avec `return`).",
+    "en": "A named block of code that may receive values as input (the parameters) and may return one as output (with `return`)."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Paramètre et argument",
+    "en": "Parameter and argument"
+   },
+   "text": {
+    "fr": "Le **paramètre** est le nom écrit dans la définition (`def moyenne(a, b)`). L’**argument** est la valeur donnée à l’appel (`moyenne(12, 15)`).",
+    "en": "The **parameter** is the name written in the definition (`def average(a, b)`). The **argument** is the value given at the call (`average(12, 15)`)."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  D[\"Définition<br/>def moyenne(a, b)\"] -->|\"une seule fois\"| M[(\"Mémoire de Python\")]\n  A[\"Appel<br/>moyenne(12, 15)\"] -->|\"a = 12, b = 15\"| C[\"Corps de la fonction<br/>calcul (a + b) / 2\"]\n  M -.-> C\n  C -->|\"return 13.5\"| R[\"Valeur renvoyée<br/>resultat = 13.5\"]",
+    "en": "flowchart LR\n  D[\"Definition<br/>def average(a, b)\"] -->|\"only once\"| M[(\"Python memory\")]\n  A[\"Call<br/>average(12, 15)\"] -->|\"a = 12, b = 15\"| C[\"Function body<br/>computes (a + b) / 2\"]\n  M -.-> C\n  C -->|\"return 13.5\"| R[\"Returned value<br/>result = 13.5\"]"
+   },
+   "caption": {
+    "fr": "Le cycle d’une fonction : définition, appel, retour",
+    "en": "The life cycle of a function: definition, call, return"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Définir, appeler, renvoyer",
+    "en": "Define, call, return"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La syntaxe est toujours la même : le mot `def`, le nom, les paramètres entre parenthèses, deux-points, puis le corps **indenté** (4 espaces). L’instruction `return` termine la fonction et renvoie une valeur à l’appelant.",
+    "en": "The syntax is always the same: the word `def`, the name, the parameters in parentheses, a colon, then the **indented** body (4 spaces). The `return` statement ends the function and sends a value back to the caller."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def moyenne(a, b):\n    return (a + b) / 2\n\nresultat = moyenne(12, 15)\nprint(resultat)   # 13.5",
+   "caption": {
+    "fr": "Une fonction qui renvoie une valeur",
+    "en": "A function that returns a value"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "**`print` n’est pas `return`.** `print` affiche du texte à l’écran, mais la valeur n’est plus utilisable ensuite. `return` renvoie la valeur au code qui a appelé la fonction. Une fonction sans `return` renvoie `None`, la valeur « rien » de Python.",
+    "en": "**`print` is not `return`.** `print` shows text on screen, but the value can no longer be used afterwards. `return` hands the value back to the code that called the function. A function without `return` returns `None`, Python’s “nothing” value."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def afficher(x):\n    print(x)\n\nprint(afficher(3) is None)   # affiche 3, puis True",
+   "caption": {
+    "fr": "Une fonction qui affiche renvoie None",
+    "en": "A function that prints returns None"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer une moyenne pondérée",
+    "en": "Computing a weighted average"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Cahier des charges : une note de TP compte pour 40 %, l’examen pour 60 %. On veut une fonction réutilisable pour tous les étudiants.",
+      "en": "Specification: a lab mark counts for 40%, the exam for 60%. We want one reusable function for every student."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def moyenne_ponderee(tp, examen):\n    return tp * 0.4 + examen * 0.6\n\nprint(moyenne_ponderee(14, 11))   # 12.2\nprint(moyenne_ponderee(8, 15))    # 12.2"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "On écrit le calcul une seule fois. Si le barème change (50 % / 50 %), on modifie une seule ligne.",
+      "en": "The calculation is written once. If the grading scheme changes (50% / 50%), only one line has to change."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Paramètres et arguments",
+    "en": "Parameters and arguments"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python propose quatre façons de passer les valeurs. Elles se combinent, à condition de respecter l’ordre : positionnels d’abord, puis valeurs par défaut, puis `*args`, puis `**kwargs`.",
+    "en": "Python offers four ways to pass values. They can be combined as long as the order is respected: positional first, then default values, then `*args`, then `**kwargs`."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Positionnels** : l’ordre compte (`moyenne(12, 15)`).",
+     "en": "**Positional**: order matters (`average(12, 15)`)."
+    },
+    {
+     "fr": "**Nommés** : on écrit le nom du paramètre, l’ordre ne compte plus (`puissance(exposant=3, base=2)`).",
+     "en": "**Keyword**: you write the parameter name and the order no longer matters (`power(exponent=3, base=2)`)."
+    },
+    {
+     "fr": "**Valeurs par défaut** : un paramètre devient facultatif (`def puissance(base, exposant=2)`).",
+     "en": "**Default values**: a parameter becomes optional (`def power(base, exponent=2)`)."
+    },
+    {
+     "fr": "**Nombre variable** : `*args` rassemble les arguments positionnels en tuple, `**kwargs` les arguments nommés en dictionnaire.",
+     "en": "**Variable number**: `*args` gathers positional arguments into a tuple, `**kwargs` gathers keyword arguments into a dictionary."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def puissance(base, exposant=2):\n    return base ** exposant\n\nprint(puissance(5))                      # 25  (exposant = 2 par défaut)\nprint(puissance(2, 10))                  # 1024\nprint(puissance(exposant=3, base=2))     # 8",
+   "caption": {
+    "fr": "Valeurs par défaut et arguments nommés",
+    "en": "Default values and keyword arguments"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def somme(*nombres):\n    return sum(nombres)          # nombres est un tuple\n\ndef profil(nom, **infos):\n    return f\"{nom} {infos}\"      # infos est un dictionnaire\n\nprint(somme(1, 2, 3, 4))                              # 10\nprint(profil(\"Awa\", ville=\"Yaoundé\", niveau=\"L2\"))    # Awa {'ville': 'Yaoundé', 'niveau': 'L2'}",
+   "caption": {
+    "fr": "*args et **kwargs",
+    "en": "*args and **kwargs"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Le piège de la valeur par défaut mutable",
+    "en": "The mutable default value trap"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La valeur par défaut est évaluée **une seule fois**, quand `def` s’exécute, et non à chaque appel. Avec un objet modifiable comme une liste, tous les appels partagent le même objet.",
+    "en": "The default value is evaluated **only once**, when `def` runs, not at every call. With a modifiable object such as a list, every call shares the same object."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def ajouter_mauvais(x, liste=[]):\n    liste.append(x)\n    return liste\n\nprint(ajouter_mauvais(1))   # [1]\nprint(ajouter_mauvais(2))   # [1, 2]  <- la liste précédente est réutilisée !",
+   "caption": {
+    "fr": "Le bug classique",
+    "en": "The classic bug"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La correction standard consiste à utiliser `None` comme valeur par défaut, puis à créer la liste dans le corps de la fonction.",
+    "en": "The standard fix is to use `None` as the default, then create the list inside the function body."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def ajouter(x, liste=None):\n    if liste is None:\n        liste = []\n    liste.append(x)\n    return liste\n\nprint(ajouter(1))   # [1]\nprint(ajouter(2))   # [2]",
+   "caption": {
+    "fr": "La version correcte",
+    "en": "The correct version"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TB\n  subgraph Def[\"À la définition (une seule fois)\"]\n    L[\"liste = [ ]<br/>créée et stockée avec la fonction\"]\n  end\n  subgraph Appels[\"Aux appels\"]\n    A1[\"ajouter_mauvais(1)<br/>modifie la même liste\"] --> L\n    A2[\"ajouter_mauvais(2)<br/>modifie la même liste\"] --> L\n  end\n  L --> R[\"Résultat : [1, 2]<br/>l’état fuit d’un appel à l’autre\"]",
+    "en": "flowchart TB\n  subgraph Def[\"At definition time (only once)\"]\n    L[\"list = [ ]<br/>created and stored with the function\"]\n  end\n  subgraph Calls[\"At call time\"]\n    A1[\"add_bad(1)<br/>changes the same list\"] --> L\n    A2[\"add_bad(2)<br/>changes the same list\"] --> L\n  end\n  L --> R[\"Result: [1, 2]<br/>state leaks from one call to the next\"]"
+   },
+   "caption": {
+    "fr": "Où vit la valeur par défaut ?",
+    "en": "Where does the default value live?"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Portée des variables : la règle LEGB",
+    "en": "Variable scope: the LEGB rule"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La **portée** d’un nom dit où il est visible. Python cherche un nom dans quatre niveaux, du plus proche au plus lointain : **L**ocal (dans la fonction), **E**nglobant (fonction extérieure), **G**lobal (le fichier), **B**uilt-in (noms fournis par Python comme `len`).",
+    "en": "The **scope** of a name tells where it is visible. Python looks a name up in four levels, from nearest to farthest: **L**ocal (inside the function), **E**nclosing (outer function), **G**lobal (the file), **B**uilt-in (names provided by Python such as `len`)."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  L[\"L · Local<br/>dans la fonction\"] -->|\"introuvable ?\"| E[\"E · Englobant<br/>fonction extérieure\"]\n  E -->|\"introuvable ?\"| G[\"G · Global<br/>le module (fichier)\"]\n  G -->|\"introuvable ?\"| B[\"B · Built-in<br/>len, print, sum…\"]\n  B -->|\"introuvable ?\"| X[\"NameError\"]",
+    "en": "flowchart LR\n  L[\"L · Local<br/>inside the function\"] -->|\"not found?\"| E[\"E · Enclosing<br/>outer function\"]\n  E -->|\"not found?\"| G[\"G · Global<br/>the module (file)\"]\n  G -->|\"not found?\"| B[\"B · Built-in<br/>len, print, sum…\"]\n  B -->|\"not found?\"| X[\"NameError\"]"
+   },
+   "caption": {
+    "fr": "Python cherche un nom du plus proche au plus lointain",
+    "en": "Python looks a name up from nearest to farthest"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "x = \"globale\"\n\ndef f():\n    x = \"locale\"      # crée une nouvelle variable, locale à f\n    return x\n\nprint(f(), x)         # locale globale",
+   "caption": {
+    "fr": "Une variable locale masque la globale",
+    "en": "A local variable hides the global one"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour **modifier** une variable globale depuis une fonction, il faut la déclarer avec `global`. Évitez-le : une fonction qui lit ou modifie des variables globales est difficile à tester. Préférez les paramètres et le `return`.",
+    "en": "To **modify** a global variable from inside a function you must declare it with `global`. Avoid it: a function that reads or changes global variables is hard to test. Prefer parameters and `return`."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "compteur = 0\n\ndef incrementer():\n    global compteur\n    compteur += 1\n\nincrementer(); incrementer()\nprint(compteur)   # 2",
+   "caption": {
+    "fr": "global : possible, mais à éviter",
+    "en": "global: possible, but avoid it"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Documenter : docstrings et annotations",
+    "en": "Documenting: docstrings and annotations"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **docstring** est une chaîne placée en première ligne du corps ; elle décrit le rôle de la fonction et s’affiche avec `help(fonction)`. Les **annotations de type** (`n: int`, `-> int`) indiquent ce que la fonction attend et renvoie ; Python ne les vérifie pas à l’exécution, mais les éditeurs et les outils d’analyse s’en servent.",
+    "en": "A **docstring** is a string placed on the first line of the body; it describes what the function does and is shown by `help(function)`. **Type annotations** (`n: int`, `-> int`) state what the function expects and returns; Python does not check them at run time, but editors and analysis tools use them."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def facteur(n: int) -> int:\n    \"\"\"Renvoie n! pour un entier n >= 0.\"\"\"\n    if n == 0:\n        return 1\n    return n * facteur(n - 1)\n\nprint(facteur(5))      # 120\nhelp(facteur)          # affiche la docstring",
+   "caption": {
+    "fr": "Fonction documentée",
+    "en": "A documented function"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Les fonctions sont des objets",
+    "en": "Functions are objects"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "En Python, une fonction est une valeur comme une autre : on peut la stocker, la passer en argument, la renvoyer. Une **fonction lambda** est une petite fonction anonyme d’une seule expression. Elle est surtout utile comme argument de `sorted`, `map` ou `filter`.",
+    "en": "In Python a function is a value like any other: you can store it, pass it as an argument, return it. A **lambda** is a small anonymous function made of a single expression. It is mostly useful as an argument to `sorted`, `map` or `filter`."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "etudiants = [(\"Awa\", 14), (\"Paul\", 9), (\"Rose\", 17)]\n\n# trier par note décroissante\nprint(sorted(etudiants, key=lambda e: e[1], reverse=True))\n# [('Rose', 17), ('Awa', 14), ('Paul', 9)]\n\nprint(list(map(lambda n: n * n, [1, 2, 3])))      # [1, 4, 9]\nprint(list(filter(lambda n: n % 2 == 0, range(7))))  # [0, 2, 4, 6]",
+   "caption": {
+    "fr": "sorted, map et filter avec lambda",
+    "en": "sorted, map and filter with lambda"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Récursivité et générateurs",
+    "en": "Recursion and generators"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une fonction **récursive** s’appelle elle-même. Elle a besoin d’un **cas de base** qui arrête les appels, sinon Python lève `RecursionError` (limite d’environ 1000 appels empilés). Chaque appel est empilé sur la **pile d’appels** et ne se termine qu’après les appels qu’il a lancés.",
+    "en": "A **recursive** function calls itself. It needs a **base case** that stops the calls, otherwise Python raises `RecursionError` (limit of about 1000 stacked calls). Each call is pushed onto the **call stack** and only finishes after the calls it started."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "sequenceDiagram\n  participant P as Programme\n  participant F3 as facteur(3)\n  participant F2 as facteur(2)\n  participant F1 as facteur(1)\n  participant F0 as facteur(0)\n  P->>F3: appel\n  F3->>F2: 3 * facteur(2)\n  F2->>F1: 2 * facteur(1)\n  F1->>F0: 1 * facteur(0)\n  F0-->>F1: 1 (cas de base)\n  F1-->>F2: 1\n  F2-->>F3: 2\n  F3-->>P: 6",
+    "en": "sequenceDiagram\n  participant P as Program\n  participant F3 as facteur(3)\n  participant F2 as facteur(2)\n  participant F1 as facteur(1)\n  participant F0 as facteur(0)\n  P->>F3: call\n  F3->>F2: 3 * facteur(2)\n  F2->>F1: 2 * facteur(1)\n  F1->>F0: 1 * facteur(0)\n  F0-->>F1: 1 (base case)\n  F1-->>F2: 1\n  F2-->>F3: 2\n  F3-->>P: 6"
+   },
+   "caption": {
+    "fr": "Pile d’appels de facteur(3)",
+    "en": "Call stack of facteur(3)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un **générateur** est une fonction qui utilise `yield` au lieu de `return` : elle produit les valeurs une à une, à la demande, sans construire toute la liste en mémoire.",
+    "en": "A **generator** is a function that uses `yield` instead of `return`: it produces values one at a time, on demand, without building the whole list in memory."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "def carres(n):\n    for i in range(n):\n        yield i * i\n\nprint(list(carres(5)))   # [0, 1, 4, 9, 16]",
+   "caption": {
+    "fr": "Un générateur de carrés",
+    "en": "A generator of squares"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Décomposer un problème en petites fonctions",
+    "en": "Splitting a problem into small functions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une bonne fonction fait **une seule chose**, porte un nom qui dit laquelle, et se teste seule. Quand un problème est gros, on l’écrit comme une suite de petites fonctions qui s’appellent entre elles.",
+    "en": "A good function does **one thing**, has a name that says which, and can be tested alone. When a problem is large, write it as a series of small functions that call one another."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Somme des nombres pairs d’une liste",
+    "en": "Sum of the even numbers in a list"
+   },
+   "body": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def est_pair(n):\n    return n % 2 == 0\n\ndef somme_des_pairs(liste):\n    return sum(n for n in liste if est_pair(n))\n\nprint(somme_des_pairs([1, 2, 3, 4, 10]))   # 16"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "`est_pair` peut être testée seule (`est_pair(4)` doit valoir `True`), puis réutilisée ailleurs. Si la définition de « pair » changeait, une seule fonction serait à corriger.",
+      "en": "`est_pair` can be tested alone (`est_pair(4)` must be `True`), then reused elsewhere. If the definition of “even” ever changed, only one function would need fixing."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez une fonction `carre(n)` qui **renvoie** le carré de `n` (elle ne l’affiche pas), puis affichez `carre(7)`.",
+    "en": "Write a function `carre(n)` that **returns** the square of `n` (it must not print it), then print `carre(7)`."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez `return` et non `print` dans la fonction.",
+     "en": "Use `return`, not `print`, inside the function."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def carre(n):\n    return n * n\n\nprint(carre(7))   # 49"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez `salut(nom, politesse=\"Bonjour\")` qui renvoie la chaîne `\"Bonjour Awa !\"`. Que renvoie `salut(\"Awa\", \"Salut\")` ?",
+    "en": "Write `salut(nom, politesse=\"Bonjour\")` that returns the string `\"Bonjour Awa !\"`. What does `salut(\"Awa\", \"Salut\")` return?"
+   },
+   "hints": [
+    {
+     "fr": "Une chaîne formatée s’écrit `f\"{politesse} {nom} !\"`.",
+     "en": "A formatted string is written `f\"{politesse} {nom} !\"`."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def salut(nom, politesse=\"Bonjour\"):\n    return f\"{politesse} {nom} !\"\n\nprint(salut(\"Awa\"))            # Bonjour Awa !\nprint(salut(\"Awa\", \"Salut\"))   # Salut Awa !"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Écrivez `compter_voyelles(mot)` qui renvoie le nombre de voyelles (a, e, i, o, u, y) d’un mot, sans tenir compte des majuscules. Que renvoie `compter_voyelles(\"Yaoundé\")` ? (Attention : `é` n’est pas dans la liste de lettres que vous testez.)",
+    "en": "Write `compter_voyelles(mot)` that returns the number of vowels (a, e, i, o, u, y) in a word, ignoring case. What does `compter_voyelles(\"Yaoundé\")` return? (Careful: `é` is not among the letters you test.)"
+   },
+   "hints": [
+    {
+     "fr": "Mettez le mot en minuscules avec `.lower()` puis comptez les caractères présents dans la chaîne `\"aeiouy\"`.",
+     "en": "Lower-case the word with `.lower()` then count the characters found in the string `\"aeiouy\"`."
+    },
+    {
+     "fr": "`sum(1 for c in mot if condition)` compte les éléments qui vérifient une condition.",
+     "en": "`sum(1 for c in mot if condition)` counts the items that satisfy a condition."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def compter_voyelles(mot):\n    return sum(1 for c in mot.lower() if c in \"aeiouy\")\n\nprint(compter_voyelles(\"Yaoundé\"))   # 4 (y, a, o, u ; le é n'est pas compté)"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Pour compter aussi les lettres accentuées, il faudrait les ajouter à la chaîne testée (`\"aeiouyéèêàù\"`) ou normaliser le texte avec `unicodedata`.",
+      "en": "To count accented letters as well, add them to the tested string (`\"aeiouyéèêàù\"`) or normalise the text with `unicodedata`."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Prévoyez l’affichage, puis expliquez-le :",
+    "en": "Predict the output, then explain it:"
+   },
+   "hints": [
+    {
+     "fr": "Souvenez-vous que la valeur par défaut est créée une seule fois.",
+     "en": "Remember that the default value is created only once."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def ajouter(x, liste=[]):\n    liste.append(x)\n    return liste\n\nprint(ajouter(1))\nprint(ajouter(2))\nprint(ajouter(3, []))"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Affichage : `[1]`, puis `[1, 2]`, puis `[3]`. Les deux premiers appels partagent la liste par défaut créée à la définition. Le troisième fournit sa propre liste vide, donc il ne touche pas à la liste partagée. Correction : `liste=None` et `if liste is None: liste = []`.",
+      "en": "Output: `[1]`, then `[1, 2]`, then `[3]`. The first two calls share the default list created at definition time. The third call supplies its own empty list, so it does not touch the shared one. Fix: `liste=None` and `if liste is None: liste = []`."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Écrivez une fonction récursive `somme_chiffres(n)` qui renvoie la somme des chiffres d’un entier positif (`somme_chiffres(1234)` vaut `10`), puis dessinez la pile d’appels pour `somme_chiffres(123)`.",
+    "en": "Write a recursive function `somme_chiffres(n)` that returns the sum of the digits of a positive integer (`somme_chiffres(1234)` is `10`), then draw the call stack for `somme_chiffres(123)`."
+   },
+   "hints": [
+    {
+     "fr": "Cas de base : si `n < 10`, la somme est `n` lui-même.",
+     "en": "Base case: if `n < 10`, the sum is `n` itself."
+    },
+    {
+     "fr": "Cas récursif : `n % 10` est le dernier chiffre, `n // 10` est le nombre sans ce chiffre.",
+     "en": "Recursive case: `n % 10` is the last digit, `n // 10` is the number without that digit."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def somme_chiffres(n):\n    if n < 10:                      # cas de base\n        return n\n    return n % 10 + somme_chiffres(n // 10)\n\nprint(somme_chiffres(1234))   # 10"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Pour 123 : `3 + somme_chiffres(12)` → `2 + somme_chiffres(1)` → cas de base `1`. Les retours remontent : `1`, puis `2 + 1 = 3`, puis `3 + 3 = 6`.",
+      "en": "For 123: `3 + somme_chiffres(12)` → `2 + somme_chiffres(1)` → base case `1`. The returns unwind: `1`, then `2 + 1 = 3`, then `3 + 3 = 6`."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une fonction se définit avec `def`, se réutilise par appel, et renvoie une valeur avec `return` (sinon `None`).",
+     "en": "A function is defined with `def`, reused by calling it, and returns a value with `return` (otherwise `None`)."
+    },
+    {
+     "fr": "`print` affiche, `return` transmet : une fonction utile renvoie sa valeur plutôt que de l’afficher.",
+     "en": "`print` displays, `return` hands over: a useful function returns its value instead of printing it."
+    },
+    {
+     "fr": "Les paramètres peuvent être positionnels, nommés, avec valeur par défaut, `*args` ou `**kwargs`.",
+     "en": "Parameters can be positional, keyword, with a default value, `*args` or `**kwargs`."
+    },
+    {
+     "fr": "Ne mettez jamais un objet modifiable comme valeur par défaut : utilisez `None` puis créez l’objet dans la fonction.",
+     "en": "Never use a modifiable object as a default value: use `None` then create the object inside the function."
+    },
+    {
+     "fr": "Python résout les noms par la règle LEGB ; évitez `global` et passez les données par paramètres.",
+     "en": "Python resolves names with the LEGB rule; avoid `global` and pass data through parameters."
+    },
+    {
+     "fr": "Une fonction récursive a toujours un cas de base ; un générateur produit ses valeurs avec `yield`.",
+     "en": "A recursive function always has a base case; a generator produces its values with `yield`."
+    },
+    {
+     "fr": "Une bonne fonction fait une seule chose, est documentée par une docstring et se teste seule.",
+     "en": "A good function does one thing, is documented with a docstring and can be tested alone."
+    }
+   ]
+  }
+ ]
+}

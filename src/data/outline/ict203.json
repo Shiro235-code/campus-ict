@@ -1,0 +1,363 @@
+{
+  "ue": "ict203",
+  "refs": [
+    {
+      "title": "CPS352 : Database Systems, lecture notes (Gordon College)",
+      "url": "https://math-cs.gordon.edu/courses/cps352/lectures-2023/",
+      "fr": "Plan complet d'un cours de bases de données : modèle relationnel, algèbre, SQL, conception et normalisation, transactions, concurrence, reprise.",
+      "en": "Full outline of a database course: relational model, algebra, SQL, design and normalization, transactions, concurrency, recovery."
+    },
+    {
+      "title": "Main Features of PL/SQL (Oracle Database 19c)",
+      "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/main-features-pl-sql.html",
+      "fr": "Documentation officielle : blocs, variables, structures de contrôle, curseurs, exceptions, sous-programmes, paquetages et déclencheurs.",
+      "en": "Official documentation: blocks, variables, control structures, cursors, exceptions, subprograms, packages and triggers."
+    },
+    {
+      "title": "IN3020 : Transactions and concurrency control (University of Oslo)",
+      "url": "https://www.uio.no/studier/emner/matnat/ifi/IN3020/v23/lecture_slides/in3020_lecture_18to20.pdf",
+      "fr": "Diapositives sur les propriétés ACID, les ordonnancements, la sérialisabilité, le verrouillage à deux phases, les interblocages et les protocoles optimistes.",
+      "en": "Slides on ACID properties, schedules, serializability, two-phase locking, deadlocks and optimistic protocols."
+    },
+    {
+      "title": "Privileges Provided by MySQL (MySQL 8.4 Reference Manual)",
+      "url": "https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/privileges-provided.html",
+      "fr": "Liste officielle des privilèges statiques et dynamiques, de leurs niveaux d'application et du rôle de GRANT OPTION.",
+      "en": "Official list of static and dynamic privileges, their scope levels and the role of GRANT OPTION."
+    }
+  ],
+  "chapters": {
+    "ict203-01": {
+      "points": {
+        "fr": [
+          "Pourquoi un SGBD plutôt que des fichiers : redondance, incohérence, partage, indépendance des données",
+          "Relation, tuple, attribut, domaine, schéma de relation et instance",
+          "Clé candidate, clé primaire, superclé et clé étrangère",
+          "Valeur NULL et logique à trois valeurs",
+          "Opérateurs unaires : sélection σ, projection π et renommage ρ",
+          "Opérateurs ensemblistes : union, intersection, différence, produit cartésien",
+          "Jointure naturelle, thêta-jointure et division relationnelle",
+          "Composition d'expressions et arbres d'algèbre relationnelle",
+          "Passage de l'algèbre à SQL : correspondance entre opérateurs et clauses"
+        ],
+        "en": [
+          "Why a DBMS rather than flat files: redundancy, inconsistency, sharing, data independence",
+          "Relation, tuple, attribute, domain, relation schema and instance",
+          "Candidate key, primary key, superkey and foreign key",
+          "The NULL value and three-valued logic",
+          "Unary operators: selection σ, projection π and renaming ρ",
+          "Set operators: union, intersection, difference, Cartesian product",
+          "Natural join, theta join and relational division",
+          "Composing expressions and relational-algebra trees",
+          "From algebra to SQL: matching operators with clauses"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Table Étudiant avec ses attributs, ses tuples et sa clé primaire",
+          "Arbre d'une expression d'algèbre relationnelle (σ, π, jointure)",
+          "Diagrammes de Venn de l'union, l'intersection et la différence"
+        ],
+        "en": [
+          "Student table showing attributes, tuples and primary key",
+          "Tree of a relational-algebra expression (σ, π, join)",
+          "Venn diagrams of union, intersection and difference"
+        ]
+      }
+    },
+    "ict203-02": {
+      "points": {
+        "fr": [
+          "Les familles du langage SQL : DDL, DML, DCL et TCL",
+          "CREATE TABLE : types de données, valeurs par défaut et contraintes de colonne",
+          "ALTER TABLE et DROP TABLE : faire évoluer ou supprimer un schéma",
+          "INSERT INTO : insertion d'une ligne, de plusieurs lignes ou depuis un SELECT",
+          "UPDATE avec clause WHERE et oubli classique du WHERE qui modifie toute la table",
+          "DELETE et TRUNCATE : différences de portée et de réversibilité",
+          "Gestion de NULL, auto-incrément et séquences",
+          "Création d'index et de vues simples"
+        ],
+        "en": [
+          "The SQL language families: DDL, DML, DCL and TCL",
+          "CREATE TABLE: data types, default values and column constraints",
+          "ALTER TABLE and DROP TABLE: evolving or removing a schema",
+          "INSERT INTO: inserting one row, several rows or rows from a SELECT",
+          "UPDATE with a WHERE clause, and the classic missing WHERE that changes every row",
+          "DELETE versus TRUNCATE: scope and reversibility",
+          "Handling NULL, auto-increment columns and sequences",
+          "Creating indexes and simple views"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Schéma des familles SQL (DDL, DML, DCL, TCL) et de leurs commandes",
+          "Avant/après d'un UPDATE et d'un DELETE sur une table exemple"
+        ],
+        "en": [
+          "Map of SQL families (DDL, DML, DCL, TCL) and their commands",
+          "Before/after of an UPDATE and a DELETE on a sample table"
+        ]
+      }
+    },
+    "ict203-03": {
+      "points": {
+        "fr": [
+          "Structure d'un SELECT : SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY",
+          "Prédicats : comparaison, BETWEEN, IN, LIKE et IS NULL",
+          "Fonctions d'agrégation COUNT, SUM, AVG, MIN, MAX et regroupement",
+          "Différence entre WHERE (avant groupement) et HAVING (après groupement)",
+          "Jointures internes, externes (LEFT, RIGHT, FULL) et auto-jointure",
+          "Sous-requêtes scalaires, corrélées, avec IN, EXISTS et ANY/ALL",
+          "Opérateurs UNION, INTERSECT et EXCEPT (MINUS sous Oracle)",
+          "Ordre logique d'évaluation d'une requête et lecture d'un plan simple"
+        ],
+        "en": [
+          "Structure of a SELECT: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY",
+          "Predicates: comparison, BETWEEN, IN, LIKE and IS NULL",
+          "Aggregate functions COUNT, SUM, AVG, MIN, MAX and grouping",
+          "WHERE (before grouping) versus HAVING (after grouping)",
+          "Inner and outer joins (LEFT, RIGHT, FULL) and self-joins",
+          "Scalar and correlated subqueries, with IN, EXISTS and ANY/ALL",
+          "UNION, INTERSECT and EXCEPT operators (MINUS in Oracle)",
+          "Logical evaluation order of a query and reading a simple plan"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagrammes de Venn des jointures INNER, LEFT, RIGHT et FULL",
+          "Ordre logique d'exécution d'une requête (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY)",
+          "Tables liées par clé étrangère avec résultat d'une jointure"
+        ],
+        "en": [
+          "Venn diagrams of INNER, LEFT, RIGHT and FULL joins",
+          "Logical execution order of a query (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY)",
+          "Tables linked by a foreign key with the join result"
+        ]
+      }
+    },
+    "ict203-04": {
+      "points": {
+        "fr": [
+          "Notion d'intégrité : un état de la base conforme aux règles du monde réel",
+          "Intégrité de domaine : NOT NULL, DEFAULT, CHECK et types",
+          "Intégrité d'entité : PRIMARY KEY et UNIQUE",
+          "Intégrité référentielle : FOREIGN KEY et tuples orphelins",
+          "Actions référentielles : ON DELETE et ON UPDATE (CASCADE, SET NULL, RESTRICT)",
+          "Nommer, ajouter et supprimer une contrainte avec ALTER TABLE",
+          "Contraintes différées et ordre d'insertion entre tables liées",
+          "Déclencheurs (triggers) comme garde-fou des règles complexes",
+          "Erreurs classiques : violation de clé, suppression bloquée par une référence"
+        ],
+        "en": [
+          "The idea of integrity: a database state that obeys real-world rules",
+          "Domain integrity: NOT NULL, DEFAULT, CHECK and data types",
+          "Entity integrity: PRIMARY KEY and UNIQUE",
+          "Referential integrity: FOREIGN KEY and orphan tuples",
+          "Referential actions: ON DELETE and ON UPDATE (CASCADE, SET NULL, RESTRICT)",
+          "Naming, adding and dropping a constraint with ALTER TABLE",
+          "Deferred constraints and insertion order between linked tables",
+          "Triggers as a safeguard for complex rules",
+          "Classic errors: key violation, deletion blocked by a reference"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Deux tables liées par une clé étrangère avec flèche de référence",
+          "Tableau des actions CASCADE, SET NULL et RESTRICT lors d'une suppression"
+        ],
+        "en": [
+          "Two tables linked by a foreign key with a reference arrow",
+          "Table of CASCADE, SET NULL and RESTRICT outcomes on a delete"
+        ]
+      }
+    },
+    "ict203-05": {
+      "points": {
+        "fr": [
+          "Anomalies d'une relation mal conçue : insertion, suppression et mise à jour",
+          "Dépendance fonctionnelle X → Y et exemples concrets",
+          "Axiomes d'Armstrong : réflexivité, augmentation, transitivité",
+          "Fermeture d'un ensemble d'attributs et calcul des clés candidates",
+          "Première forme normale : attributs atomiques",
+          "Deuxième forme normale : pas de dépendance partielle à la clé",
+          "Troisième forme normale et forme normale de Boyce-Codd",
+          "Décomposition sans perte d'information et préservation des dépendances",
+          "Quand dénormaliser volontairement pour la performance"
+        ],
+        "en": [
+          "Anomalies of a poorly designed relation: insertion, deletion and update",
+          "Functional dependency X → Y with concrete examples",
+          "Armstrong's axioms: reflexivity, augmentation, transitivity",
+          "Attribute closure and computing candidate keys",
+          "First normal form: atomic attributes",
+          "Second normal form: no partial dependency on the key",
+          "Third normal form and Boyce-Codd normal form",
+          "Lossless decomposition and dependency preservation",
+          "When to denormalize on purpose for performance"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Graphe de dépendances fonctionnelles d'une relation",
+          "Décomposition d'une table en 1FN, 2FN puis 3FN",
+          "Emboîtement des formes normales (1FN ⊃ 2FN ⊃ 3FN ⊃ BCNF)"
+        ],
+        "en": [
+          "Functional-dependency graph of a relation",
+          "Decomposition of a table into 1NF, 2NF then 3NF",
+          "Nesting of normal forms (1NF ⊃ 2NF ⊃ 3NF ⊃ BCNF)"
+        ]
+      }
+    },
+    "ict203-06": {
+      "points": {
+        "fr": [
+          "PL/SQL : extension procédurale de SQL, exécutée côté serveur",
+          "Structure d'un bloc : DECLARE, BEGIN, EXCEPTION, END, blocs anonymes et imbriqués",
+          "Variables, constantes, %TYPE et %ROWTYPE",
+          "Structures de contrôle : IF, CASE, LOOP, WHILE, FOR",
+          "SELECT INTO et instructions DML dans un bloc",
+          "Curseurs implicites et explicites : OPEN, FETCH, CLOSE et attributs %FOUND, %NOTFOUND",
+          "Gestion des exceptions : NO_DATA_FOUND, TOO_MANY_ROWS, exceptions utilisateur",
+          "Procédures et fonctions stockées, paramètres IN, OUT, IN OUT",
+          "Paquetages et déclencheurs BEFORE/AFTER, par ligne ou par instruction"
+        ],
+        "en": [
+          "PL/SQL: a procedural extension of SQL, run on the server",
+          "Block structure: DECLARE, BEGIN, EXCEPTION, END, anonymous and nested blocks",
+          "Variables, constants, %TYPE and %ROWTYPE",
+          "Control structures: IF, CASE, LOOP, WHILE, FOR",
+          "SELECT INTO and DML statements inside a block",
+          "Implicit and explicit cursors: OPEN, FETCH, CLOSE and %FOUND, %NOTFOUND attributes",
+          "Exception handling: NO_DATA_FOUND, TOO_MANY_ROWS, user-defined exceptions",
+          "Stored procedures and functions, IN, OUT, IN OUT parameters",
+          "Packages and BEFORE/AFTER triggers, row-level or statement-level"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Anatomie d'un bloc PL/SQL (déclaration, exécution, exceptions)",
+          "Cycle de vie d'un curseur explicite : OPEN, FETCH en boucle, CLOSE",
+          "Chronologie d'un déclencheur BEFORE/AFTER autour d'une instruction DML"
+        ],
+        "en": [
+          "Anatomy of a PL/SQL block (declaration, execution, exceptions)",
+          "Lifecycle of an explicit cursor: OPEN, FETCH in a loop, CLOSE",
+          "Timeline of a BEFORE/AFTER trigger around a DML statement"
+        ]
+      }
+    },
+    "ict203-07": {
+      "points": {
+        "fr": [
+          "Définition d'une transaction : unité logique de travail sur la base",
+          "Propriétés ACID : atomicité, cohérence, isolation, durabilité",
+          "COMMIT, ROLLBACK et SAVEPOINT",
+          "Mode autocommit et transactions explicites",
+          "États d'une transaction : active, partiellement validée, validée, échouée, abandonnée",
+          "Journal de transactions (log) et écriture préalable (write-ahead logging)",
+          "Reprise après panne : annuler (undo) et refaire (redo)",
+          "Exemple type : virement bancaire en deux mises à jour qui réussissent ou échouent ensemble"
+        ],
+        "en": [
+          "Definition of a transaction: a logical unit of work on the database",
+          "ACID properties: atomicity, consistency, isolation, durability",
+          "COMMIT, ROLLBACK and SAVEPOINT",
+          "Autocommit mode and explicit transactions",
+          "Transaction states: active, partially committed, committed, failed, aborted",
+          "Transaction log and write-ahead logging",
+          "Crash recovery: undo and redo",
+          "Typical example: a bank transfer made of two updates that succeed or fail together"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Diagramme d'états d'une transaction (active, validée, abandonnée)",
+          "Virement bancaire : deux UPDATE encadrés par COMMIT ou ROLLBACK"
+        ],
+        "en": [
+          "State diagram of a transaction (active, committed, aborted)",
+          "Bank transfer: two UPDATEs wrapped by COMMIT or ROLLBACK"
+        ]
+      }
+    },
+    "ict203-08": {
+      "points": {
+        "fr": [
+          "Pourquoi exécuter des transactions en parallèle et quels problèmes en résultent",
+          "Anomalies : mise à jour perdue, lecture sale, lecture non répétable, lecture fantôme",
+          "Ordonnancements (schedules), ordonnancement série et sérialisabilité",
+          "Conflits lecture-écriture et graphe de précédence",
+          "Verrous partagés (S) et exclusifs (X) et matrice de compatibilité",
+          "Verrouillage à deux phases (2PL) : phase de croissance puis de décroissance",
+          "Interblocage : graphe d'attente, détection, prévention et choix d'une victime",
+          "Niveaux d'isolation SQL : READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE",
+          "Estampillage, multiversion et contrôle optimiste"
+        ],
+        "en": [
+          "Why run transactions in parallel and what problems follow",
+          "Anomalies: lost update, dirty read, non-repeatable read, phantom read",
+          "Schedules, serial schedules and serializability",
+          "Read-write conflicts and the precedence graph",
+          "Shared (S) and exclusive (X) locks and the compatibility matrix",
+          "Two-phase locking (2PL): growing phase then shrinking phase",
+          "Deadlock: wait-for graph, detection, prevention and choosing a victim",
+          "SQL isolation levels: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE",
+          "Timestamping, multiversion and optimistic control"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Chronologie de deux transactions entrelacées illustrant une mise à jour perdue",
+          "Matrice de compatibilité des verrous S et X",
+          "Graphe d'attente avec un cycle d'interblocage",
+          "Tableau des niveaux d'isolation et des anomalies évitées"
+        ],
+        "en": [
+          "Timeline of two interleaved transactions showing a lost update",
+          "Compatibility matrix of S and X locks",
+          "Wait-for graph with a deadlock cycle",
+          "Table of isolation levels and the anomalies each prevents"
+        ]
+      }
+    },
+    "ict203-09": {
+      "points": {
+        "fr": [
+          "Rôle de l'administrateur de base de données (DBA)",
+          "Comptes utilisateurs : création, mots de passe et principe du moindre privilège",
+          "Privilèges système et objet, GRANT et REVOKE, GRANT OPTION",
+          "Rôles pour regrouper les droits d'une équipe",
+          "Vues pour restreindre l'accès à certaines colonnes ou lignes",
+          "Sauvegarde logique et physique, restauration et exemple de mysqldump",
+          "Injection SQL et requêtes paramétrées",
+          "Journalisation, audit et supervision de base",
+          "Chiffrement des mots de passe et des connexions"
+        ],
+        "en": [
+          "Role of the database administrator (DBA)",
+          "User accounts: creation, passwords and the principle of least privilege",
+          "System and object privileges, GRANT and REVOKE, GRANT OPTION",
+          "Roles to group the rights of a team",
+          "Views to restrict access to certain columns or rows",
+          "Logical and physical backup, restore, and a mysqldump example",
+          "SQL injection and parameterized queries",
+          "Logging, auditing and basic monitoring",
+          "Password hashing and encrypted connections"
+        ]
+      },
+      "diagrams": {
+        "fr": [
+          "Hiérarchie utilisateurs, rôles et privilèges sur les objets",
+          "Schéma d'une injection SQL et de sa parade par requête paramétrée",
+          "Cycle sauvegarde, stockage externe et restauration"
+        ],
+        "en": [
+          "Hierarchy of users, roles and privileges on objects",
+          "Diagram of a SQL injection and its parameterized-query defense",
+          "Cycle of backup, off-site storage and restore"
+        ]
+      }
+    }
+  }
+}

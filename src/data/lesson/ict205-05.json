@@ -1,0 +1,620 @@
+{
+ "objectives": [
+  {
+   "fr": "Créer des chaînes (guillemets simples, doubles ou triples, échappements `\\n` et `\\t`) et en donner la longueur avec `len()`",
+   "en": "Create strings (single, double or triple quotes, `\\n` and `\\t` escapes) and get their length with `len()`"
+  },
+  {
+   "fr": "Utiliser l’indexation positive et négative et le découpage `s[début:fin:pas]`, dont l’inversion `s[::-1]`",
+   "en": "Use positive and negative indexing and slicing `s[start:stop:step]`, including reversal `s[::-1]`"
+  },
+  {
+   "fr": "Expliquer l’immuabilité d’une chaîne et construire de nouvelles chaînes par concaténation `+` et répétition `*`",
+   "en": "Explain string immutability and build new strings with concatenation `+` and repetition `*`"
+  },
+  {
+   "fr": "Appliquer les méthodes `upper`, `lower`, `strip`, `replace`, `find`, `count`, `startswith`, `endswith`, puis `split()` et `join()`",
+   "en": "Apply the methods `upper`, `lower`, `strip`, `replace`, `find`, `count`, `startswith`, `endswith`, then `split()` and `join()`"
+  },
+  {
+   "fr": "Formater un texte avec les f-strings (`{x:.2f}`, `{n:>5}`) et `format()`, et comparer des chaînes avec `ord()`, `chr()` et UTF-8",
+   "en": "Format text with f-strings (`{x:.2f}`, `{n:>5}`) and `format()`, and compare strings with `ord()`, `chr()` and UTF-8"
+  },
+  {
+   "fr": "Extraire et remplacer des motifs avec `re.search`, `re.findall`, `re.sub`, et écrire un palindrome, un compteur de voyelles et un test d’anagrammes",
+   "en": "Extract and replace patterns with `re.search`, `re.findall`, `re.sub`, and write a palindrome check, a vowel counter and an anagram test"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Qu’est-ce qu’une chaîne ?",
+    "en": "What is a string?"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les noms, les messages SMS, les adresses e-mail sont du texte. Python le représente par le type `str`.",
+    "en": "Names, SMS messages and e-mail addresses are text. Python represents text with the `str` type."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Chaîne de caractères",
+    "en": "String"
+   },
+   "text": {
+    "fr": "Séquence **immuable** de caractères Unicode, écrite entre guillemets. Ses éléments sont ordonnés et numérotés à partir de 0.",
+    "en": "An **immutable** sequence of Unicode characters, written between quotes. Its items are ordered and numbered from 0."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "On l’écrit avec des guillemets simples ou doubles, au choix : les doubles permettent d’inclure une apostrophe. Les guillemets **triples** (`\"\"\"`) autorisent un texte sur plusieurs lignes. Un **échappement** commence par une barre oblique inverse : `\\n` insère un saut de ligne, `\\t` une tabulation. `len()` renvoie le nombre de caractères, et chaque échappement compte pour un seul caractère.",
+    "en": "You write it with single or double quotes, as you like: double quotes let you include an apostrophe. **Triple** quotes (`\"\"\"`) allow text over several lines. An **escape** starts with a backslash: `\\n` inserts a line break, `\\t` a tab. `len()` returns the number of characters, and each escape counts as a single character."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "a = 'Salut'\nb = \"l'étudiant\"\nc = \"\"\"Ligne 1\nLigne 2\"\"\"\nprint(b)                  # l'étudiant\nprint(c)                  # deux lignes\nprint(\"a\\tb\\nc\")          # a, une tabulation, b, puis c à la ligne\nprint(len(\"a\\tb\\nc\"))     # 5",
+   "code_en": "a = 'Salut'\nb = \"l'étudiant\"\nc = \"\"\"Ligne 1\nLigne 2\"\"\"\nprint(b)                  # l'étudiant\nprint(c)                  # two lines\nprint(\"a\\tb\\nc\")          # a, a tab, b, then c on a new line\nprint(len(\"a\\tb\\nc\"))     # 5",
+   "caption": {
+    "fr": "Guillemets, triples guillemets et échappements",
+    "en": "Quotes, triple quotes and escapes"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Indices et tranches",
+    "en": "Indices and slices"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Chaque caractère a un **indice** : `0` pour le premier, `1` pour le suivant, etc. Les indices **négatifs** comptent depuis la fin : `-1` est le dernier caractère. Un indice hors limites lève `IndexError`.",
+    "en": "Each character has an **index**: `0` for the first, `1` for the next, and so on. **Negative** indices count from the end: `-1` is the last character. An out-of-range index raises `IndexError`."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Tranche (slice)",
+    "en": "Slice"
+   },
+   "text": {
+    "fr": "Sous-chaîne obtenue avec `s[début:fin:pas]`. Le début est inclus, la fin est exclue ; chaque paramètre peut être omis, et un pas négatif parcourt la chaîne à l’envers.",
+    "en": "A substring obtained with `s[start:stop:step]`. The start is included, the stop is excluded; each part may be omitted, and a negative step walks the string backwards."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  subgraph S[\"s = Yaoundé (len = 7)\"]\n    c0[\"Y<br/>0 · -7\"] --> c1[\"a<br/>1 · -6\"] --> c2[\"o<br/>2 · -5\"] --> c3[\"u<br/>3 · -4\"] --> c4[\"n<br/>4 · -3\"] --> c5[\"d<br/>5 · -2\"] --> c6[\"é<br/>6 · -1\"]\n  end\n  T1[\"s[1:4] = aou<br/>indices 1, 2, 3\"] -.-> c1\n  T2[\"s[-3:] = ndé<br/>indices -3, -2, -1\"] -.-> c4",
+    "en": "flowchart LR\n  subgraph S[\"s = Yaoundé (len = 7)\"]\n    c0[\"Y<br/>0 · -7\"] --> c1[\"a<br/>1 · -6\"] --> c2[\"o<br/>2 · -5\"] --> c3[\"u<br/>3 · -4\"] --> c4[\"n<br/>4 · -3\"] --> c5[\"d<br/>5 · -2\"] --> c6[\"é<br/>6 · -1\"]\n  end\n  T1[\"s[1:4] = aou<br/>indices 1, 2, 3\"] -.-> c1\n  T2[\"s[-3:] = ndé<br/>indices -3, -2, -1\"] -.-> c4"
+   },
+   "caption": {
+    "fr": "Indices positifs et négatifs d’une chaîne avec les tranches s[1:4] et s[-3:]",
+    "en": "Positive and negative indices of a string with the slices s[1:4] and s[-3:]"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "s = \"Yaoundé\"\nprint(len(s), s[0], s[-1])      # 7 Y é\nprint(s[1:4], s[-3:], s[:3])    # aou ndé Yao\nprint(s[::-1], s[::2])          # édnuoaY Yoné\nprint(s[2:100])                 # oundé\n# print(s[10])                  # IndexError: string index out of range",
+   "caption": {
+    "fr": "Indexation et découpage",
+    "en": "Indexing and slicing"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Remarquez la dernière ligne active : une **tranche** ne déclenche jamais d’erreur, elle s’arrête simplement à la fin de la chaîne, alors qu’un **indice** unique hors limites lève `IndexError`. Le motif `s[::-1]` (pas de −1) renvoie la chaîne inversée.",
+    "en": "Note the last (active) line: a **slice** never raises an error, it simply stops at the end of the string, whereas a single out-of-range **index** raises `IndexError`. The pattern `s[::-1]` (step of −1) returns the reversed string."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Immuabilité, concaténation et répétition",
+    "en": "Immutability, concatenation and repetition"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une chaîne ne se modifie pas : `s[0] = \"y\"` provoque `TypeError`. Pour « changer » un texte, on en **crée un nouveau** et on le range dans une variable. L’opérateur `+` **concatène** deux chaînes (il ne les mélange pas avec des nombres : `\"a\" + 1` est une erreur, il faut `str(1)`). L’opérateur `*` **répète** une chaîne.",
+    "en": "A string cannot be modified: `s[0] = \"y\"` raises `TypeError`. To “change” a text you **create a new one** and store it in a variable. The `+` operator **concatenates** two strings (it does not mix them with numbers: `\"a\" + 1` is an error, you need `str(1)`). The `*` operator **repeats** a string."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "s = \"Yaoundé\"\n# s[0] = \"y\"     -> TypeError: 'str' object does not support item assignment\ns2 = \"y\" + s[1:]\nprint(s2, s)               # yaoundé Yaoundé  (s n'a pas changé)\nprint(\"Ya\" + \"ou\")         # Yaou\nprint(\"ha\" * 3)            # hahaha",
+   "code_en": "s = \"Yaoundé\"\n# s[0] = \"y\"     -> TypeError: 'str' object does not support item assignment\ns2 = \"y\" + s[1:]\nprint(s2, s)               # yaoundé Yaoundé  (s has not changed)\nprint(\"Ya\" + \"ou\")         # Yaou\nprint(\"ha\" * 3)            # hahaha",
+   "caption": {
+    "fr": "Fabriquer de nouvelles chaînes",
+    "en": "Making new strings"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Construire un long texte avec `+` dans une grande boucle recopie la chaîne à chaque tour. Pour de gros volumes, accumulez les morceaux dans une liste puis assemblez-les avec `join`.",
+    "en": "Building a long text with `+` in a big loop copies the string at every turn. For large volumes, collect the pieces in a list, then assemble them with `join`."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Méthodes courantes",
+    "en": "Common methods"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **méthode** est une fonction attachée à un objet et appelée avec un point : `texte.upper()`. Comme les chaînes sont immuables, **aucune méthode ne modifie la chaîne d’origine** : elle renvoie un résultat que l’on doit récupérer.",
+    "en": "A **method** is a function attached to an object and called with a dot: `text.upper()`. Because strings are immutable, **no method changes the original string**: it returns a result that you must catch."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "`upper()` et `lower()` : majuscules et minuscules.",
+     "en": "`upper()` and `lower()`: upper-case and lower-case."
+    },
+    {
+     "fr": "`strip()` : supprime les espaces (et sauts de ligne) au début et à la fin.",
+     "en": "`strip()`: removes spaces (and line breaks) at the start and the end."
+    },
+    {
+     "fr": "`replace(ancien, nouveau)` : remplace toutes les occurrences.",
+     "en": "`replace(old, new)`: replaces every occurrence."
+    },
+    {
+     "fr": "`find(sous)` : indice de la première occurrence, ou `-1` si absente (`index` lève `ValueError` à la place).",
+     "en": "`find(sub)`: index of the first occurrence, or `-1` if absent (`index` raises `ValueError` instead)."
+    },
+    {
+     "fr": "`count(sous)` : nombre d’occurrences sans chevauchement.",
+     "en": "`count(sub)`: number of non-overlapping occurrences."
+    },
+    {
+     "fr": "`startswith(p)` et `endswith(p)` : testent le début ou la fin.",
+     "en": "`startswith(p)` and `endswith(p)`: test the beginning or the end."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "t = \"  Bonjour Yaoundé  \"\nprint(t.upper())                              # (espaces) BONJOUR YAOUNDÉ\nprint(t.strip())                              # Bonjour Yaoundé\nprint(t.strip().replace(\"Yaoundé\", \"Douala\")) # Bonjour Douala\nu = \"banane\"\nprint(u.find(\"an\"), u.find(\"z\"))              # 1 -1\nprint(u.count(\"an\"))                          # 2\nprint(u.startswith(\"ba\"), u.endswith(\"ne\"))   # True True",
+   "code_en": "t = \"  Bonjour Yaoundé  \"\nprint(t.upper())                              # (spaces) BONJOUR YAOUNDÉ\nprint(t.strip())                              # Bonjour Yaoundé\nprint(t.strip().replace(\"Yaoundé\", \"Douala\")) # Bonjour Douala\nu = \"banane\"\nprint(u.find(\"an\"), u.find(\"z\"))              # 1 -1\nprint(u.count(\"an\"))                          # 2\nprint(u.startswith(\"ba\"), u.endswith(\"ne\"))   # True True",
+   "caption": {
+    "fr": "Nettoyer et chercher",
+    "en": "Cleaning and searching"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "split() et join()",
+    "en": "split() and join()"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "`split()` coupe une chaîne en une **liste de mots** ; sans argument il coupe sur toute suite d’espaces, avec un argument (`split(\",\")`) il coupe sur ce séparateur et conserve les champs vides. `join()` fait l’inverse : `séparateur.join(liste)` colle les éléments d’une liste de chaînes en insérant le séparateur entre eux. Le séparateur est la chaîne **sur laquelle** on appelle `join`.",
+    "en": "`split()` cuts a string into a **list of words**; with no argument it cuts on any run of spaces, with an argument (`split(\",\")`) it cuts on that separator and keeps empty fields. `join()` does the opposite: `separator.join(list)` glues the items of a list of strings together, inserting the separator between them. The separator is the string **on which** you call `join`."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  P[\"Phrase<br/>le campus de Ngoa-Ekelle\"] -->|\"split()\"| L[\"Liste de 4 mots<br/>le · campus · de · Ngoa-Ekelle\"]\n  L -->|\"join avec un tiret\"| Q[\"Nouvelle phrase<br/>le-campus-de-Ngoa-Ekelle\"]\n  L -->|\"len()\"| N[\"4 mots\"]",
+    "en": "flowchart LR\n  P[\"Sentence<br/>le campus de Ngoa-Ekelle\"] -->|\"split()\"| L[\"List of 4 words<br/>le · campus · de · Ngoa-Ekelle\"]\n  L -->|\"join with a hyphen\"| Q[\"New sentence<br/>le-campus-de-Ngoa-Ekelle\"]\n  L -->|\"len()\"| N[\"4 words\"]"
+   },
+   "caption": {
+    "fr": "Schéma de split puis join : phrase, liste de mots, phrase reconstruite",
+    "en": "Split then join: sentence, list of words, rebuilt sentence"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "sentence = \"le campus de Ngoa-Ekelle\"\nwords = sentence.split()\nprint(words)                         # ['le', 'campus', 'de', 'Ngoa-Ekelle']\nprint(\"-\".join(words))               # le-campus-de-Ngoa-Ekelle\nprint(\" \".join(words) == sentence)   # True\nprint(\"a,b,,c\".split(\",\"))           # ['a', 'b', '', 'c']",
+   "caption": {
+    "fr": "split et join",
+    "en": "split and join"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Formater du texte",
+    "en": "Formatting text"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **f-string** est une chaîne préfixée par `f` dont les accolades contiennent des expressions évaluées. Après le deux-points se place un **spécificateur** : `.2f` (deux décimales), `>5` (aligné à droite sur 5 caractères), `<5` (à gauche), `^5` (centré), `05d` (zéros à gauche), `,` (séparateur de milliers), `.1%` (pourcentage). La méthode `format()` fait la même chose avec des `{}` : c’est l’ancienne syntaxe, que vous rencontrerez dans le code existant.",
+    "en": "An **f-string** is a string prefixed with `f` whose braces contain expressions that are evaluated. After the colon comes a **format specifier**: `.2f` (two decimals), `>5` (right-aligned on 5 characters), `<5` (left), `^5` (centred), `05d` (leading zeros), `,` (thousands separator), `.1%` (percentage). The `format()` method does the same with `{}`: it is the older syntax, which you will meet in existing code."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "item, price, qty = \"Cahier\", 1250, 3\nprint(f\"{item} : {price * qty} FCFA\")          # Cahier : 3750 FCFA\nx, n = 3.14159, 42\nprint(f\"{x:.2f}\")                               # 3.14\nprint(f\"[{n:>5}] [{n:<5}] [{n:^5}]\")            # [   42] [42   ] [ 42  ]\nprint(f\"{n:05d}\", f\"{1234567:,}\", f\"{0.256:.1%}\")   # 00042 1,234,567 25.6%\nprint(\"{} : {} FCFA\".format(item, price))       # Cahier : 1250 FCFA\nprint(\"{1} {0}\".format(\"a\", \"b\"))               # b a",
+   "caption": {
+    "fr": "f-strings et format()",
+    "en": "f-strings and format()"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comparaison, ord() et UTF-8",
+    "en": "Comparison, ord() and UTF-8"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Python compare deux chaînes **lexicographiquement** : caractère par caractère, selon leur **point de code** Unicode. Les majuscules (A = 65) précèdent donc toutes les minuscules (a = 97), et les lettres accentuées viennent après `z`. `ord(c)` donne le point de code d’un caractère, `chr(n)` fait l’inverse.",
+    "en": "Python compares two strings **lexicographically**: character by character, by their Unicode **code point**. So upper-case letters (A = 65) come before all lower-case letters (a = 97), and accented letters come after `z`. `ord(c)` gives the code point of a character, `chr(n)` does the reverse."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Point de code et encodage",
+    "en": "Code point and encoding"
+   },
+   "text": {
+    "fr": "Le **point de code** est le numéro Unicode d’un caractère (`é` = U+00E9 = 233). L’**encodage** (ici UTF-8) transforme ce numéro en octets pour le stocker ou l’envoyer. Un caractère UTF-8 occupe de 1 à 4 octets.",
+    "en": "The **code point** is the Unicode number of a character (`é` = U+00E9 = 233). The **encoding** (here UTF-8) turns that number into bytes to store or send it. A UTF-8 character takes 1 to 4 bytes."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  C[\"Caractère<br/>é\"] -->|\"ord()\"| U[\"Point de code<br/>U+00E9 (233)\"]\n  U -->|\"encode UTF-8\"| B[\"Bits<br/>110 00011 · 10 101001\"]\n  B --> H[\"Octets en hexadécimal<br/>C3 A9 (2 octets)\"]\n  H -->|\"decode UTF-8\"| C",
+    "en": "flowchart LR\n  C[\"Character<br/>é\"] -->|\"ord()\"| U[\"Code point<br/>U+00E9 (233)\"]\n  U -->|\"encode UTF-8\"| B[\"Bits<br/>110 00011 · 10 101001\"]\n  B --> H[\"Bytes in hexadecimal<br/>C3 A9 (2 bytes)\"]\n  H -->|\"decode UTF-8\"| C"
+   },
+   "caption": {
+    "fr": "Du caractère au code Unicode puis aux octets UTF-8",
+    "en": "From character to Unicode code point to UTF-8 bytes"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "print(\"abc\" < \"abd\", \"Zebre\" < \"apple\", \"é\" > \"z\")   # True True True\nprint(ord(\"A\"), ord(\"a\"), ord(\"é\"), chr(66), chr(233))   # 65 97 233 B é\nprint(\"é\".encode(\"utf-8\"))                            # b'\\xc3\\xa9'\nprint(len(\"Yaoundé\"), len(\"Yaoundé\".encode(\"utf-8\"))) # 7 8\nprint(b\"\\xc3\\xa9\".decode(\"utf-8\"))                    # é\nprint(b\"\\xc3\\xa9\".decode(\"latin-1\"))                  # Ã©  (mauvais décodage)\nprint(sorted([\"été\", \"zèbre\", \"arbre\"]))              # ['arbre', 'zèbre', 'été']",
+   "code_en": "print(\"abc\" < \"abd\", \"Zebre\" < \"apple\", \"é\" > \"z\")   # True True True\nprint(ord(\"A\"), ord(\"a\"), ord(\"é\"), chr(66), chr(233))   # 65 97 233 B é\nprint(\"é\".encode(\"utf-8\"))                            # b'\\xc3\\xa9'\nprint(len(\"Yaoundé\"), len(\"Yaoundé\".encode(\"utf-8\"))) # 7 8\nprint(b\"\\xc3\\xa9\".decode(\"utf-8\"))                    # é\nprint(b\"\\xc3\\xa9\".decode(\"latin-1\"))                  # Ã©  (wrong decoding)\nprint(sorted([\"été\", \"zèbre\", \"arbre\"]))              # ['arbre', 'zèbre', 'été']",
+   "caption": {
+    "fr": "Comparaison, ord, chr et encodage",
+    "en": "Comparison, ord, chr and encoding"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une chaîne Python compte des **caractères** (7 pour « Yaoundé »), alors que son encodage compte des **octets** (8, car `é` en prend 2 ; `€` en prend 3). Un fichier lu avec le mauvais encodage affiche des symboles comme `Ã©` au lieu de `é`. Le dernier résultat montre aussi que le tri lexicographique ne respecte pas l’ordre alphabétique français : `é` se retrouve après `z`.",
+    "en": "A Python string counts **characters** (7 for “Yaoundé”), whereas its encoding counts **bytes** (8, because `é` takes 2; `€` takes 3). A file read with the wrong encoding shows symbols such as `Ã©` instead of `é`. The last result also shows that lexicographic sorting does not follow French alphabetical order: `é` ends up after `z`."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Expressions régulières avec re",
+    "en": "Regular expressions with re"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Quand `find` et `replace` ne suffisent plus (« trouver tous les numéros de téléphone »), on décrit un **motif**.",
+    "en": "When `find` and `replace` are no longer enough (“find all the phone numbers”), you describe a **pattern**."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Expression régulière",
+    "en": "Regular expression"
+   },
+   "text": {
+    "fr": "Chaîne qui décrit un ensemble de textes possibles. `\\d` est un chiffre, `\\w` une lettre, un chiffre ou `_`, `[...]` un ensemble de caractères, `+` « un ou plusieurs », `{8}` « exactement huit ».",
+    "en": "A string that describes a set of possible texts. `\\d` is a digit, `\\w` a letter, a digit or `_`, `[...]` a set of characters, `+` “one or more”, `{8}` “exactly eight”."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le module `re` offre trois outils de base : `re.search` renvoie la première correspondance (objet avec `.group()` et `.start()`) ou `None` ; `re.findall` renvoie la liste de toutes les correspondances ; `re.sub` les remplace. Écrivez le motif en chaîne **brute** `r\"...\"` pour que `\\d` ne soit pas interprété comme un échappement.",
+    "en": "The `re` module offers three basic tools: `re.search` returns the first match (an object with `.group()` and `.start()`) or `None`; `re.findall` returns the list of all matches; `re.sub` replaces them. Write the pattern as a **raw** string `r\"...\"` so that `\\d` is not read as an escape."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import re\ntext = \"Contact: awa@uy1.cm, paul@mail.com, tel 677123456 / 699000111\"\nm = re.search(r\"6\\d{8}\", text)\nprint(m.group(), m.start())                  # 677123456 40\nprint(re.findall(r\"6\\d{8}\", text))           # ['677123456', '699000111']\nprint(re.findall(r\"[\\w.]+@[\\w.]+\", text))    # ['awa@uy1.cm', 'paul@mail.com']\nprint(re.sub(r\"6\\d{8}\", \"XXXXXXXXX\", text))\n# Contact: awa@uy1.cm, paul@mail.com, tel XXXXXXXXX / XXXXXXXXX\nprint(re.search(r\"zzz\", text))               # None",
+   "caption": {
+    "fr": "search, findall et sub",
+    "en": "search, findall and sub"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le motif `6\\d{8}` (un 6 suivi de huit chiffres) convient à des numéros mobiles à neuf chiffres comme ceux utilisés au Cameroun, mais il ne valide rien : il repère seulement une forme. Testez toujours `search` contre `None` avant d’appeler `.group()`.",
+    "en": "The pattern `6\\d{8}` (a 6 followed by eight digits) suits nine-digit mobile numbers like those used in Cameroon, but it validates nothing: it only spots a shape. Always test `search` against `None` before calling `.group()`."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Algorithmes sur chaînes",
+    "en": "String algorithms"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Trois classiques combinent boucles, tranches et méthodes. Un **palindrome** se lit pareil dans les deux sens : on garde les lettres et chiffres en minuscules, puis on compare à l’inverse. Pour compter les **voyelles** sans se soucier des accents, on retire d’abord les accents avec `unicodedata`. Deux mots sont **anagrammes** s’ils ont les mêmes lettres : on compare leurs lettres triées.",
+    "en": "Three classics combine loops, slices and methods. A **palindrome** reads the same both ways: keep the letters and digits in lower case, then compare with the reverse. To count **vowels** regardless of accents, first remove the accents with `unicodedata`. Two words are **anagrams** if they have the same letters: compare their sorted letters."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "python",
+   "code": "import unicodedata\n\ndef strip_accents(s):\n    return \"\".join(c for c in unicodedata.normalize(\"NFD\", s)\n                   if unicodedata.category(c) != \"Mn\")\n\ndef is_palindrome(word):\n    w = \"\".join(c.lower() for c in word if c.isalnum())\n    return w == w[::-1]\n\ndef count_vowels(s):\n    return sum(1 for c in strip_accents(s).lower() if c in \"aeiou\")\n\ndef are_anagrams(a, b):\n    return sorted(strip_accents(a).lower()) == sorted(strip_accents(b).lower())\n\nprint(is_palindrome(\"kayak\"), is_palindrome(\"Esope reste ici et se repose\"))  # True True\nprint(is_palindrome(\"Yaoundé\"))                    # False\nprint(count_vowels(\"Yaoundé\"))                     # 4\nprint(are_anagrams(\"niche\", \"chien\"))              # True",
+   "caption": {
+    "fr": "Palindrome, voyelles, anagrammes",
+    "en": "Palindrome, vowels, anagrams"
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Normaliser un nom saisi et fabriquer un identifiant",
+    "en": "Normalising a typed name and building a login"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un formulaire d’inscription reçoit `\"  aWa   nGono  \"`. On veut un nom propre et un identifiant de connexion.",
+      "en": "A registration form receives `\"  aWa   nGono  \"`. We want a proper name and a login identifier."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "raw = \"  aWa   nGono  \"\nwords = raw.split()                       # ['aWa', 'nGono']  (espaces superflus éliminés)\nname = \" \".join(w.capitalize() for w in words)\nlogin = \".\".join(raw.lower().split())\nprint(name)                               # Awa Ngono\nprint(login)                              # awa.ngono",
+     "code_en": "raw = \"  aWa   nGono  \"\nwords = raw.split()                       # ['aWa', 'nGono']  (extra spaces removed)\nname = \" \".join(w.capitalize() for w in words)\nlogin = \".\".join(raw.lower().split())\nprint(name)                               # Awa Ngono\nprint(login)                              # awa.ngono"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "`split()` sans argument supprime d’un coup les espaces en trop ; `capitalize()` met la première lettre en majuscule et le reste en minuscules ; `join` reconstitue le texte.",
+      "en": "`split()` with no argument removes the extra spaces in one go; `capitalize()` upper-cases the first letter and lower-cases the rest; `join` rebuilds the text."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Lire un SMS de transfert d’argent",
+    "en": "Reading a money-transfer SMS"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un SMS contient : `Recu 15000 FCFA de 677123456. Frais 150 FCFA.` On veut l’expéditeur et le total des montants.",
+      "en": "An SMS says: `Received 15000 FCFA from 677123456. Fee 150 FCFA.` We want the sender and the total of the amounts."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import re\nsms = \"Recu 15000 FCFA de 677123456. Frais 150 FCFA.\"\nsender = re.search(r\"6\\d{8}\", sms).group()\namounts = re.findall(r\"(\\d+) FCFA\", sms)\nprint(sender)                              # 677123456\nprint(amounts)                             # ['15000', '150']\nprint(sum(int(a) for a in amounts))        # 15150",
+     "code_en": "import re\nsms = \"Received 15000 FCFA from 677123456. Fee 150 FCFA.\"\nsender = re.search(r\"6\\d{8}\", sms).group()\namounts = re.findall(r\"(\\d+) FCFA\", sms)\nprint(sender)                              # 677123456\nprint(amounts)                             # ['15000', '150']\nprint(sum(int(a) for a in amounts))        # 15150"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Quand le motif contient des parenthèses, `findall` ne renvoie que ce qu’elles capturent : ici les chiffres seuls. Les montants sont des **chaînes** : il faut les convertir avec `int` avant de les additionner.",
+      "en": "When the pattern contains parentheses, `findall` returns only what they capture: here the digits alone. The amounts are **strings**: convert them with `int` before adding them."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Avec `s = \"Université\"`, donnez les trois premières lettres, les quatre dernières, la chaîne inversée et la longueur. Donnez aussi `s[3:6]`.",
+    "en": "With `s = \"Université\"`, give the first three letters, the last four, the reversed string and the length. Also give `s[3:6]`."
+   },
+   "hints": [
+    {
+     "fr": "Pensez à `s[:3]`, `s[-4:]` et `s[::-1]`. Numérotez les lettres à partir de 0.",
+     "en": "Think of `s[:3]`, `s[-4:]` and `s[::-1]`. Number the letters from 0."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "s = \"Université\"\nprint(s[:3])     # Uni\nprint(s[-4:])    # sité\nprint(s[::-1])   # étisrevinU\nprint(len(s))    # 10\nprint(s[3:6])    # ver  (indices 3, 4 et 5)",
+     "code_en": "s = \"Université\"\nprint(s[:3])     # Uni\nprint(s[-4:])    # sité\nprint(s[::-1])   # étisrevinU\nprint(len(s))    # 10\nprint(s[3:6])    # ver  (indices 3, 4 and 5)"
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Affichez ce tableau avec des f-strings : le nom aligné à gauche sur 12 caractères, le prix aligné à droite sur 7, suivi de « FCFA ». Articles : Cahier 1250, Stylo 300, Calculatrice 8500.",
+    "en": "Print this table with f-strings: the name left-aligned on 12 characters, the price right-aligned on 7, followed by “FCFA”. Items: Cahier 1250, Stylo 300, Calculatrice 8500."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez `{nom:<12}` et `{prix:>7}` dans une boucle sur une liste de couples.",
+     "en": "Use `{item:<12}` and `{price:>7}` in a loop over a list of pairs."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "for item, price in [(\"Cahier\", 1250), (\"Stylo\", 300), (\"Calculatrice\", 8500)]:\n    print(f\"{item:<12}{price:>7} FCFA\")\n# Cahier         1250 FCFA\n# Stylo           300 FCFA\n# Calculatrice   8500 FCFA"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Les largeurs fixes alignent les colonnes quelle que soit la longueur des valeurs.",
+      "en": "Fixed widths line up the columns whatever the length of the values."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Transformez `\"  yaoundé   douala bafoussam \"` en `\"Yaoundé-Douala-Bafoussam\"` en une seule expression.",
+    "en": "Turn `\"  yaoundé   douala bafoussam \"` into `\"Yaoundé-Douala-Bafoussam\"` in a single expression."
+   },
+   "hints": [
+    {
+     "fr": "`split()` sans argument nettoie les espaces ; `capitalize()` s’applique à chaque mot ; `join` assemble avec un tiret.",
+     "en": "`split()` with no argument cleans the spaces; `capitalize()` applies to each word; `join` assembles with a hyphen."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "s = \"  yaoundé   douala bafoussam \"\nprint(\"-\".join(w.capitalize() for w in s.split()))   # Yaoundé-Douala-Bafoussam"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "`s.split()` donne `['yaoundé', 'douala', 'bafoussam']`, puis chaque mot reçoit sa majuscule et `\"-\".join(...)` les colle.",
+      "en": "`s.split()` gives `['yaoundé', 'douala', 'bafoussam']`, then each word gets its capital letter and `\"-\".join(...)` glues them together."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Écrivez `caesar(texte, k)` qui décale chaque lettre minuscule de `k` rangs dans l’alphabet (avec retour à `a` après `z`) et laisse les autres caractères intacts. Que donne `caesar(\"bonjour\", 3)` ? Comment déchiffrer ?",
+    "en": "Write `caesar(text, k)` that shifts each lower-case letter by `k` places in the alphabet (wrapping to `a` after `z`) and leaves other characters untouched. What does `caesar(\"bonjour\", 3)` give? How do you decrypt?"
+   },
+   "hints": [
+    {
+     "fr": "`ord(c) - ord(\"a\")` donne le rang de 0 à 25 ; l’opérateur `% 26` assure le retour au début.",
+     "en": "`ord(c) - ord(\"a\")` gives the rank from 0 to 25; the `% 26` operator wraps around to the start."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "def caesar(text, k):\n    out = \"\"\n    for ch in text:\n        if \"a\" <= ch <= \"z\":\n            out += chr((ord(ch) - ord(\"a\") + k) % 26 + ord(\"a\"))\n        else:\n            out += ch\n    return out\n\nprint(caesar(\"bonjour\", 3))    # erqmrxu\nprint(caesar(\"erqmrxu\", -3))   # bonjour  (décalage opposé)\nprint(caesar(\"xyz\", 3))        # abc  (retour au début de l'alphabet)",
+     "code_en": "def caesar(text, k):\n    out = \"\"\n    for ch in text:\n        if \"a\" <= ch <= \"z\":\n            out += chr((ord(ch) - ord(\"a\") + k) % 26 + ord(\"a\"))\n        else:\n            out += ch\n    return out\n\nprint(caesar(\"bonjour\", 3))    # erqmrxu\nprint(caesar(\"erqmrxu\", -3))   # bonjour  (opposite shift)\nprint(caesar(\"xyz\", 3))        # abc  (wraps around to the start of the alphabet)"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Pour déchiffrer, on applique le décalage opposé `-k`. Le test `\"a\" <= ch <= \"z\"` exclut les accents et la ponctuation, qui passent tels quels.",
+      "en": "To decrypt, apply the opposite shift `-k`. The test `\"a\" <= ch <= \"z\"` excludes accents and punctuation, which pass through unchanged."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Écrivez `are_anagrams(a, b)` qui ignore la casse, les espaces et les accents : `\"École\"` et `\"cloée\"` sont anagrammes, `\"abc\"` et `\"abd\"` ne le sont pas. Expliquez pourquoi comparer `a.lower()` et `b.lower()` triés ne suffit pas.",
+    "en": "Write `are_anagrams(a, b)` that ignores case, spaces and accents: `\"École\"` and `\"cloée\"` are anagrams, `\"abc\"` and `\"abd\"` are not. Explain why comparing the sorted `a.lower()` and `b.lower()` is not enough."
+   },
+   "hints": [
+    {
+     "fr": "Retirez les accents avec `unicodedata.normalize(\"NFD\", ...)`, ne gardez que les lettres avec `isalpha()`, puis comparez les listes triées.",
+     "en": "Remove accents with `unicodedata.normalize(\"NFD\", ...)`, keep only letters with `isalpha()`, then compare the sorted lists."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "python",
+     "code": "import unicodedata\n\ndef strip_accents(s):\n    return \"\".join(c for c in unicodedata.normalize(\"NFD\", s)\n                   if unicodedata.category(c) != \"Mn\")\n\ndef are_anagrams(a, b):\n    def letters(x):\n        return sorted(c for c in strip_accents(x).lower() if c.isalpha())\n    return letters(a) == letters(b)\n\nprint(are_anagrams(\"École\", \"cloée\"))   # True\nprint(are_anagrams(\"abc\", \"abd\"))       # False"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Sans normalisation, `é` (233) et `e` (101) sont deux caractères différents : « École » et « cloee » ne seraient pas reconnus. Sans filtre `isalpha()`, les espaces seraient comptés comme des lettres. Le tri donne une **forme canonique** : deux mots sont anagrammes si et seulement si leurs lettres triées sont identiques.",
+      "en": "Without normalisation, `é` (233) and `e` (101) are two different characters: “École” and “cloee” would not be recognised. Without the `isalpha()` filter, spaces would be counted as letters. Sorting gives a **canonical form**: two words are anagrams if and only if their sorted letters are identical."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une chaîne est une séquence immuable de caractères Unicode ; `len()` en donne la longueur, les échappements `\\n` et `\\t` comptent pour un caractère.",
+     "en": "A string is an immutable sequence of Unicode characters; `len()` gives its length, and the escapes `\\n` and `\\t` count as one character."
+    },
+    {
+     "fr": "Les indices vont de 0 à len−1 (ou de −1 à −len depuis la fin) ; `s[début:fin:pas]` exclut la fin et `s[::-1]` inverse.",
+     "en": "Indices run from 0 to len−1 (or from −1 to −len from the end); `s[start:stop:step]` excludes the stop and `s[::-1]` reverses."
+    },
+    {
+     "fr": "Une chaîne ne se modifie pas : les méthodes renvoient une nouvelle chaîne à récupérer.",
+     "en": "A string is never modified: methods return a new string that you must catch."
+    },
+    {
+     "fr": "`strip`, `upper`, `lower`, `replace`, `find`, `count`, `startswith`, `endswith` couvrent l’essentiel du nettoyage de texte.",
+     "en": "`strip`, `upper`, `lower`, `replace`, `find`, `count`, `startswith`, `endswith` cover most text cleaning."
+    },
+    {
+     "fr": "`split()` donne une liste de mots, `séparateur.join(liste)` la recolle.",
+     "en": "`split()` gives a list of words, `separator.join(list)` glues it back."
+    },
+    {
+     "fr": "Les f-strings (`{x:.2f}`, `{n:>5}`) formatent proprement ; `format()` est l’ancienne forme équivalente.",
+     "en": "f-strings (`{x:.2f}`, `{n:>5}`) format cleanly; `format()` is the equivalent older form."
+    },
+    {
+     "fr": "La comparaison suit les points de code (`ord`, `chr`) ; UTF-8 code un caractère sur 1 à 4 octets, d’où `len(s)` différent de la taille en octets.",
+     "en": "Comparison follows code points (`ord`, `chr`); UTF-8 encodes a character on 1 to 4 bytes, hence `len(s)` can differ from the size in bytes."
+    },
+    {
+     "fr": "`re.search`, `re.findall` et `re.sub` cherchent et remplacent des motifs ; utilisez des chaînes brutes `r\"...\"`.",
+     "en": "`re.search`, `re.findall` and `re.sub` find and replace patterns; use raw strings `r\"...\"`."
+    }
+   ]
+  }
+ ]
+}
