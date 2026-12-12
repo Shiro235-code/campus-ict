@@ -36,6 +36,10 @@
     "ict203eng-01": {
       "points": {
         "fr": [
+          "Classes grammaticales fondamentales : nom (commun/propre, dénombrable/indénombrable), pronom, adjectif, verbe, adverbe, préposition et conjonction",
+          "Construction de la phrase anglaise : sujet, verbe, complément ; ordre des mots et place de l’adjectif",
+          "Articles a, an, the et absence d’article ; pronoms sujets, compléments et adjectifs possessifs",
+          "Verbes be et have au présent, formes affirmatives, négatives et interrogatives",
           "Saluer et prendre congé : formules formelles et informelles en anglais et en français",
           "Se présenter : nom, âge, origine, ville, langues parlées (I am from… / Je viens de…)",
           "Verbe être et verbe avoir au présent : be / have et être / avoir",
@@ -46,6 +50,10 @@
           "Écouter une présentation et en noter les informations clés"
         ],
         "en": [
+          "Basic parts of speech: nouns (common/proper, countable/uncountable), pronouns, adjectives, verbs, adverbs, prepositions and conjunctions",
+          "English sentence structure: subject, verb, object; word order and adjective position",
+          "Articles a, an, the and zero article; subject/object pronouns and possessive adjectives",
+          "Present forms of be and have, affirmative, negative and question forms",
           "Greeting and saying goodbye: formal and informal phrases in English and French",
           "Introducing yourself: name, age, origin, town, languages spoken (I am from… / Je viens de…)",
           "The verbs be and have in the present tense: be / have and être / avoir",
@@ -147,7 +155,8 @@
           "Présent simple pour les faits généraux et présent continu pour une action en cours",
           "Parler de l'accès à Internet et de la fracture numérique au Cameroun",
           "Lire un court article sur un thème réseau et en dégager l'idée principale",
-          "Vocabulaire des réseaux sociaux et du courrier électronique"
+          "Vocabulaire des réseaux sociaux et du courrier électronique",
+          "Étude de texte technique : skimming, scanning, idée principale, détails, connecteurs et pronoms de reprise"
         ],
         "en": [
           "Vocabulary: network / réseau, router / routeur, server / serveur, bandwidth / débit, Wi-Fi",
@@ -157,7 +166,8 @@
           "Present simple for general facts and present continuous for ongoing actions",
           "Talking about Internet access and the digital divide in Cameroon",
           "Reading a short article on a networking topic and finding the main idea",
-          "Vocabulary of social media and email"
+          "Vocabulary of social media and email",
+          "Technical text study: skimming, scanning, main idea, supporting details, connectors and reference pronouns"
         ]
       },
       "diagrams": {
@@ -183,7 +193,8 @@
           "Parler d'un bug : cause, symptôme et correction (fix, debug / corriger, déboguer)",
           "Passé simple et present perfect pour raconter un projet : I have built… / J'ai développé…",
           "Lire une documentation technique et un commentaire de code",
-          "Vocabulaire du cycle de développement : requirements, design, testing, deployment"
+          "Vocabulaire du cycle de développement : requirements, design, testing, deployment",
+          "Rédaction académique : paragraphe, phrase directrice, essay, introduction, thèse, arguments, exemples et conclusion"
         ],
         "en": [
           "Vocabulary: program / programme, code, variable, loop / boucle, function / fonction, bug",
@@ -193,7 +204,8 @@
           "Talking about a bug: cause, symptom and fix (fix, debug / corriger, déboguer)",
           "Past simple and present perfect to tell a project story: I have built… / J'ai développé…",
           "Reading technical documentation and code comments",
-          "Development-cycle vocabulary: requirements, design, testing, deployment"
+          "Development-cycle vocabulary: requirements, design, testing, deployment",
+          "Academic writing: paragraph, topic sentence, essay, introduction, thesis, arguments, examples and conclusion"
         ]
       },
       "diagrams": {
