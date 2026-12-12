@@ -1,0 +1,630 @@
+{
+ "objectives": [
+  {
+   "fr": "Construire une décision avec if, if-else et une chaîne if-else if",
+   "en": "Build decisions with if, if-else and chained if-else if statements"
+  },
+  {
+   "fr": "Combiner des conditions avec &&, || et ! en tenant compte de leur évaluation",
+   "en": "Combine conditions with &&, || and ! while understanding their evaluation"
+  },
+  {
+   "fr": "Simplifier une affectation conditionnelle avec l’opérateur ternaire",
+   "en": "Simplify a conditional assignment with the ternary operator"
+  },
+  {
+   "fr": "Utiliser switch classique avec break et default, puis une expression switch moderne",
+   "en": "Use the classic switch statement with break and default, then a modern switch expression"
+  },
+  {
+   "fr": "Comparer correctement des objets String avec equals et gérer les valeurs null",
+   "en": "Compare String objects correctly with equals and handle null values"
+  },
+  {
+   "fr": "Repérer les erreurs d’affectation, d’accolades et de else pendant",
+   "en": "Identify assignment, brace and dangling-else mistakes"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Décider selon une condition",
+    "en": "Making decisions with a condition"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un programme ne suit pas toujours une suite d’instructions identique. Il doit parfois choisir une action selon une situation : autoriser un étudiant à composer, appliquer une réduction ou afficher un message selon une note. Une **condition** est une expression booléenne dont le résultat est true ou false. Une **structure conditionnelle** exécute un bloc seulement lorsque la condition attendue est satisfaite.",
+    "en": "A program does not always execute the same sequence of instructions. It sometimes has to choose an action according to a situation: allow a student to sit an exam, apply a discount or display a message based on a mark. A **condition** is a Boolean expression whose result is true or false. A **conditional statement** executes a block only when the expected condition is satisfied."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Condition",
+    "en": "Condition"
+   },
+   "text": {
+    "fr": "Expression évaluée en une valeur booléenne : true (vrai) ou false (faux). En Java, une condition de if doit être de type boolean ; un entier ne peut pas être utilisé directement comme en C.",
+    "en": "An expression evaluated to a Boolean value: true or false. In Java, an if condition must have type boolean; an integer cannot be used directly as it can in C."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les opérateurs de comparaison vus au chapitre précédent produisent un booléen : <, >, <=, >=, == et !=. Les blocs sont délimités par des accolades. Même lorsqu’un bloc ne contient qu’une instruction, conserver les accolades rend le code plus lisible et évite des erreurs lors d’une modification.",
+    "en": "The comparison operators introduced in the previous chapter produce Boolean values: <, >, <=, >=, == and !=. Blocks are delimited by braces. Even when a block contains only one statement, keeping the braces makes the code clearer and prevents mistakes when the program is later modified."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int age = 19;\nif (age >= 18) {\n    System.out.println(\"Accès autorisé\");\n}",
+   "code_en": "int age = 19;\nif (age >= 18) {\n    System.out.println(\"Access granted\");\n}",
+   "caption": {
+    "fr": "Une décision simple",
+    "en": "A simple decision"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "if, if-else et choix multiples",
+    "en": "if, if-else and multiple choices"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La forme if exécute son bloc si la condition est vraie. La forme if-else prévoit une autre branche lorsque la condition est fausse. Pour plusieurs possibilités exclusives, enchaînez if, else if puis éventuellement else. Java teste les conditions dans l’ordre et exécute uniquement le premier bloc dont la condition est vraie ; les suivantes sont ignorées.",
+    "en": "The if form executes its block when the condition is true. The if-else form provides an alternative branch when the condition is false. For several exclusive possibilities, chain if, else if and optionally else. Java tests conditions in order and executes only the first block whose condition is true; the remaining conditions are skipped."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int note = 14;\nif (note >= 16) {\n    System.out.println(\"Très bien\");\n} else if (note >= 14) {\n    System.out.println(\"Bien\");\n} else if (note >= 10) {\n    System.out.println(\"Admis\");\n} else {\n    System.out.println(\"À reprendre\");\n}",
+   "code_en": "int mark = 14;\nif (mark >= 16) {\n    System.out.println(\"Excellent\");\n} else if (mark >= 14) {\n    System.out.println(\"Good\");\n} else if (mark >= 10) {\n    System.out.println(\"Pass\");\n} else {\n    System.out.println(\"Resit required\");\n}",
+   "caption": {
+    "fr": "Trois branches selon une note",
+    "en": "Three branches based on a mark"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TD\n  A[\"Lire la note\"] --> B{\"Note >= 16 ?\"}\n  B -->|\"Oui\"| C[\"Très bien\"]\n  B -->|\"Non\"| D{\"Note >= 14 ?\"}\n  D -->|\"Oui\"| E[\"Bien\"]\n  D -->|\"Non\"| F{\"Note >= 10 ?\"}\n  F -->|\"Oui\"| G[\"Admis\"]\n  F -->|\"Non\"| H[\"À reprendre\"]",
+    "en": "flowchart TD\n  A[\"Read the mark\"] --> B{\"Mark >= 16 ?\"}\n  B -->|\"Yes\"| C[\"Excellent\"]\n  B -->|\"No\"| D{\"Mark >= 14 ?\"}\n  D -->|\"Yes\"| E[\"Good\"]\n  D -->|\"No\"| F{\"Mark >= 10 ?\"}\n  F -->|\"Yes\"| G[\"Pass\"]\n  F -->|\"No\"| H[\"Resit required\"]"
+   },
+   "caption": {
+    "fr": "Décision en chaîne if-else if",
+    "en": "Chained if-else if decision"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’ordre des tests est important. Si vous testez note >= 10 avant note >= 16, une note de 18 sera déjà classée « Admis » et les branches suivantes ne seront jamais atteintes. Placez généralement les conditions les plus spécifiques ou les seuils les plus élevés en premier.",
+    "en": "The order of tests matters. If you test mark >= 10 before mark >= 16, a mark of 18 will already be classified as Pass and the later branches will never be reached. Usually place the most specific conditions or the highest thresholds first."
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Un else appartient au if non encore associé le plus proche. Indentez soigneusement et utilisez des accolades pour rendre l’association explicite : l’indentation seule ne définit pas la structure du programme Java.",
+    "en": "An else belongs to the closest if that has not already been paired with an else. Indent carefully and use braces to make the association explicit: indentation alone does not define Java program structure."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Conditions composées : &&, || et !",
+    "en": "Compound conditions: &&, || and !"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **condition composée** combine plusieurs expressions booléennes. L’opérateur && (ET logique) est vrai seulement si ses deux opérandes sont vrais. L’opérateur || (OU logique) est vrai si au moins un opérande est vrai. L’opérateur ! (NON logique) inverse la valeur booléenne.",
+    "en": "A **compound condition** combines several Boolean expressions. The && (logical AND) operator is true only when both operands are true. The || (logical OR) operator is true when at least one operand is true. The ! (logical NOT) operator reverses a Boolean value."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Évaluation à court-circuit",
+    "en": "Short-circuit evaluation"
+   },
+   "text": {
+    "fr": "Avec &&, Java n’évalue pas le second opérande si le premier est false. Avec ||, Java ne l’évalue pas si le premier est true. Cette évaluation à court-circuit évite parfois un calcul inutile et protège contre certains accès invalides.",
+    "en": "With &&, Java does not evaluate the second operand if the first is false. With ||, it does not evaluate the second operand if the first is true. This short-circuit evaluation can avoid unnecessary computation and protect against some invalid accesses."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int age = 22;\nboolean inscrit = true;\nif (age >= 18 && inscrit) {\n    System.out.println(\"Étudiant autorisé\");\n}\nif (age < 18 || !inscrit) {\n    System.out.println(\"Accès refusé\");\n}\nString nom = null;\nif (nom != null && nom.equals(\"Amina\")) {\n    System.out.println(\"Bienvenue\");\n}",
+   "code_en": "int age = 22;\nboolean enrolled = true;\nif (age >= 18 && enrolled) {\n    System.out.println(\"Student allowed\");\n}\nif (age < 18 || !enrolled) {\n    System.out.println(\"Access denied\");\n}\nString name = null;\nif (name != null && name.equals(\"Amina\")) {\n    System.out.println(\"Welcome\");\n}",
+   "caption": {
+    "fr": "Conditions combinées",
+    "en": "Combined conditions"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Dans le dernier test, && garantit que nom.equals(...) ne sera appelé que si nom n’est pas null. Sans cette protection, l’appel d’une méthode sur null déclencherait une NullPointerException. Utilisez des parenthèses lorsque plusieurs opérateurs sont combinés pour rendre votre intention évidente.",
+    "en": "In the last test, && guarantees that name.equals(...) is called only if name is not null. Without this protection, calling a method on null would trigger a NullPointerException. Use parentheses when combining several operators to make your intention clear."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Table de vérité",
+    "en": "Truth table"
+   },
+   "text": {
+    "fr": "Table indiquant le résultat d’un opérateur logique pour toutes les combinaisons de valeurs booléennes. Pour A et B : A && B n’est vrai que pour vrai/vrai ; A || B est faux uniquement pour faux/faux.",
+    "en": "A table showing the result of an operator for every combination of Boolean values. For A and B: A && B is true only for true/true; A || B is false only for false/false."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "L’opérateur ternaire",
+    "en": "The ternary operator"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’opérateur **ternaire** est une expression compacte qui choisit entre deux valeurs. Sa syntaxe est condition ? valeurSiVrai : valeurSiFaux. Il possède trois opérandes et produit une valeur ; il peut donc être utilisé dans une affectation ou dans un appel de méthode. Préférez if-else lorsque les branches contiennent plusieurs instructions ou deviennent difficiles à lire.",
+    "en": "The **ternary operator** is a compact expression that chooses between two values. Its syntax is condition ? valueIfTrue : valueIfFalse. It has three operands and produces a value; it can therefore be used in an assignment or a method call. Prefer if-else when branches contain several statements or become difficult to read."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int note = 12;\nString resultat = (note >= 10) ? \"Admis\" : \"Échec\";\nSystem.out.println(resultat);\nint a = 4;\nint b = 7;\nint minimum = (a < b) ? a : b;",
+   "code_en": "int mark = 12;\nString result = (mark >= 10) ? \"Pass\" : \"Fail\";\nSystem.out.println(result);\nint minimum = (a < b) ? a : b;",
+   "caption": {
+    "fr": "Choisir une valeur",
+    "en": "Choosing a value"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Le ternaire ne remplace pas toutes les structures conditionnelles. Évitez d’imbriquer plusieurs ternaires : une chaîne if-else if est souvent plus claire.",
+    "en": "The ternary operator does not replace every conditional statement. Avoid nesting several ternary expressions: an if-else if chain is often clearer."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "L’instruction switch classique",
+    "en": "The classic switch statement"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "switch sélectionne une branche selon la valeur d’une expression compatible avec les types autorisés, notamment byte, short, char, int, leurs wrappers, enum et String. Chaque case désigne une valeur possible. Le bloc default est facultatif et joue le rôle du cas de repli lorsqu’aucune valeur ne correspond.",
+    "en": "switch selects a branch based on the value of an expression compatible with the permitted types, including byte, short, char, int, their wrappers, enum and String. Each case identifies a possible value. The default block is optional and acts as a fallback when no value matches."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Chute de cas (fall-through)",
+    "en": "Fall-through"
+   },
+   "text": {
+    "fr": "Dans un switch classique, si une branche se termine sans break, l’exécution continue dans les instructions des cases suivants, même si leur valeur ne correspond pas. Ce comportement est appelé fall-through. Il peut être volontaire, mais il est souvent une source de bugs.",
+    "en": "In a classic switch, if a branch ends without break, execution continues into the statements of following cases, even if their values do not match. This behaviour is called fall-through. It can be intentional, but it is often a source of bugs."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int jour = 2;\nswitch (jour) {\n    case 1:\n        System.out.println(\"Lundi\");\n        break;\n    case 2:\n        System.out.println(\"Mardi\");\n        break;\n    case 3:\n        System.out.println(\"Mercredi\");\n        break;\n    default:\n        System.out.println(\"Jour inconnu\");\n}",
+   "code_en": "int day = 2;\nswitch (day) {\n    case 1:\n        System.out.println(\"Monday\");\n        break;\n    case 2:\n        System.out.println(\"Tuesday\");\n        break;\n    case 3:\n        System.out.println(\"Wednesday\");\n        break;\n    default:\n        System.out.println(\"Unknown day\");\n}",
+   "caption": {
+    "fr": "Switch classique avec break",
+    "en": "Classic switch with break"
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart TD\n  A[\"Évaluer jour\"] --> B{\"Un case correspond ?\"}\n  B -->|\"case 1\"| C[\"Exécuter le bloc 1\"]\n  B -->|\"case 2\"| D[\"Exécuter le bloc 2\"]\n  B -->|\"Aucun\"| E[\"Exécuter default\"]\n  C --> F[\"break : sortir du switch\"]\n  D --> F\n  E --> G[\"Fin du switch\"]\n  F --> G",
+    "en": "flowchart TD\n  A[\"Evaluate day\"] --> B{\"Does a case match?\"}\n  B -->|\"case 1\"| C[\"Execute block 1\"]\n  B -->|\"case 2\"| D[\"Execute block 2\"]\n  B -->|\"No match\"| E[\"Execute default\"]\n  C --> F[\"break: leave the switch\"]\n  D --> F\n  E --> G[\"End of switch\"]\n  F --> G"
+   },
+   "caption": {
+    "fr": "Parcours d’un switch classique",
+    "en": "Traversing a classic switch"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le break termine le switch et passe à l’instruction qui suit. Sans break, le programme peut traverser les cases suivantes. Plusieurs étiquettes case peuvent partager le même bloc, par exemple case 6, case 7, case 8 pour regrouper des jours ouvrables.",
+    "en": "break terminates the switch and moves to the following statement. Without break, the program may continue through subsequent cases. Several case labels can share the same block, for example case 6, case 7 and case 8 to group working days."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Expression switch moderne",
+    "en": "Modern switch expression"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Depuis Java 14, une expression switch peut renvoyer directement une valeur. La forme avec flèche -> n’entraîne pas de fall-through : une branche sélectionnée ne continue pas dans la suivante. Une expression doit couvrir les possibilités ; default permet de traiter les valeurs restantes. Cette syntaxe réduit les oublis de break et rend les affectations plus lisibles.",
+    "en": "Since Java 14, a switch expression can directly return a value. The arrow form -> does not cause fall-through: a selected branch does not continue into the next one. An expression must cover the possibilities; default handles the remaining values. This syntax reduces missing-break mistakes and makes assignments easier to read."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int code = 2;\nString statut = switch (code) {\n    case 1 -> \"En attente\";\n    case 2 -> \"Validé\";\n    case 3 -> \"Refusé\";\n    default -> \"Code inconnu\";\n};\nSystem.out.println(statut);",
+   "code_en": "int code = 2;\nString status = switch (code) {\n    case 1 -> \"Pending\";\n    case 2 -> \"Approved\";\n    case 3 -> \"Rejected\";\n    default -> \"Unknown code\";\n};\nSystem.out.println(status);",
+   "caption": {
+    "fr": "Expression switch (Java 14 ou plus récent)",
+    "en": "Switch expression (Java 14 or later)"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour une branche composée de plusieurs instructions, utilisez un bloc entre accolades et yield pour fournir la valeur de l’expression. Ne confondez pas yield, qui renvoie une valeur depuis une branche d’expression switch, avec break du switch classique.",
+    "en": "For a branch containing several statements, use a block in braces and yield to provide the expression value. Do not confuse yield, which returns a value from a switch-expression branch, with break in a classic switch statement."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "int code = 2;\nString statut = switch (code) {\n    case 1 -> \"En attente\";\n    case 2 -> {\n        System.out.println(\"Vérification terminée\");\n        yield \"Validé\";\n    }\n    default -> \"Inconnu\";\n};",
+   "code_en": "int code = 2;\nString status = switch (code) {\n    case 1 -> \"Pending\";\n    case 2 -> {\n        System.out.println(\"Verification complete\");\n        yield \"Approved\";\n    }\n    default -> \"Unknown\";\n};",
+   "caption": {
+    "fr": "Branche avec plusieurs instructions",
+    "en": "A branch with several statements"
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Comparer les chaînes et éviter les erreurs",
+    "en": "Comparing strings and avoiding mistakes"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "String est un type référence. L’opérateur == compare les références, c’est-à-dire si deux variables désignent le même objet. La méthode equals compare le contenu textuel. Pour comparer deux mots saisis ou deux valeurs de texte, utilisez donc equals, et non ==. Si la casse ne doit pas compter, utilisez equalsIgnoreCase.",
+    "en": "String is a reference type. The == operator compares references, that is, whether two variables refer to the same object. The equals method compares textual content. To compare two entered words or text values, use equals rather than ==. If letter case should not matter, use equalsIgnoreCase."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "java",
+   "code": "String section = new String(\"ICT\");\nSystem.out.println(section == \"ICT\");       // false dans ce cas\nSystem.out.println(section.equals(\"ICT\"));  // true\nSystem.out.println(section.equalsIgnoreCase(\"ict\")); // true",
+   "code_en": "String section = new String(\"ICT\");\nSystem.out.println(section == \"ICT\");       // false in this case\nSystem.out.println(section.equals(\"ICT\"));  // true\nSystem.out.println(section.equalsIgnoreCase(\"ict\")); // true",
+   "caption": {
+    "fr": "Comparaison correcte",
+    "en": "Correct comparison"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Si la variable peut être null, appelez equals sur une chaîne connue non nulle : \"ICT\".equals(section). Vous pouvez aussi tester section != null avant l’appel. N’utilisez pas section.equals(...) sans vérifier si section peut être null.",
+    "en": "If the variable may be null, call equals on a known non-null string: \"ICT\".equals(section). You can also test section != null before the call. Do not call section.equals(...) without checking whether section may be null."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les erreurs fréquentes sont faciles à prévenir :",
+    "en": "Common mistakes are easy to prevent:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "Écrire = au lieu de == dans une comparaison : = affecte une valeur, == compare deux valeurs primitives ou deux références.",
+     "en": "Writing = instead of == in a comparison: = assigns a value, while == compares two primitive values or two references."
+    },
+    {
+     "fr": "Oublier les accolades et rattacher un else au mauvais if.",
+     "en": "Omitting braces and associating else with the wrong if."
+    },
+    {
+     "fr": "Omettre break dans un switch classique et provoquer un fall-through involontaire.",
+     "en": "Omitting break in a classic switch and causing unintended fall-through."
+    },
+    {
+     "fr": "Tester les branches dans un mauvais ordre, par exemple un seuil général avant un seuil plus élevé.",
+     "en": "Testing branches in the wrong order, such as a general threshold before a higher threshold."
+    },
+    {
+     "fr": "Comparer des chaînes avec == au lieu de equals.",
+     "en": "Comparing strings with == instead of equals."
+    },
+    {
+     "fr": "Appeler une méthode sur une référence null.",
+     "en": "Calling a method on a null reference."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Calculer une moyenne et une mention",
+    "en": "Computing an average and a grade"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une unité d’enseignement combine une note de contrôle continu et une note d’examen. Le contrôle continu vaut 40 % et l’examen 60 %. Une note finale d’au moins 10 sur 20 valide l’unité ; les mentions sont attribuées selon des seuils croissants.",
+      "en": "A course unit combines a continuous-assessment mark and an exam mark. Continuous assessment is worth 40%, and the exam is worth 60%. A final mark of at least 10 out of 20 passes the unit; grade labels are assigned using increasing thresholds."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "double cc = 14.0;\ndouble examen = 16.0;\ndouble moyenne = cc * 0.4 + examen * 0.6;\nString mention;\nif (moyenne >= 16) {\n    mention = \"Très bien\";\n} else if (moyenne >= 14) {\n    mention = \"Bien\";\n} else if (moyenne >= 12) {\n    mention = \"Assez bien\";\n} else if (moyenne >= 10) {\n    mention = \"Passable\";\n} else {\n    mention = \"Non validé\";\n}\nSystem.out.printf(\"Moyenne : %.2f/20 - %s%n\", moyenne, mention);",
+     "code_en": "double coursework = 14.0;\ndouble exam = 16.0;\ndouble average = coursework * 0.4 + exam * 0.6;\nString grade;\nif (average >= 16) {\n    grade = \"Excellent\";\n} else if (average >= 14) {\n    grade = \"Good\";\n} else if (average >= 12) {\n    grade = \"Fairly good\";\n} else if (average >= 10) {\n    grade = \"Pass\";\n} else {\n    grade = \"Not passed\";\n}\nSystem.out.printf(\"Average: %.2f/20 - %s%n\", average, grade);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Calcul : 14 × 0,40 + 16 × 0,60 = 5,6 + 9,6 = 15,2. Le programme affiche une moyenne de 15,20/20 et la mention Bien. Le calcul est séparé du choix de la mention : chaque partie a une responsabilité claire.",
+      "en": "Calculation: 14 × 0.40 + 16 × 0.60 = 5.6 + 9.6 = 15.2. The program displays an average of 15.20/20 and the grade Good. The calculation is separated from grade selection: each part has a clear responsibility."
+     }
+    }
+   ]
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Vérifier une année bissextile",
+    "en": "Checking a leap year"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une année est bissextile si elle est divisible par 400, ou si elle est divisible par 4 sans être divisible par 100. L’opérateur modulo % permet de tester le reste d’une division : un reste nul signifie que l’année est divisible.",
+      "en": "A year is a leap year if it is divisible by 400, or if it is divisible by 4 but not by 100. The modulo operator % tests the remainder of a division: a zero remainder means the year is divisible."
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int annee = 2024;\nboolean bissextile = (annee % 400 == 0)\n        || (annee % 4 == 0 && annee % 100 != 0);\nif (bissextile) {\n    System.out.println(\"Année bissextile\");\n} else {\n    System.out.println(\"Année ordinaire\");\n}",
+     "code_en": "int year = 2024;\nboolean leapYear = (year % 400 == 0)\n        || (year % 4 == 0 && year % 100 != 0);\nif (leapYear) {\n    System.out.println(\"Leap year\");\n} else {\n    System.out.println(\"Common year\");\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Pour 2024, la deuxième partie est vraie : 2024 est divisible par 4 et non par 100. Pour 1900, elle est fausse et 1900 n’est pas divisible par 400 : l’année n’est pas bissextile. Pour 2000, le premier test est vrai : l’année est bissextile.",
+      "en": "For 2024, the second part is true: 2024 is divisible by 4 and not by 100. For 1900, it is false and 1900 is not divisible by 400: the year is not a leap year. For 2000, the first test is true: the year is a leap year."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Exercices corrigés",
+    "en": "Worked exercises"
+   }
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Écrivez un programme qui lit ou définit un âge et affiche « Mineur » si l’âge est inférieur à 18, sinon « Majeur ». Testez avec 16 puis 20.",
+    "en": "Write a program that reads or defines an age and displays \"Minor\" if the age is below 18, otherwise \"Adult\". Test it with 16 and then 20."
+   },
+   "hints": [
+    {
+     "fr": "Utilisez une condition if-else avec l’opérateur de comparaison <.",
+     "en": "Use an if-else statement with the comparison operator <."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Une seule condition sépare les deux cas :",
+      "en": "A single condition separates the two cases:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int age = 16;\nif (age < 18) {\n    System.out.println(\"Mineur\");\n} else {\n    System.out.println(\"Majeur\");\n}",
+     "code_en": "int age = 16;\nif (age < 18) {\n    System.out.println(\"Minor\");\n} else {\n    System.out.println(\"Adult\");\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Avec age = 16, le programme affiche Mineur. En remplaçant la valeur par 20, il affiche Majeur.",
+      "en": "With age = 16, the program displays Minor. Changing the value to 20 makes it display Adult."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un étudiant est autorisé à s’inscrire à un atelier si son âge est au moins 18 ans et s’il possède une carte valide. Écrivez la condition et affichez le résultat pour age = 21 et carteValide = false.",
+    "en": "A student may register for a workshop if they are at least 18 and have a valid card. Write the condition and display the result for age = 21 and cardValid = false."
+   },
+   "hints": [
+    {
+     "fr": "Les deux exigences doivent être vraies simultanément : utilisez &&.",
+     "en": "Both requirements must be true at the same time: use &&."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int age = 21;\nboolean carteValide = false;\nif (age >= 18 && carteValide) {\n    System.out.println(\"Inscription autorisée\");\n} else {\n    System.out.println(\"Inscription refusée\");\n}",
+     "code_en": "int age = 21;\nboolean cardValid = false;\nif (age >= 18 && cardValid) {\n    System.out.println(\"Registration allowed\");\n} else {\n    System.out.println(\"Registration denied\");\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "La condition vaut false, car carteValide est false. Le résultat est Inscription refusée, même si l’âge est suffisant.",
+      "en": "The condition is false because cardValid is false. The result is Registration denied, even though the age requirement is satisfied."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Écrivez une expression switch moderne qui transforme le code de service 1 en « Réseau », 2 en « Développement », 3 en « Base de données » et toute autre valeur en « Inconnu ». Affichez le résultat pour le code 3.",
+    "en": "Write a modern switch expression that converts service code 1 to \"Network\", 2 to \"Development\", 3 to \"Database\" and any other value to \"Unknown\". Display the result for code 3."
+   },
+   "hints": [
+    {
+     "fr": "Affectez le résultat de switch à une variable String et prévoyez default.",
+     "en": "Assign the switch result to a String variable and include default."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int codeService = 3;\nString service = switch (codeService) {\n    case 1 -> \"Réseau\";\n    case 2 -> \"Développement\";\n    case 3 -> \"Base de données\";\n    default -> \"Inconnu\";\n};\nSystem.out.println(service);",
+     "code_en": "int serviceCode = 3;\nString service = switch (serviceCode) {\n    case 1 -> \"Network\";\n    case 2 -> \"Development\";\n    case 3 -> \"Database\";\n    default -> \"Unknown\";\n};\nSystem.out.println(service);"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le code 3 sélectionne la troisième branche. Le programme affiche Base de données. Cette forme nécessite Java 14 ou une version ultérieure.",
+      "en": "Code 3 selects the third branch. The program displays Database. This form requires Java 14 or later."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Deux chaînes contiennent le même texte « ICT4D », mais ont été créées avec new String. Expliquez pourquoi == peut renvoyer false, puis écrivez le test qui compare leur contenu sans provoquer d’erreur si la première référence vaut null.",
+    "en": "Two strings contain the same text \"ICT4D\", but were created with new String. Explain why == may return false, then write a test that compares their content without throwing an error if the first reference is null."
+   },
+   "hints": [
+    {
+     "fr": "Comparez les références avec == et le contenu avec equals. Placez la chaîne constante à gauche de l’appel.",
+     "en": "Compare references with == and content with equals. Put the constant string on the left of the call."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "String a = new String(\"ICT4D\");\nString b = new String(\"ICT4D\");\nSystem.out.println(a == b);           // false\nSystem.out.println(\"ICT4D\".equals(a)); // true\nSystem.out.println(\"ICT4D\".equals(b)); // true",
+     "code_en": "String a = new String(\"ICT4D\");\nString b = new String(\"ICT4D\");\nSystem.out.println(a == b);             // false\nSystem.out.println(\"ICT4D\".equals(a));  // true\nSystem.out.println(\"ICT4D\".equals(b));  // true"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "new String crée ici deux objets distincts : == compare leurs références, donc false. equals compare le texte, donc true. L’appel \"ICT4D\".equals(a) est sûr même si a vaut null : il renvoie false au lieu de déclencher NullPointerException.",
+      "en": "new String creates two distinct objects here: == compares their references, so it returns false. equals compares the text, so it returns true. The call \"ICT4D\".equals(a) is safe even if a is null: it returns false instead of throwing NullPointerException."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Analysez le code suivant. Pour un âge de 17 ans, il n’affiche aucun message, alors qu’il devrait afficher « Accès refusé ». Identifiez le problème et réécrivez le code avec des accolades pour rendre la logique non ambiguë.",
+    "en": "Analyse the following code. For an age of 17, it displays no message, although it should display \"Access denied\". Identify the problem and rewrite the code with braces to make the logic unambiguous."
+   },
+   "hints": [
+    {
+     "fr": "Le else est associé au if non apparié le plus proche, et non au premier if.",
+     "en": "The else is associated with the closest unmatched if, not the first if."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int age = 17;\nif (age >= 18)\n    if (age >= 21)\n        System.out.println(\"Accès autorisé\");\nelse\n    System.out.println(\"Accès refusé\");",
+     "code_en": "int age = 17;\nif (age >= 18)\n    if (age >= 21)\n        System.out.println(\"Access granted\");\nelse\n    System.out.println(\"Access denied\");"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Le else appartient au if (age >= 21). Pour age = 17, le premier if est faux : aucun bloc ne s’exécute, donc aucun message n’est affiché. Il faut délimiter explicitement les deux branches et supprimer le test inutile de 21 ans si la règle est simplement la majorité :",
+      "en": "The else belongs to if (age >= 21). For age = 17, the first if is false, so neither block runs and no message is displayed. Explicitly delimit both branches and remove the unnecessary 21-year test if the rule is simply legal adulthood:"
+     }
+    },
+    {
+     "t": "code",
+     "lang": "java",
+     "code": "int age = 17;\nif (age >= 18) {\n    System.out.println(\"Accès autorisé\");\n} else {\n    System.out.println(\"Accès refusé\");\n}",
+     "code_en": "int age = 17;\nif (age >= 18) {\n    System.out.println(\"Access granted\");\n} else {\n    System.out.println(\"Access denied\");\n}"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Avec 17, la condition est fausse et le programme affiche Accès refusé. Les accolades rendent l’association des branches explicite.",
+      "en": "With 17, the condition is false and the program displays Access denied. Braces make the branch association explicit."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "Une condition Java produit true ou false ; if, if-else et else if contrôlent les branches exécutées.",
+     "en": "A Java condition produces true or false; if, if-else and else if control which branches execute."
+    },
+    {
+     "fr": "&&, || et ! combinent ou inversent des booléens ; le court-circuit protège notamment les accès après un test null.",
+     "en": "&&, || and ! combine or reverse Boolean values; short-circuit evaluation can protect accesses after a null check."
+    },
+    {
+     "fr": "Le ternaire condition ? a : b est une expression qui renvoie l’une de deux valeurs.",
+     "en": "The ternary condition ? a : b is an expression that returns one of two values."
+    },
+    {
+     "fr": "Dans un switch classique, break évite de poursuivre dans les cases suivantes ; default traite les valeurs non prévues.",
+     "en": "In a classic switch, break prevents execution from continuing into later cases; default handles unmatched values."
+    },
+    {
+     "fr": "L’expression switch avec -> renvoie une valeur et est disponible depuis Java 14.",
+     "en": "The switch expression with -> returns a value and has been available since Java 14."
+    },
+    {
+     "fr": "== compare les références des objets ; equals compare le contenu des chaînes.",
+     "en": "== compares object references; equals compares string content."
+    },
+    {
+     "fr": "Utilisez des accolades, ordonnez les conditions avec soin et évitez les appels de méthode sur null.",
+     "en": "Use braces, order conditions carefully and avoid calling methods on null."
+    }
+   ]
+  }
+ ]
+}
