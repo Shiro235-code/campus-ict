@@ -256,7 +256,12 @@ The organization must assess supplier risk: dependency, concentration, data acce
 ::p
 A measure should be compared with the risk reduction it provides, without limiting the decision to financial amounts alone. The ALE calculated in the previous chapter can compare estimated annual loss before and after the control.
 ::code text | Simplified economic calculation
-=
+Expected annual reduction = ALE before control - ALE after control
+= 4,000,000 XAF - 1,500,000 XAF
+= 2,500,000 XAF
+Annual net benefit = reduction - annual control cost
+= 2,500,000 XAF - 1,800,000 XAF
+= 700,000 XAF
 ::p
 Example: if ALE decreases from 4,000,000 XAF to 1,500,000 XAF, the estimated annual reduction is 2,500,000 XAF. If the annual cost of the measure is 1,800,000 XAF, the estimated net financial benefit is 700,000 XAF per year.
 ::p
