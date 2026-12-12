@@ -241,6 +241,7 @@
    "t": "code",
    "lang": "text",
    "code": "Réduction annuelle attendue = ALE avant mesure - ALE après mesure\nBénéfice net estimé = réduction annuelle attendue - coût annuel de la mesure",
+   "code_en": "Expected annual reduction = ALE before control - ALE after control\n= 4,000,000 XAF - 1,500,000 XAF\n= 2,500,000 XAF\nAnnual net benefit = reduction - annual control cost\n= 2,500,000 XAF - 1,800,000 XAF\n= 700,000 XAF",
    "caption": {
     "fr": "Calcul économique simplifié",
     "en": "Simplified economic calculation"
@@ -383,7 +384,7 @@
    "t": "p",
    "text": {
     "fr": "L’acceptation doit être formelle et documentée. Elle précise le scénario, le niveau résiduel, la justification, le propriétaire qui décide, la date, les conditions et la date de réexamen. Un risque accepté n’est pas un risque oublié : il doit rester surveillé.",
-    "en": "Acceptance must be formal and documented. It specifies the scenario, residual level, rationale, decision owner, date, conditions and review date. Accepted risk is not forgotten risk: it must remain monitored."
+    "en": "Acceptance must be formal and documented. It specifies the scenario, residual level, rationale, decision owner, date, conditions and review date. Accepted risk is not forgotten risk: it must remain monitored. A significant incident, new threat or change in business context should trigger a fresh assessment and may invalidate the earlier decision."
    }
   },
   {
@@ -658,7 +659,7 @@
      "en": "The treatment plan specifies actions, owners, deadlines, budget, dependencies and evidence."
     },
     {
-     "fr": "Le risque résiduel doit être réévalué et son acceptation formalisée par le propriétaire autorisé.",
+     "fr": "Le risque résiduel doit être réévalué et son acceptation formalisée par le propriétaire autorisé. Une nouvelle menace ou un changement important doit déclencher un réexamen de cette acceptation.",
      "en": "Residual risk must be reassessed and its acceptance formalized by the authorized owner."
     },
     {

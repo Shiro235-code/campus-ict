@@ -222,6 +222,7 @@
    "t": "code",
    "lang": "text",
    "code": "Note  Probabilité                 Impact\n1     Très faible                 Négligeable\n2     Faible                      Mineur\n3     Moyenne                     Modéré\n4     Élevée                      Majeur\n5     Très élevée                 Critique",
+   "code_en": "Level  Probability                         Impact\n1      Very low: exceptional               Very low: negligible effect\n2      Low: unlikely                       Low: limited effect\n3      Medium: plausible                   Medium: measurable delay or cost\n4      High: likely                        High: major objective affected\n5      Very high: expected                 Very high: project may fail",
    "caption": {
     "fr": "Échelles illustratives",
     "en": "Illustrative scales"
@@ -238,6 +239,7 @@
    "t": "code",
    "lang": "text",
    "code": "Impact \\ Probabilité | 1 | 2 | 3 | 4 | 5\n1 Négligeable        | 1 | 2 | 3 | 4 | 5\n2 Mineur             | 2 | 4 | 6 | 8 | 10\n3 Modéré             | 3 | 6 | 9 | 12| 15\n4 Majeur             | 4 | 8 | 12| 16| 20\n5 Critique           | 5 | 10| 15| 20| 25",
+   "code_en": "Impact \\\\ Probability | 1 | 2 | 3 | 4 | 5\n1 Very low            | 1 | 2 | 3 | 4 | 5\n2 Low                 | 2 | 4 | 6 | 8 | 10\n3 Medium              | 3 | 6 | 9 | 12| 15\n4 High                | 4 | 8 | 12| 16| 20\n5 Very high           | 5 | 10| 15| 20| 25\nExample thresholds: 1–4 low; 5–9 moderate; 10–16 high; 17–25 critical.",
    "caption": {
     "fr": "Matrice illustrative 5 × 5",
     "en": "Illustrative 5 × 5 matrix"
@@ -290,6 +292,7 @@
    "t": "code",
    "lang": "text",
    "code": "Menace : 30 % de probabilité d'un surcoût de 8 000 000 FCFA\nEMV menace = 0,30 × (-8 000 000) = -2 400 000 FCFA\n\nOpportunité : 40 % de probabilité d'une économie de 3 000 000 FCFA\nEMV opportunité = 0,40 × 3 000 000 = +1 200 000 FCFA",
+   "code_en": "Threat: 30% probability of an additional cost of 8,000,000 XAF\nEMV = 0.30 × (-8,000,000 XAF) = -2,400,000 XAF\nOpportunity: 40% probability of a 5,000,000 XAF saving\nEMV = 0.40 × 5,000,000 XAF = +2,000,000 XAF",
    "caption": {
     "fr": "Exemple de calcul EMV",
     "en": "EMV calculation example"
@@ -483,7 +486,7 @@
    "t": "p",
    "text": {
     "fr": "Les **réserves pour imprévus** (contingency reserves) couvrent les risques identifiés pour lesquels une réponse ou une marge est prévue. Les **réserves de management** couvrent des travaux imprévus ou inconnus qui ne sont pas affectés à un risque identifié ; elles sont généralement contrôlées par la direction du projet ou l’organisation. Les règles d’utilisation doivent être définies dans la gouvernance du projet.",
-    "en": "**Contingency reserves** cover identified risks for which a response or allowance has been planned. **Management reserves** cover unforeseen or unknown work not assigned to an identified risk; they are generally controlled by project management or the organization. Usage rules must be defined in project governance."
+    "en": "**Contingency reserves** cover identified risks for which a response or allowance has been planned. **Management reserves** cover unforeseen or unknown work not assigned to an identified risk; they are generally controlled by project management or the organization. Usage rules must be defined in project governance. Every withdrawal should be recorded against the relevant risk or approved change, so that the remaining contingency can be monitored."
    }
   },
   {
@@ -678,7 +681,7 @@
      "en": "Opportunities may be exploited, enhanced, shared, accepted or escalated."
     },
     {
-     "fr": "Les réponses doivent être mises en œuvre, suivies et financées par des réserves adaptées.",
+     "fr": "Les réponses doivent être mises en œuvre, suivies et financées par des réserves adaptées. Chaque utilisation d’une réserve doit être reliée à un risque identifié ou à un changement approuvé.",
      "en": "Responses must be implemented, monitored and funded through suitable reserves."
     }
    ]
