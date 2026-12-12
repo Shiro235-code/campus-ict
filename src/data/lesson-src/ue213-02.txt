@@ -27,11 +27,6 @@ Ces trois références sont complémentaires, mais elles n’ont pas le même r�
 Système de management de la sécurité de l’information : ensemble de politiques, processus, responsabilités et mesures permettant de protéger l’information et d’améliorer continuellement la sécurité.
 ::p
 ISO/IEC 27001 exige que l’organisation définisse des critères d’appréciation et de traitement des risques, mais n’impose pas une méthode unique. ISO/IEC 27005 aide à structurer cette démarche. Les contrôles de sécurité peuvent ensuite être sélectionnés à partir des besoins, du contexte et des référentiels pertinents, notamment ISO/IEC 27002.
-::diagram Relations entre les références ISO
-flowchart TB
-  A["ISO 31000<br/>Management général du risque"] --> B["ISO/IEC 27005<br/>Risque de sécurité de l'information"]
-  B --> C["ISO/IEC 27001<br/>Exigences du SMSI"]
-  D["ISO/IEC 27002<br/>Catalogue de mesures"] --> C
 ::h Processus ISO/IEC 27005 présenté en six étapes
 ::p
 Le support de cours organise la démarche en six étapes pédagogiques. Elles forment une boucle : les résultats du suivi peuvent conduire à revoir le contexte, les critères ou l’évaluation.
@@ -239,11 +234,6 @@ These three references are complementary, but they do not have the same role:
 Information security management system: a set of policies, processes, responsibilities and controls that protect information and continually improve security.
 ::p
 ISO/IEC 27001 requires an organization to define risk assessment and treatment criteria, but it does not impose one single method. ISO/IEC 27005 helps structure this approach. Security controls can then be selected according to needs, context and relevant frameworks, including ISO/IEC 27002.
-::diagram Relationships between ISO references
-flowchart TB
-  A["ISO 31000<br/>General risk management"] --> B["ISO/IEC 27005<br/>Information security risk"]
-  B --> C["ISO/IEC 27001<br/>ISMS requirements"]
-  D["ISO/IEC 27002<br/>Control guidance"] --> C
 ::h ISO/IEC 27005 process presented in six steps
 ::p
 The course material organizes the approach into six teaching steps. They form a loop: monitoring results may lead to a review of the context, criteria or assessment.
