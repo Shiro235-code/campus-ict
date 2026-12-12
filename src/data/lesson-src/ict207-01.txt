@@ -162,6 +162,75 @@ Application qui réunit les principaux outils de création, d’exécution, de t
 - **Visual Studio Code** : éditeur léger qui nécessite l’installation des extensions Java adaptées.
 ::p
 Dans un IDE, ouvrez le dossier du projet, sélectionnez un JDK, créez une classe, puis utilisez les commandes Run ou Debug. Vérifiez la configuration du projet si l’IDE signale qu’aucun SDK n’est défini. Pour apprendre, reproduisez aussi au terminal au moins une compilation et une exécution : vous saurez ainsi distinguer un problème de code d’un problème de configuration de l’éditeur.
+::exercise 1
+Créez un fichier Bonjour.java contenant une classe publique Bonjour et une méthode main qui affiche votre prénom et le nom Campus ICT4D. Indiquez les deux commandes à exécuter pour compiler et lancer le programme.
+::hint
+Le nom de la classe publique doit être identique au nom du fichier, sans l’extension .java.
+::solution
+::p
+Le fichier doit s’appeler Bonjour.java. La compilation crée Bonjour.class ; la commande java lance ensuite la classe Bonjour.
+::code java
+public class Bonjour {
+    public static void main(String[] args) {
+        System.out.println("Amina - Campus ICT4D");
+    }
+}
+::code bash
+javac Bonjour.java
+java Bonjour
+::end
+
+::exercise 1
+Expliquez en une ou deux phrases la différence entre le JDK, le JRE et la JVM. Quel composant devez-vous installer pour compiler vos propres fichiers Java ?
+::hint
+Distinguez l’exécution du bytecode, l’environnement d’exécution complet et les outils de développement.
+::solution
+::p
+La JVM exécute le bytecode. Le JRE désigne l’environnement d’exécution, qui comprend la JVM et les bibliothèques nécessaires. Le JDK fournit les outils de développement, notamment javac, ainsi qu’un environnement d’exécution. Pour compiler ses fichiers, il faut installer un JDK.
+::end
+
+::exercise 2
+Un étudiant enregistre le code suivant dans Accueil.java. Relevez les trois erreurs de compilation et proposez une version corrigée.
+::code java
+public class accueil {
+    public static void main(String[] args) {
+        system.out.println("Bienvenue")
+    }
+}
+::hint
+Vérifiez le nom de la classe publique, les majuscules et minuscules, puis la ponctuation de l’instruction.
+::solution
+::p
+Les erreurs sont : le nom accueil ne correspond pas au fichier Accueil.java, system doit s’écrire System et l’instruction doit se terminer par un point-virgule.
+::code java
+public class Accueil {
+    public static void main(String[] args) {
+        System.out.println("Bienvenue");
+    }
+}
+::end
+
+::exercise 2
+Une application contient une classe publique Rapport dans le paquetage cm.campus.notes. Décrivez la première ligne du fichier, son nom, son chemin relatif et une commande possible pour compiler la classe dans un dossier out.
+::hint
+Le nom du paquetage se traduit en dossiers ; la classe publique détermine le nom du fichier.
+::solution
+::p
+Le fichier commence par package cm.campus.notes; et se nomme Rapport.java. Son chemin relatif est cm/campus/notes/Rapport.java. Depuis la racine du projet, on peut compiler avec javac -d out cm/campus/notes/Rapport.java. Les fichiers .class sont alors placés sous out selon le paquetage.
+::code bash
+javac -d out cm/campus/notes/Rapport.java
+::end
+
+::exercise 3
+Sur un poste, la commande java -version affiche une version, mais javac -version répond que la commande est introuvable. L’étudiant affirme que Java est correctement installé. Analysez la situation et donnez une démarche de diagnostic en trois étapes.
+::hint
+Le lanceur d’applications et le compilateur sont deux outils différents. Vérifiez le type de distribution installée et le PATH.
+::solution
+::p
+La présence de java ne prouve pas que le JDK complet est installé : seul un environnement d’exécution peut être disponible, ou le compilateur peut être absent du PATH. D’abord, vérifier le paquet ou la distribution installée et installer un JDK si nécessaire. Ensuite, localiser le répertoire bin du JDK et vérifier que le PATH le contient. Enfin, ouvrir un nouveau terminal et relancer java -version et javac -version. Il faut également vérifier que l’IDE utilise le même JDK si le problème ne se produit que dans l’éditeur.
+::end
+
+
 ::recap
 - Java est un langage typé et orienté objet dont le bytecode vise la portabilité.
 - javac compile les fichiers source .java en fichiers .class.
@@ -336,6 +405,75 @@ An application that brings together the main tools for creating, running, testin
 - **Visual Studio Code**: a lightweight editor that requires suitable Java extensions to be installed.
 ::p
 In an IDE, open the project folder, select a JDK, create a class, then use the Run or Debug commands. Check the project configuration if the IDE reports that no SDK is defined. While learning, also perform at least one compilation and execution in the terminal: this helps distinguish a code problem from an editor configuration problem.
+::exercise 1
+Create a file named Bonjour.java containing a public class Bonjour and a main method that prints your first name and Campus ICT4D. State the two commands used to compile and run the program.
+::hint
+The public class name must match the file name, without the .java extension.
+::solution
+::p
+The file must be named Bonjour.java. Compilation creates Bonjour.class; the java command then launches the Bonjour class.
+::code java
+public class Bonjour {
+    public static void main(String[] args) {
+        System.out.println("Amina - Campus ICT4D");
+    }
+}
+::code bash
+javac Bonjour.java
+java Bonjour
+::end
+
+::exercise 1
+Explain in one or two sentences the difference between the JDK, JRE and JVM. Which component must you install to compile your own Java files?
+::hint
+Distinguish bytecode execution, the complete runtime environment and development tools.
+::solution
+::p
+The JVM executes bytecode. The JRE refers to the runtime environment, which includes the JVM and the required libraries. The JDK provides development tools, including javac, as well as a runtime environment. To compile your files, install a JDK.
+::end
+
+::exercise 2
+A student saves the following code in Accueil.java. Identify the three compilation errors and provide a corrected version.
+::code java
+public class accueil {
+    public static void main(String[] args) {
+        system.out.println("Bienvenue")
+    }
+}
+::hint
+Check the public class name, upper- and lower-case letters, and the statement punctuation.
+::solution
+::p
+The errors are: the name accueil does not match the file Accueil.java, system must be written System, and the statement must end with a semicolon.
+::code java
+public class Accueil {
+    public static void main(String[] args) {
+        System.out.println("Bienvenue");
+    }
+}
+::end
+
+::exercise 2
+An application contains a public class named Rapport in the cm.campus.notes package. Describe the first line of the file, its name, its relative path and one command that can compile the class into an out directory.
+::hint
+The package name maps to directories; the public class determines the file name.
+::solution
+::p
+The file starts with package cm.campus.notes; and is named Rapport.java. Its relative path is cm/campus/notes/Rapport.java. From the project root, it can be compiled with javac -d out cm/campus/notes/Rapport.java. The .class files are then placed under out according to the package.
+::code bash
+javac -d out cm/campus/notes/Rapport.java
+::end
+
+::exercise 3
+On a workstation, java -version displays a version, but javac -version reports that the command cannot be found. The student claims that Java is correctly installed. Analyse the situation and give a three-step troubleshooting procedure.
+::hint
+The application launcher and compiler are different tools. Check the installed distribution and PATH.
+::solution
+::p
+Having java available does not prove that the complete JDK is installed: only a runtime environment may be present, or the compiler may be missing from PATH. First, check the installed package or distribution and install a JDK if necessary. Next, locate the JDK bin directory and check that PATH includes it. Finally, open a new terminal and run java -version and javac -version again. Also check that the IDE uses the same JDK if the problem occurs only in the editor.
+::end
+
+
 ::recap
 - Java is a typed, object-oriented language whose bytecode is designed for portability.
 - javac compiles .java source files into .class files.
