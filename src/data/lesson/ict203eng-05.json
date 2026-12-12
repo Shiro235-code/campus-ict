@@ -73,6 +73,20 @@
       ]
     },
     {
+      "t": "h",
+      "text": {
+        "fr": "4. Vocabulaire de la programmation et du développement",
+        "en": "4. Programming and development vocabulary"
+      }
+    },
+    {
+      "t": "p",
+      "text": {
+        "fr": "Vocabulaire : **program/source code** (programme/code source), **variable**, **data type** (type de donnée), **function** (fonction), **loop** (boucle), **condition**, **bug** (bogue), **debugging** (débogage). Pour décrire un algorithme, utilise *if* (si), *else* (sinon), *while* (tant que), *for each* (pour chaque). La **zero conditional** exprime une règle : *If the input is empty, the system displays an error.* La **first conditional** exprime une possibilité future : *If the server fails, the application will show a warning.* Pour présenter le cycle de développement, utilise *requirements analysis, design, implementation, testing, deployment, maintenance*.",
+        "en": "Vocabulary: **program/source code**, **variable**, **data type**, **function**, **loop**, **condition**, **bug**, **debugging**. To describe an algorithm, use *if*, *else*, *while*, *for each*. The **zero conditional** expresses a rule: *If the input is empty, the system displays an error.* The **first conditional** expresses a possible future result: *If the server fails, the application will show a warning.* To describe the development life cycle, use *requirements analysis, design, implementation, testing, deployment, maintenance*."
+      }
+    },
+    {
       "t": "exercise",
       "level": 2,
       "prompt": {
