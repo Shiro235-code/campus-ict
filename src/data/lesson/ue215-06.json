@@ -628,8 +628,8 @@
   {
    "t": "diagram",
    "src": {
-    "fr": "flowchart LR\n  I[\"Internet\"] --> F1[\"Pare-feu externe\"]\n  F1 --> P[\"DMZ<br/>Proxy inverse et Web\"]\n  P --> F2[\"Pare-feu interne\"]\n  F2 --> A[\"Réseau interne<br/>Applications et bases\"]\n  P --> L[\"Équilibreur de charge\"]\n  L --> W[\"Serveurs Web\"]",
-    "en": "flowchart LR\n  I[\"Internet\"] --> F1[\"External firewall\"]\n  F1 --> P[\"DMZ<br/>Reverse proxy and Web\"]\n  P --> F2[\"Internal firewall\"]\n  F2 --> A[\"Internal network<br/>Applications and databases\"]\n  P --> L[\"Load balancer\"]\n  L --> W[\"Web servers\"]"
+    "fr": "flowchart LR\n  I[\"Internet\"] --> F1[\"Pare-feu externe\"]\n  F1 --> D[\"DMZ<br/>Proxy inverse et équilibreur\"]\n  D --> F2[\"Pare-feu interne\"]\n  F2 --> W[\"Serveurs applicatifs internes\"]\n  W --> A[\"Serveurs de bases de données\"]",
+    "en": "flowchart LR\n  I[\"Internet\"] --> F1[\"External firewall\"]\n  F1 --> D[\"DMZ<br/>Reverse proxy and load balancer\"]\n  D --> F2[\"Internal firewall\"]\n  F2 --> W[\"Internal application servers\"]\n  W --> A[\"Database servers\"]"
    },
    "caption": {
     "fr": "Architecture de publication avec DMZ",
@@ -696,44 +696,21 @@
    "t": "exercise",
    "level": 1,
    "prompt": {
-    "fr": "Associez chaque service à son port par défaut : HTTPS, SSH, DNS, SMTP entre serveurs, IMAP sécurisé, NTP et SNMP trap.",
-    "en": "Match each service to its default port: HTTPS, SSH, DNS, server-to-server SMTP, secure IMAP, NTP and SNMP trap."
+    "fr": "Associez chaque service à son port par défaut : HTTPS, SSH, DNS, SMTP entre serveurs, IMAP sécurisé, NTP et SNMP trap. Expliquez aussi la différence entre HTTP et HTTPS et indiquez deux vérifications à effectuer lorsqu’un navigateur affiche une erreur de certificat.",
+    "en": "Match each service to its default port: HTTPS, SSH, DNS, server-to-server SMTP, secure IMAP, NTP and SNMP trap. Also explain the difference between HTTP and HTTPS and give two checks to perform when a browser displays a certificate error."
    },
    "hints": [
     {
-     "fr": "Distinguez les ports de service Web, d’accès distant, de courrier et de supervision.",
-     "en": "Distinguish Web, remote access, email and monitoring ports."
+     "fr": "Distinguez les ports Web, d’accès distant, de courrier et de supervision ; HTTPS ajoute TLS.",
+     "en": "Distinguish Web, remote access, email and monitoring ports; HTTPS adds TLS."
     }
    ],
    "solution": [
     {
      "t": "p",
      "text": {
-      "fr": "HTTPS : TCP 443. SSH : TCP 22. DNS : TCP/UDP 53. SMTP entre serveurs : TCP 25. IMAPS : TCP 993. NTP : UDP 123. SNMP trap : UDP 162. Ces valeurs sont les ports courants par défaut et peuvent être modifiées.",
-      "en": "HTTPS: TCP 443. SSH: TCP 22. DNS: TCP/UDP 53. Server-to-server SMTP: TCP 25. IMAPS: TCP 993. NTP: UDP 123. SNMP trap: UDP 162. These are common default ports and may be changed."
-     }
-    }
-   ]
-  },
-  {
-   "t": "exercise",
-   "level": 2,
-   "prompt": {
-    "fr": "Expliquez la différence entre HTTP et HTTPS et indiquez deux vérifications à effectuer lorsqu’un navigateur affiche une erreur de certificat.",
-    "en": "Explain the difference between HTTP and HTTPS and give two checks to perform when a browser displays a certificate error."
-   },
-   "hints": [
-    {
-     "fr": "HTTPS ajoute TLS ; vérifiez le nom et la chaîne de certification.",
-     "en": "HTTPS adds TLS; check the name and certificate chain."
-    }
-   ],
-   "solution": [
-    {
-     "t": "p",
-     "text": {
-      "fr": "HTTPS transporte HTTP dans une connexion TLS qui protège la confidentialité et l’intégrité et authentifie le serveur par certificat. Vérifiez que le nom de domaine correspond au certificat, que la chaîne mène à une autorité de confiance, que le certificat n’est pas expiré et que l’horloge du poste est correcte.",
-      "en": "HTTPS carries HTTP over TLS, which protects confidentiality and integrity and authenticates the server through a certificate. Check that the domain name matches the certificate, that the chain leads to a trusted authority, that the certificate has not expired and that the workstation clock is correct."
+      "fr": "HTTPS : TCP 443. SSH : TCP 22. DNS : TCP/UDP 53. SMTP entre serveurs : TCP 25. IMAPS : TCP 993. NTP : UDP 123. SNMP trap : UDP 162. Ces valeurs sont les ports courants par défaut et peuvent être modifiées. HTTPS transporte HTTP dans une connexion TLS qui protège la confidentialité et l’intégrité et authentifie le serveur par certificat. Vérifiez que le nom de domaine correspond au certificat, que la chaîne mène à une autorité de confiance, que le certificat n’est pas expiré et que l’horloge du poste est correcte.",
+      "en": "HTTPS: TCP 443. SSH: TCP 22. DNS: TCP/UDP 53. Server-to-server SMTP: TCP 25. IMAPS: TCP 993. NTP: UDP 123. SNMP trap: UDP 162. These are common default ports and may be changed. HTTPS carries HTTP over TLS, which protects confidentiality and integrity and authenticates the server through a certificate. Check that the domain name matches the certificate, that the chain leads to a trusted authority, that the certificate has not expired and that the workstation clock is correct."
      }
     }
    ]
