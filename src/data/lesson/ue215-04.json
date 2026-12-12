@@ -1,0 +1,699 @@
+{
+ "objectives": [
+  {
+   "fr": "Expliquer le rôle de DHCP, l’échange DORA et les étapes du bail",
+   "en": "Explain the role of DHCP, the DORA exchange and lease stages"
+  },
+  {
+   "fr": "Configurer une étendue, des adresses exclues et une réservation",
+   "en": "Configure a scope, excluded addresses and a reservation"
+  },
+  {
+   "fr": "Expliquer le rôle de l’agent relais et du champ giaddr",
+   "en": "Explain the relay agent and the giaddr field"
+  },
+  {
+   "fr": "Organiser les étendues DHCP par VLAN dans un réseau d’entreprise",
+   "en": "Organize DHCP scopes by VLAN in an enterprise network"
+  },
+  {
+   "fr": "Reconnaître les menaces DHCP et activer DHCP snooping",
+   "en": "Recognize DHCP threats and enable DHCP snooping"
+  },
+  {
+   "fr": "Diagnostiquer une adresse APIPA, une absence de réponse ou un conflit",
+   "en": "Troubleshoot an APIPA address, no response or an address conflict"
+  }
+ ],
+ "blocks": [
+  {
+   "t": "h",
+   "text": {
+    "fr": "Rôle de DHCP dans un réseau d’entreprise",
+    "en": "DHCP role in an enterprise network"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "DHCP (Dynamic Host Configuration Protocol) attribue automatiquement aux clients les paramètres nécessaires à leur communication IP. Au lieu de configurer chaque poste manuellement, l’administrateur définit des plages et des options sur un serveur. Le client reçoit notamment une adresse IP, un masque, une passerelle par défaut et une ou plusieurs adresses de serveurs DNS.",
+    "en": "DHCP (Dynamic Host Configuration Protocol) automatically assigns clients the settings required for IP communication. Instead of configuring every workstation manually, the administrator defines address pools and options on a server. A client typically receives an IP address, subnet mask, default gateway and one or more DNS server addresses."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Bail DHCP",
+    "en": "DHCP lease"
+   },
+   "text": {
+    "fr": "Période pendant laquelle un client est autorisé à utiliser une adresse IP attribuée par un serveur DHCP, sous réserve de renouveler le bail avant son expiration.",
+    "en": "The period during which a client is allowed to use an IP address assigned by a DHCP server, provided that the lease is renewed before it expires."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "DHCP réduit les erreurs de saisie et simplifie l’administration de grands réseaux. Il ne remplace pas le plan d’adressage : l’administrateur doit réserver les adresses utilisées par les passerelles, serveurs, imprimantes et équipements d’infrastructure.",
+    "en": "DHCP reduces typing errors and simplifies the administration of large networks. It does not replace the addressing plan: the administrator must reserve addresses used by gateways, servers, printers and infrastructure devices."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Échange DORA : Discover, Offer, Request, Acknowledge",
+    "en": "DORA exchange: Discover, Offer, Request, Acknowledge"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’attribution initiale suit généralement quatre messages, connus sous le nom **DORA**. Un client qui ne possède pas encore d’adresse IPv4 envoie un DHCP Discover en diffusion afin de trouver un serveur. Le serveur répond avec une proposition, puis le client indique l’offre choisie et le serveur confirme l’attribution.",
+    "en": "Initial address assignment generally follows four messages known as **DORA**. A client that does not yet have an IPv4 address sends a DHCP Discover broadcast to find a server. The server responds with an offer, then the client identifies the selected offer and the server confirms the assignment."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Discover** : le client cherche un serveur DHCP, généralement par diffusion IPv4.",
+     "en": "**Discover**: the client searches for a DHCP server, usually through an IPv4 broadcast."
+    },
+    {
+     "fr": "**Offer** : un serveur propose une adresse et les paramètres associés.",
+     "en": "**Offer**: a server proposes an address and its associated settings."
+    },
+    {
+     "fr": "**Request** : le client demande l’adresse proposée et indique le serveur sélectionné.",
+     "en": "**Request**: the client requests the proposed address and identifies the selected server."
+    },
+    {
+     "fr": "**Acknowledge (ACK)** : le serveur confirme le bail et les paramètres.",
+     "en": "**Acknowledge (ACK)**: the server confirms the lease and settings."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "sequenceDiagram\n  participant C as Client\n  participant S as Serveur DHCP\n  C->>S: DHCP Discover · diffusion\n  S-->>C: DHCP Offer · adresse proposée\n  C->>S: DHCP Request · offre choisie\n  S-->>C: DHCP ACK · bail confirmé",
+    "en": "sequenceDiagram\n  participant C as Client\n  participant S as DHCP Server\n  C->>S: DHCP Discover · broadcast\n  S-->>C: DHCP Offer · proposed address\n  C->>S: DHCP Request · selected offer\n  S-->>C: DHCP ACK · lease confirmed"
+   },
+   "caption": {
+    "fr": "Séquence DORA entre client et serveur",
+    "en": "DORA sequence between client and server"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le client utilise UDP 68 et le serveur UDP 67 en IPv4. Le Discover initial part généralement de 0.0.0.0 vers 255.255.255.255, car le client ne connaît pas encore son adresse ni celle du serveur. Selon le contexte et les indicateurs du client, certains messages peuvent être transmis en unicast ou en broadcast.",
+    "en": "The client uses UDP port 68 and the server uses UDP port 67 in IPv4. The initial Discover generally travels from 0.0.0.0 to 255.255.255.255 because the client does not yet know its address or the server address. Depending on the context and client flags, some messages may be sent as unicast or broadcast."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Attribution d’une adresse à un poste de laboratoire",
+    "en": "Assigning an address to a lab workstation"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un poste démarre dans le VLAN 10. Le serveur DHCP propose 192.168.10.50/24, la passerelle 192.168.10.1 et le DNS 192.168.100.53.",
+      "en": "A workstation starts in VLAN 10. The DHCP server offers 192.168.10.50/24, gateway 192.168.10.1 and DNS server 192.168.100.53."
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Le poste diffuse Discover pour localiser un serveur.",
+       "en": "The workstation broadcasts Discover to locate a server."
+      },
+      {
+       "fr": "Le serveur répond Offer avec 192.168.10.50 et les options de réseau.",
+       "en": "The server replies with Offer containing 192.168.10.50 and network options."
+      },
+      {
+       "fr": "Le poste envoie Request pour demander cette offre.",
+       "en": "The workstation sends Request to request the selected offer."
+      },
+      {
+       "fr": "Le serveur envoie ACK ; le poste configure l’adresse, le masque, la passerelle et le DNS.",
+       "en": "The server sends ACK; the workstation configures its address, mask, gateway and DNS."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L’adresse est utilisable pendant la durée du bail. Si le serveur refuse l’attribution ou si l’offre n’est plus disponible, le client peut recommencer le processus avec un autre serveur.",
+      "en": "The address can be used for the duration of the lease. If the server rejects the assignment or the offer is no longer available, the client may restart the process with another server."
+     }
+    }
+   ]
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Durée du bail, renouvellement T1 et T2",
+    "en": "Lease duration, T1 and T2 renewal"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un bail DHCP est temporaire. Il évite qu’une adresse reste attribuée indéfiniment à un client qui a quitté le réseau. Le client tente de renouveler le bail avant son expiration :",
+    "en": "A DHCP lease is temporary. This prevents an address from remaining assigned indefinitely to a client that has left the network. The client attempts to renew the lease before it expires:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**T1 (50 % du bail par défaut)** : le client tente généralement de renouveler auprès du serveur qui lui a accordé le bail, souvent en unicast.",
+     "en": "**T1 (50% of the lease by default)**: the client generally attempts to renew with the server that granted the lease, often by unicast."
+    },
+    {
+     "fr": "**T2 (87,5 % du bail par défaut)** : si le renouvellement à T1 échoue, le client tente de joindre n’importe quel serveur DHCP, généralement par diffusion.",
+     "en": "**T2 (87.5% of the lease by default)**: if renewal at T1 fails, the client attempts to contact any DHCP server, usually by broadcast."
+    },
+    {
+     "fr": "**Expiration** : sans renouvellement réussi, le client cesse d’utiliser l’adresse et doit obtenir un nouveau bail.",
+     "en": "**Expiration**: without a successful renewal, the client stops using the address and must obtain a new lease."
+    },
+    {
+     "fr": "**DHCPRELEASE** : le client peut libérer explicitement son adresse avant l’expiration.",
+     "en": "**DHCPRELEASE**: the client may explicitly release its address before expiration."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  A[\"Début du bail<br/>0 %\"] --> T1[\"T1<br/>50 %\"]\n  T1 --> T2[\"T2<br/>87,5 %\"]\n  T2 --> E[\"Expiration<br/>100 %\"]\n  T1 -.->|\"Renouvellement unicast\"| S[\"Serveur initial\"]\n  T2 -.->|\"Recherche élargie\"| N[\"Tout serveur disponible\"]",
+    "en": "flowchart LR\n  A[\"Lease begins<br/>0%\"] --> T1[\"T1<br/>50%\"]\n  T1 --> T2[\"T2<br/>87.5%\"]\n  T2 --> E[\"Expiration<br/>100%\"]\n  T1 -.->|\"Unicast renewal\"| S[\"Original server\"]\n  T2 -.->|\"Wider search\"| N[\"Any available server\"]"
+   },
+   "caption": {
+    "fr": "Frise temporelle d’un bail DHCP",
+    "en": "DHCP lease timeline"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les valeurs T1 et T2 sont des valeurs par défaut lorsque le serveur ne fournit pas d’autres temporisations. Elles ne représentent pas des instants garantis pour tous les clients. La durée du bail dépend de la politique du réseau : un réseau invité peut utiliser des baux courts, tandis qu’un poste fixe peut conserver un bail plus long.",
+    "en": "T1 and T2 are default values when the server does not provide other timers. They are not guaranteed times for every client. Lease duration depends on network policy: a guest network may use short leases, while a fixed workstation may keep a longer lease."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Configurer une étendue, des exclusions et des réservations",
+    "en": "Configuring a scope, exclusions and reservations"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **étendue** (scope ou pool) définit un sous-réseau dans lequel le serveur peut attribuer des adresses. Elle contient le réseau, le masque, la plage disponible et les options distribuées aux clients. Les adresses déjà utilisées par des équipements statiques doivent être exclues de la plage dynamique.",
+    "en": "A **scope** or pool defines a subnet from which the server can assign addresses. It contains the network, mask, available range and options distributed to clients. Addresses already used by static devices must be excluded from the dynamic range."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\nip dhcp excluded-address 192.168.10.1 192.168.10.20\n\nip dhcp pool VLAN10\n network 192.168.10.0 255.255.255.0\n default-router 192.168.10.1\n dns-server 192.168.100.53 1.1.1.1\n domain-name campus.local\n lease 7\nend\n\nshow ip dhcp pool\nshow ip dhcp binding",
+   "caption": {
+    "fr": "Exemple de pool DHCP Cisco IOS",
+    "en": "Example Cisco IOS DHCP pool"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une **réservation** associe un client identifié par son adresse MAC ou son identifiant DHCP à une adresse déterminée. Elle conserve la gestion centralisée tout en permettant à une imprimante ou à un serveur de recevoir toujours la même adresse. La syntaxe de réservation dépend du serveur DHCP utilisé.",
+    "en": "A **reservation** maps a client identified by its MAC address or DHCP client identifier to a specific address. This keeps management centralized while allowing a printer or server to always receive the same address. Reservation syntax depends on the DHCP server in use."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "ip dhcp pool PRINTER-01\n host 192.168.10.50 255.255.255.0\n hardware-address 00aa.bbcc.ddee ieee802\n default-router 192.168.10.1\n dns-server 192.168.100.53",
+   "caption": {
+    "fr": "Exemple de réservation sur Cisco IOS",
+    "en": "Example Cisco IOS reservation"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Une réservation ne doit pas entrer en conflit avec une adresse statique ou une autre réservation. Vérifiez les adresses exclues, les liaisons existantes et le plan d’adressage avant de modifier une étendue.",
+    "en": "A reservation must not conflict with a static address or another reservation. Check excluded addresses, existing bindings and the addressing plan before changing a scope."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Agent relais et champ giaddr",
+    "en": "Relay agent and giaddr field"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Les messages DHCP Discover sont des diffusions de couche 2 et ne traversent pas normalement un routeur. Lorsque le serveur DHCP se trouve dans un autre sous-réseau, un **agent relais** reçoit la demande sur le réseau client et la transmet au serveur sous forme de requête relayée.",
+    "en": "DHCP Discover messages are Layer 2 broadcasts and do not normally cross a router. When the DHCP server is on another subnet, a **relay agent** receives the request on the client network and forwards it to the server as a relayed request."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "Agent relais DHCP",
+    "en": "DHCP relay agent"
+   },
+   "text": {
+    "fr": "Équipement de couche 3 qui reçoit les messages DHCP des clients sur un sous-réseau et les relaie vers un serveur DHCP situé sur un autre réseau.",
+    "en": "A Layer 3 device that receives DHCP client messages on one subnet and relays them to a DHCP server on another network."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "L’agent relais renseigne le champ **giaddr** (gateway IP address) avec l’adresse de son interface sur le réseau du client. Le serveur utilise cette information pour sélectionner l’étendue correspondant au sous-réseau d’origine. La réponse revient au relais, qui la transmet au client.",
+    "en": "The relay agent sets the **giaddr** field (gateway IP address) to the address of its interface on the client network. The server uses this information to select the scope for the original subnet. The reply returns to the relay, which forwards it to the client."
+   }
+  },
+  {
+   "t": "diagram",
+   "src": {
+    "fr": "flowchart LR\n  C[\"Client<br/>VLAN 10\"] --> R[\"Routeur relais<br/>giaddr 192.168.10.1\"]\n  R -->|\"DHCP relay unicast\"| S[\"Serveur DHCP<br/>192.168.100.10\"]\n  S --> R\n  R --> C",
+    "en": "flowchart LR\n  C[\"Client<br/>VLAN 10\"] --> R[\"Relay router<br/>giaddr 192.168.10.1\"]\n  R -->|\"DHCP relay unicast\"| S[\"DHCP server<br/>192.168.100.10\"]\n  S --> R\n  R --> C"
+   },
+   "caption": {
+    "fr": "Relais DHCP entre deux sous-réseaux",
+    "en": "DHCP relay between two subnets"
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "interface vlan 10\n ip address 192.168.10.1 255.255.255.0\n ip helper-address 192.168.100.10\n\ninterface vlan 20\n ip address 192.168.20.1 255.255.255.0\n ip helper-address 192.168.100.10",
+   "caption": {
+    "fr": "Configurer un relais Cisco IOS sur une SVI",
+    "en": "Configure a Cisco IOS relay on an SVI"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Le relais doit être configuré sur l’interface de couche 3 qui reçoit les diffusions des clients. Une interface VLAN sans relais ne transmettra pas les demandes vers le serveur distant. Vérifiez également les routes aller-retour et les règles de filtrage entre le relais et le serveur.",
+    "en": "The relay must be configured on the Layer 3 interface that receives client broadcasts. A VLAN interface without a relay will not forward requests to the remote server. Also check return routes and filtering rules between the relay and server."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Une étendue par VLAN dans un réseau d’entreprise",
+    "en": "One scope per VLAN in an enterprise network"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Un réseau d’entreprise utilise généralement une étendue par sous-réseau client. Chaque VLAN dispose ainsi de ses propres paramètres : plage d’adresses, masque, passerelle et DNS. Le serveur DHCP peut être placé dans un VLAN de serveurs, tandis que les routeurs ou commutateurs de couche 3 relaient les demandes des autres VLAN.",
+    "en": "An enterprise network generally uses one scope per client subnet. Each VLAN therefore has its own settings: address range, mask, gateway and DNS. The DHCP server may be placed in a server VLAN, while routers or Layer 3 switches relay requests from other VLANs."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "VLAN 10 Étudiants : 192.168.10.0/24, passerelle 192.168.10.1.",
+     "en": "VLAN 10 Students: 192.168.10.0/24, gateway 192.168.10.1."
+    },
+    {
+     "fr": "VLAN 20 Administration : 192.168.20.0/24, passerelle 192.168.20.1.",
+     "en": "VLAN 20 Administration: 192.168.20.0/24, gateway 192.168.20.1."
+    },
+    {
+     "fr": "VLAN 100 Serveurs : serveur DHCP 192.168.100.10 et DNS 192.168.100.53.",
+     "en": "VLAN 100 Servers: DHCP server 192.168.100.10 and DNS server 192.168.100.53."
+    },
+    {
+     "fr": "Les interfaces de passerelle des VLAN 10 et 20 possèdent chacune ip helper-address 192.168.100.10.",
+     "en": "The gateway interfaces for VLANs 10 and 20 each have ip helper-address 192.168.100.10."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Cette organisation centralise les journaux, les réservations et les politiques DHCP. Elle exige que le serveur connaisse les sous-réseaux relayés et que les chemins réseau entre serveur et relais soient opérationnels.",
+    "en": "This design centralizes logs, reservations and DHCP policies. It requires the server to know the relayed subnets and the network paths between server and relay to be operational."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Menaces DHCP et DHCP snooping",
+    "en": "DHCP threats and DHCP snooping"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Deux menaces courantes perturbent l’attribution des adresses :",
+    "en": "Two common threats disrupt address assignment:"
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Rogue DHCP** : un serveur non autorisé distribue une mauvaise passerelle, un DNS contrôlé par un tiers ou des paramètres erronés.",
+     "en": "**Rogue DHCP**: an unauthorized server distributes an incorrect gateway, a third-party-controlled DNS server or invalid settings."
+    },
+    {
+     "fr": "**DHCP starvation** : un attaquant multiplie les demandes avec de fausses identités client pour épuiser la plage disponible et empêcher les vrais clients d’obtenir une adresse.",
+     "en": "**DHCP starvation**: an attacker sends many requests with fake client identities to exhaust the available pool and prevent legitimate clients from obtaining addresses."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "**DHCP snooping** est une fonction de sécurité de certains commutateurs. Les ports sont classés en ports de confiance (trusted) et non fiables (untrusted). Les messages serveur DHCP, comme Offer et ACK, sont normalement bloqués sur les ports non fiables ; ils sont autorisés sur les liaisons de confiance vers les serveurs ou relais légitimes.",
+    "en": "**DHCP snooping** is a security feature on some switches. Ports are classified as trusted or untrusted. DHCP server messages, such as Offer and ACK, are normally blocked on untrusted ports and allowed on trusted links to legitimate servers or relays."
+   }
+  },
+  {
+   "t": "def",
+   "term": {
+    "fr": "DHCP snooping",
+    "en": "DHCP snooping"
+   },
+   "text": {
+    "fr": "Mécanisme de sécurité de commutateur qui contrôle les messages DHCP selon la confiance accordée aux ports et construit une table de correspondances entre adresses IP, adresses MAC, VLAN, ports et durée de bail.",
+    "en": "A switch security mechanism that checks DHCP messages according to port trust and builds a binding table mapping IP addresses, MAC addresses, VLANs, ports and lease duration."
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "La table de correspondances (binding table) peut être utilisée par d’autres protections réseau. L’option 82 (Relay Agent Information) peut ajouter des informations telles que le circuit d’accès et l’identifiant du relais. Le serveur peut utiliser ces informations pour appliquer une politique ; il doit être configuré pour accepter l’option selon son implémentation.",
+    "en": "The binding table can be used by other network protections. Option 82 (Relay Agent Information) may add information such as the access circuit and relay identifier. The server can use this information to apply a policy; it must be configured to accept the option according to its implementation."
+   }
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "configure terminal\nip dhcp snooping\nip dhcp snooping vlan 10,20\n\ninterface gigabitethernet 0/1\n description Uplink vers relais DHCP autorise\n ip dhcp snooping trust\n\ninterface range fastethernet 0/1-24\n ip dhcp snooping limit rate 10\nend\n\nshow ip dhcp snooping\nshow ip dhcp snooping binding",
+   "code_en": "configure terminal\nip dhcp snooping\nip dhcp snooping vlan 10,20\n\ninterface gigabitethernet 0/1\n description Uplink to authorized DHCP relay\n ip dhcp snooping trust\n\ninterface range fastethernet 0/1-24\n ip dhcp snooping limit rate 10\nend\n\nshow ip dhcp snooping\nshow ip dhcp snooping binding",
+   "caption": {
+    "fr": "Activer DHCP snooping sur un commutateur Cisco",
+    "en": "Enable DHCP snooping on a Cisco switch"
+   }
+  },
+  {
+   "t": "note",
+   "text": {
+    "fr": "Ne marquez comme trusted que les ports qui mènent réellement à un serveur DHCP autorisé ou à un relais fiable. Si un port utilisateur est trusted, un serveur pirate branché dessus peut contourner une partie de la protection.",
+    "en": "Mark only ports that really lead to an authorized DHCP server or trusted relay as trusted. If a user port is trusted, a rogue DHCP server connected to it can bypass part of the protection."
+   }
+  },
+  {
+   "t": "h",
+   "text": {
+    "fr": "Dépannage : APIPA, absence de réponse et conflits",
+    "en": "Troubleshooting: APIPA, no response and conflicts"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Une adresse IPv4 **APIPA** appartient à la plage 169.254.0.0/16. Un système peut s’en attribuer une automatiquement lorsqu’il ne reçoit pas de réponse DHCP. Cette adresse permet parfois une communication locale limitée, mais elle ne donne généralement pas accès aux autres sous-réseaux.",
+    "en": "An IPv4 **APIPA** address belongs to the 169.254.0.0/16 range. A system may assign one automatically when it receives no DHCP response. This address may allow limited local communication, but it generally does not provide access to other subnets."
+   }
+  },
+  {
+   "t": "list",
+   "items": [
+    {
+     "fr": "**Pas de bail** : vérifiez le lien physique, le VLAN, l’état du port, la portée DHCP et les journaux du serveur.",
+     "en": "**No lease**: check the physical link, VLAN, port state, DHCP scope and server logs."
+    },
+    {
+     "fr": "**Serveur distant injoignable** : vérifiez ip helper-address, giaddr, les routes et les règles UDP 67/68.",
+     "en": "**Remote server unreachable**: check ip helper-address, giaddr, routes and UDP 67/68 rules."
+    },
+    {
+     "fr": "**Étendue épuisée** : contrôlez les baux actifs, les réservations et la durée du bail ; augmentez la plage si le plan le permet.",
+     "en": "**Scope exhausted**: inspect active leases, reservations and lease duration; expand the range if the addressing plan allows it."
+    },
+    {
+     "fr": "**Conflit d’adresse** : recherchez une adresse statique dans la plage dynamique, une réservation incorrecte ou un doublon de client.",
+     "en": "**Address conflict**: look for a static address in the dynamic range, an incorrect reservation or a duplicate client."
+    },
+    {
+     "fr": "**Mauvaise passerelle ou DNS** : vérifiez les options default-router et dns-server de l’étendue.",
+     "en": "**Wrong gateway or DNS**: check the default-router and dns-server options in the scope."
+    }
+   ],
+   "ordered": false
+  },
+  {
+   "t": "code",
+   "lang": "bash",
+   "code": "show ip dhcp pool\nshow ip dhcp binding\nshow ip dhcp conflict\nshow ip dhcp server statistics\nshow ip dhcp snooping\nshow ip dhcp snooping binding",
+   "caption": {
+    "fr": "Commandes de diagnostic Cisco IOS",
+    "en": "Cisco IOS troubleshooting commands"
+   }
+  },
+  {
+   "t": "p",
+   "text": {
+    "fr": "Pour un client, vérifiez l’adresse reçue, le masque, la passerelle et le DNS avec ipconfig /all sous Windows ou ip address et resolvectl sous Linux. Renouvelez le bail après correction du problème. Un ping vers la passerelle et une résolution DNS permettent de séparer un problème DHCP d’un problème de routage ou de nommage.",
+    "en": "On a client, check the received address, mask, gateway and DNS using ipconfig /all on Windows or ip address and resolvectl on Linux. Renew the lease after correcting the problem. A ping to the gateway and a DNS lookup help distinguish a DHCP problem from a routing or name-resolution problem."
+   }
+  },
+  {
+   "t": "example",
+   "title": {
+    "fr": "Diagnostiquer un poste qui reçoit une adresse APIPA",
+    "en": "Troubleshooting a workstation with an APIPA address"
+   },
+   "body": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un poste du VLAN 20 reçoit 169.254.18.7 au lieu d’une adresse 192.168.20.0/24. Le serveur DHCP est situé dans le VLAN 100. Vérifiez les éléments dans cet ordre :",
+      "en": "A workstation in VLAN 20 receives 169.254.18.7 instead of an address in 192.168.20.0/24. The DHCP server is located in VLAN 100. Check the following items in order:"
+     }
+    },
+    {
+     "t": "list",
+     "items": [
+      {
+       "fr": "Confirmez que le port du poste appartient au VLAN 20.",
+       "en": "Confirm that the workstation port belongs to VLAN 20."
+      },
+      {
+       "fr": "Vérifiez que le trunk transporte le VLAN 20.",
+       "en": "Check that the trunk carries VLAN 20."
+      },
+      {
+       "fr": "Vérifiez que l’interface VLAN 20 ou l’interface du routeur est active.",
+       "en": "Check that the VLAN 20 interface or router interface is active."
+      },
+      {
+       "fr": "Contrôlez ip helper-address 192.168.100.10 sur cette interface.",
+       "en": "Check ip helper-address 192.168.100.10 on that interface."
+      },
+      {
+       "fr": "Vérifiez que le serveur possède une étendue 192.168.20.0/24 et qu’il reste des adresses disponibles.",
+       "en": "Verify that the server has a 192.168.20.0/24 scope and that addresses remain available."
+      },
+      {
+       "fr": "Contrôlez le retour réseau du serveur vers l’adresse giaddr du relais.",
+       "en": "Check the server’s return path to the relay giaddr address."
+      }
+     ],
+     "ordered": true
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "Si l’un de ces éléments manque, le Discover ne parvient pas au serveur ou la réponse ne revient pas au client. Corrigez la cause puis renouvelez le bail.",
+      "en": "If any of these items is missing, Discover cannot reach the server or the response cannot return to the client. Fix the cause and renew the lease."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 1,
+   "prompt": {
+    "fr": "Un client démarre sans adresse IP et doit obtenir automatiquement 192.168.10.50. Nommez les quatre messages DORA dans l’ordre et expliquez le rôle de chacun.",
+    "en": "A client starts without an IP address and must automatically obtain 192.168.10.50. Name the four DORA messages in order and explain the role of each."
+   },
+   "hints": [
+    {
+     "fr": "Le premier message cherche un serveur ; le dernier confirme l’adresse.",
+     "en": "The first message searches for a server; the last confirms the address."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Discover : le client recherche un serveur DHCP. Offer : le serveur propose 192.168.10.50 et les options. Request : le client demande l’offre choisie. Acknowledge : le serveur confirme le bail et les paramètres. Le client configure ensuite son adresse, son masque, sa passerelle et son DNS.",
+      "en": "Discover: the client searches for a DHCP server. Offer: the server proposes 192.168.10.50 and its options. Request: the client asks for the selected offer. Acknowledge: the server confirms the lease and settings. The client then configures its address, mask, gateway and DNS."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un bail dure 8 jours. Calculez les instants T1 et T2 si les valeurs par défaut de 50 % et 87,5 % sont utilisées.",
+    "en": "A lease lasts 8 days. Calculate T1 and T2 if the default values of 50% and 87.5% are used."
+   },
+   "hints": [
+    {
+     "fr": "Convertissez d’abord les pourcentages en jours.",
+     "en": "Convert the percentages into days first."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "T1 = 8 × 0,50 = 4 jours. T2 = 8 × 0,875 = 7 jours. Le client tente donc un renouvellement vers le quatrième jour, puis élargit sa recherche vers le septième jour si le premier renouvellement échoue. Le bail expire au terme des huit jours sans renouvellement.",
+      "en": "T1 = 8 × 0.50 = 4 days. T2 = 8 × 0.875 = 7 days. The client therefore attempts renewal around day four, then widens its search around day seven if the first renewal fails. The lease expires at the end of eight days without renewal."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 2,
+   "prompt": {
+    "fr": "Un serveur DHCP est situé dans 192.168.100.0/24. Les clients du VLAN 10 sont dans 192.168.10.0/24. Quelle commande configure le relais sur la passerelle 192.168.10.1 et quel rôle joue giaddr ?",
+    "en": "A DHCP server is located in 192.168.100.0/24. VLAN 10 clients are in 192.168.10.0/24. Which command configures the relay on gateway 192.168.10.1, and what is the role of giaddr?"
+   },
+   "hints": [
+    {
+     "fr": "Le relais se configure sur l’interface de couche 3 du VLAN client.",
+     "en": "The relay is configured on the Layer 3 interface of the client VLAN."
+    }
+   ],
+   "solution": [
+    {
+     "t": "code",
+     "lang": "bash",
+     "code": "interface vlan 10\n ip address 192.168.10.1 255.255.255.0\n ip helper-address 192.168.100.10"
+    },
+    {
+     "t": "p",
+     "text": {
+      "fr": "L’agent relais transmet la demande au serveur 192.168.100.10. Il renseigne giaddr avec son adresse sur le réseau client, ici 192.168.10.1. Le serveur utilise ce champ pour sélectionner l’étendue du VLAN 10.",
+      "en": "The relay agent forwards the request to server 192.168.100.10. It sets giaddr to its address on the client network, here 192.168.10.1. The server uses this field to select the VLAN 10 scope."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un utilisateur reçoit une adresse IP valide mais une mauvaise passerelle. Donnez trois causes possibles et les vérifications à effectuer.",
+    "en": "A user receives a valid IP address but an incorrect gateway. Give three possible causes and the checks to perform."
+   },
+   "hints": [
+    {
+     "fr": "L’adresse, la passerelle et le DNS sont des options distinctes de l’étendue.",
+     "en": "The address, gateway and DNS are separate scope options."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "L’étendue peut contenir une mauvaise option default-router ; le client peut appartenir au mauvais VLAN ou recevoir une offre d’un serveur DHCP non autorisé ; une réservation ou une configuration de relais peut aussi conduire à la mauvaise étendue. Vérifiez le VLAN du port, l’étendue sélectionnée, les options du pool, les journaux et les serveurs DHCP présents sur le réseau.",
+      "en": "The scope may contain an incorrect default-router option; the client may belong to the wrong VLAN or receive an offer from an unauthorized DHCP server; a reservation or relay configuration may also lead to the wrong scope. Check the port VLAN, selected scope, pool options, logs and DHCP servers present on the network."
+     }
+    }
+   ]
+  },
+  {
+   "t": "exercise",
+   "level": 3,
+   "prompt": {
+    "fr": "Un commutateur reçoit des messages DHCP Offer sur un port utilisateur. Expliquez le risque et indiquez comment DHCP snooping doit être configuré.",
+    "en": "A switch receives DHCP Offer messages on a user port. Explain the risk and state how DHCP snooping should be configured."
+   },
+   "hints": [
+    {
+     "fr": "Les ports utilisateurs ne doivent pas fournir des réponses serveur DHCP.",
+     "en": "User ports must not provide DHCP server responses."
+    }
+   ],
+   "solution": [
+    {
+     "t": "p",
+     "text": {
+      "fr": "Un serveur DHCP pirate pourrait attribuer une mauvaise passerelle ou un DNS malveillant aux clients. Activez DHCP snooping pour les VLAN concernés, laissez les ports utilisateurs en untrusted et marquez trusted uniquement les liaisons vers le serveur ou le relais autorisé. Vérifiez la table de correspondances et les compteurs, puis appliquez une limitation de débit sur les ports d’accès si la plateforme le permet.",
+      "en": "A rogue DHCP server could assign an incorrect gateway or malicious DNS server to clients. Enable DHCP snooping for the relevant VLANs, leave user ports untrusted and mark only links to the authorized server or relay as trusted. Check the binding table and counters, then apply a rate limit to access ports if the platform supports it."
+     }
+    }
+   ]
+  },
+  {
+   "t": "recap",
+   "items": [
+    {
+     "fr": "DHCP attribue automatiquement l’adresse IP, le masque, la passerelle et les serveurs DNS.",
+     "en": "DHCP automatically assigns an IP address, subnet mask, gateway and DNS servers."
+    },
+    {
+     "fr": "DORA correspond à Discover, Offer, Request et Acknowledge.",
+     "en": "DORA stands for Discover, Offer, Request and Acknowledge."
+    },
+    {
+     "fr": "T1 intervient par défaut à 50 % du bail et T2 à 87,5 % ; l’expiration met fin à l’usage de l’adresse.",
+     "en": "T1 occurs at 50% of the lease by default and T2 at 87.5%; expiration ends use of the address."
+    },
+    {
+     "fr": "Une étendue définit le sous-réseau, la plage, les exclusions, les réservations et les options.",
+     "en": "A scope defines the subnet, range, exclusions, reservations and options."
+    },
+    {
+     "fr": "L’agent relais transmet les demandes inter-sous-réseaux et renseigne giaddr.",
+     "en": "A relay agent forwards requests across subnets and sets giaddr."
+    },
+    {
+     "fr": "Une étendue par VLAN facilite l’administration d’un réseau d’entreprise.",
+     "en": "One scope per VLAN simplifies enterprise network administration."
+    },
+    {
+     "fr": "DHCP snooping distingue les ports trusted et untrusted, construit une table de correspondances et peut exploiter l’option 82.",
+     "en": "DHCP snooping distinguishes trusted and untrusted ports, builds a binding table and may use Option 82."
+    },
+    {
+     "fr": "Une adresse APIPA ou une mauvaise option DHCP impose de vérifier VLAN, relais, étendue, serveur et filtrage.",
+     "en": "An APIPA address or incorrect DHCP option requires checking the VLAN, relay, scope, server and filtering."
+    }
+   ]
+  }
+ ]
+}
