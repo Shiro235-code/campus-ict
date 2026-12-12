@@ -95,6 +95,8 @@ Une pull request déclenche tests et compilation. Après fusion, le pipeline con
 ::h Exercices corrigés
 ::end
 
+::end
+
 ::exercise 1
 Distinguez livraison continue et déploiement continu.
 ::hint
@@ -102,6 +104,8 @@ Demandez-vous si la mise en production nécessite encore une décision humaine.
 ::solution
 ::p
 La livraison continue maintient un artefact prêt à déployer, mais une approbation peut être requise. Le déploiement continu publie automatiquement en production chaque changement ayant passé les contrôles.
+
+::end
 
 ::end
 
@@ -115,6 +119,8 @@ L'image est le modèle construit et stocké dans un registre. Le conteneur est u
 
 ::end
 
+::end
+
 ::exercise 2
 Un pipeline exécute les tests après le déploiement en production. Identifiez le risque et proposez un ordre plus sûr.
 ::hint
@@ -125,6 +131,8 @@ Le risque est de publier une version non validée. Exécutez compilation, tests 
 
 ::end
 
+::end
+
 ::exercise 3
 Après un déploiement canari, la latence augmente et les erreurs HTTP 5xx doublent. Que faire ?
 ::hint
@@ -132,6 +140,8 @@ Ne généralisez pas le trafic tant que les indicateurs se dégradent.
 ::solution
 ::p
 Arrêtez l'augmentation du trafic, comparez les métriques à la référence, examinez journaux et traces, puis désactivez ou annulez la version canari selon la procédure. Vérifiez l'état des données et migrations. Après correction, reproduisez le problème en préproduction et relancez les contrôles.
+
+::end
 
 ::end
 
@@ -242,6 +252,8 @@ A pull request triggers tests and a build. After merge, the pipeline builds an i
 ::h Worked exercises
 ::end
 
+::end
+
 ::exercise 1
 Distinguish continuous delivery from continuous deployment.
 ::hint
@@ -249,6 +261,8 @@ Ask whether production release still requires a human decision.
 ::solution
 ::p
 Continuous delivery keeps a deployable artefact ready, but approval may be required. Continuous deployment automatically releases every change that passes checks to production.
+
+::end
 
 ::end
 
@@ -262,6 +276,8 @@ The image is the built template stored in a registry. The container is an isolat
 
 ::end
 
+::end
+
 ::exercise 2
 A pipeline runs tests after production deployment. Identify the risk and suggest a safer order.
 ::hint
@@ -272,6 +288,8 @@ The risk is releasing an unvalidated version. Run build, unit and integration te
 
 ::end
 
+::end
+
 ::exercise 3
 After a canary deployment, latency rises and HTTP 5xx errors double. What should the team do?
 ::hint
@@ -279,6 +297,8 @@ Do not increase traffic while indicators are deteriorating.
 ::solution
 ::p
 Stop increasing traffic, compare metrics with baseline, inspect logs and traces, then disable or roll back the canary according to procedure. Check data and migration state. After fixing the issue, reproduce it in staging and rerun checks.
+
+::end
 
 ::end
 
